@@ -13130,7 +13130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.60";
+  const APP_VERSION = "v6.4.61";
   let db = {
     characters: [],
     groups: [],
@@ -19779,6 +19779,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     }
+    try {
+      const _grpRecent = mxgGroupRecentTextForChar(character.id, 3, 1400);
+      if (_grpRecent) {
+        prompt += "【你们在群聊里刚刚发生的原文】（这是同一时间线上真实的群聊对话原文，不是总结：里面既有 TA 说的，也有其他群成员说的）\n" + _grpRecent + "\n";
+        prompt += "用法：这些内容你已经知道，是你们共同经历的一部分。TA 在群里说过的话、对谁是什么态度、群里刚发生了什么，你要记得，聊起来可以自然接上；但不要逐字复述，也不要说出“我看到你在群里说”这种像翻记录的话，装作本来就是一起经历的。\n";
+      }
+    } catch (eGR) {}
     const _plotFacts = getCharacterFacts(character.id);
     if (_plotFacts.length) {
       prompt += "【剧情脉络】整体故事线的大致脉络（较早→较近），帮助你始终记得整体走向：\n";
@@ -19923,6 +19930,51 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) { return ""; }
   }
   window.__mxgPrivateRecentText = mxgPrivateRecentText;
+  /* 反向：私聊里注入“TA 在群里最近说过的话”的原文（不是总结），让单聊知道群里的近况 */
+  function mxgGroupRecentTextForChar(charId, rounds, limit) {
+    try {
+      if (!charId) return "";
+      const mask = (typeof getCurrentMask === "function") ? getCurrentMask() : null;
+      const gs = (db.groups || []).filter(function (g) {
+        if (!g) return false;
+        if (mask) {
+          const ids = g.maskIds || [];
+          if (ids.length && ids.indexOf(mask.id) < 0) return false;
+        }
+        return (g.members || []).some(function (m) { return (m.originalCharId || m.id) === charId; });
+      });
+      if (!gs.length) return "";
+      const maxRounds = Math.max(1, Math.min(10, parseInt(rounds, 10) || 3));
+      const chunks = [];
+      gs.forEach(function (g) {
+        const hist = ((typeof chatHistoryView === "function" ? chatHistoryView(g) : g.history) || []);
+        const mem = (g.members || []).find(function (m) { return (m.originalCharId || m.id) === charId; });
+        const myNick = (g.me && g.me.nickname) || "我";
+        const lines = [];
+        hist.filter(function (m) { return m && !m.withdrawn && m.status !== "revoked" && m.type !== "action"; })
+          .slice(-(maxRounds * 4))
+          .forEach(function (m) {
+            const raw = String(m.content || "");
+            let who = myNick;
+            if (m.role === "assistant") {
+              const mm = raw.match(/^\[([^\]]{1,16}?)(?:的消息|的语音|发送的表情包|的表情包|发来的照片\/视频)[：:]/);
+              who = (mm && mm[1]) || (mem && (mem.groupNickname || mem.realName)) || "成员";
+            }
+            const t = raw
+              .replace(/^\[[^\]]{1,20}?(?:的消息|的语音|发送的表情包|的表情包|发来的照片\/视频|转发了一个论坛帖)[：:]/, "")
+              .replace(/\]$/, "")
+              .replace(/\s+/g, " ")
+              .trim();
+            if (!t) return;
+            lines.push(who + "：" + t.slice(0, 120));
+          });
+        if (lines.length) chunks.push("群【" + (g.name || "群聊") + "】\n" + lines.join("\n"));
+      });
+      if (!chunks.length) return "";
+      return chunks.join("\n\n").slice(-Math.max(300, parseInt(limit, 10) || 1400));
+    } catch (e) { return ""; }
+  }
+  window.__mxgGroupRecentTextForChar = mxgGroupRecentTextForChar;
   function generateGroupSystemPrompt(group) {
     const _gMaskNow = getCurrentMask();
     try { mxgGroupMeSwap(group, false); } catch (eGM1) {}
@@ -20083,6 +20135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return prompt;
   }
   try { window.__mxgGroupPromptDebug = generateGroupSystemPrompt; } catch (e) {}
+  try { window.__mxgPrivatePromptDebug = generatePrivateSystemPrompt; } catch (e) {}
   window.__apiBusy = 0;
   let _apiBadge = null;
   function apiBadgeEl() {
