@@ -13130,7 +13130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.59";
+  const APP_VERSION = "v6.4.60";
   let db = {
     characters: [],
     groups: [],
@@ -17696,11 +17696,44 @@ document.addEventListener("DOMContentLoaded", () => {
       if (group.maskIds.indexOf(cm.id) < 0) { group.maskIds.push(cm.id); saveData(); }
     } catch (e) {}
   }
+  /* 群聊里的“我”按面具各存一份：同一个群，不同面具各自有自己的群昵称/头像/人设，互不串台 */
+  function mxgGroupMeSwap(group, persist) {
+    try {
+      if (!group) return null;
+      const m = (typeof getCurrentMask === "function") ? getCurrentMask() : null;
+      if (!group.me) group.me = { nickname: "我", avatar: "", persona: "" };
+      if (!m) return group.me;
+      if (!group.meByMask || typeof group.meByMask !== "object") group.meByMask = {};
+      if (!Object.keys(group.meByMask).length) {
+        /* 首次迁移：老的 group.me 归到群最初绑定的面具，旧设定不丢 */
+        const _baseId = (group.maskIds && group.maskIds[0]) || "";
+        if (_baseId) group.meByMask[_baseId] = { nickname: group.me.nickname, avatar: group.me.avatar, persona: group.me.persona };
+      }
+      if (group.meByMaskIndex && group.meByMask[group.meByMaskIndex] && group.meByMaskIndex !== m.id) {
+        group.meByMask[group.meByMaskIndex] = { nickname: group.me.nickname, avatar: group.me.avatar, persona: group.me.persona };
+      }
+      if (!group.meByMask[m.id]) {
+        group.meByMask[m.id] = {
+          nickname: m.name || group.me.nickname || "我",
+          avatar: m.avatar || "",
+          persona: m.persona || ""
+        };
+      }
+      const slot = group.meByMask[m.id];
+      group.me.nickname = slot.nickname || "我";
+      group.me.avatar = slot.avatar || "";
+      group.me.persona = slot.persona || "";
+      group.meByMaskIndex = m.id;
+      if (persist !== false) { try { saveData(); } catch (eS) {} }
+      return group.me;
+    } catch (e) { return group && group.me; }
+  }
+  window.mxgGroupMeSwap = mxgGroupMeSwap;
   function openChatRoom(chatId, type) {
     const chat = type === "private" ? db.characters.find((c) => c.id === chatId) : db.groups.find((g) => g.id === chatId);
     if (!chat) return;
     if (type === "private") { try { applyMaskPersona(chat); } catch (e) {} }
-    if (type === "group") mxgGroupEnsureMask(chat);
+    if (type === "group") { mxgGroupEnsureMask(chat); mxgGroupMeSwap(chat); }
     exitMultiSelectMode();
     cancelMessageEdit();
     chatRoomTitle.textContent = type === "private" ? chat.remarkName : chat.name;
@@ -19892,6 +19925,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.__mxgPrivateRecentText = mxgPrivateRecentText;
   function generateGroupSystemPrompt(group) {
     const _gMaskNow = getCurrentMask();
+    try { mxgGroupMeSwap(group, false); } catch (eGM1) {}
     const _gCharOf = function(m) {
       return (db.characters || []).find(function(c) { return c.id === (m.originalCharId || m.id); });
     };
@@ -23040,6 +23074,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function loadGroupSettingsToSidebar() {
     const group = db.groups.find((g) => g.id === currentChatId);
     if (!group) return;
+    try { mxgGroupMeSwap(group); } catch (eGM0) {}
     const themeSelect = document.getElementById("setting-group-theme-color");
     if (themeSelect.options.length === 0) {
       Object.keys(colorThemes).forEach((key) => {
@@ -23064,7 +23099,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     } catch (eN3) {}
-    document.getElementById("setting-group-my-avatar-preview").src = group.me.avatar;
+    document.getElementById("setting-group-my-avatar-preview").src = group.me.avatar || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
     document.getElementById("setting-group-my-nickname").value = group.me.nickname;
     document.getElementById("setting-group-my-persona").value = group.me.persona;
     themeSelect.value = group.theme || "white_pink";
@@ -23227,6 +23262,14 @@ document.addEventListener("DOMContentLoaded", () => {
     group.me.avatar = document.getElementById("setting-group-my-avatar-preview").src;
     group.me.nickname = document.getElementById("setting-group-my-nickname").value;
     group.me.persona = document.getElementById("setting-group-my-persona").value;
+    try {
+      const _mSave = getCurrentMask();
+      if (_mSave) {
+        if (!group.meByMask || typeof group.meByMask !== "object") group.meByMask = {};
+        group.meByMask[_mSave.id] = { nickname: group.me.nickname, avatar: group.me.avatar, persona: group.me.persona };
+        group.meByMaskIndex = _mSave.id;
+      }
+    } catch (eGM2) {}
     group.theme = document.getElementById("setting-group-theme-color").value;
     const gBam2 = document.getElementById("setting-group-bubble-avatar-mode");
     if (gBam2) group.bubbleAvatarMode = gBam2.value;
