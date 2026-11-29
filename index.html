@@ -8837,6 +8837,30 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         pointer-events: auto !important;
         cursor: pointer;
       }
+      .group-board { margin: 0 0 8px; }
+      .gb-notice { border: 1px solid #0a0a0a; background: #fffdf7; padding: 8px 10px; position: relative; }
+      .gb-notice::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #c8a86b; }
+      .gb-n-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+      .gb-tag { font: 700 10px/1 inherit; letter-spacing: .08em; color: #0a0a0a; border: 1px solid #0a0a0a; padding: 2px 5px; }
+      .gb-t-meta { font-size: 10px; color: #9aa0a6; }
+      .gb-n-text { font-size: 12.5px; line-height: 1.7; color: #1a1a1a; white-space: pre-wrap; }
+      .gb-poll { border: 1px solid #0a0a0a; background: #fff; padding: 9px 10px; margin-top: 8px; }
+      .gb-p-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .gb-p-q { font-size: 13px; font-weight: 700; }
+      .gb-p-meta { font-size: 10px; color: #9aa0a6; margin-top: 3px; }
+      .gb-opt { margin-top: 7px; cursor: pointer; }
+      .gb-opt-row { display: flex; justify-content: space-between; font-size: 12px; color: #333; }
+      .gb-bar { height: 4px; background: #eee; margin-top: 3px; position: relative; }
+      .gb-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #0a0a0a; }
+      .gb-opt.mine .gb-bar i { background: #3f6b4f; }
+      .gb-opt-name { display: flex; align-items: center; gap: 5px; }
+      .gb-dot { width: 5px; height: 5px; background: #3f6b4f; display: none; }
+      .gb-opt.mine .gb-dot { display: inline-block; }
+      .gb-p-close { border: 0; background: transparent; font-size: 10px; color: #9aa0a6; padding: 0; }
+      .gb-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+      .gb-li { font-size: 12px; color: #444; border-left: 2px solid #c8a86b; padding: 3px 8px; background: #fbfaf6; }
+      .gb-li b { color: #0a0a0a; }
+
 
       /* ---------- 心声：弹窗，不再全屏 ---------- */
       #side-note-modal.sn-overlay {
@@ -9545,6 +9569,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         </header>
         <main class="content">
             <div class="couple-banner" id="couple-invite-banner" style="display:none;"></div>
+            <div id="group-board" class="group-board" style="display:none;"></div>
             <div class="message-area" id="message-area" data-conversation="01—08"></div>
             <div class="typing-indicator" id="typing-indicator"></div>
         </main>
@@ -10197,6 +10222,25 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                         <input type="checkbox" id="setting-group-real-time" class="ios-sw">
                     </div>
                     <div style="font-size:11px;color:#9aa0a6;line-height:1.6;">关闭后群聊 AI 完全不感知当前真实时间和消息间隔。</div>
+                </div>
+                <div class="form-group">
+                    <label>群公告（全员可见，AI 每个成员都会知道）</label>
+                    <div id="gs-notice-list" class="gb-list"></div>
+                    <textarea id="gs-notice-input" rows="2" placeholder="写一条公告，例如：周六晚上八点群视频，别迟到。"></textarea>
+                    <button type="button" class="btn btn-secondary" id="gs-notice-add" style="margin-top:8px;width:100%;">发布公告</button>
+                </div>
+                <div class="form-group">
+                    <label>群投票</label>
+                    <div id="gs-poll-list" class="gb-list"></div>
+                    <input type="text" id="gs-poll-q" placeholder="投票问题，例如：周末去哪">
+                    <textarea id="gs-poll-opts" rows="3" placeholder="选项，每行一个（2-8 个）"></textarea>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0;">
+                        <span style="font-size:12px;color:#666;">匿名投票（不显示谁投的）</span>
+                        <input type="checkbox" id="gs-poll-anon" class="ios-sw">
+                    </div>
+                    <label for="gs-poll-deadline" style="font-size:12px;color:#666;">截止时间（可选）</label>
+                    <input type="datetime-local" id="gs-poll-deadline">
+                    <button type="button" class="btn btn-secondary" id="gs-poll-add" style="margin-top:8px;width:100%;">发起投票</button>
                 </div>
                 <div class="form-group">
                     <label>群成员</label>
@@ -13047,7 +13091,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.45";
+  const APP_VERSION = "v6.4.46";
   let db = {
     characters: [],
     groups: [],
@@ -14790,6 +14834,60 @@ document.addEventListener("DOMContentLoaded", () => {
       openSideNoteModal(msg.sideNote, snName || chat.remarkName || chat.realName, snAvatar || chat.avatar, snHist, msg.timestamp || msg.ts);
     };
     document.addEventListener("click", (e) => {
+      const gv = e.target.closest("[data-gb-vote]");
+      if (gv) {
+        e.preventDefault();
+        e.stopPropagation();
+        const g = db.groups.find((x) => x.id === currentChatId);
+        if (!g) return;
+        const raw = String(gv.getAttribute("data-gb-vote"));
+        const sep = raw.lastIndexOf(":");
+        const pid = raw.slice(0, sep), idx = parseInt(raw.slice(sep + 1), 10);
+        const ok = mxgVote(g, pid, idx, "me", (g.me && g.me.nickname) || "我");
+        showToast(ok ? "已投票" : "这一票没记上（可能已经投过或已结束）");
+        mxgRenderGroupBoard(g);
+        return;
+      }
+      const gc = e.target.closest("[data-gb-close]");
+      if (gc) {
+        e.preventDefault();
+        e.stopPropagation();
+        const g2 = db.groups.find((x) => x.id === currentChatId);
+        if (!g2) return;
+        const p2 = (g2.polls || []).find((x) => x.id === gc.getAttribute("data-gb-close"));
+        if (p2) { mxgClosePoll(g2, p2); showToast("投票已结束，结果已存入成员记忆"); mxgRenderGroupBoard(g2); try { mxgRenderBoardSettings(g2); } catch (e) {} }
+        return;
+      }
+      const gn = e.target.closest("#gs-notice-add");
+      if (gn) {
+        e.preventDefault();
+        const g3 = db.groups.find((x) => x.id === currentChatId);
+        const inp = document.getElementById("gs-notice-input");
+        if (!g3 || !inp) return;
+        if (!String(inp.value).trim()) { showToast("先写点公告内容"); return; }
+        mxgAddNotice(g3, inp.value, (g3.me && g3.me.nickname) || "我");
+        inp.value = "";
+        showToast("公告已发布，所有成员都会知道");
+        return;
+      }
+      const gp = e.target.closest("#gs-poll-add");
+      if (gp) {
+        e.preventDefault();
+        const g4 = db.groups.find((x) => x.id === currentChatId);
+        if (!g4) return;
+        const qEl = document.getElementById("gs-poll-q");
+        const oEl = document.getElementById("gs-poll-opts");
+        const aEl = document.getElementById("gs-poll-anon");
+        const dEl = document.getElementById("gs-poll-deadline");
+        const opts = String(oEl && oEl.value || "").split(/\n/).map((x) => x.trim()).filter(Boolean);
+        if (!qEl || !String(qEl.value).trim()) { showToast("先填投票问题"); return; }
+        if (opts.length < 2) { showToast("至少两个选项，每行一个"); return; }
+        const dl = dEl && dEl.value ? new Date(dEl.value).getTime() : 0;
+        mxgCreatePoll(g4, { q: qEl.value, opts: opts, anon: !!(aEl && aEl.checked), deadline: dl, by: (g4.me && g4.me.nickname) || "我" });
+        qEl.value = ""; if (oEl) oEl.value = ""; if (aEl) aEl.checked = false; if (dEl) dEl.value = "";
+        showToast("投票已发起");
+        return;
+      }
       const av = e.target.closest("[data-side-note]");
       if (av) {
         e.preventDefault();
@@ -17180,6 +17278,219 @@ document.addEventListener("DOMContentLoaded", () => {
     exitMultiSelectMode();
     showToast("\u5DF2\u5220\u9664 ".concat(deletedCount, " \u6761\u6D88\u606F"));
   }
+
+  /* ===== 群公告 / 群投票（v6.4.46） ===== */
+  function mxgBoardInit(group) {
+    if (!group) return null;
+    if (!Array.isArray(group.notices)) group.notices = [];
+    if (!Array.isArray(group.polls)) group.polls = [];
+    group.polls.forEach(function (p) {
+      if (!Array.isArray(p.opts)) p.opts = [];
+      p.opts.forEach(function (o) { if (!Array.isArray(o.votes)) o.votes = []; });
+      if (!p.closed && p.deadline && Date.now() >= p.deadline) mxgClosePoll(group, p);
+    });
+    return group;
+  }
+  function mxgBoardTime(ts) {
+    if (!ts) return "";
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    return pad(d.getMonth() + 1) + "." + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function mxgPollIsOpen(p) { return !!p && !p.closed && (!p.deadline || Date.now() < p.deadline); }
+  function mxgPollVotes(p) { return (p.opts || []).reduce(function (a, o) { return a + (o.votes || []).length; }, 0); }
+  function mxgBoardSave() { try { saveData(); } catch (e) {} }
+
+  function mxgAddNotice(group, text, by) {
+    mxgBoardInit(group);
+    var t = String(text || "").trim();
+    if (!t) return null;
+    var n = { id: mxgNewMsgId("notice"), text: t.slice(0, 400), by: by || "群成员", ts: Date.now() };
+    group.notices.push(n);
+    if (group.notices.length > 20) group.notices = group.notices.slice(-20);
+    mxgBoardSave();
+    try { if (currentChatType === "group" && currentChatId === group.id) mxgRenderGroupBoard(group); } catch (e1) {}
+    try { mxgRenderBoardSettings(group); } catch (e2) {}
+    return n;
+  }
+  function mxgCreatePoll(group, cfg) {
+    mxgBoardInit(group);
+    var q = String(cfg.q || "").trim();
+    var opts = (cfg.opts || []).map(function (t) { return String(t || "").trim(); }).filter(Boolean).slice(0, 8);
+    if (!q || opts.length < 2) return null;
+    var p = {
+      id: mxgNewMsgId("poll"),
+      q: q.slice(0, 80),
+      opts: opts.map(function (t) { return { t: t.slice(0, 40), votes: [] }; }),
+      anonymous: !!cfg.anon,
+      deadline: Number(cfg.deadline) || 0,
+      by: cfg.by || "群成员",
+      ts: Date.now(),
+      closed: false,
+      result: null
+    };
+    group.polls.push(p);
+    if (group.polls.length > 20) group.polls = group.polls.slice(-20);
+    if (p.deadline && Date.now() >= p.deadline) mxgClosePoll(group, p);
+    mxgBoardSave();
+    try { if (currentChatType === "group" && currentChatId === group.id) mxgRenderGroupBoard(group); } catch (e1) {}
+    try { mxgRenderBoardSettings(group); } catch (e2) {}
+    return p;
+  }
+  function mxgVote(group, pollId, optIdx, voterId, voterName) {
+    mxgBoardInit(group);
+    var p = (group.polls || []).find(function (x) { return x.id === pollId; });
+    if (!p || !mxgPollIsOpen(p)) return false;
+    var o = p.opts[optIdx];
+    if (!o) return false;
+    if ((p.opts || []).some(function (x) { return (x.votes || []).some(function (v) { return v.id === voterId; }); })) return false;
+    o.votes.push({ id: voterId, name: voterName || "我", ts: Date.now() });
+    mxgBoardSave();
+    return true;
+  }
+  function mxgClosePoll(group, p) {
+    if (!p || p.closed) return p;
+    p.closed = true;
+    var total = mxgPollVotes(p);
+    var max = 0;
+    (p.opts || []).forEach(function (o) { if (o.votes.length > max) max = o.votes.length; });
+    var winners = (p.opts || []).filter(function (o) { return o.votes.length === max && max > 0; }).map(function (o) { return o.t; });
+    p.result = { winners: winners, total: total, max: max };
+    if (p.deadline && Date.now() < p.deadline) p.closedEarly = true;
+    var text = winners.length
+      ? '群投票「' + p.q + '」结束：' + winners.join("、") + " 得票最多（" + max + "/" + total + "）"
+      : '群投票「' + p.q + '」结束：没有人投票';
+    p.resultText = text;
+    (group.members || []).forEach(function (m) {
+      try { pushMemory(m.originalCharId, "group", text, null, null); } catch (e) {}
+    });
+    mxgBoardSave();
+    return p;
+  }
+  function mxgRenderGroupBoard(group) {
+    var box = document.getElementById("group-board");
+    if (!box) return;
+    if (currentChatType !== "group" || !group) { box.style.display = "none"; box.innerHTML = ""; return; }
+    mxgBoardInit(group);
+    var notices = group.notices.slice(-1);
+    var polls = group.polls.filter(mxgPollIsOpen).slice(-2);
+    if (!notices.length && !polls.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+    var html = "";
+    notices.forEach(function (n) {
+      html += '<div class="gb-notice"><div class="gb-n-top"><span class="gb-tag">群公告</span><span class="gb-t-meta">' +
+        escapeHtml(n.by || "") + " · " + mxgBoardTime(n.ts) + '</span></div><div class="gb-n-text">' + escapeHtml(n.text) + "</div></div>";
+    });
+    polls.forEach(function (p) {
+      var total = mxgPollVotes(p);
+      var mine = null;
+      (p.opts || []).forEach(function (o, i) { if ((o.votes || []).some(function (v) { return v.id === "me"; })) mine = i; });
+      html += '<div class="gb-poll"><div class="gb-p-top"><span class="gb-p-q">' + escapeHtml(p.q) + "</span>" +
+        '<button class="gb-p-close" data-gb-close="' + p.id + '">结束</button></div>';
+      html += '<div class="gb-p-meta">' + (p.anonymous ? "匿名" : "实名") +
+        (p.deadline ? " · 截止 " + mxgBoardTime(p.deadline) : " · 无截止") + " · " + total + " 票</div>";
+      (p.opts || []).forEach(function (o, i) {
+        var pct = total ? Math.round(o.votes.length / total * 100) : 0;
+        html += '<div class="gb-opt' + (mine === i ? " mine" : "") + '" data-gb-vote="' + p.id + ":" + i + '">' +
+          '<div class="gb-opt-row"><span class="gb-opt-name"><span class="gb-dot"></span>' + escapeHtml(o.t) + "</span><span>" + o.votes.length + "</span></div>" +
+          '<div class="gb-bar"><i style="width:' + pct + '%"></i></div></div>';
+      });
+      if (!p.anonymous && total) {
+        var who = [];
+        (p.opts || []).forEach(function (o) { (o.votes || []).forEach(function (v) { who.push(escapeHtml(v.name || "") + "→" + escapeHtml(o.t)); }); });
+        html += '<div class="gb-p-meta">' + who.join(" · ") + "</div>";
+      }
+      html += "</div>";
+    });
+    box.innerHTML = html;
+    box.style.display = "block";
+  }
+  function mxgRenderBoardSettings(group) {
+    if (!group) return;
+    mxgBoardInit(group);
+    var nl = document.getElementById("gs-notice-list");
+    if (nl) {
+      nl.innerHTML = group.notices.slice(-5).reverse().map(function (n) {
+        return '<div class="gb-li"><b>公告</b> ' + escapeHtml(n.text) + ' <span style="color:#aaa;">· ' + escapeHtml(n.by || "") + " " + mxgBoardTime(n.ts) + "</span></div>";
+      }).join("") || '<div class="gb-li" style="color:#aaa;">还没有公告</div>';
+    }
+    var pl = document.getElementById("gs-poll-list");
+    if (pl) {
+      pl.innerHTML = group.polls.slice(-5).reverse().map(function (p) {
+        var total = mxgPollVotes(p);
+        var st = p.closed ? "已结束" : "进行中";
+        var win = p.result && p.result.winners && p.result.winners.length ? " · 胜出：" + escapeHtml(p.result.winners.join("、")) : "";
+        return '<div class="gb-li"><b>' + st + '</b> ' + escapeHtml(p.q) + " · " + total + " 票" + (p.anonymous ? " · 匿名" : "") + win + "</div>";
+      }).join("") || '<div class="gb-li" style="color:#aaa;">还没有投票</div>';
+    }
+  }
+  function mxgGroupBoardPrompt(group) {
+    if (!group) return "";
+    mxgBoardInit(group);
+    var lines = [];
+    var ns = group.notices.slice(-3);
+    if (ns.length) {
+      lines.push("【群公告｜全群都已知道，不需要再复述或解释】");
+      ns.forEach(function (n) { lines.push("- " + n.text); });
+    }
+    var ps = group.polls.filter(mxgPollIsOpen);
+    if (ps.length) {
+      ps.forEach(function (p) {
+        lines.push("【进行中的群投票】" + p.q + "（" + (p.anonymous ? "匿名" : "实名") + (p.deadline ? "，截止 " + mxgBoardTime(p.deadline) : "") + "）");
+        lines.push("选项：" + p.opts.map(function (o) { return o.t; }).join(" / "));
+        var voted = [];
+        p.opts.forEach(function (o) { (o.votes || []).forEach(function (v) { voted.push(v.name + "→" + o.t); }); });
+        if (voted.length) lines.push("已投票：" + voted.join("；"));
+        lines.push("还没投的成员可以按自己的性格投票，投票时在回复里单独写：[投票：@自己的成员真名|选项名]，不要写进正文。");
+      });
+    }
+    lines.push("你也可以按人设发布公告：[群公告：内容]；或发起投票：[群投票：问题|选项1|选项2|匿名/实名|截止时间可省]。这些标记系统会处理，不要写进正文，也不要解释机制。");
+    return lines.join("\n");
+  }
+  function mxgExtractGroupMarkers(group, text) {
+    var s = String(text || "");
+    if (!group) return s;
+    mxgBoardInit(group);
+    s = s.replace(/\[群公告[：:]([^\]]+)\]/g, function (_, t) {
+      var last = (group.history || []).filter(function (m) { return m.role === "assistant" && m.senderId; }).slice(-1)[0];
+      var mem = last ? (group.members || []).find(function (m) { return m.id === last.senderId; }) : null;
+      mxgAddNotice(group, t, mem ? (mem.groupNickname || mem.realName) : "群成员");
+      return "";
+    });
+    s = s.replace(/\[群投票[：:]([^\]]+)\]/g, function (_, body) {
+      var parts = String(body).split(/[|｜]/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (parts.length < 3) return "";
+      var anon = /匿名/.test(parts.join(""));
+      var realName = /实名/.test(parts.join(""));
+      var deadline = 0;
+      parts = parts.filter(function (x, i) {
+        if (i < 1) return true;
+        if (/^(匿名|实名|截止.*|无截止)$/.test(x)) {
+          if (/^截止/.test(x)) { var d = Date.parse(x.replace(/^截止[：:]?/, "")); if (!isNaN(d)) deadline = d; }
+          return false;
+        }
+        return true;
+      });
+      var last2 = (group.history || []).filter(function (m) { return m.role === "assistant" && m.senderId; }).slice(-1)[0];
+      var mem2 = last2 ? (group.members || []).find(function (m) { return m.id === last2.senderId; }) : null;
+      mxgCreatePoll(group, { q: parts[0], opts: parts.slice(1), anon: anon && !realName, deadline: deadline, by: mem2 ? (mem2.groupNickname || mem2.realName) : "群成员" });
+      return "";
+    });
+    s = s.replace(/\[投票[：:]([^\]]+)\]/g, function (_, body) {
+      var parts = String(body).split(/[|｜]/).map(function (x) { return x.trim(); });
+      if (parts.length < 2) return "";
+      var tag = parts[0].replace(/^@/, "");
+      var optName = parts[parts.length - 1];
+      var member = (group.members || []).find(function (m) { return m.realName === tag || m.groupNickname === tag || (m.name && m.name === tag); });
+      if (!member) return "";
+      var poll = group.polls.filter(mxgPollIsOpen).slice(-1)[0];
+      if (!poll) return "";
+      var idx = poll.opts.findIndex(function (o) { return o.t === optName || o.t.indexOf(optName) === 0 || optName.indexOf(o.t) === 0; });
+      if (idx < 0) return "";
+      mxgVote(group, poll.id, idx, member.id, member.groupNickname || member.realName);
+      return "";
+    });
+    return s;
+  }
   function openChatRoom(chatId, type) {
     const chat = type === "private" ? db.characters.find((c) => c.id === chatId) : db.groups.find((g) => g.id === chatId);
     if (!chat) return;
@@ -17218,7 +17529,9 @@ document.addEventListener("DOMContentLoaded", () => {
     chatRoomScreen.classList.add("chat-active-".concat(chatId));
     updateCustomBubbleStyle(chatId, chat.customBubbleCss, chat.useCustomBubbleCss);
     applyBubbleAvatarMode(chat);
+    try { mxgRenderGroupBoard(chat); } catch (eGB1) {}
     renderMessages(false, true);
+    if (type !== "group") { try { const __gb0 = document.getElementById("group-board"); if (__gb0) { __gb0.style.display = "none"; __gb0.innerHTML = ""; } } catch (eGB2) {} }
     switchScreen("chat-room-screen");
     try {
       setTimeout(function () { if (window.__mxgPinBottom) window.__mxgPinBottom(); }, 450);
@@ -19391,6 +19704,7 @@ document.addEventListener("DOMContentLoaded", () => {
     prompt += "\n【隐藏心声·群聊版】\n在所有聊天内容之后，额外输出以下格式（不要让任何人看见，也不要解释）：\n";
     prompt += "【心声】\n@成员真名：表层：此刻愿意表现出来的想法；深层：更私下的想法\n@成员真名：表层：...；深层：...\n";
     prompt += "只为这一轮真正发过言的成员各写一条，一人一条，每条一两句；要贴合这个成员的性格和刚才说的话，不要复述聊天内容，不要写成分析报告。\n";
+    try { const __gbp = mxgGroupBoardPrompt(group); if (__gbp) prompt += "\n" + __gbp + "\n"; } catch (eGBP) {}
     return prompt;
   }
   window.__apiBusy = 0;
@@ -20369,6 +20683,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderMessages(false, true);
     } else if (currentChatType === "group") {
       const group = chat;
+      try { fullResponse = mxgExtractGroupMarkers(group, fullResponse); } catch (eGX) {}
       const messages = getMixedContent(fullResponse);
       let r = /\[(.*?)((?:的消息|的语音|发送的表情包|发来的照片\/视频))：/;
       if (messages.length > 0) {
@@ -22376,6 +22691,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     document.getElementById("setting-group-avatar-preview").src = group.avatar;
     document.getElementById("setting-group-name").value = group.name;
+    try { mxgRenderBoardSettings(group); } catch (eGB3) {}
     document.getElementById("setting-group-my-avatar-preview").src = group.me.avatar;
     document.getElementById("setting-group-my-nickname").value = group.me.nickname;
     document.getElementById("setting-group-my-persona").value = group.me.persona;
