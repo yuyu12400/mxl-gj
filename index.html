@@ -8827,6 +8827,16 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-bubble-row > :not(.message-info) {
         margin-right: 38px;
       }
+      #chat-room-screen.bubble-avatar-first .message-wrapper.received:not(.first-avatar) .message-bubble {
+        margin-left: 38px;
+      }
+      #chat-room-screen.bubble-avatar-first .message-wrapper.sent:not(.first-avatar) .message-bubble {
+        margin-right: 38px;
+      }
+      #chat-room-screen .message-avatar[data-side-note] {
+        pointer-events: auto !important;
+        cursor: pointer;
+      }
 
       /* ---------- 心声：弹窗，不再全屏 ---------- */
       #side-note-modal.sn-overlay {
@@ -13037,7 +13047,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.44";
+  const APP_VERSION = "v6.4.45";
   let db = {
     characters: [],
     groups: [],
@@ -14585,7 +14595,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   function applyBubbleAvatarMode(chat) {
-    const mode = chat && chat.bubbleAvatarMode && ["none", "all", "first"].includes(chat.bubbleAvatarMode) ? chat.bubbleAvatarMode : "none";
+    const _isGroupChat = !!(chat && Array.isArray(chat.members));
+    const mode = chat && chat.bubbleAvatarMode && ["none", "all", "first"].includes(chat.bubbleAvatarMode)
+      ? chat.bubbleAvatarMode
+      : (_isGroupChat ? "first" : "none");
     chatRoomScreen.classList.remove("bubble-avatar-none", "bubble-avatar-all", "bubble-avatar-first");
     chatRoomScreen.classList.add("bubble-avatar-" + mode);
   }
@@ -14742,40 +14755,46 @@ document.addEventListener("DOMContentLoaded", () => {
         switchScreen(navLink.getAttribute("data-target"));
       }
     });
+    window.__mxgOpenSideNoteFor = function (msgId) {
+      let chat = null, snName = "", snAvatar = "";
+      if (currentChatType === "private") {
+        chat = db.characters.find((c) => c.id === currentChatId);
+        if (chat) {
+          snName = chat.remarkName || chat.realName;
+          snAvatar = chat.avatar;
+        }
+      } else if (currentChatType === "group") {
+        const g = db.groups.find((x) => x.id === currentChatId);
+        if (g) {
+          const msg2 = g.history.find((m) => sameMsgId(m.id, msgId));
+          if (msg2 && msg2.senderId) {
+            const sender = (g.members || []).find((m) => m.id === msg2.senderId);
+            if (sender) {
+              snName = sender.name || sender.realName;
+              snAvatar = sender.avatar;
+            }
+          }
+          chat = g;
+        }
+      }
+      if (!chat) return;
+      const msg = chat.history.find((m) => sameMsgId(m.id, msgId));
+      if (!msg || !msg.sideNote) {
+        showToast("这一轮没有留下心声");
+        return;
+      }
+      let snHist = getSideNoteHistory(chat);
+      try {
+        if (currentChatType === "group" && msg.senderId) snHist = snHist.filter((h) => h.senderId === msg.senderId);
+      } catch (eSH) {}
+      openSideNoteModal(msg.sideNote, snName || chat.remarkName || chat.realName, snAvatar || chat.avatar, snHist, msg.timestamp || msg.ts);
+    };
     document.addEventListener("click", (e) => {
       const av = e.target.closest("[data-side-note]");
       if (av) {
         e.preventDefault();
         e.stopPropagation();
-        const msgId = av.getAttribute("data-side-note");
-        let chat = null, snName = "", snAvatar = "";
-        if (currentChatType === "private") {
-          chat = db.characters.find((c) => c.id === currentChatId);
-          if (chat) {
-            snName = chat.remarkName || chat.realName;
-            snAvatar = chat.avatar;
-          }
-        } else if (currentChatType === "group") {
-          const g = db.groups.find((x) => x.id === currentChatId);
-          if (g) {
-            const msg2 = g.history.find((m) => sameMsgId(m.id, msgId));
-            if (msg2 && msg2.senderId) {
-              const sender = (g.members || []).find((m) => m.id === msg2.senderId);
-              if (sender) {
-                snName = sender.name || sender.realName;
-                snAvatar = sender.avatar;
-              }
-            }
-            chat = g;
-          }
-        }
-        if (!chat) return;
-        const msg = chat.history.find((m) => sameMsgId(m.id, msgId));
-        if (!msg || !msg.sideNote) {
-          showToast("\u672C\u8F6E\u6CA1\u6709\u751F\u6210\u5FC3\u58F0");
-          return;
-        }
-        openSideNoteModal(msg.sideNote, snName || chat.remarkName || chat.realName, snAvatar || chat.avatar, getSideNoteHistory(chat), msg.timestamp || msg.ts);
+        try { window.__mxgOpenSideNoteFor(av.getAttribute("data-side-note")); } catch (eSN) {}
       }
     });
     let snCurrentHistory = [];
@@ -14789,7 +14808,8 @@ document.addEventListener("DOMContentLoaded", () => {
         .map((m) => ({
           sideNote: typeof m.sideNote === "string" ? { surface: m.sideNote, deep: "" } : m.sideNote,
           ts: m.timestamp || m.ts || 0,
-          id: m.id || ""
+          id: m.id || "",
+          senderId: m.senderId || ""
         }))
         .sort((a, b) => (a.ts || 0) - (b.ts || 0));
     }
@@ -17908,11 +17928,24 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
     const nicknameHTML = currentChatType === "group" && !isSent && senderNickname ? '<div class="group-nickname">'.concat(senderNickname, "</div>") : "";
-    const sideAttr = message.sideNote && !isSent ? ' data-side-note="'.concat(message.id, '" style="cursor:pointer;"') : "";
+    const sideAttr = (message.sideNote || currentChatType === "group") && !isSent && message.id ? ' data-side-note="'.concat(message.id, '" style="cursor:pointer;"') : "";
     bubbleRow.innerHTML = '<div class="message-info"'.concat(sideAttr, '><span class="message-speaker">').concat(escapeHtml(speakerLabel), '</span>').concat(nicknameHTML, '<img src="').concat(avatarUrl, '" class="message-avatar"><span class="message-time">').concat(timeString, "</span></div>");
     if (bubbleElement) {
       bubbleRow.appendChild(bubbleElement);
     }
+    try {
+      const __avImg = bubbleRow.querySelector(".message-avatar");
+      if (__avImg && !isSent && message && message.id && (message.sideNote || currentChatType === "group")) {
+        __avImg.setAttribute("data-side-note", message.id);
+        __avImg.style.cursor = "pointer";
+        __avImg.style.pointerEvents = "auto";
+        __avImg.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          try { if (window.__mxgOpenSideNoteFor) window.__mxgOpenSideNoteFor(message.id); } catch (eS2) {}
+        });
+      }
+    } catch (eAv) {}
     wrapper.prepend(bubbleRow);
     if (message.quote && bubbleElement && !bubbleElement.querySelector(".msg-quote-block")) {
       const qDiv = document.createElement("div");
@@ -19355,6 +19388,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }).filter(Boolean).join("\n");
       if (_gMem) prompt += "\n【群成员各自的真实记忆】\n" + _gMem + "\n";
     } catch (e) {}
+    prompt += "\n【隐藏心声·群聊版】\n在所有聊天内容之后，额外输出以下格式（不要让任何人看见，也不要解释）：\n";
+    prompt += "【心声】\n@成员真名：表层：此刻愿意表现出来的想法；深层：更私下的想法\n@成员真名：表层：...；深层：...\n";
+    prompt += "只为这一轮真正发过言的成员各写一条，一人一条，每条一两句；要贴合这个成员的性格和刚才说的话，不要复述聊天内容，不要写成分析报告。\n";
     return prompt;
   }
   window.__apiBusy = 0;
@@ -22048,6 +22084,7 @@ document.addEventListener("DOMContentLoaded", () => {
           };
         }),
         theme: "white_pink",
+        bubbleAvatarMode: "first",
         maxMemory: 10,
         chatBg: "",
         history: [],
