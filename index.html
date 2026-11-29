@@ -13113,7 +13113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.49";
+  const APP_VERSION = "v6.4.50";
   let db = {
     characters: [],
     groups: [],
@@ -16707,6 +16707,57 @@ document.addEventListener("DOMContentLoaded", () => {
     messageInput.addEventListener("keypress", (e) => {
       if (e.key === "Enter" && !chatGen[curChatKey()]) sendMessage();
     });
+    /* @ 联想（群聊输入时） */
+    try {
+      var __atPanel = document.createElement("div");
+      __atPanel.id = "mxg-at-panel";
+      __atPanel.style.cssText = "position:fixed;left:14px;right:14px;bottom:92px;z-index:9998;display:none;background:#fff;border:1px solid #0a0a0a;box-shadow:6px 6px 0 rgba(0,0,0,.10);max-height:200px;overflow-y:auto;";
+      chatRoomScreen.appendChild(__atPanel);
+      var __atPick = function (name) {
+        var val = String(messageInput.value || "");
+        var pos = messageInput.selectionStart == null ? val.length : messageInput.selectionStart;
+        var before = val.slice(0, pos);
+        var at = before.lastIndexOf("@");
+        if (at < 0) return;
+        var rest = val.slice(pos);
+        messageInput.value = before.slice(0, at) + "@" + name + " " + rest;
+        var np = at + String(name).length + 2;
+        try { messageInput.focus(); messageInput.setSelectionRange(np, np); } catch (eF) {}
+        __atPanel.style.display = "none";
+      };
+      __atPanel.addEventListener("pointerdown", function (ev) {
+        var it = ev.target.closest("[data-at-name]");
+        if (!it) return;
+        ev.preventDefault();
+        __atPick(it.getAttribute("data-at-name"));
+      });
+      messageInput.addEventListener("input", function () {
+        if (currentChatType !== "group") { __atPanel.style.display = "none"; return; }
+        var g = db.groups.find(function (x) { return x.id === currentChatId; });
+        if (!g) { __atPanel.style.display = "none"; return; }
+        var pos = messageInput.selectionStart == null ? String(messageInput.value || "").length : messageInput.selectionStart;
+        var before = String(messageInput.value || "").slice(0, pos);
+        var mAt = before.match(/@([^\s@]{0,10})$/);
+        if (!mAt) { __atPanel.style.display = "none"; return; }
+        var q = mAt[1];
+        var list = (g.members || []).filter(function (mm) {
+          var n = String(mm.realName || "") + " " + String(mm.groupNickname || "");
+          return !q || n.indexOf(q) >= 0;
+        }).slice(0, 6);
+        if (!list.length) { __atPanel.style.display = "none"; return; }
+        __atPanel.innerHTML = list.map(function (mm) {
+          return '<div data-at-name="' + escapeHtml(mm.realName) + '" style="padding:10px 12px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:8px;font-size:13px;">'
+            + '<img src="' + escapeHtml(mm.avatar || "") + '" style="width:22px;height:22px;object-fit:cover;border:1px solid #0a0a0a;">'
+            + '<span>' + escapeHtml(mm.groupNickname || mm.realName) + '</span>'
+            + '<span style="color:#aaa;font-size:10px;">@' + escapeHtml(mm.realName) + "</span></div>";
+        }).join("");
+        __atPanel.style.display = "block";
+      });
+      messageInput.addEventListener("blur", function () {
+        setTimeout(function () { __atPanel.style.display = "none"; }, 150);
+      });
+    } catch (eAt) {}
+
     getReplyBtn.addEventListener("click", getAiReply);
     messageArea.addEventListener("click", (e) => {
       if (stickerModal.classList.contains("visible")) {
@@ -17400,6 +17451,39 @@ document.addEventListener("DOMContentLoaded", () => {
     try { mxgRenderBoardSettings(group); } catch (e2) {}
     return n;
   }
+
+  async function mxgAutoPollVotes(group, poll) {
+    try {
+      if (!group || !poll || !mxgPollIsOpen(poll)) return;
+      var members = (group.members || []).filter(function (m) { return m && !m.muted; });
+      if (members.length < 1) return;
+      var lines = members.map(function (m) {
+        var who = m.realName + (m.groupNickname && m.groupNickname !== m.realName ? "（群昵称 " + m.groupNickname + "）" : "");
+        return who + "｜" + String(m.persona || "没有特别说明").replace(/\s+/g, " ").slice(0, 90);
+      }).join("\n");
+      var opts = poll.opts.map(function (o) { return o.t; }).join(" / ");
+      var sys = "你是群聊投票的判定器。只按每个成员的性格判断他会投哪个选项。不做解释，不写任何额外内容。";
+      var ask = "群成员（真名｜性格）：\n" + lines + "\n\n投票问题：" + poll.q + "\n选项（只能从中选一个，必须原样照抄选项名）：" + opts + "\n\n每个成员各写一行，格式严格为：\n@真名：选项名";
+      var rep2 = await offlineRequest(sys, [{ role: "user", content: ask }], 400, true);
+      var text = String(rep2 || "");
+      var got = 0;
+      members.forEach(function (m) {
+        var esc = String(m.realName).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        var re = new RegExp("@" + esc + "\\s*[：:]\\s*([^\\n]+)");
+        var hit = text.match(re);
+        if (!hit) return;
+        var pick = String(hit[1]).trim();
+        var idx = poll.opts.findIndex(function (o) { return o.t === pick || pick.indexOf(o.t) >= 0 || o.t.indexOf(pick) >= 0; });
+        if (idx < 0) return;
+        if (mxgVote(group, poll.id, idx, m.id, m.groupNickname || m.realName)) got++;
+      });
+      if (got) {
+        try { if (currentChatType === "group" && currentChatId === group.id) mxgRenderGroupBoard(group); } catch (e1) {}
+        try { mxgRenderBoardSettings(group); } catch (e2) {}
+        showToast("成员已投票：" + got + " 票");
+      }
+    } catch (e) {}
+  }
   function mxgCreatePoll(group, cfg) {
     mxgBoardInit(group);
     var q = String(cfg.q || "").trim();
@@ -17422,6 +17506,7 @@ document.addEventListener("DOMContentLoaded", () => {
     mxgBoardSave();
     try { if (currentChatType === "group" && currentChatId === group.id) mxgRenderGroupBoard(group); } catch (e1) {}
     try { mxgRenderBoardSettings(group); } catch (e2) {}
+    try { mxgAutoPollVotes(group, p); } catch (e3) {}
     return p;
   }
   function mxgVote(group, pollId, optIdx, voterId, voterName) {
