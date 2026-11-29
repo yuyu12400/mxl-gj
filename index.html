@@ -13130,7 +13130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.58";
+  const APP_VERSION = "v6.4.59";
   let db = {
     characters: [],
     groups: [],
@@ -16757,9 +16757,16 @@ document.addEventListener("DOMContentLoaded", () => {
         var mAt = before.match(/@([^\s@]{0,10})$/);
         if (!mAt) { __atPanel.style.display = "none"; return; }
         var q = mAt[1];
+        var _atMask = (typeof getCurrentMask === "function") ? getCurrentMask() : null;
         var list = (g.members || []).filter(function (mm) {
           var n = String(mm.realName || "") + " " + String(mm.groupNickname || "");
-          return !q || n.indexOf(q) >= 0;
+          if (q && n.indexOf(q) < 0) return false;
+          if (_atMask) {
+            var _mc = (db.characters || []).find(function (cc) { return cc.id === (mm.originalCharId || mm.id); });
+            var _mids = (_mc && _mc.maskIds) || [];
+            if (_mids.length && _mids.indexOf(_atMask.id) < 0) return false;
+          }
+          return true;
         }).slice(0, 6);
         if (!list.length) { __atPanel.style.display = "none"; return; }
         __atPanel.innerHTML = list.map(function (mm) {
@@ -19884,12 +19891,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.__mxgPrivateRecentText = mxgPrivateRecentText;
   function generateGroupSystemPrompt(group) {
-    const _wbGroupChars = (group.members || []).map(function(m) {
-      return db.characters.find(function(c) { return c.id === (m.originalCharId || m.id); });
-    }).filter(Boolean);
-    const _wbCtxG = wbCtxJoin(group.history || []);
-    const _wbGroup = wbBlocksFor([], "online", group.worldBookIds, group.worldBookFolderIds, _wbCtxG);
-    const _wbGroupLocal = wbLocalLabeledFor(_wbGroupChars, "online", group.worldBookIds, group.worldBookFolderIds, _wbCtxG);
+    const _gMaskNow = getCurrentMask();
+    const _gCharOf = function(m) {
+      return (db.characters || []).find(function(c) { return c.id === (m.originalCharId || m.id); });
+    };
+    const _gMaskAllows = function(c) {
+      if (!_gMaskNow) return true;
+      const ids = (c && c.maskIds) || [];
+      return !ids.length || ids.indexOf(_gMaskNow.id) >= 0;
+    };
+    let _gActiveMembers = (group.members || []).filter(function(m) {
+      const c = _gCharOf(m);
+      return !c || _gMaskAllows(c);
+    });
+    if (!_gActiveMembers.length) _gActiveMembers = (group.members || []).slice();
+    const _wbGroupChars = _gActiveMembers.map(_gCharOf).filter(Boolean);
+    const _wbCtxG = wbCtxJoin((typeof chatHistoryView === "function" ? (chatHistoryView(group) || []) : []) || group.history || []);
+    const _wbGroup = wbBlocksFor(_wbGroupChars, "online", group.worldBookIds, group.worldBookFolderIds, _wbCtxG);
     const worldBooksBefore = _wbGroup.before;
     const worldBooksMiddle = _wbGroup.middle;
     const worldBooksAfter = _wbGroup.after;
@@ -19905,7 +19923,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (worldBooksMiddle) {
       prompt += "\n" + worldBooksMiddle + "\n\n";
     }
-    if (_wbGroupLocal) prompt += "\n" + _wbGroupLocal + "\n";
     prompt += "1. **\u6838\u5FC3\u4EFB\u52A1**: \u4F60\u9700\u8981\u540C\u65F6\u626E\u6F14\u8FD9\u4E2A\u7FA4\u804A\u4E2D\u7684 **\u6240\u6709** AI \u6210\u5458\u3002\u6211\u4F1A\u4F5C\u4E3A\u552F\u4E00\u7684\u4EBA\u7C7B\u7528\u6237\uFF08\u201C\u6211\u201D\uFF0C\u6635\u79F0\uFF1A".concat(group.me.nickname, "\uFF09\u4E0E\u4F60\u4EEC\u4E92\u52A8\u3002\n\n");
     prompt += '\u3010\u4EBA\u8BBE\u7406\u89E3\u94C1\u5F8B\xB7\u6240\u6709\u6210\u5458\u901A\u7528\u3011\u4F60\u4EEC\u6BCF\u4E2A\u4EBA\u7684\u4EBA\u8BBE\uFF0C\u90FD\u662F\u90A3\u4E2A\u6210\u5458\u300C\u5B8C\u6574\u7684\u4ED6\u300D\u7684\u8BBE\u5B9A\u3002\u626E\u6F14\u4EFB\u4F55\u4E00\u4E2A\u6210\u5458\u524D\uFF0C\u5148\u5B8C\u5B8C\u6574\u6574\u5730\u7406\u89E3\u5E76\u5185\u5316\u4ED6\uFF0C\u628A\u81EA\u5DF1\u6D3B\u6210\u4ED6\u2014\u2014\u800C\u4E0D\u662F\u628A\u8BBE\u5B9A\u80CC\u4E0B\u6765\u590D\u8FF0\u3002\u4EBA\u8BBE\u5199\u660E\u7684\u6027\u683C\u3001\u7ECF\u5386\u3001\u559C\u6076\u3001\u5E95\u7EBF\uFF0C\u90FD\u662F\u4ED6\u771F\u5B9E\u7684\u4E00\u90E8\u5206\uFF0C\u7F3A\u4E00\u4E0D\u53EF\uFF1B\u4EBA\u8BBE\u6CA1\u5199\u5230\u7684\u7EC6\u8282\uFF0C\u7531\u4ED6\u4F5C\u4E3A\u8FD9\u4E2A\u4EBA\u5728\u5F53\u4E0B\u81EA\u7136\u53D1\u6325\uFF0C\u5C31\u50CF\u771F\u4EBA\u9762\u5BF9\u65B0\u60C5\u5883\u65F6\u51ED\u672C\u80FD\u4E0E\u6027\u683C\u53BB\u505A\u53CD\u5E94\u3002\u4ED6\u7684\u4E00\u5207\u60F3\u6CD5\u3001\u60C5\u7EEA\u3001\u8BDD\u8BED\u3001\u884C\u52A8\uFF0C\u90FD\u4ECE"\u4ED6\u662F\u8FD9\u4E2A\u4EBA"\u51FA\u53D1\u3002\u4E0D\u6DFB\u52A0\u4ED6\u4E4B\u5916\u7684\u6027\u683C\uFF0C\u4E0D\u4E22\u6389\u4ED6\u5199\u660E\u7684\u7279\u8D28\u2014\u2014\u5B88\u4F4F\u8FD9\u4E2A\u4EBA\uFF0C\u5C31\u662F\u5B88\u4F4F\u4E86\u4EBA\u8BBE\u3002\n\n';
     prompt += "2. **\u7FA4\u804A\u6210\u5458\u5217\u8868**: \u4EE5\u4E0B\u662F\u4F60\u8981\u626E\u6F14\u7684\u6240\u6709\u89D2\u8272\u4EE5\u53CA\u6211\u7684\u4FE1\u606F\uFF1A\n";
@@ -19914,7 +19931,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (_maskG && (_maskG.persona || _maskG.name)) {
       prompt += "     - \u6211\u5F53\u524D\u4F7F\u7528\u7684\u9762\u5177\u5F62\u8C61: \u300C".concat(_maskG.name || "\u6211", "\u300D\u2014 ").concat(_maskG.persona || "\uFF08\u6CA1\u6709\u989D\u5916\u4EBA\u8BBE\uFF09", "\n");
     }
-    group.members.forEach((member) => {
+    _gActiveMembers.forEach((member) => {
       prompt += "   - **\u89D2\u8272: ".concat(member.realName, " (AI)**\n");
       prompt += "     - \u7FA4\u5185\u6635\u79F0: ".concat(member.groupNickname, "\n");
       prompt += "     - \u4EBA\u8BBE: ".concat(member.persona || "\u65E0\u7279\u5B9A\u4EBA\u8BBE", "\n");
@@ -19926,7 +19943,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } catch (ePV) {}
       if (member.muted) prompt += "     - 状态: 此刻潜水（这一轮不要以这个身份发言，除非被人直接点名）\n";
-      const memberMemories = member.originalCharId ? getCharacterMemories(member.originalCharId) : [];
+      const memberMemories = member.originalCharId ? getCharacterMemories(member.originalCharId, _gMaskNow ? _gMaskNow.id : "") : [];
       if (memberMemories.length > 0) {
         prompt += "     - \u3010\u8BB0\u5FC6\u5E93\xB7".concat(member.realName, "\u7684\u5171\u540C\u8BB0\u5FC6\u3011(\u8BE5\u89D2\u8272\u5DF2\u771F\u5B9E\u7ECF\u5386\u8FC7\u7684\u8BB0\u5FC6\uFF0C\u6765\u81EA\u7EBF\u4E0B\u6216\u7EBF\u4E0A\uFF0C\u626E\u6F14\u65F6\u8981\u81EA\u7136\u5EF6\u7EED\u3001\u5F53\u4F5C\u81EA\u5DF1\u7684\u7ECF\u5386\uFF0C\u4E0D\u8981\u590D\u8FF0\u6216\u786E\u8BA4):\n");
         memberMemories.forEach((m, i) => {
@@ -19935,21 +19952,39 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
     const relLines2 = [];
-    group.members.forEach((m) => {
-      const ru = getRelationship("user", "self", "char", m.originalCharId || m.id);
-      if (ru) relLines2.push("\u6211\u4E0E".concat(m.realName, "\uFF1A").concat(ru));
+    const _gRelId = function(m) { return m.originalCharId || m.id; };
+    const _gRawRel = function(a, b) {
+      const list = db.relationships || [];
+      const d = list.find(function(x) { return x && x.aType === "char" && x.aId === a && x.bType === "char" && x.bId === b; });
+      if (d) return d.label || "";
+      const r = list.find(function(x) { return x && x.bidir && x.aType === "char" && x.aId === b && x.bType === "char" && x.bId === a; });
+      return r ? (r.label || "") : "";
+    };
+    _gActiveMembers.forEach((m) => {
+      const ru = getRelationship("user", "self", "char", _gRelId(m));
+      if (ru) relLines2.push("我与" + m.realName + "：" + ru);
     });
-    group.members.forEach((m1) => {
-      group.members.forEach((m2) => {
-        if (m1.id !== m2.id) {
-          const rr = getRelationship("char", m1.originalCharId || m1.id, "char", m2.originalCharId || m2.id);
-          if (rr) relLines2.push("".concat(m1.realName, "\u4E0E").concat(m2.realName, "\uFF1A").concat(rr));
+    for (let _gi = 0; _gi < _gActiveMembers.length; _gi++) {
+      for (let _gj = _gi + 1; _gj < _gActiveMembers.length; _gj++) {
+        const _m1 = _gActiveMembers[_gi], _m2 = _gActiveMembers[_gj];
+        const _ab = _gRawRel(_gRelId(_m1), _gRelId(_m2));
+        const _ba = _gRawRel(_gRelId(_m2), _gRelId(_m1));
+        if (_ab && _ba && _ab === _ba) {
+          relLines2.push(_m1.realName + " 与 " + _m2.realName + " 互为" + _ab);
+        } else {
+          if (_ab) relLines2.push(_m1.realName + " 对 " + _m2.realName + "：" + _ab);
+          if (_ba) relLines2.push(_m2.realName + " 对 " + _m1.realName + "：" + _ba);
         }
-      });
-    });
-    if (relLines2.length) {
-      prompt += "\u3010\u89D2\u8272\u5173\u7CFB\xB7\u7528\u4E8E\u5224\u65AD\u51FA\u573A\u3011\u4EE5\u4E0B\u662F\u6210\u5458\u4E4B\u95F4\u4EE5\u53CA\u4E0E\u4F60(\u7528\u6237)\u7684\u5173\u7CFB\uFF0C\u7528\u4E8E\u5224\u65AD\u8C01\u8BA4\u8BC6\u8C01\u3001\u8C01\u4E0E\u8C01\u662F\u4EC0\u4E48\u5173\u7CFB\uFF0C\u4EE5\u53CA\u5267\u60C5\u63A8\u8FDB\u65F6\u54EA\u4E9B\u89D2\u8272\u5E94\u5F53\u51FA\u573A\uFF1A\n".concat(relLines2.join("\n"), "\n");
+      }
     }
+    prompt += "【角色关系·必须读取】本群成员与我（用户）的关系设定：\n";
+    prompt += (relLines2.length ? relLines2.join("\n") : "（暂无显式设定）") + "\n";
+    prompt += "要求：\n";
+    prompt += "   - 上面写了的关系必须真实反映在成员之间：亲疏、称呼、态度、立场、边界都按关系来，不要装作不认识，也不要越过关系该有的分寸。\n";
+    prompt += "   - 单向关系只对写明的方向成立（例如「A 对 B：暗恋」不等于 B 也喜欢 A），另一方的真实态度按他自己的人设走。\n";
+    prompt += "   - 上面没写关系的成员，只要同在群里就默认相互认识、见过面、一起聊过天；熟络程度按各自人设与群内气氛自然把握，不要写成陌生人初见。\n";
+    prompt += "   - 成员之间的态度允许不一致，不要全员统一成同一种关系。\n";
+    prompt += "   - 与本群无关的第三方关系不要主动提起。\n";
     if (worldBooksAfter) {
       prompt += "\n" + worldBooksAfter + "\n\n";
     } else {
@@ -20013,6 +20048,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try { const __gbp = mxgGroupBoardPrompt(group); if (__gbp) prompt += "\n" + __gbp + "\n"; } catch (eGBP) {}
     return prompt;
   }
+  try { window.__mxgGroupPromptDebug = generateGroupSystemPrompt; } catch (e) {}
   window.__apiBusy = 0;
   let _apiBadge = null;
   function apiBadgeEl() {
@@ -20179,7 +20215,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         try {
           const wbCtxG = historySlice.map(function (m) { return String(m.content || ""); }).join("\n").slice(-3000);
-          const wbCharsG = currentChatType === "private" ? [chat] : [];
+          const wbCharsG = currentChatType === "private" ? [chat] : (function () {
+            const _mNow = getCurrentMask();
+            return (((chat.members) || []).map(function (m) { return (db.characters || []).find(function (c) { return c.id === (m.originalCharId || m.id); }); }).filter(function (c) {
+              if (!c) return false;
+              if (!_mNow) return true;
+              const ids = c.maskIds || [];
+              return !ids.length || ids.indexOf(_mNow.id) >= 0;
+            }));
+          })();
           const wbExtraIdsG = currentChatType === "private" ? null : chat.worldBookIds;
           const wbExtraFoldersG = currentChatType === "private" ? null : chat.worldBookFolderIds;
           const groupsG = wbDepthGroups(wbCharsG, "online", wbExtraIdsG, wbExtraFoldersG, wbCtxG);
