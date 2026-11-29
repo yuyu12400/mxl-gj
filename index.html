@@ -8859,6 +8859,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       .gb-p-close { border: 0; background: transparent; font-size: 10px; color: #9aa0a6; padding: 0; }
       .mute-tog { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #9aa0a6; }
       .mute-tog input { width: 13px; height: 13px; margin: 0; }
+      .msg-at { color: #3f6b4f; font-weight: 600; }
       .gb-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
       .gb-li { font-size: 12px; color: #444; border-left: 2px solid #c8a86b; padding: 3px 8px; background: #fbfaf6; }
       .gb-li b { color: #0a0a0a; }
@@ -13101,7 +13102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.47";
+  const APP_VERSION = "v6.4.48";
   let db = {
     characters: [],
     groups: [],
@@ -16910,7 +16911,8 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
       .replace(/__([^_\n]+)__/g, '<strong>$1</strong>')
       .replace(/~~([^~\n]+)~~/g, '<del>$1</del>')
-      .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+      .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+      .replace(/@([^@\s，。！？、：:；;,.!?<>“”"']{1,12})/g, '<span class="msg-at">@$1</span>');
   }
   function mxgEscHtml(x) {
     return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -17127,6 +17129,56 @@ document.addEventListener("DOMContentLoaded", () => {
     renderMessages();
     showToast("\u5DF2\u64A4\u56DE");
   }
+
+  function mxgGroupMessageToFeed(group, message) {
+    if (!group || !message) return;
+    var raw = String(message.content || "");
+    var img = "";
+    try {
+      if (Array.isArray(message.parts)) {
+        var pImg = message.parts.find(function (p) { return p && (p.type === "image" || p.type === "img") && (p.url || p.text); });
+        if (pImg) img = pImg.url || pImg.text || "";
+      }
+    } catch (eI) {}
+    if (!img) {
+      var mImg = raw.match(/https?:\/\/[^\s"'\)]+\.(?:png|jpg|jpeg|webp|gif)(?:\?[^\s"')]*)?/i);
+      if (mImg) img = mImg[0];
+    }
+    var sender = (group.members || []).find(function (m) { return m.id === message.senderId; });
+    var who = sender ? (sender.groupNickname || sender.realName) : "";
+    var text = raw
+      .replace(/\[[^\]]*?(?:的消息|的语音|发送的表情包|的表情包|发来的照片\/视频)[：:]/g, "")
+      .replace(/\[图片[：:][^\]]*\]/g, "")
+      .replace(/\[\]/g, "")
+      .replace(/\s+/g, " ")
+      .replace(/^[\[\s]+/, "")
+      .replace(/[\]\s]+$/, "")
+      .trim();
+    if (!text && !img) { showToast("这条没有可转的内容"); return; }
+    if (text.length > 240) text = text.slice(0, 240) + "…";
+    var mask = null;
+    try { mask = getCurrentMask(); } catch (eM) {}
+    var content = "「群聊 · " + group.name + "」" + (who ? who + "：" : "") + text;
+    db.feeds.unshift({
+      id: "feed_" + Date.now(),
+      maskId: mask ? mask.id : "",
+      authorType: "user",
+      authorId: "user",
+      authorName: mask ? mask.name : "我",
+      authorAvatar: mask ? mask.avatar : "https://i.postimg.cc/GtbTnxhP/o-o-1.jpg",
+      content: content.slice(0, 300),
+      image: img || null,
+      imageDesc: "",
+      likes: [],
+      comments: [],
+      ts: Date.now()
+    });
+    try { saveData(); } catch (eS) {}
+    try { renderFeeds(); } catch (eR) {}
+    try { if (typeof renderProfile === "function") renderProfile(); } catch (ePr) {}
+    showToast("已转到我的动态");
+  }
+  window.__mxgGroupToFeed = mxgGroupMessageToFeed;
   function handleMessageLongPress(messageWrapper, x, y) {
     if (isInMultiSelectMode) return;
     clearTimeout(longPressTimer);
@@ -17175,6 +17227,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (message.role !== "user" && !isInvisibleMessage && !isImageRecognitionMsg && !isVoiceMessage && !isStickerMessage && !isPhotoVideoMessage && !isTransferMessage && !isGiftMessage) {
       menuItems.push({ label: "\u91CDroll", action: () => openOnlineReroll(messageId) });
+    }
+    if (currentChatType === "group" && message.role !== "user" && !isInvisibleMessage) {
+      menuItems.push({ label: "转到动态", action: () => { try { mxgGroupMessageToFeed(chat, message); } catch (eF) { showToast("转动态失败"); } } });
     }
     menuItems.push({ label: "\u5220\u9664", action: () => enterMultiSelectMode(messageId) });
     if (menuItems.length > 0) {
