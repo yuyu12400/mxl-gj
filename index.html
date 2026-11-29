@@ -8570,8 +8570,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         box-shadow: 0 6px 12px -6px rgba(0,0,0,.24);
       }
       #chat-room-screen .message-wrapper.received .message-bubble:active { box-shadow: 0 3px 8px -5px rgba(0,0,0,.18); }
-      #chat-room-screen .message-wrapper { margin-bottom: 9px; }
-      #chat-room-screen .message-wrapper.group-message { margin-bottom: 12px; }
+      #chat-room-screen .message-wrapper { margin-bottom: 6px; }
+      #chat-room-screen .message-wrapper.group-message { margin-bottom: 8px; }
 
       #chat-room-screen .image-bubble {
         width: 230px;
@@ -8805,7 +8805,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         display: block !important;
         position: absolute;
         left: 0;
-        bottom: 0;
+        top: 15px;
+        bottom: auto;
         width: 28px;
         height: 28px;
         object-fit: cover;
@@ -13113,7 +13114,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.53";
+  const APP_VERSION = "v6.4.54";
   let db = {
     characters: [],
     groups: [],
