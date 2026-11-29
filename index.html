@@ -8572,6 +8572,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       #chat-room-screen .message-wrapper.received .message-bubble:active { box-shadow: 0 3px 8px -5px rgba(0,0,0,.18); }
       #chat-room-screen .message-wrapper { margin-bottom: 6px; }
       #chat-room-screen .message-wrapper { position: relative; width: 100%; box-sizing: border-box; }
+      /* 表情包缩小：图片气泡只在表情包里生效，普通图片泡泡仍是 230 */
+      #chat-room-screen .sticker-block { max-width: 132px; }
+      #chat-room-screen .sticker-block .image-bubble { width: 132px; max-width: 132px; }
       #chat-room-screen .message-wrapper .message-time.msg-time-out {
         position: absolute;
         display: block;
@@ -13127,7 +13130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.56";
+  const APP_VERSION = "v6.4.57";
   let db = {
     characters: [],
     groups: [],
