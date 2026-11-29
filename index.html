@@ -8571,6 +8571,21 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       }
       #chat-room-screen .message-wrapper.received .message-bubble:active { box-shadow: 0 3px 8px -5px rgba(0,0,0,.18); }
       #chat-room-screen .message-wrapper { margin-bottom: 6px; }
+      #chat-room-screen .message-wrapper .message-time.msg-time-out {
+        align-self: flex-start;
+        display: block;
+        margin: 4px 0 0 38px;
+        padding: 0;
+        font-size: calc(var(--app-fs, 1) * 7px);
+        letter-spacing: .08em;
+        line-height: 1;
+        color: #9a9a9a;
+        opacity: 1;
+      }
+      #chat-room-screen .message-wrapper.sent .message-time.msg-time-out {
+        align-self: flex-end;
+        margin: 4px 38px 0 0;
+      }
       #chat-room-screen .message-wrapper.group-message { margin-bottom: 8px; }
 
       #chat-room-screen .image-bubble {
@@ -13114,7 +13129,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.54";
+  const APP_VERSION = "v6.4.55";
   let db = {
     characters: [],
     groups: [],
@@ -17810,6 +17825,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (sp) sp.style.display = first ? "" : "none";
         const nk = w.querySelector(".group-nickname");
         if (nk) nk.style.display = first ? "" : "none";
+        const info = w.querySelector(".message-info");
+        if (info) info.style.display = first ? "" : "none";
+        /* 时间戳移到气泡后面（气泡下方那行小字）；组内续条只留时间，不留空行 */
+        const tm = w.querySelector(".message-time");
+        if (tm) {
+          tm.classList.add("msg-time-out");
+          if (tm.parentNode !== w) w.appendChild(tm);
+        }
       }
       pv = sk;
     });
