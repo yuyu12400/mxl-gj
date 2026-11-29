@@ -13113,7 +13113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.52";
+  const APP_VERSION = "v6.4.53";
   let db = {
     characters: [],
     groups: [],
@@ -17789,16 +17789,30 @@ document.addEventListener("DOMContentLoaded", () => {
         if (b) frag.appendChild(b);
       });
       box.appendChild(frag);
-      let pv = null;
-      box.querySelectorAll(".message-wrapper.sent, .message-wrapper.received").forEach(function (w) {
-        const sk = w.dataset.sender || (w.classList.contains("sent") ? "user_me" : "ta");
-        w.classList.toggle("first-avatar", pv !== sk); pv = sk;
-      });
+      mxgApplyStreakFirst(box);
       currentChatId = savedId; currentChatType = savedType;
       return list.length;
     } catch (e) { currentChatId = currentChatId; window.__mxgRenderIntoErr = String((e && e.message) || e); return -1; }
   };
 
+  /* 群聊：名字只在每组的首条显示（续条只留时间）；头像同样只给首条 */
+  function mxgApplyStreakFirst(box) {
+    if (!box) return;
+    let pv = null;
+    const isGroup = currentChatType === "group";
+    box.querySelectorAll(".message-wrapper.sent, .message-wrapper.received").forEach(function (w) {
+      const sk = w.dataset.sender || (w.classList.contains("sent") ? "user_me" : "ta");
+      const first = pv !== sk;
+      w.classList.toggle("first-avatar", first);
+      if (isGroup) {
+        const sp = w.querySelector(".message-speaker");
+        if (sp) sp.style.display = first ? "" : "none";
+        const nk = w.querySelector(".group-nickname");
+        if (nk) nk.style.display = first ? "" : "none";
+      }
+      pv = sk;
+    });
+  }
   function renderMessages(isLoadMore = false, forceScrollToBottom = false) {
     const chat = currentChatType === "private" ? db.characters.find((c) => c.id === currentChatId) : db.groups.find((g) => g.id === currentChatId);
     if (!chat || !chat.history) return;
@@ -17844,13 +17858,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const existingLoadBtn = document.getElementById("load-more-btn");
     if (existingLoadBtn) existingLoadBtn.remove();
     messageArea.prepend(fragment);
-    let prevMessageSender = null;
-    messageArea.querySelectorAll(".message-wrapper.sent, .message-wrapper.received").forEach((w) => {
-      const senderKey = w.dataset.sender || (w.classList.contains("sent") ? "user_me" : "ta");
-      const isStreakFirst = prevMessageSender !== senderKey;
-      w.classList.toggle("first-avatar", isStreakFirst);
-      prevMessageSender = senderKey;
-    });
+    mxgApplyStreakFirst(messageArea);
     if (totalMessages > currentPage * MESSAGES_PER_PAGE) {
       const loadMoreButton = document.createElement("button");
       loadMoreButton.id = "load-more-btn";
@@ -18640,6 +18648,7 @@ document.addEventListener("DOMContentLoaded", () => {
           maybeDateSep();
           bubbleElement.dataset.ts = String(message.timestamp || message.ts || Date.now());
           messageArea.appendChild(bubbleElement);
+          try { mxgApplyStreakFirst(messageArea); } catch (eSF) {}
           pinChatToBottom();
           verifySpecialBubble(bubbleElement, message);
         }
@@ -18654,6 +18663,7 @@ document.addEventListener("DOMContentLoaded", () => {
         bubbleElement.dataset.ts = String(message.timestamp || message.ts || Date.now());
         bubbleElement.classList.add("msg-pop");
         messageArea.appendChild(bubbleElement);
+        try { mxgApplyStreakFirst(messageArea); } catch (eSF2) {}
         pinChatToBottom();
         verifySpecialBubble(bubbleElement, message);
       }
@@ -19904,7 +19914,19 @@ document.addEventListener("DOMContentLoaded", () => {
     prompt += "   - `[system: ...]`, `[...\u9080\u8BF7...\u52A0\u5165\u4E86\u7FA4\u804A]`, `[...\u4FEE\u6539\u7FA4\u540D\u4E3A...]`: \u7CFB\u7EDF\u901A\u77E5\u6216\u4E8B\u4EF6\uFF0C\u7FA4\u6210\u5458\u5E94\u636E\u6B64\u4F5C\u51FA\u53CD\u5E94\uFF0C\u4F8B\u5982\u6B22\u8FCE\u65B0\u4EBA\u3001\u8BA8\u8BBA\u65B0\u7FA4\u540D\u7B49\u3002\n\n";
     prompt += "4. **\u4F60\u7684\u8F93\u51FA\u683C\u5F0F (\u6781\u5176\u91CD\u8981)**: \u4F60\u751F\u6210\u7684\u6BCF\u4E00\u6761\u6D88\u606F\u90FD **\u5FC5\u987B** \u4E25\u683C\u9075\u5FAA\u4EE5\u4E0B\u683C\u5F0F\u4E4B\u4E00\u3002\u6BCF\u6761\u6D88\u606F\u5360\u4E00\u884C\u3002\u8BF7\u7528\u6210\u5458\u7684 **\u771F\u540D** \u586B\u5145\u683C\u5F0F\u4E2D\u7684 `{\u6210\u5458\u771F\u540D}`\u3002\n";
     prompt += "   - **\u666E\u901A\u6D88\u606F**: `[{\u6210\u5458\u771F\u540D}\u7684\u6D88\u606F\uFF1A{\u6D88\u606F\u5185\u5BB9}]`\n";
-    prompt += '   - **\u8868\u60C5\u5305**: `[{\u6210\u5458\u771F\u540D}\u53D1\u9001\u7684\u8868\u60C5\u5305\uFF1A{\u8868\u60C5\u5305\u8DEF\u5F84}]`\u3002\u6CE8\u610F\uFF1A\u8FD9\u91CC\u7684\u8DEF\u5F84\u4E0D\u9700\u8981\u5305\u542B"https://i.postimg.cc/"\uFF0C\u53EA\u9700\u8981\u63D0\u4F9B\u540E\u9762\u7684\u90E8\u5206\uFF0C\u4F8B\u5982 "\u5BB3\u7F9EvHLfrV3K/1.jpg"\u3002\n';
+    prompt += '   - **\u8868\u60C5\u5305**: `[{成员真名}发送的表情包：{表情包名称}]`。名称必须从下面的「可用表情包目录」里**原样取**，严禁编造名称、严禁写链接或路径。谁发、发不发由你按各自人设和当下气氛判断：合适才发，不必每条都发，也不要总是同一个人发。\n';
+    (function () {
+      var _gStk = (db.myStickers || []).filter(function (st) { return st && st.name; });
+      if (_gStk.length) {
+        var _gCat = _gStk.map(function (st) {
+          var hint = String(st.desc || "").trim();
+          return st.name + (hint ? "（" + hint + "）" : "");
+        });
+        prompt += "     可用表情包目录（共 " + _gCat.length + " 个，群内所有成员都可选，名称｜画面/文字线索）：\n" + _gCat.map(function (x, i) { return "       " + (i + 1) + ". " + x; }).join("\n") + "\n";
+      } else {
+        prompt += "     （目前没有可用表情包，不要凭空编造名称。）\n";
+      }
+    })();
     prompt += "   - **\u8BED\u97F3**: `[{\u6210\u5458\u771F\u540D}\u7684\u8BED\u97F3\uFF1A{\u8BED\u97F3\u8F6C\u8FF0\u7684\u6587\u5B57}]`\n";
     prompt += "   - **\u7167\u7247/\u89C6\u9891**: `[{\u6210\u5458\u771F\u540D}\u53D1\u6765\u7684\u7167\u7247/\u89C6\u9891\uFF1A{\u5185\u5BB9\u63CF\u8FF0}]`\n";
     prompt += "   - **\u8F6C\u53D1\u8BBA\u575B\u5E16\u5B50**: `[{\u6210\u5458\u771F\u540D}\u8F6C\u53D1\u4E86\u4E00\u4E2A\u8BBA\u575B\u5E16\uFF1A{\u5E16\u5B50\u5185\u5BB9}]`\u3002\u5F53\u5267\u60C5\u91CC\u4F60\u770B\u5230\u6216\u63D0\u8D77\u8BBA\u575B\u5E16\u5B50\u3001\u60F3\u8DDF\u5BF9\u65B9\u5206\u4EAB\u67D0\u6761\u5E16\u5B50\u65F6\u4F7F\u7528\uFF0C{\u5E16\u5B50\u5185\u5BB9}\u5199\u5177\u4F53\u4E00\u4E9B\uFF08\u6807\u9898+\u4E00\u4E24\u53E5\u5185\u5BB9\uFF09\u3002\n";
