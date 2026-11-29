@@ -8857,6 +8857,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       .gb-dot { width: 5px; height: 5px; background: #3f6b4f; display: none; }
       .gb-opt.mine .gb-dot { display: inline-block; }
       .gb-p-close { border: 0; background: transparent; font-size: 10px; color: #9aa0a6; padding: 0; }
+      .mute-tog { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: #9aa0a6; }
+      .mute-tog input { width: 13px; height: 13px; margin: 0; }
       .gb-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
       .gb-li { font-size: 12px; color: #444; border-left: 2px solid #c8a86b; padding: 3px 8px; background: #fbfaf6; }
       .gb-li b { color: #0a0a0a; }
@@ -10181,6 +10183,14 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 <div class="form-group">
                     <label>选择群成员</label>
                     <ul id="member-selection-list" class="member-selection-list"></ul>
+                </div>
+                <div class="form-group">
+                    <label>群头像</label>
+                    <div class="group-avatar-setting" style="margin-bottom:10px;">
+                        <img src="https://i.postimg.cc/fTLCngk1/image.jpg" alt="群头像" id="create-group-avatar-preview" class="group-avatar-preview">
+                        <input type="file" id="create-group-avatar-upload" accept="image/*" style="display:none;">
+                        <label for="create-group-avatar-upload" class="btn btn-secondary" style="flex-grow:1;">选择群头像</label>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="group-name-input">群聊名称</label>
@@ -13091,7 +13101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.46";
+  const APP_VERSION = "v6.4.47";
   let db = {
     characters: [],
     groups: [],
@@ -14833,6 +14843,17 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (eSH) {}
       openSideNoteModal(msg.sideNote, snName || chat.remarkName || chat.realName, snAvatar || chat.avatar, snHist, msg.timestamp || msg.ts);
     };
+    document.addEventListener("change", (e) => {
+      const mt = e.target.closest("[data-mute]");
+      if (!mt) return;
+      const g = db.groups.find((x) => x.id === currentChatId);
+      if (!g) return;
+      const mm = (g.members || []).find((x) => x.id === mt.getAttribute("data-mute"));
+      if (!mm) return;
+      mm.muted = !!mt.checked;
+      try { saveData(); } catch (eM1) {}
+      showToast(mm.muted ? (mm.groupNickname || mm.realName) + " 已潜水" : (mm.groupNickname || mm.realName) + " 恢复发言");
+    });
     document.addEventListener("click", (e) => {
       const gv = e.target.closest("[data-gb-vote]");
       if (gv) {
@@ -19632,6 +19653,7 @@ document.addEventListener("DOMContentLoaded", () => {
       prompt += "   - **\u89D2\u8272: ".concat(member.realName, " (AI)**\n");
       prompt += "     - \u7FA4\u5185\u6635\u79F0: ".concat(member.groupNickname, "\n");
       prompt += "     - \u4EBA\u8BBE: ".concat(member.persona || "\u65E0\u7279\u5B9A\u4EBA\u8BBE", "\n");
+      if (member.muted) prompt += "     - 状态: 此刻潜水（这一轮不要以这个身份发言，除非被人直接点名）\n";
       const memberMemories = member.originalCharId ? getCharacterMemories(member.originalCharId) : [];
       if (memberMemories.length > 0) {
         prompt += "     - \u3010\u8BB0\u5FC6\u5E93\xB7".concat(member.realName, "\u7684\u5171\u540C\u8BB0\u5FC6\u3011(\u8BE5\u89D2\u8272\u5DF2\u771F\u5B9E\u7ECF\u5386\u8FC7\u7684\u8BB0\u5FC6\uFF0C\u6765\u81EA\u7EBF\u4E0B\u6216\u7EBF\u4E0A\uFF0C\u626E\u6F14\u65F6\u8981\u81EA\u7136\u5EF6\u7EED\u3001\u5F53\u4F5C\u81EA\u5DF1\u7684\u7ECF\u5386\uFF0C\u4E0D\u8981\u590D\u8FF0\u6216\u786E\u8BA4):\n");
@@ -22381,7 +22403,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const newGroup = {
         id: "group_".concat(Date.now()),
         name: groupName,
-        avatar: "https://i.postimg.cc/fTLCngk1/image.jpg",
+        avatar: (document.getElementById("create-group-avatar-preview") || {}).src || "https://i.postimg.cc/fTLCngk1/image.jpg",
         me: {
           nickname: firstChar ? firstChar.myName : "\u6211",
           persona: firstChar ? firstChar.myPersona : "",
@@ -22413,6 +22435,15 @@ document.addEventListener("DOMContentLoaded", () => {
       renderChatList();
       createGroupModal.classList.remove("visible");
       showToast("\u7FA4\u804A\u201C".concat(groupName, "\u201D\u521B\u5EFA\u6210\u529F\uFF01"));
+    });
+    const _cgaUpload = document.getElementById("create-group-avatar-upload");
+    if (_cgaUpload) _cgaUpload.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const url = await compressImage(file, { quality: 0.8, maxWidth: 400, maxHeight: 400 });
+        document.getElementById("create-group-avatar-preview").src = url;
+      } catch (err) { showToast("头像压缩失败"); }
     });
     groupSettingsForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -22692,6 +22723,18 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("setting-group-avatar-preview").src = group.avatar;
     document.getElementById("setting-group-name").value = group.name;
     try { mxgRenderBoardSettings(group); } catch (eGB3) {}
+    try {
+      const __nameInp = document.getElementById("setting-group-name");
+      if (__nameInp && !__nameInp.dataset.previewBound) {
+        __nameInp.dataset.previewBound = "1";
+        __nameInp.addEventListener("input", function () {
+          const v = String(__nameInp.value || "").trim();
+          if (!v) return;
+          try { chatRoomTitle.textContent = v; } catch (eN1) {}
+          try { document.querySelectorAll('[data-id="' + currentChatId + '"] .chat-item-name, [data-id="' + currentChatId + '"] .title').forEach(function (n) { n.textContent = v; }); } catch (eN2) {}
+        });
+      }
+    } catch (eN3) {}
     document.getElementById("setting-group-my-avatar-preview").src = group.me.avatar;
     document.getElementById("setting-group-my-nickname").value = group.me.nickname;
     document.getElementById("setting-group-my-persona").value = group.me.persona;
@@ -22813,7 +22856,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const memberDiv = document.createElement("div");
       memberDiv.className = "group-member";
       memberDiv.dataset.id = member.id;
-      memberDiv.innerHTML = '<img src="'.concat(escapeHtml(member.avatar || ""), '" alt="').concat(escapeHtml(member.groupNickname || member.realName || ""), '"><span>').concat(escapeHtml(member.groupNickname || member.realName || ""), "</span>");
+      memberDiv.innerHTML = '<img src="'.concat(escapeHtml(member.avatar || ""), '" alt="').concat(escapeHtml(member.groupNickname || member.realName || ""), '"><span>').concat(escapeHtml(member.groupNickname || member.realName || ""), '</span><label class="mute-tog"><input type="checkbox" data-mute="').concat(escapeHtml(member.id), '" ').concat(member.muted ? "checked" : "", '><span>潜水</span></label>');
       groupMembersListContainer.appendChild(memberDiv);
     });
     const addBtn = document.createElement("div");
