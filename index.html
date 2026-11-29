@@ -10235,6 +10235,17 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     <div style="font-size:11px;color:#9aa0a6;line-height:1.6;">关闭后群聊 AI 完全不感知当前真实时间和消息间隔。</div>
                 </div>
                 <div class="form-group">
+                    <label for="setting-group-private-rounds">群聊时读取各自的单聊原文</label>
+                    <select id="setting-group-private-rounds">
+                        <option value="0">不读取（只用自己的群记忆）</option>
+                        <option value="3">最近 3 轮</option>
+                        <option value="5">最近 5 轮</option>
+                        <option value="8">最近 8 轮</option>
+                        <option value="12">最近 12 轮</option>
+                    </select>
+                    <div style="font-size:11px;color:#9aa0a6;line-height:1.7;margin-top:6px;">开启后，每个成员在群聊里会带上「他和你单聊最近 N 轮的原文」，说话语气、近况会更连贯；轮数越大越贴近单聊，但更费 token。</div>
+                </div>
+                <div class="form-group">
                     <label>群公告（全员可见，AI 每个成员都会知道）</label>
                     <div id="gs-notice-list" class="gb-list"></div>
                     <textarea id="gs-notice-input" rows="2" placeholder="写一条公告，例如：周六晚上八点群视频，别迟到。"></textarea>
@@ -13102,7 +13113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.48";
+  const APP_VERSION = "v6.4.49";
   let db = {
     characters: [],
     groups: [],
@@ -19673,6 +19684,38 @@ document.addEventListener("DOMContentLoaded", () => {
     return prompt;
   }
 
+
+  function mxgPrivateRecentText(charId, rounds) {
+    try {
+      if (!charId || !rounds) return "";
+      var ch = (db.characters || []).find(function (c) { return c.id === charId; });
+      if (!ch || !Array.isArray(ch.history) || !ch.history.length) return "";
+      var rs = splitHistoryRounds(ch.history, function (m) { return m && m.role === "user"; }).slice(-rounds);
+      var lines = [], budget = 0;
+      rs.forEach(function (r) {
+        r.forEach(function (m) {
+          if (!m || m.withdrawn || m.status === "revoked") return;
+          if (m.type === "action") return;
+          var t = String(m.content || "")
+            .replace(/\[[^\]]*?(?:的消息|的语音|发送的表情包|的表情包|发来的照片\/视频)[：:]/g, "")
+            .replace(/【心声】[\s\S]*$/, "")
+            .replace(/\[\]/g, "")
+            .replace(/\s+/g, " ")
+            .replace(/^[\s\[]+/, "")
+            .replace(/[\s\]]+$/, "")
+            .trim();
+          if (!t) return;
+          var who = m.role === "user" ? "我" : (ch.remarkName || ch.realName || "对方");
+          var line = who + "：" + t.slice(0, 160);
+          if (budget + line.length > 900) return;
+          budget += line.length;
+          lines.push(line);
+        });
+      });
+      return lines.join("\n");
+    } catch (e) { return ""; }
+  }
+  window.__mxgPrivateRecentText = mxgPrivateRecentText;
   function generateGroupSystemPrompt(group) {
     const _wbGroupChars = (group.members || []).map(function(m) {
       return db.characters.find(function(c) { return c.id === (m.originalCharId || m.id); });
@@ -19708,6 +19751,13 @@ document.addEventListener("DOMContentLoaded", () => {
       prompt += "   - **\u89D2\u8272: ".concat(member.realName, " (AI)**\n");
       prompt += "     - \u7FA4\u5185\u6635\u79F0: ".concat(member.groupNickname, "\n");
       prompt += "     - \u4EBA\u8BBE: ".concat(member.persona || "\u65E0\u7279\u5B9A\u4EBA\u8BBE", "\n");
+      try {
+        var __pr = parseInt(group.privateContextRounds, 10) || 0;
+        if (__pr > 0 && member.originalCharId) {
+          var __pv = mxgPrivateRecentText(member.originalCharId, __pr);
+          if (__pv) prompt += "     - 【与我的单聊·最近".concat(__pr, "轮原文】（语气和近况以这里为准，不要逐字复述）\n").concat(__pv.split("\n").map(function (x) { return "       " + x; }).join("\n"), "\n");
+        }
+      } catch (ePV) {}
       if (member.muted) prompt += "     - 状态: 此刻潜水（这一轮不要以这个身份发言，除非被人直接点名）\n";
       const memberMemories = member.originalCharId ? getCharacterMemories(member.originalCharId) : [];
       if (memberMemories.length > 0) {
@@ -22794,6 +22844,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("setting-group-my-nickname").value = group.me.nickname;
     document.getElementById("setting-group-my-persona").value = group.me.persona;
     themeSelect.value = group.theme || "white_pink";
+    try {
+      const __prSel = document.getElementById("setting-group-private-rounds");
+      if (__prSel) __prSel.value = String(group.privateContextRounds || 0);
+    } catch (ePR) {}
     const groupRealTime = document.getElementById("setting-group-real-time");
     if (groupRealTime) groupRealTime.checked = db.realTimeSensing !== false;
     const gBam = document.getElementById("setting-group-bubble-avatar-mode");
@@ -22954,6 +23008,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (gBam2) group.bubbleAvatarMode = gBam2.value;
     applyBubbleAvatarMode(group);
     group.maxMemory = document.getElementById("setting-group-max-memory").value;
+    try {
+      const __prEl = document.getElementById("setting-group-private-rounds");
+      if (__prEl) group.privateContextRounds = parseInt(__prEl.value, 10) || 0;
+    } catch (ePR2) {}
     group.useCustomBubbleCss = document.getElementById("setting-group-use-custom-css").checked;
     group.customBubbleCss = document.getElementById("setting-group-custom-bubble-css").value;
     if (!group.offlineCfg) group.offlineCfg = {};
