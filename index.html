@@ -13113,7 +13113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.50";
+  const APP_VERSION = "v6.4.51";
   let db = {
     characters: [],
     groups: [],
@@ -17663,10 +17663,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     return s;
   }
+  function mxgGroupEnsureMask(group) {
+    try {
+      if (!group) return;
+      var cm = getCurrentMask();
+      if (!cm) return;
+      if (!Array.isArray(group.maskIds)) group.maskIds = [];
+      if (group.maskIds.indexOf(cm.id) < 0) { group.maskIds.push(cm.id); saveData(); }
+    } catch (e) {}
+  }
   function openChatRoom(chatId, type) {
     const chat = type === "private" ? db.characters.find((c) => c.id === chatId) : db.groups.find((g) => g.id === chatId);
     if (!chat) return;
     if (type === "private") { try { applyMaskPersona(chat); } catch (e) {} }
+    if (type === "group") mxgGroupEnsureMask(chat);
     exitMultiSelectMode();
     cancelMessageEdit();
     chatRoomTitle.textContent = type === "private" ? chat.remarkName : chat.name;
@@ -22618,7 +22628,8 @@ document.addEventListener("DOMContentLoaded", () => {
         isPinned: false,
         useCustomBubbleCss: false,
         customBubbleCss: "",
-        worldBookIds: []
+        worldBookIds: [],
+        maskIds: (function () { var _cm = getCurrentMask(); return _cm ? [_cm.id] : []; })()
       };
       db.groups.push(newGroup);
       await saveData();
@@ -23193,6 +23204,23 @@ document.addEventListener("DOMContentLoaded", () => {
       (c.history || []).forEach((m) => {
         if (m && typeof m.maskId !== "string") { m.maskId = owner; changed = true; }
       });
+    });
+    /* 群聊补绑面具：maskIds 为空的旧群会被「当前面具」过滤掉，导致建好的群不显示 */
+    (db.groups || []).forEach(function (g) {
+      if (!Array.isArray(g.maskIds)) { g.maskIds = []; changed = true; }
+      if (g.maskIds.length) return;
+      var owner = "";
+      (g.history || []).forEach(function (m) {
+        if (!owner && m && typeof m.maskId === "string" && m.maskId) owner = m.maskId;
+      });
+      if (!owner) {
+        owner = (g.members || []).map(function (x) {
+          var c = (db.characters || []).find(function (y) { return y.id === x.originalCharId; });
+          return (c && c.maskIds && c.maskIds[0]) || "";
+        }).filter(Boolean)[0] || "";
+      }
+      if (!owner) owner = (getCurrentMask() || {}).id || "";
+      if (owner) { g.maskIds.push(owner); changed = true; }
     });
     (db.memories || []).forEach((m) => {
       if (m && typeof m.maskId !== "string") { m.maskId = memMaskKey(m); changed = true; }
