@@ -13113,7 +13113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.51";
+  const APP_VERSION = "v6.4.52";
   let db = {
     characters: [],
     groups: [],
@@ -18049,22 +18049,35 @@ document.addEventListener("DOMContentLoaded", () => {
       wrapper.innerHTML = '<div class="system-notification-bubble">'.concat(bubbleText, "</div>");
       return wrapper;
     }
+    /* 群聊兜底：历史消息缺 senderId 时，从「[某某的消息：…]」前缀反推发言人，否则所有角色会被并成同一个 TA、首条头像只剩一个 */
+    let _sid = senderId;
+    if (currentChatType === "group" && role !== "user" && !_sid && typeof content === "string") {
+      try {
+        var _mName = content.match(/^[\[【](.{1,16}?)的(?:消息|语音|表情包|图片|照片\/视频|转账|礼物)[：:]/);
+        if (_mName) {
+          var _hit = (chat.members || []).find(function (m) { return m.groupNickname === _mName[1] || m.realName === _mName[1]; });
+          if (_hit) _sid = _hit.id;
+        }
+      } catch (eSI) {}
+    }
     const isSent = role === "user";
     let avatarUrl, bubbleTheme, senderNickname = "";
     const themeKey = chat.theme || "white_pink";
     const theme = colorThemes[themeKey] || colorThemes["white_pink"];
-    let messageSenderId = isSent ? "user_me" : senderId;
+    let messageSenderId = isSent ? "user_me" : _sid;
     if (isSent) {
-      avatarUrl = currentChatType === "private" ? chat.myAvatar : chat.me.avatar;
+      avatarUrl = (currentChatType === "private" ? chat.myAvatar : (chat.me && chat.me.avatar)) || "https://i.postimg.cc/GtbTnxhP/o-o-1.jpg";
       bubbleTheme = theme.sent;
     } else {
       if (currentChatType === "private") {
         avatarUrl = chat.avatar;
       } else {
-        const sender = chat.members.find((m) => m.id === senderId);
+        const sender = chat.members.find((m) => m.id === _sid);
         if (sender) {
-          avatarUrl = sender.avatar;
-          senderNickname = sender.groupNickname;
+          /* 成员头像为空时回退到其角色卡头像，再退回占位图——否则首条头像会是一个空白框 */
+          const _oc = (db.characters || []).find((c) => c.id === sender.originalCharId);
+          avatarUrl = sender.avatar || (_oc && _oc.avatar) || (chat.avatar || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg");
+          senderNickname = sender.groupNickname || sender.realName;
         } else {
           avatarUrl = "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
         }
@@ -18424,7 +18437,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const nicknameHTML = currentChatType === "group" && !isSent && senderNickname ? '<div class="group-nickname">'.concat(senderNickname, "</div>") : "";
     const sideAttr = (message.sideNote || currentChatType === "group") && !isSent && message.id ? ' data-side-note="'.concat(message.id, '" style="cursor:pointer;"') : "";
-    bubbleRow.innerHTML = '<div class="message-info"'.concat(sideAttr, '><span class="message-speaker">').concat(escapeHtml(speakerLabel), '</span>').concat(nicknameHTML, '<img src="').concat(avatarUrl, '" class="message-avatar"><span class="message-time">').concat(timeString, "</span></div>");
+    bubbleRow.innerHTML = '<div class="message-info"'.concat(sideAttr, '><span class="message-speaker">').concat(escapeHtml(speakerLabel), '</span>').concat(nicknameHTML, '<img src="').concat(avatarUrl, '" class="message-avatar" onerror="this.onerror=null;this.src=\'https://i.postimg.cc/Y96LPskq/o-o-2.jpg\'"><span class="message-time">').concat(timeString, "</span></div>");
     if (bubbleElement) {
       bubbleRow.appendChild(bubbleElement);
     }
