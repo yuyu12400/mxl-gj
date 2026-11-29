@@ -13130,7 +13130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.57";
+  const APP_VERSION = "v6.4.58";
   let db = {
     characters: [],
     groups: [],
@@ -25379,6 +25379,7 @@ document.addEventListener("DOMContentLoaded", () => {
       switchScreen("relationship-screen");
     });
     (_j = document.getElementById("rel-add-btn")) == null ? void 0 : _j.addEventListener("click", () => {
+      window.__relEditIndex = null;
       fillRelationCharSelects();
       const at = document.getElementById("rel-a-type");
       if (at) at.value = "user";
@@ -25404,6 +25405,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!bId || !label) return showToast("\u8BF7\u9009\u62E9\u89D2\u8272\u5E76\u586B\u5199\u5173\u7CFB");
       if (aType === "char" && aId === bId) return showToast("\u4E0D\u80FD\u8BBE\u7F6E\u89D2\u8272\u548C\u81EA\u8EAB\u7684\u5173\u7CFB");
       if (!Array.isArray(db.relationships)) db.relationships = [];
+      const __relEditIdx = (typeof window.__relEditIndex === "number" && window.__relEditIndex >= 0) ? window.__relEditIndex : -1;
+      window.__relEditIndex = null;
+      if (__relEditIdx >= 0 && db.relationships[__relEditIdx]) db.relationships.splice(__relEditIdx, 1);
       db.relationships = db.relationships.filter((r) => !(r.aType === aType && r.aId === aId && r.bType === "char" && r.bId === bId));
       db.relationships.push({ aType, aId, bType: "char", bId, label, bidir });
       await saveData();
@@ -25418,6 +25422,9 @@ document.addEventListener("DOMContentLoaded", () => {
       longPressTimer = setTimeout(() => {
         const i = parseInt(item.dataset.i, 10);
         const menuItems = [{
+          label: "编辑此关系",
+          action: () => openRelEditor(i)
+        }, {
           label: "\u5220\u9664\u6B64\u5173\u7CFB",
           danger: true,
           action: async () => {
@@ -25431,6 +25438,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }];
         createContextMenu(menuItems, e.clientX, e.clientY);
       }, 500);
+    });
+    (_n = document.getElementById("relationship-list")) == null ? void 0 : _n.addEventListener("click", (e) => {
+      const ed = e.target.closest("[data-rel-edit]");
+      if (ed) { openRelEditor(parseInt(ed.dataset.relEdit, 10)); return; }
+      const dl = e.target.closest("[data-rel-del]");
+      if (dl) { deleteRelAt(parseInt(dl.dataset.relDel, 10)); return; }
     });
     (_n = document.getElementById("relationship-list")) == null ? void 0 : _n.addEventListener("mouseup", () => clearTimeout(longPressTimer));
     (_o = document.getElementById("relationship-list")) == null ? void 0 : _o.addEventListener("mouseleave", () => clearTimeout(longPressTimer));
@@ -25448,6 +25461,33 @@ document.addEventListener("DOMContentLoaded", () => {
     if (direct) return direct.label;
     const revBidir = db.relationships.find((x) => x.bidir && x.aType === bType && x.aId === bId && x.bType === aType && x.bId === aId);
     return revBidir ? revBidir.label : null;
+  }
+  /* 关系条目编辑 / 删除（档案 → 角色关系列表里的行内按钮） */
+  function openRelEditor(idx) {
+    const r = (db.relationships || [])[idx];
+    if (!r) return;
+    fillRelationCharSelects();
+    window.__relEditIndex = idx;
+    const at = document.getElementById("rel-a-type");
+    if (at) at.value = r.aType === "char" ? "char" : "user";
+    const ac = document.getElementById("rel-a-char");
+    if (ac) { ac.style.display = r.aType === "char" ? "block" : "none"; if (r.aType === "char") ac.value = r.aId; }
+    const bc = document.getElementById("rel-b-char");
+    if (bc) bc.value = r.bId;
+    const lb = document.getElementById("rel-label");
+    if (lb) lb.value = r.label || "";
+    const bd = document.getElementById("rel-bidir");
+    if (bd) bd.checked = !!r.bidir;
+    switchScreen("relationship-edit-screen");
+  }
+  window.__openRelEditor = openRelEditor;
+  async function deleteRelAt(idx) {
+    if (!(db.relationships || [])[idx]) return;
+    if (!(await uiConfirm("确定删除这条关系？", "删除", true))) return;
+    db.relationships.splice(idx, 1);
+    await saveData();
+    renderRelationshipList();
+    showToast("关系已删除");
   }
   function renderRelationshipList() {
     const listEl = document.getElementById("relationship-list");
@@ -25490,7 +25530,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const li = document.createElement("li");
       li.className = "list-item relationship-item";
       li.dataset.i = i;
-      li.innerHTML = '<div class="item-details"><div class="item-name">'.concat(escapeHtml(aname), ' <span style="color:#9aa0a6;">\u2192</span> ').concat(escapeHtml(bname), '</div><div class="item-preview">').concat(escapeHtml(r.label)).concat(r.bidir ? " \xB7 \u53CC\u5411" : " \xB7 \u5355\u5411", "</div></div>");
+      li.innerHTML = '<div class="item-details"><div class="item-name">'.concat(escapeHtml(aname), ' <span style="color:#9aa0a6;">\u2192</span> ').concat(escapeHtml(bname), '</div><div class="item-preview">').concat(escapeHtml(r.label)).concat(r.bidir ? " \xB7 \u53CC\u5411" : " \xB7 \u5355\u5411", '</div></div><div class="rel-ops"><button type="button" class="rel-op" data-rel-edit="', i, '">编辑</button><button type="button" class="rel-op rel-op-del" data-rel-del="', i, '">删除</button></div>');
       listEl.appendChild(li);
     });
   }
@@ -44547,6 +44587,12 @@ window.bsRoomAI = bsRoomAI;
 /* 档案：关系列表 */
 #relationship-screen .content { padding:0 16px 34px !important; background:#fff !important; }
 #relationship-screen .relationship-list { display:flex; flex-direction:column; gap:10px; }
+#relationship-screen .relationship-item { display:flex; align-items:center; gap:8px; }
+#relationship-screen .relationship-item .item-details { flex:1 1 auto; min-width:0; }
+#relationship-screen .rel-ops { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+#relationship-screen .rel-op { border:1px solid #e6e6e6; background:#fff; color:#333; font-size:11px; line-height:1; padding:6px 9px; border-radius:8px; font-family:inherit; }
+#relationship-screen .rel-op:active { background:#f4f4f4; }
+#relationship-screen .rel-op-del { color:#c05252; border-color:#f0dcdc; }
 #relationship-screen .rel-tip { font-size:9.5px !important; color:#888 !important; line-height:1.8 !important; border-top:1px solid #e6e6e6; padding-top:12px; margin-top:16px !important; }
 #relationship-screen .rel-row, #relationship-screen .relationship-item, #relationship-screen .rel-card {
   border:1px solid #111 !important; border-radius:16px !important; background:#fff !important; box-shadow:none !important;
