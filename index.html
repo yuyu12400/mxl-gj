@@ -6994,6 +6994,10 @@
 .wb2-budgetrow span { font-size:8px; letter-spacing:.16em; color:#111; }
 .wb2-budgetrow input { flex:1; min-width:0; border:0; border-bottom:1px solid #111; background:transparent; font-size:12px; color:#111; padding:3px 0; outline:none; text-align:right; }
 .wb2-budgetrow em { font-style:normal; font-size:7px; letter-spacing:.12em; color:#8c8c8c; }
+
+#offline-chat-screen .oc-av{ position:relative; }
+#offline-chat-screen .oc-av-txt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; letter-spacing:.04em; z-index:0; }
+#offline-chat-screen .oc-av img{ position:relative; z-index:1; }
 </style>
     <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Great+Vibes&display=swap">
 
@@ -11474,27 +11478,40 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         <header class="app-header">
             <button class="back-btn" data-target="offline-home-screen">‹</button>
             <div class="title-container">
+                <div class="oc-kicker">OFFLINE / THREAD</div>
                 <h1 class="title" id="offline-chat-title">线下聊天</h1>
                 <div class="subtitle"><span id="offline-chat-sub">-</span></div>
             </div>
-            <button class="action-btn" id="offline-chat-settings-btn">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="#1a1a1a"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.61 3.61 0 0 1 8.4 12c0-1.98 1.62-3.6 3.6-3.6s3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-            </button>
+            <div class="oc-head-icons">
+                <button class="oc-hi" id="oc-star-btn" title="收藏这条线">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#26262a" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.8l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z"/></svg>
+                </button>
+                <button class="action-btn" id="offline-chat-settings-btn" title="聊天设置">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#26262a" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+                </button>
+            </div>
         </header>
         <main class="content">
+            <div class="oc-letter-top">
+                <div class="oc-banner" id="oc-banner">
+                    <img id="oc-banner-img" alt="">
+                    <div class="oc-banner-empty" id="oc-banner-empty">点击设置装饰图</div>
+                    <button class="oc-banner-edit" id="oc-banner-edit">换图</button>
+                </div>
+                <div class="oc-chapter" id="oc-chapter"></div>
+                <div class="oc-theme" id="oc-theme">线下见面</div>
+            </div>
+            <input type="file" id="oc-banner-input" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0;">
             <div class="offline-chat-area" id="offline-chat-area"></div>
         </main>
         <div class="offline-chat-input-bar">
             <textarea id="offline-chat-input" placeholder="说说线下发生的事..."></textarea>
             <button class="icon-btn" id="offline-send-btn" style="background-color:var(--primary-color); color:#fff;">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.8 13.2"/><path d="M21.5 2.5 14.7 21.5 10.8 13.2 2.5 9.3z"/></svg>
             </button>
             <input type="file" id="offline-img-input" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0;">
             <button class="icon-btn" id="offline-img-btn" title="识图 · 可多选" style="background-color:#fff; color:#111; border:1px solid #d8d8d8;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5L6 19"/></svg>
-            </button>
-            <button class="icon-btn" id="offline-fc-btn" title="亲属卡" style="background-color:#fff; color:#B08A4F; border:1px solid #C9A961;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#B08A4F" stroke-width="1.3" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>
             </button>
             <button class="icon-btn" id="offline-reply-btn" style="background-color:#e8e8ea; color:#333;">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 1,1 20,12A8,8 0 0,1 12,20M16.24,7.76C15.07,6.58 13.53,6 12,6V12L7.76,16.24C10.1,18.58 13.9,18.58 16.24,16.24C18.58,13.9 18.58,10.1 16.24,7.76Z"/></svg>
@@ -13133,7 +13150,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.62";
+  const APP_VERSION = "v6.4.63";
   let db = {
     characters: [],
     groups: [],
@@ -27389,6 +27406,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const defaultTitle = chars.length === 1 ? chars[0].remarkName || chars[0].realName : chars.map((c) => c.remarkName || c.realName).join("\u3001");
     const title = oc.title || defaultTitle + (type === "side" ? "\uFF08\u756A\u5916\uFF09" : "");
     document.getElementById("offline-chat-title").textContent = title;
+    var __inp = document.getElementById("offline-chat-input");
+    if (__inp) __inp.placeholder = "\u56DE\u590D " + (chars[0] ? (chars[0].remarkName || chars[0].realName) : "\u4F60") + "\u2026";
     const mask = offlineMaskForChat(oc, chars[0]);
     const sub = document.getElementById("offline-chat-sub");
     if (sub) {
@@ -27396,6 +27415,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? '\u4EE5\u300C<b>' + escapeHtml(mask.name || "\u672A\u547D\u540D") + '</b>\u300D\u7684\u8EAB\u4EFD' + (type === "side" ? " \xB7 \u756A\u5916" : "")
         : (type === "side" ? "\u756A\u5916 \xB7 \u4E0D\u603B\u7ED3" : "\u7EBF\u4E0B\u89C1\u9762");
     }
+    if (window.renderOfflineLetterHead) { try { renderOfflineLetterHead(oc, chars); } catch (e) {} }
     switchScreen("offline-chat-screen");
   }
   function renderOfflineLines() {
@@ -27461,6 +27481,29 @@ document.addEventListener("DOMContentLoaded", () => {
     el.textContent = open ? "\u67E5\u770B\u601D\u8003\u8FC7\u7A0B \u25B8" : "\u6536\u8D77\u601D\u8003\u8FC7\u7A0B \u25BE";
   }
   let __offlineTypewriter = null;
+  function ocHighlightQuotes(root) {
+    if (!root) return;
+    var nodes = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+      var txt = node.nodeValue || "";
+      if (txt.indexOf("\u201C") < 0) return;
+      var re = /\u201C([^\u201C\u201D]{1,260})\u201D/g, m, last = 0, frag = null;
+      while ((m = re.exec(txt))) {
+        if (!frag) frag = document.createDocumentFragment();
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        var sp = document.createElement("span");
+        sp.className = "hl";
+        sp.textContent = "\u201C" + m[1] + "\u201D";
+        frag.appendChild(sp);
+        last = m.index + m[0].length;
+      }
+      if (frag) {
+        if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+        node.parentNode.replaceChild(frag, node);
+      }
+    });
+  }
   function typewriterOffline(fullText) {
     const area = document.getElementById("offline-chat-area");
     if (!area) return;
@@ -27482,9 +27525,55 @@ document.addEventListener("DOMContentLoaded", () => {
       if (i >= fullText.length) {
         clearInterval(__offlineTypewriter);
         __offlineTypewriter = null;
+        try { ocHighlightQuotes(body); } catch (e) {}
       }
     }, 16);
   }
+  function ocMailAddr(c) {
+    if (!c) return "unknown@404.offline";
+    var base = c.enName || c.pinyin || c.handle || ("u" + String(c.id || "").slice(-4));
+    base = String(base).toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    return (base || "u404") + "@404.offline";
+  }
+  function renderOfflineLetterHead(oc, chars) {
+    if (!oc) return;
+    if (!chars || !chars.length) {
+      chars = (currentOfflineCharIds || []).map(function (id) { return db.characters.find(function (c) { return c.id === id; }); }).filter(Boolean);
+    }
+    var banner = oc.banner || db.offlineCover || "";
+    var img = document.getElementById("oc-banner-img");
+    var empty = document.getElementById("oc-banner-empty");
+    var wrap = document.getElementById("oc-banner");
+    if (img) {
+      if (banner) { img.src = banner; img.style.display = "block"; if (empty) empty.style.display = "none"; if (wrap) wrap.classList.add("has-img"); }
+      else { img.removeAttribute("src"); img.style.display = "none"; if (empty) empty.style.display = "flex"; if (wrap) wrap.classList.remove("has-img"); }
+    }
+    var chap = document.getElementById("oc-chapter");
+    if (chap) {
+      var midName = oc.sceneName || (chars[0] ? (chars[0].remarkName || chars[0].realName) : "\u7EBF\u4E0B");
+      var lastTs = 0;
+      (oc.history || []).forEach(function (h) { if (h && h.ts) lastTs = h.ts; });
+      var tTxt = lastTs ? (function () { var d = new Date(lastTs); return pad(d.getHours()) + ":" + pad(d.getMinutes()); })() : "--:--";
+      var cno = oc.chapterNo || String((oc.rounds || 0) + 1).padStart(2, "0");
+      chap.innerHTML = '<span>CHAPTER ' + escapeHtml(String(cno)) + '</span><em>\xB7</em><span>' + escapeHtml(midName) + ' ' + tTxt + '</span><span>\xB7</span><span>' + (oc.type === "side" ? "\u756A\u5916" : "\u4E3B\u7EBF") + '</span>';
+    }
+    var th = document.getElementById("oc-theme");
+    if (th) {
+      var tf = oc.theme || oc.title || (chars[0] ? (chars[0].remarkName || chars[0].realName) : "\u7EBF\u4E0B\u89C1\u9762");
+      th.textContent = tf;
+      var dot = document.createElement("span");
+      dot.className = "oc-dot"; dot.textContent = ".";
+      th.appendChild(dot);
+    }
+    var starBtn = document.getElementById("oc-star-btn");
+    if (starBtn) {
+      var sv = starBtn.querySelector("svg path");
+      if (oc.star) { if (sv) sv.setAttribute("fill", "#26262a"); starBtn.classList.add("on"); }
+      else { if (sv) sv.setAttribute("fill", "none"); starBtn.classList.remove("on"); }
+    }
+  }
+  window.renderOfflineLetterHead = renderOfflineLetterHead;
+
   function renderOfflineBubbles(oc, char) {
     char = offlineIdentityFor(char, oc);
     const __offlineCardRounds = {};
@@ -27495,6 +27584,7 @@ document.addEventListener("DOMContentLoaded", () => {
       window.__mxgCurOfflineChat = function () { return oc; };
       if (window.__mxgOfflineAugment) window.__mxgOfflineAugment(oc, char);
     } catch (e) {}
+    if (window.renderOfflineLetterHead) { try { window.renderOfflineLetterHead(oc); } catch (e) {} }
     if (!oc.history.length) {
       const emptyName = char.remarkName || char.realName;
       area.innerHTML = '<div class="offline-empty-hint" style="padding:40px 0;">\u548C' + escapeHtml(emptyName) + "\u7EBF\u4E0B\u89C1\u9762\u5427\uFF1A\u53D1\u6D88\u606F\u6216\u6309\u56DE\u590D\u952E\u8BA9Ta\u63A5\u8BDD</div>";
@@ -27504,7 +27594,7 @@ document.addEventListener("DOMContentLoaded", () => {
     db.characters.forEach((c) => {
       charById[c.id] = c;
     });
-    oc.history.forEach((h) => {
+    oc.history.forEach((h, __hi) => {
       if (h && h.type === "sys_note" && window.__mxgSysNode) { area.appendChild(window.__mxgSysNode(h)); return; }
       if (h && h.type === "images" && window.__mxgImgCard) { area.appendChild(window.__mxgImgCard(h)); return; }
       if (h && h.type === "family_card" && window.__mxgFcNode) { area.appendChild(window.__mxgFcNode(h)); return; }
@@ -27525,10 +27615,38 @@ document.addEventListener("DOMContentLoaded", () => {
         metaText = "\u4F60 \xB7 " + pad(dt.getHours()) + ":" + pad(dt.getMinutes());
       }
       const card = document.createElement("div");
-      card.className = "offline-bubble-card " + (isUser ? "sent" : "received");
+      card.className = "offline-bubble-card oc-letter " + (isUser ? "sent" : "received");
       if (h.loading) card.dataset.loadingTs = String(h.ts);
       const saveLink = h.writableId ? ' <span class="save-writing" data-id="'.concat(h.writableId, '">\u6536\u85CF</span>') : "";
-      card.innerHTML = '\n                    <div class="obc-head">\n                        <img class="obc-avatar" src="'.concat(escapeHtml(avatarSrc), '" alt="">\n                        <div class="obc-info">\n                            <div class="obc-name">').concat(escapeHtml(displayName), '</div>\n                            <div class="obc-meta">').concat(escapeHtml(metaText)).concat(saveLink, '</div>\n                        </div>\n                    </div>\n                    <hr class="obc-divider">\n                    <div class="obc-body"></div>\n                    ').concat(h.chain ? '<div class="obc-chain"><div class="obc-chain-toggle" data-chain-toggle="1">\u67E5\u770B\u601D\u8003\u8FC7\u7A0B \u25B8</div><div class="obc-chain-body" style="display:none;">'.concat(escapeHtml(h.chain), "</div></div>") : "", '\n                    <div class="obc-toolbar">\n                        <button class="obc-tool obc-pen" data-ts="').concat(h.ts, '" data-op="menu" title="\u64CD\u4F5C">\n                            <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>\n                        </button>\n                    </div>\n                    <div class="obc-actions" data-ts="').concat(h.ts, '">\n                        <button class="obc-act" data-op="roll" data-ts="').concat(h.ts, '">\u91CDroll</button>\n                        <button class="obc-act" data-op="edit" data-ts="').concat(h.ts, '">\u7F16\u8F91</button>\n                        <button class="obc-act danger" data-op="del" data-ts="').concat(h.ts, '">\u5220\u9664</button>\n                    </div>');
+      const __nm = isUser ? (char.myName || "\u4F60") : displayName;
+      const __plain = cleanBubbleText(stripSideNote(h.content || ""));
+      const __wcount = String(__plain).replace(/[\s\u3000]/g, "").length;
+      const __lay = "\u7B2C " + ((__hi || 0) + 1) + " \u5C42 \xB7 " + __wcount + " \u5B57";
+      const __tm = (function () { var d = new Date(h.ts || Date.now()); return pad(d.getHours()) + ":" + pad(d.getMinutes()); })();
+      const __peerName = (function () {
+        var ids = currentOfflineCharIds || [];
+        var nm = ids.map(function (id) { var cc = db.characters.find(function (x) { return x.id === id; }); return cc ? (cc.remarkName || cc.realName) : ""; }).filter(Boolean);
+        return nm.length > 1 ? "\u4F60\u4EEC" : (nm[0] || "\u4F60");
+      })();
+      const __addr = isUser ? "you@404.offline" : ocMailAddr(c);
+      const __place = oc.place || oc.sceneName || "";
+      const __sig = __nm + " \xB7 " + __tm + (__place ? " \xB7 " + __place : "");
+      const __toLine = isUser ? ("\u81F4 " + escapeHtml(__peerName)) : "\u81F4 \u4F60";
+      card.innerHTML = '<div class="oc-from">'
+        + '<div class="oc-av">' + (isUser ? '<span class="oc-av-you">\u4F60</span>' : '<span class="oc-av-txt">' + escapeHtml(String(__nm || "").slice(0, 1)) + '</span><img src="' + escapeHtml(avatarSrc) + '" alt="" onerror="this.style.display=\'none\'">') + '</div>'
+        + '<div class="oc-fmain">'
+        + '<div class="oc-frow"><span class="oc-fname">' + escapeHtml(__nm) + '</span>'
+        + (isUser ? '<span class="oc-tag">YOU</span>' : '')
+        + '<span class="oc-faddr">' + escapeHtml(__addr) + '</span></div>'
+        + '<div class="oc-fmeta">' + __toLine + ' \xB7 ' + escapeHtml(__lay) + (h.writableId ? ' <span class="save-writing" data-id="' + h.writableId + '">\u6536\u85CF</span>' : '') + '</div>'
+        + '</div>'
+        + '<div class="oc-ftime">' + __tm + '</div>'
+        + '</div>'
+        + '<div class="obc-body"></div>'
+        + '<div class="oc-sig">' + escapeHtml(__sig) + '</div>'
+        + (h.chain ? '<div class="obc-chain"><div class="obc-chain-toggle" data-chain-toggle="1">\u67E5\u770B\u601D\u8003\u8FC7\u7A0B \u25B8</div><div class="obc-chain-body" style="display:none;">' + escapeHtml(h.chain) + '</div></div>' : '')
+        + '<div class="obc-toolbar"><button class="obc-tool obc-pen" data-ts="' + h.ts + '" data-op="menu" title="\u64CD\u4F5C"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button></div>'
+        + '<div class="obc-actions" data-ts="' + h.ts + '"><button class="obc-act" data-op="roll" data-ts="' + h.ts + '">\u91CDroll</button><button class="obc-act" data-op="edit" data-ts="' + h.ts + '">\u7F16\u8F91</button><button class="obc-act danger" data-op="del" data-ts="' + h.ts + '">\u5220\u9664</button></div>';
       const bodyEl = card.querySelector(".obc-body");
       if (bodyEl) {
         if (h.loading) {
@@ -27546,7 +27664,7 @@ document.addEventListener("DOMContentLoaded", () => {
               __offlineCardRounds[roundKey] = 1;
               mxgFillBubble(bodyEl, bodyText, capHtml);
             }
-          } else bodyEl.textContent = bodyText;
+          } else { bodyEl.textContent = bodyText; try { ocHighlightQuotes(bodyEl); } catch (e) {} }
         }
       }
       area.appendChild(card);
@@ -28542,6 +28660,61 @@ function setupPhoneSystem() {
     (_h = document.getElementById("offline-chat-settings-btn")) == null ? void 0 : _h.addEventListener("click", () => {
       switchScreen("offline-settings-screen");
     });
+
+    /* v6.4.63 顶部装饰图：点图/换图按钮 → 选图 → 3:1 裁切压缩存本地 */
+    (function () {
+      var input = document.getElementById("oc-banner-input");
+      var btn = document.getElementById("oc-banner-edit");
+      var wrap = document.getElementById("oc-banner");
+      function pick(e) { if (e) e.stopPropagation(); if (input) { input.value = ""; input.click(); } }
+      if (btn) btn.addEventListener("click", pick);
+      if (wrap) wrap.addEventListener("click", pick);
+      if (!input) return;
+      input.addEventListener("change", function () {
+        var f = input.files && input.files[0];
+        if (!f) return;
+        showToast("正在处理图片…");
+        var fr = new FileReader();
+        fr.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            try {
+              var W = 1170, H = 390;
+              var cv = document.createElement("canvas");
+              cv.width = W; cv.height = H;
+              var ctx = cv.getContext("2d");
+              var sc = Math.max(W / im.width, H / im.height);
+              var dw = im.width * sc, dh = im.height * sc;
+              ctx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+              var q = 0.82, url = cv.toDataURL("image/jpeg", q);
+              while (url.length > 300000 && q > 0.4) { q -= 0.08; url = cv.toDataURL("image/jpeg", q); }
+              var oc = window.__mxgCurOfflineChat ? window.__mxgCurOfflineChat() : null;
+              if (!oc) { showToast("请先打开一条线下线"); return; }
+              oc.banner = url;
+              if (window.renderOfflineLetterHead) renderOfflineLetterHead(oc);
+              saveData();
+              showToast("装饰图已更换");
+            } catch (err) { showToast("换图失败，请重试"); }
+          };
+          im.onerror = function () { showToast("换图失败，请重试"); };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(f);
+      });
+    })();
+
+    /* v6.4.63 星标收藏这条线 */
+    (function () {
+      var b = document.getElementById("oc-star-btn");
+      if (!b) return;
+      b.addEventListener("click", function () {
+        var oc = window.__mxgCurOfflineChat ? window.__mxgCurOfflineChat() : null;
+        if (!oc) return;
+        oc.star = !oc.star;
+        if (window.renderOfflineLetterHead) renderOfflineLetterHead(oc);
+        saveData();
+      });
+    })();
     (_i = document.getElementById("offline-send-btn")) == null ? void 0 : _i.addEventListener("click", offlineSendMessage);
     (_j = document.getElementById("offline-reply-btn")) == null ? void 0 : _j.addEventListener("click", () => {
       if (offlineAbort && !offlineAbort.signal.aborted) {
@@ -44877,7 +45050,7 @@ window.bsRoomAI = bsRoomAI;
 }
 #offline-chat-screen #offline-chat-settings-btn svg{filter:none!important;opacity:.8}
 #offline-chat-screen .offline-chat-area{
-  padding:calc(env(safe-area-inset-top) + 88px) 15px calc(env(safe-area-inset-bottom) + 108px)!important;
+  padding:0 15px calc(env(safe-area-inset-bottom) + 108px)!important;
 }
 #offline-chat-screen .offline-bubble-card{border-radius:14px!important;border-color:#111!important;box-shadow:0 4px 14px rgba(17,17,17,.04)!important}
 #offline-chat-screen .offline-chat-input-bar{
@@ -45460,6 +45633,83 @@ window.bsRoomAI = bsRoomAI;
 #asset-screen .as-link .lt { font-size:calc(var(--app-fs,1) * 12.5px); letter-spacing:2px; color:#101010; }
 #asset-screen .as-link .ln { font-size:calc(var(--app-fs,1) * 8.5px); letter-spacing:2.4px; color:#B08A4F; }
 #asset-screen .as-link .lv { font-family:var(--font-family, serif); font-size:calc(var(--app-fs,1) * 14px); color:#101010; }
+
+/* ===== v6.4.63 线下聊天 · 邮件线程风 ===== */
+#offline-chat-screen .app-header{ align-items:flex-start !important; padding-top:calc(env(safe-area-inset-top) + 10px) !important; }
+#offline-chat-screen .app-header .title-container{
+  position:absolute !important; left:62px !important; right:84px !important; top:0; bottom:0;
+  transform:none !important; max-width:none !important; margin:0 !important;
+  display:flex !important; flex-direction:row !important; flex-wrap:wrap;
+  align-items:center !important; align-content:center; row-gap:0 !important; column-gap:7px;
+  text-align:left !important; pointer-events:none;
+}
+#offline-chat-screen .app-header .title-container .title,
+#offline-chat-screen .app-header .title-container .subtitle{ text-align:left !important; align-self:center !important; }
+#offline-chat-screen .oc-kicker{ flex:0 0 100%; font-size:7.5px; letter-spacing:.26em; color:#a8a8ac; margin:0 0 3px; line-height:1.2; font-weight:500; }
+#offline-chat-screen #offline-chat-title{ font-size:14px !important; font-weight:600 !important; letter-spacing:.01em !important; line-height:1.3 !important; margin:0 !important; }
+#offline-chat-screen .subtitle{ font-size:9px !important; color:#8a8a8e !important; letter-spacing:.02em !important; padding-left:9px; position:relative; margin:0 !important; line-height:1.3 !important; }
+#offline-chat-screen .subtitle::before{ content:""; position:absolute; left:0; top:50%; width:1px; height:9px; background:#d6d6d8; transform:translateY(-50%); }
+#offline-chat-screen .oc-head-icons{ display:flex; align-items:center; gap:4px; margin-left:auto; }
+#offline-chat-screen .oc-hi{ width:30px; height:30px; border:0; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+#offline-chat-screen .oc-hi svg{ width:16px; height:16px; opacity:.6; }
+#offline-chat-screen .oc-hi.on svg{ opacity:1; }
+#offline-chat-screen #offline-chat-settings-btn{ width:30px !important; height:30px !important; flex:0 0 30px !important; border:0 !important; background:transparent !important; margin-left:0 !important; }
+#offline-chat-screen .oc-letter-top{ padding:calc(env(safe-area-inset-top) + 62px) 0 0; flex:0 0 auto; }
+#offline-chat-screen .oc-banner{ position:relative; height:86px; background:#141416; overflow:hidden; cursor:pointer; margin:0 0 0; }
+#offline-chat-screen .oc-banner img{ width:100%; height:100%; object-fit:cover; display:block; }
+#offline-chat-screen .oc-banner-empty{ position:absolute; inset:6px; display:none; align-items:center; justify-content:center; border:1px dashed rgba(255,255,255,.45); color:rgba(255,255,255,.75); font-size:9px; letter-spacing:.18em; }
+#offline-chat-screen .oc-banner:not(.has-img) .oc-banner-empty{ display:flex; }
+#offline-chat-screen .oc-banner-edit{ position:absolute; right:8px; bottom:8px; border:0; background:rgba(255,255,255,.92); color:#26262a; font-size:8px; letter-spacing:.14em; padding:4px 7px; cursor:pointer; }
+#offline-chat-screen .oc-chapter{ margin:14px 20px 0; font-size:8.5px; letter-spacing:.14em; color:#9a9a9e; display:flex; align-items:center; gap:7px; text-transform:uppercase; }
+#offline-chat-screen .oc-chapter em{ font-style:normal; color:#c8c8ca; }
+#offline-chat-screen .oc-theme{ margin:7px 20px 0; font-size:19px; font-weight:600; letter-spacing:.015em; color:#111; line-height:1.4; }
+#offline-chat-screen .oc-theme .oc-dot{ color:#c8a86b; }
+
+#offline-chat-screen .offline-bubble-card.oc-letter{
+  width:100% !important; margin:0 0 4px !important; border:0 !important; border-radius:0 !important;
+  box-shadow:none !important; background:transparent !important; padding:0 !important; overflow:visible !important;
+}
+#offline-chat-screen .offline-bubble-card.oc-letter.sent{
+  background:#f8f8f9 !important; border-left:1.5px solid #26262a !important;
+  margin:4px 10px 18px !important; padding:14px 14px 8px 13px !important; width:auto !important; border-radius:0 !important;
+}
+#offline-chat-screen .oc-from{ display:flex; align-items:center; gap:11px; padding:18px 20px 0; }
+#offline-chat-screen .oc-letter.sent .oc-from{ padding:0; }
+#offline-chat-screen .oc-av{ width:34px; height:34px; border-radius:50%; flex:0 0 34px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+#offline-chat-screen .oc-letter.received .oc-av{ background:linear-gradient(158deg,#3a3d43,#6a6e76 58%,#2c2f34); border:1px solid #111; }
+#offline-chat-screen .oc-letter.received .oc-av img{ width:100%; height:100%; object-fit:cover; display:block; }
+#offline-chat-screen .oc-letter.sent .oc-av{ background:#fff; border:1px solid #d8d8da; }
+#offline-chat-screen .oc-av-you{ font-size:11px; color:#26262a; letter-spacing:.08em; }
+#offline-chat-screen .oc-fmain{ min-width:0; flex:1; }
+#offline-chat-screen .oc-frow{ display:flex; align-items:baseline; gap:8px; min-width:0; }
+#offline-chat-screen .oc-fname{ font-size:12px; font-weight:600; color:#111; letter-spacing:.02em; }
+#offline-chat-screen .oc-letter.sent .oc-fname{ font-weight:700; }
+#offline-chat-screen .oc-tag{ font-size:6.5px; letter-spacing:.18em; color:#fff; background:#26262a; padding:1.5px 4px 1.5px 5px; transform:translateY(-1px); }
+#offline-chat-screen .oc-faddr{ font-size:9px; color:#a0a0a4; letter-spacing:.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#offline-chat-screen .oc-fmeta{ margin-top:3px; font-size:8.5px; letter-spacing:.1em; color:#a6a6aa; display:flex; align-items:center; gap:6px; }
+#offline-chat-screen .oc-fmeta b{ color:#3d3d42; font-weight:600; }
+#offline-chat-screen .oc-fmeta .save-writing{ color:#0a0a0a; text-decoration:none; border-bottom:1px solid #0a0a0a; }
+#offline-chat-screen .oc-ftime{ font-size:8.5px; letter-spacing:.1em; color:#b0b0b4; font-variant-numeric:tabular-nums; flex:0 0 auto; }
+#offline-chat-screen .oc-letter.sent .oc-ftime{ color:#8f8f93; }
+#offline-chat-screen .oc-letter.received .obc-body{ padding:13px 20px 0 !important; font-size:14.5px !important; line-height:1.95 !important; color:#1a1a1a !important; letter-spacing:.01em; }
+#offline-chat-screen .oc-letter.sent .obc-body{ padding:11px 0 0 !important; font-size:14.5px !important; line-height:1.95 !important; color:#1a1a1a !important; }
+#offline-chat-screen .oc-letter .obc-body p{ margin:0 0 11px; }
+#offline-chat-screen .oc-sig{ padding:12px 20px 0; font-size:8.5px; letter-spacing:.1em; color:#b2b2b6; display:flex; align-items:center; gap:6px; }
+#offline-chat-screen .oc-letter.sent .oc-sig{ padding:10px 0 0; color:#8f8f93; }
+#offline-chat-screen .oc-sig::before{ content:""; width:10px; height:1px; background:#dcdcde; flex:0 0 10px; }
+#offline-chat-screen .oc-letter.sent .oc-sig::before{ width:3px; height:3px; flex:0 0 3px; background:#26262a; }
+#offline-chat-screen .oc-letter .obc-toolbar{ padding:2px 20px 0; display:flex; justify-content:flex-end; opacity:.5; }
+#offline-chat-screen .oc-letter.sent .obc-toolbar{ padding:2px 0 0; }
+#offline-chat-screen .oc-letter .obc-divider{ display:none !important; }
+#offline-chat-screen .oc-letter .hl{
+  background:linear-gradient(92deg, rgba(24,24,28,.16), rgba(24,24,28,.12));
+  background-repeat:no-repeat; background-size:100% 44%; background-position:0 94%;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone; padding:0 1px;
+}
+
+#offline-chat-screen .oc-av{ position:relative; }
+#offline-chat-screen .oc-av-txt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; letter-spacing:.04em; z-index:0; }
+#offline-chat-screen .oc-av img{ position:relative; z-index:1; }
 </style>
 
 <div id="time-mail-screen" class="screen tp-screen">
