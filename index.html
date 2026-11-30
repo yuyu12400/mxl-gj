@@ -11521,7 +11521,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 </button>
             </div>
             <div class="oc-state">
-                <span class="oc-state-tx" id="oc-state-tx">叙事小说体 · 400–1200 字 · 第一人称 · 未发送</span>
+                <span class="oc-state-tx" id="oc-state-tx">叙事小说体 · 400–1200 字 · 第一人称</span>
+                <span class="oc-state-tx" id="oc-state-st">· 未发送</span>
                 <button class="oc-mini" id="offline-reply-btn" title="让Ta接话" style="border:0!important;background:transparent!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;">让Ta接话</button>
             </div>
         </div>
@@ -13157,7 +13158,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.73";
+  const APP_VERSION = "v6.4.74";
   let db = {
     characters: [],
     groups: [],
@@ -27587,6 +27588,28 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.renderOfflineLetterHead = renderOfflineLetterHead;
 
+  function renderOfflineStateLine(oc) {
+    var tx = document.getElementById("oc-state-tx");
+    var st = document.getElementById("oc-state-st");
+    if (!tx) return;
+    var g = db.offlineGlobal || {};
+    var mn = Math.round(Number(oc && oc.minChars) || Number(g.minChars) || 400);
+    var mx = Math.round(Number(oc && oc.maxChars) || Number(g.maxChars) || 1200);
+    var style = (oc && oc.style) || g.preset || "novel";
+    var map = { novel: "叙事小说体", letter: "书信体", prose: "散文随笔体", diary: "日记体", script: "剧本分镜体" };
+    var label = map[style];
+    var _sp = (g.stylePresets || []).filter(function (x) { return x && x.name === style; })[0];
+    if (_sp) label = String(_sp.name || "").slice(0, 12);
+    if (!label) {
+      var cs = String((oc && oc.customStyle) || g.customStyle || "").trim();
+      label = cs ? cs.replace(/\s+/g, "").slice(0, 12) : "自定义文风";
+    }
+    var pe = (oc && oc.persona) || g.persona || "first";
+    var perMap = { first: "第一人称", second: "第二人称", third: "第三人称" };
+    var per = perMap[pe] || "第一人称";
+    tx.textContent = label + " · " + mn + "\u2013" + mx + " 字 · " + per;
+    if (st) st.textContent = window.__ocBusy ? "· 生成中" : "· 未发送";
+  }
   function renderOfflineBubbles(oc, char) {
     char = offlineIdentityFor(char, oc);
     const __offlineCardRounds = {};
@@ -27598,6 +27621,7 @@ document.addEventListener("DOMContentLoaded", () => {
       /* v6.4.72 线下不发亲属卡：不再调用自动发卡 */
     } catch (e) {}
     if (window.renderOfflineLetterHead) { try { window.renderOfflineLetterHead(oc); } catch (e) {} }
+    try { renderOfflineStateLine(oc); } catch (eSt) {}
     if (!oc.history.length) {
       const emptyName = char.remarkName || char.realName;
       area.innerHTML = '<div class="offline-empty-hint" style="padding:40px 0;">\u548C' + escapeHtml(emptyName) + "\u7EBF\u4E0B\u89C1\u9762\u5427\uFF1A\u53D1\u6D88\u606F\u6216\u6309\u56DE\u590D\u952E\u8BA9Ta\u63A5\u8BDD</div>";
@@ -28989,6 +29013,8 @@ function setupPhoneSystem() {
   async function offlineGetReply() {
     const rbtn = document.getElementById("offline-reply-btn");
     const disableBtn = () => {
+      window.__ocBusy = true;
+      try { renderOfflineStateLine(getOfflineChat(currentOfflineSessionId)); } catch (eB) {}
       if (rbtn) {
         rbtn.disabled = false;
         rbtn.style.backgroundColor = "#e53935";
@@ -28997,6 +29023,8 @@ function setupPhoneSystem() {
       }
     };
     const enableBtn = () => {
+      window.__ocBusy = false;
+      try { renderOfflineStateLine(getOfflineChat(currentOfflineSessionId)); } catch (eB2) {}
       if (rbtn) {
         rbtn.disabled = false;
         rbtn.style.backgroundColor = "";
@@ -29539,6 +29567,15 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
       oc.useCustomBubbleCss = g.useCustomBubbleCss;
     });
     applyOfflineBubbleCss("all", g.customBubbleCss, g.useCustomBubbleCss);
+    try {
+      var _curOc = window.__mxgCurOfflineChat && window.__mxgCurOfflineChat();
+      if (_curOc) {
+        _curOc.minChars = g.minChars; _curOc.maxChars = g.maxChars;
+        _curOc.style = g.preset; _curOc.customStyle = g.customStyle; _curOc.persona = g.persona;
+        _curOc.summaryRounds = g.summaryRounds; _curOc.summaryEnabled = g.summaryEnabled;
+        renderOfflineStateLine(_curOc);
+      }
+    } catch (eCur) {}
     await saveData();
     showToast("\u7EBF\u4E0B\u5168\u5C40\u914D\u7F6E\u5DF2\u4FDD\u5B58");
   }
@@ -35869,6 +35906,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     try { _wb2api.wbInjectAtDepth = wbInjectAtDepth; } catch (e4) {}
     try { _wb2api.generatePrivateSystemPrompt = generatePrivateSystemPrompt; } catch (e5) {}
     try { _wb2api.generateGroupSystemPrompt = generateGroupSystemPrompt; } catch (e6) {}
+    try { window.renderOfflineStateLine = renderOfflineStateLine; } catch (eS2) {}
     try { _wb2api.generateOfflineSystemPrompt = generateOfflineSystemPrompt; } catch (e7) {}
     try { _wb2api.generateOfflineMultiSystemPrompt = generateOfflineMultiSystemPrompt; } catch (e8) {}
     _wb2api.saveWorldBooks = saveWorldBookBackup;
@@ -45905,6 +45943,12 @@ window.bsRoomAI = bsRoomAI;
 .offline-line-card .line-cast .lc img{ width:16px; height:16px; border-radius:50%; object-fit:cover; background:#eee; display:block; }
 .offline-line-card .line-cast .lc b{ font-weight:500; max-width:76px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .offline-line-card .line-cast .lc.more{ color:#b0b0b6; font-size:calc(var(--app-fs, 1) * 9.5px); }
+
+/* ===== v6.4.74 · 线下底部状态行 + 输入框聚焦 ===== */
+#offline-chat-screen .offline-chat-input-bar textarea:focus{ outline:none !important; box-shadow:none !important; border:0 !important; }
+#offline-chat-screen .oc-pill{ transition:border-color .18s ease, box-shadow .18s ease; }
+#offline-chat-screen .oc-pill:focus-within{ border-color:#191a1d !important; box-shadow:0 0 0 2px rgba(25,26,29,.05) !important; }
+#offline-chat-screen .oc-state{ flex-wrap:nowrap; }
 </style>
 
 <div id="time-mail-screen" class="screen tp-screen">
