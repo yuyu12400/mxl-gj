@@ -11487,7 +11487,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     <svg viewBox="0 0 24 24" fill="none" stroke="#26262a" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.8l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z"/></svg>
                 </button>
                 <button class="action-btn" id="offline-chat-settings-btn" title="聊天设置">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#26262a" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+                    <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="4.6" cy="12" r="1.8" fill="#26262a"/><circle cx="12" cy="12" r="1.8" fill="#26262a"/><circle cx="19.4" cy="12" r="1.8" fill="#26262a"/></svg>
                 </button>
             </div>
         </header>
@@ -11505,21 +11505,26 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
             <div class="offline-chat-area" id="offline-chat-area"></div>
         </main>
         <div class="offline-chat-input-bar">
-            <textarea id="offline-chat-input" placeholder="说说线下发生的事..."></textarea>
-            <button class="icon-btn" id="offline-send-btn" style="background-color:var(--primary-color); color:#fff;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.8 13.2"/><path d="M21.5 2.5 14.7 21.5 10.8 13.2 2.5 9.3z"/></svg>
-            </button>
-            <input type="file" id="offline-img-input" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0;">
-            <button class="icon-btn" id="offline-img-btn" title="识图 · 可多选" style="background-color:#fff; color:#111; border:1px solid #d8d8d8;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5L6 19"/></svg>
-            </button>
-            <button class="icon-btn" id="offline-reply-btn" style="background-color:#e8e8ea; color:#333;">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 1,1 20,12A8,8 0 0,1 12,20M16.24,7.76C15.07,6.58 13.53,6 12,6V12L7.76,16.24C10.1,18.58 13.9,18.58 16.24,16.24C18.58,13.9 18.58,10.1 16.24,7.76Z"/></svg>
-            </button>
+            <div class="oc-frow">
+                <div class="oc-me"></div>
+                <div class="oc-pill">
+                    <textarea id="offline-chat-input" rows="1" placeholder="说说线下发生的事..."></textarea>
+                </div>
+                <input type="file" id="offline-img-input" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:0;">
+                <button class="oc-tool" id="offline-img-btn" title="识图 · 可多选">
+                    <svg viewBox="0 0 24 24"><path d="M20 11.5 11.6 19.9a4.4 4.4 0 0 1-6.2-6.2l8.6-8.6a3 3 0 0 1 4.2 4.2l-8.6 8.6a1.6 1.6 0 0 1-2.3-2.3l7.8-7.8"/></svg>
+                </button>
+                <button class="oc-send" id="offline-send-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.8 13.2"/><path d="M21.5 2.5 14.7 21.5 10.8 13.2 2.5 9.3z"/></svg>
+                </button>
+            </div>
+            <div class="oc-state">
+                <span class="oc-state-tx" id="oc-state-tx">叙事小说体 · 400–1200 字 · 第一人称 · 未发送</span>
+                <button class="oc-mini" id="offline-reply-btn" title="让Ta接话" style="border:0!important;background:transparent!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;">让Ta接话</button>
+            </div>
         </div>
     </div>
-
-    <!-- ===== 线下APP·聊天设置 404 三分页 ===== -->
+<!-- ===== 线下APP·聊天设置 404 三分页 ===== -->
     <div id="offline-settings-screen" class="screen o404-settings">
         <header class="app-header o404-header">
             <button class="back-btn" data-target="offline-chat-screen">‹</button>
@@ -13150,7 +13155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.63";
+  const APP_VERSION = "v6.4.64";
   let db = {
     characters: [],
     groups: [],
@@ -27411,9 +27416,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const mask = offlineMaskForChat(oc, chars[0]);
     const sub = document.getElementById("offline-chat-sub");
     if (sub) {
-      sub.innerHTML = mask
-        ? '\u4EE5\u300C<b>' + escapeHtml(mask.name || "\u672A\u547D\u540D") + '</b>\u300D\u7684\u8EAB\u4EFD' + (type === "side" ? " \xB7 \u756A\u5916" : "")
-        : (type === "side" ? "\u756A\u5916 \xB7 \u4E0D\u603B\u7ED3" : "\u7EBF\u4E0B\u89C1\u9762");
+      sub.innerHTML = '<b>' + chars.length + '</b> 人在场 · 第 ' + ((oc.rounds || 0) + 1) + ' 次见面' + (type === "side" ? ' · 番外' : '');
     }
     if (window.renderOfflineLetterHead) { try { renderOfflineLetterHead(oc, chars); } catch (e) {} }
     switchScreen("offline-chat-screen");
@@ -27636,12 +27639,13 @@ document.addEventListener("DOMContentLoaded", () => {
         + '<div class="oc-av">' + (isUser ? '<span class="oc-av-you">\u4F60</span>' : '<span class="oc-av-txt">' + escapeHtml(String(__nm || "").slice(0, 1)) + '</span><img src="' + escapeHtml(avatarSrc) + '" alt="" onerror="this.style.display=\'none\'">') + '</div>'
         + '<div class="oc-fmain">'
         + '<div class="oc-frow"><span class="oc-fname">' + escapeHtml(__nm) + '</span>'
-        + (isUser ? '<span class="oc-tag">YOU</span>' : '')
+
         + '<span class="oc-faddr">' + escapeHtml(__addr) + '</span></div>'
         + '<div class="oc-fmeta">' + __toLine + ' \xB7 ' + escapeHtml(__lay) + (h.writableId ? ' <span class="save-writing" data-id="' + h.writableId + '">\u6536\u85CF</span>' : '') + '</div>'
         + '</div>'
         + '<div class="oc-ftime">' + __tm + '</div>'
         + '</div>'
+        + (isUser ? '' : '<div class="oc-hair"></div>')
         + '<div class="obc-body"></div>'
         + '<div class="oc-sig">' + escapeHtml(__sig) + '</div>'
         + (h.chain ? '<div class="obc-chain"><div class="obc-chain-toggle" data-chain-toggle="1">\u67E5\u770B\u601D\u8003\u8FC7\u7A0B \u25B8</div><div class="obc-chain-body" style="display:none;">' + escapeHtml(h.chain) + '</div></div>' : '')
@@ -45710,6 +45714,95 @@ window.bsRoomAI = bsRoomAI;
 #offline-chat-screen .oc-av{ position:relative; }
 #offline-chat-screen .oc-av-txt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; letter-spacing:.04em; z-index:0; }
 #offline-chat-screen .oc-av img{ position:relative; z-index:1; }
+
+/* ==== 邮件风 1:1（v6.4.63b） ==== */
+#offline-chat-screen{ background:#fff !important; }
+#offline-chat-screen .content{ background:#fff !important; }
+#offline-chat-screen .app-header{
+  background:#fff !important; border-bottom:0 !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  padding:calc(env(safe-area-inset-top) + 14px) 18px 11px !important; align-items:center !important;
+}
+#offline-chat-screen .oc-kicker{ font-size:7.5px !important; letter-spacing:.22em !important; color:#b3b5b9 !important; margin:0 !important; line-height:1 !important; }
+#offline-chat-screen #offline-chat-title{
+  margin-top:5px !important; font-size:12px !important; font-weight:600 !important; letter-spacing:.04em !important;
+  color:#101113 !important; line-height:1.25 !important;
+}
+#offline-chat-screen .subtitle{ font-size:9px !important; letter-spacing:.08em !important; color:#5c5e63 !important; padding-left:9px; }
+#offline-chat-screen .subtitle::before{ width:1px; height:9px; background:#ececee; }
+#offline-chat-screen .oc-head-icons{ gap:14px !important; }
+#offline-chat-screen .oc-hi{ width:17px !important; height:17px !important; }
+#offline-chat-screen .oc-hi svg{ width:17px !important; height:17px !important; flex:0 0 17px !important; opacity:1; }
+#offline-chat-screen #offline-chat-settings-btn{ width:17px !important; height:17px !important; flex:0 0 17px !important; border:0 !important; background:transparent !important; }
+#offline-chat-screen #offline-chat-settings-btn svg{ width:17px !important; height:17px !important; flex:0 0 17px !important; min-width:17px !important; opacity:1 !important; filter:none !important; overflow:visible; }
+#offline-chat-screen .oc-letter-top{ padding:calc(env(safe-area-inset-top) + 59px) 0 0 !important; }
+#offline-chat-screen .oc-banner{ height:86px !important; background:#151618 !important; }
+#offline-chat-screen .oc-banner img{ filter:contrast(1.04) brightness(.94); }
+#offline-chat-screen .oc-banner-edit{ right:8px; bottom:7px; background:rgba(255,255,255,.94); color:#101113; font-size:7.5px; letter-spacing:.12em; padding:3px 6px; }
+#offline-chat-screen .oc-chapter{ margin:17px 20px 0 !important; font-size:7px !important; letter-spacing:.2em !important; color:#b3b5b9 !important; gap:7px; }
+#offline-chat-screen .oc-chapter em{ color:#c0a166 !important; letter-spacing:.12em; }
+#offline-chat-screen .oc-theme{ margin:9px 20px 0 !important; font-size:19px !important; font-weight:600 !important; letter-spacing:.015em !important; color:#101113 !important; line-height:1.4 !important; }
+#offline-chat-screen .oc-theme .oc-dot{ color:#c0a166 !important; }
+
+#offline-chat-screen .offline-bubble-card.oc-letter{ margin:0 !important; padding:0 !important; }
+#offline-chat-screen .oc-letter.received .oc-from{ padding:15px 20px 0 !important; gap:11px !important; }
+#offline-chat-screen .oc-letter.received .oc-av{ width:35px !important; height:35px !important; flex:0 0 35px !important; background:linear-gradient(158deg,#26282d,#3d4046 58%,#24262a) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); border:0 !important; }
+#offline-chat-screen .oc-letter.received .oc-fname{ font-size:12.5px !important; font-weight:600 !important; letter-spacing:.02em !important; }
+#offline-chat-screen .oc-letter.received .oc-faddr{ font-size:9px !important; color:#a7a9ae !important; }
+#offline-chat-screen .oc-letter.received .oc-fmeta{ margin-top:5px !important; font-size:8.5px !important; letter-spacing:.04em !important; color:#a7a9ae !important; }
+#offline-chat-screen .oc-letter.received .oc-fmeta b{ font-weight:500 !important; color:#6f7176 !important; }
+#offline-chat-screen .oc-letter.received .oc-ftime{ font-size:8.5px !important; letter-spacing:.06em !important; color:#a7a9ae !important; padding-top:2px; }
+#offline-chat-screen .oc-letter.received .hairline,
+#offline-chat-screen .oc-letter.received .oc-hair{ display:block; margin:13px 20px 0; height:1px; background:linear-gradient(90deg,#f5f5f6,#e4e4e7 40%,#e4e4e7 60%,#f5f5f6); }
+#offline-chat-screen .oc-letter.received .obc-body{ padding:16px 20px 0 !important; font-size:14.5px !important; line-height:1.95 !important; color:#191a1d !important; letter-spacing:.008em !important; }
+#offline-chat-screen .oc-letter.received .obc-body p{ margin:0 0 13px !important; }
+#offline-chat-screen .oc-letter.received .oc-sig{ margin-top:2px; padding:0 20px 0; font-size:9.5px !important; letter-spacing:.12em !important; color:#b7b9bd !important; }
+#offline-chat-screen .oc-letter.received .oc-sig::before{ display:none; }
+
+#offline-chat-screen .oc-letter.sent{ margin:15px 12px 0 !important; padding:14px 14px 15px 13px !important; border-left:1.5px solid #26262a !important; background:#f8f8f9 !important; }
+#offline-chat-screen .oc-letter.sent .oc-av{ width:31px !important; height:31px !important; flex:0 0 31px !important; }
+#offline-chat-screen .oc-letter.sent .oc-fname{ font-size:12px !important; }
+#offline-chat-screen .oc-letter.sent .oc-fmeta{ margin-top:5px !important; font-size:8.5px !important; letter-spacing:.04em !important; }
+#offline-chat-screen .oc-letter.sent .obc-body{ padding:12px 0 0 !important; font-size:14.5px !important; line-height:1.95 !important; color:#191a1d !important; }
+#offline-chat-screen .oc-letter.sent .obc-body p{ margin:0 0 9px !important; }
+#offline-chat-screen .oc-letter.sent .oc-sig{ margin-top:0; padding:0; font-size:9px !important; letter-spacing:.1em !important; color:#8f8f93 !important; }
+#offline-chat-screen .oc-letter .oc-av{ border-radius:50% !important; }
+#offline-chat-screen .oc-letter .obc-toolbar{ padding:3px 20px 0 !important; }
+#offline-chat-screen .oc-letter.sent .obc-toolbar{ padding:3px 0 0 !important; }
+#offline-chat-screen .oc-letter .hl{
+  background-image:linear-gradient(92deg,rgba(197,198,203,.58) 0%,rgba(214,215,219,.38) 52%,rgba(195,196,201,.54) 100%) !important;
+  background-size:100% 44% !important; background-position:0 96% !important; border-radius:2px; padding:0 .1em;
+}
+
+/* 底栏 1:1 */
+#offline-chat-screen .offline-chat-input-bar{
+  position:fixed !important; left:0 !important; right:0 !important; bottom:0 !important;
+  width:auto !important; margin:0 !important; display:block !important;
+  background:#fff !important; border:0 !important; border-top:1px solid #f2f2f4 !important;
+  border-radius:0 !important; box-shadow:none !important; z-index:90 !important;
+  padding:11px 16px calc(env(safe-area-inset-bottom) + 14px) !important;
+}
+#offline-chat-screen .oc-frow{ display:flex; align-items:center; gap:9px; }
+#offline-chat-screen .oc-me{ width:27px; height:27px; border-radius:50%; flex:0 0 27px;
+  background:linear-gradient(158deg,#f2f2f4,#e2e2e5); box-shadow:inset 0 1px 0 #fff,0 0 0 1px #eeeef0; }
+#offline-chat-screen .oc-pill{ flex:1 1 auto; min-width:0; height:34px; border-radius:17px; background:#fff;
+  border:1px solid #ececee; display:flex; align-items:center; padding:0 13px 0 13px; box-shadow:0 1px 2px rgba(0,0,0,.02); }
+#offline-chat-screen .offline-chat-input-bar textarea{
+  flex:1 1 auto; width:100%; min-width:0; height:32px !important; min-height:32px !important; max-height:96px !important;
+  border:0 !important; outline:none !important; background:transparent !important; box-shadow:none !important;
+  padding:0 !important; margin:0 !important; font-size:12.5px !important; line-height:32px !important; color:#191a1d !important;
+  resize:none; font-family:inherit;
+}
+#offline-chat-screen .offline-chat-input-bar textarea::placeholder{ color:#b0b2b6; }
+#offline-chat-screen .oc-tool{ width:28px; height:28px; flex:0 0 28px; border:0; background:transparent; padding:0;
+  display:flex; align-items:center; justify-content:center; color:#9b9ca1; cursor:pointer; }
+#offline-chat-screen .oc-tool svg{ width:16px; height:16px; stroke-width:1.4; fill:none; stroke:currentColor; }
+#offline-chat-screen .oc-send{ width:29px; height:29px; flex:0 0 29px; border-radius:50%; border:0; padding:0;
+  background:#101113; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+#offline-chat-screen .oc-send svg{ width:13px; height:13px; }
+#offline-chat-screen .oc-state{ margin-top:8px; padding-left:36px; display:flex; align-items:center; gap:10px; }
+#offline-chat-screen .oc-state-tx{ font-size:7.5px; letter-spacing:.18em; color:#c9cace; text-transform:uppercase; }
+#offline-chat-screen .oc-mini{ -webkit-appearance:none; appearance:none; border:0 !important; background:transparent !important; padding:0; box-shadow:none !important; font-size:7.5px; letter-spacing:.14em; color:#c9cace; cursor:pointer; }
 </style>
 
 <div id="time-mail-screen" class="screen tp-screen">
