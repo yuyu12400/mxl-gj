@@ -11479,8 +11479,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
             <button class="back-btn" data-target="offline-home-screen">‹</button>
             <div class="title-container">
                 <div class="oc-kicker">OFFLINE / THREAD</div>
-                <h1 class="title" id="offline-chat-title">线下聊天</h1>
-                <div class="subtitle"><span id="offline-chat-sub">-</span></div>
+                <div class="oc-title-row"><b class="title" id="offline-chat-title">线下聊天</b><i></i><span class="subtitle" id="offline-chat-sub">-</span></div>
             </div>
             <div class="oc-head-icons">
                 <button class="oc-hi" id="oc-star-btn" title="收藏这条线">
@@ -13155,7 +13154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.64";
+  const APP_VERSION = "v6.4.65";
   let db = {
     characters: [],
     groups: [],
@@ -27416,7 +27415,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const mask = offlineMaskForChat(oc, chars[0]);
     const sub = document.getElementById("offline-chat-sub");
     if (sub) {
-      sub.innerHTML = '<b>' + chars.length + '</b> 人在场 · 第 ' + ((oc.rounds || 0) + 1) + ' 次见面' + (type === "side" ? ' · 番外' : '');
+      sub.innerHTML = chars.length + ' 人在场 · 第 ' + ((oc.rounds || 0) + 1) + ' 次见面' + (type === "side" ? ' · 番外' : '');
     }
     if (window.renderOfflineLetterHead) { try { renderOfflineLetterHead(oc, chars); } catch (e) {} }
     switchScreen("offline-chat-screen");
@@ -45719,15 +45718,40 @@ window.bsRoomAI = bsRoomAI;
 #offline-chat-screen{ background:#fff !important; }
 #offline-chat-screen .content{ background:#fff !important; }
 #offline-chat-screen .app-header{
-  background:#fff !important; border-bottom:0 !important; box-shadow:none !important;
+  position:fixed !important; left:0 !important; right:0 !important; top:0 !important;
+  width:auto !important; height:auto !important; min-height:0 !important; margin:0 !important;
+  padding:calc(env(safe-area-inset-top) + 15px) 18px 14px !important;
+  background:#fff !important; border:0 !important; border-radius:0 !important;
+  box-shadow:none !important; overflow:visible !important; z-index:80 !important;
   -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-  padding:calc(env(safe-area-inset-top) + 14px) 18px 11px !important; align-items:center !important;
+  align-items:center !important; justify-content:flex-start !important;
 }
-#offline-chat-screen .oc-kicker{ font-size:7.5px !important; letter-spacing:.22em !important; color:#b3b5b9 !important; margin:0 !important; line-height:1 !important; }
+#offline-chat-screen .app-header .back-btn{
+  width:13px !important; height:auto !important; flex:0 0 13px !important; border:0 !important; border-radius:0 !important;
+  background:transparent !important; color:#101113 !important; font-size:19px !important; font-weight:400 !important;
+  line-height:1 !important; padding:0 !important; display:flex; align-items:center; justify-content:flex-start;
+}
+#offline-chat-screen .app-header .title-container{
+  position:static !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
+  transform:none !important; max-width:none !important; margin:0 0 0 12px !important;
+  flex:1 1 auto !important; min-width:0 !important;
+  display:block !important; text-align:left !important;
+}
+#offline-chat-screen .app-header .title,
 #offline-chat-screen #offline-chat-title{
-  margin-top:5px !important; font-size:12px !important; font-weight:600 !important; letter-spacing:.04em !important;
-  color:#101113 !important; line-height:1.25 !important;
+  font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Helvetica Neue",Helvetica,Arial,sans-serif !important;
+  font-size:12px !important; font-weight:600 !important; letter-spacing:.04em !important;
+  color:#101113 !important; line-height:1.25 !important; margin:5px 0 0 !important;
+  text-align:left !important; align-self:flex-start !important;
 }
+#offline-chat-screen .app-header .subtitle{
+  margin:0 !important; padding-left:0 !important; text-align:left !important;
+  align-self:auto !important; font-size:9px !important; letter-spacing:.08em !important; color:#5c5e63 !important;
+}
+#offline-chat-screen .app-header .subtitle::before{ display:none !important; }
+#offline-chat-screen .oc-kicker{ font-size:7.5px !important; letter-spacing:.22em !important; color:#b3b5b9 !important; margin:0 !important; line-height:1 !important; }
+#offline-chat-screen .oc-title-row{ display:flex; align-items:center; gap:7px; margin-top:6px; }
+#offline-chat-screen .oc-title-row i{ width:1px; height:9px; background:#ececee; flex:0 0 1px; }
 #offline-chat-screen .subtitle{ font-size:9px !important; letter-spacing:.08em !important; color:#5c5e63 !important; padding-left:9px; }
 #offline-chat-screen .subtitle::before{ width:1px; height:9px; background:#ececee; }
 #offline-chat-screen .oc-head-icons{ gap:14px !important; }
