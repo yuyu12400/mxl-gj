@@ -13154,7 +13154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.66";
+  const APP_VERSION = "v6.4.67";
   let db = {
     characters: [],
     groups: [],
@@ -47063,7 +47063,8 @@ var buildEnv=function(l,th){
     var l=getLetter(id); if(!l) return;
     if(busy){ toast('上一件事还在处理，稍等一下'); return; }
     var opts=parallelOpts(l);
-    if(opts.length>=2){ pickParallel(l, opts, btn); return; }
+    if(opts.length>=2){ toast('这封信给了两条路，挑一条看看会走成什么样'); pickParallel(l, opts, btn); return; }
+    toast('这封信没有明写的路，看看换个走法会怎样');
     runParallel(l, opts.length?opts[0]:['',''], btn);
   }
   function pickParallel(l, opts, btn){
@@ -47087,6 +47088,7 @@ var buildEnv=function(l,th){
   async function runParallel(l, pick, btn){
     if(busy){ toast('上一件事还在处理，稍等一下'); return; }
     busy=true;
+    toast('正在推演另一种走法…');
     if(btn){ btn.dataset.old=btn.textContent; btn.textContent='正在写这条时间线…'; }
     var vein=(pick&&pick[1])?('选的这条路：'+pick[0]+' · '+pick[1]):'TA 没有给出固定选项，只是诉说困境';
     var prompt='下面是「'+l.name+'」在'+l.era+'（'+l.place+'）遇到的抉择：\n「'+(l.foreign&&l.lang!=='zh'?l.foreign:l.text)+'」\n'+vein+'\n\n现在请写"另一条时间线"：假设拾信人当初给出的建议正是这条路，事情会走向什么结局。不要写"收到建议的那段对话"，只写这条线走下去的经过与归宿。\n只输出严格 JSON 单对象：\n{"text":"这一段平行结局的叙述（第三人称或片段式均可，篇幅自由）","era":"那个时空的纪年","interval":"从寄出求助信到结局过去多久","progress":"这条时间线里事件的最终状态","trend":"done|up|down"}';
@@ -47098,6 +47100,7 @@ var buildEnv=function(l,th){
     var m=$('cr-modal'), sh=$('cr-msheet');
     sh.classList.remove('burn');
     sh.innerHTML='<div class="mhead">另一条时间线 · '+esc(l.name)+(pick&&pick[1]?('（'+esc(pick[0])+' · '+esc(pick[1])+'）'):'')+'</div>'+
+      '<div class="cr-meta" style="opacity:.62;margin:0 0 10px">这条线是「假如当初走另一条路」的一种可能，不是已经发生的事。</div>'+
       '<div class="mtext">'+esc(o.text||'')+'</div>'+
       '<div class="cr-meta" style="margin-top:14px"><span class="k">'+esc(o.era||l.era)+'</span>（那条线上，已过去 '+esc(o.interval||'不明')+'）</div>'+
       (o.progress?'<div class="cr-meta"><span class="k">事件进度</span>：'+esc(o.progress)+'</div>':'')+
@@ -47105,6 +47108,7 @@ var buildEnv=function(l,th){
     m.hidden=false;
     $('cr-pclose').onclick=function(){ m.hidden=true; };
     log('查看了「'+l.name+'」的另一条时间线');
+    toast('另一条时间线 · 写好了');
   }
 
   function makeEcho(p,o){
@@ -47764,6 +47768,7 @@ var buildEnv=function(l,th){
     var m=$('cr-modal'), sh=$('cr-msheet');
     sh.classList.remove('burn'); sh.style.background=st.paper;
     sh.innerHTML='<div class="mhead">后来 · '+esc(th.name)+'</div>'+
+      '<div class="cr-meta" style="opacity:.62;margin:0 0 10px">很多年后旁人转述的零星消息，只讲后事，不续写往来。</div>'+
       '<div class="mtext">'+esc(o.text||'')+'</div>'+
       '<div class="cr-meta" style="margin-top:14px"><span class="k">'+esc(o.era||'')+'</span>'+(o.elapsed?'（距那件事已过去 '+esc(o.elapsed)+'）':'')+'</div>'+
       '<div class="mrow"><button class="tp-mburn" id="cr-epi-again">再听一段</button><button class="tp-mkeep" id="cr-epi-close">关闭</button></div>';
@@ -47779,6 +47784,7 @@ var buildEnv=function(l,th){
     if(th.epilogue){ renderEpilogue(th, th.epilogue); return; }
     if(busy){ toast('上一件事还在处理，稍等一下'); return; }
     busy=true;
+    toast('正在打听那件事的后来…');
     if(btn){ btn.dataset.old=btn.textContent; btn.textContent='正在打听后来…'; }
     var lines=(th.conv||[]).map(function(c){ return (c.role==='them'?th.name:'我')+'：'+c.text; }).join('\n');
     var prompt='你是一个只在事后路过的旁观者，不参与任何往来。\n「'+th.name+'」生活在'+(th.era||'')+'，'+(th.place||'')+'，身份是'+(th.who||'')+'。\nTA 当年卡在一个抉择里，写下这封求助信：\n「'+(th.foreign&&th.lang!=='zh'?th.foreign:th.text)+'」\n后来发生的往来：\n'+(lines||'（没有留下更多往来）')+'\n\n请写一段「后来听说」：那件事过去很久之后，留下了什么。\n只输出严格 JSON 单对象，不要 markdown：\n{"text":"旁观者转述或第三人称片段，只写后事与回声，篇幅自由","era":"你听说这些时的纪年","elapsed":"距那件事过去了多久"}\n不要续写对话，不要新增往来，不要给出新的选择。';
@@ -47790,6 +47796,7 @@ var buildEnv=function(l,th){
     th.epilogue={text:o.text,era:o.era||'',elapsed:o.elapsed||'',ts:Date.now()};
     save(); log('打听了「'+th.name+'」的后来');
     renderEpilogue(th, th.epilogue);
+    toast('听到了后来的消息');
     renderLift();
   }
   function renderSettings(){
