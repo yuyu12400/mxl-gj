@@ -13154,7 +13154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.67";
+  const APP_VERSION = "v6.4.68";
   let db = {
     characters: [],
     groups: [],
@@ -45843,6 +45843,18 @@ window.bsRoomAI = bsRoomAI;
 #offline-chat-screen .oc-letter-top::after{
   content:""; display:block; height:1px; background:#ededee; margin-top:14px;
 }
+
+/* ===== v6.4.68 · 只留顶栏标题 / 点图换图 / 全局标题文字 ===== */
+#offline-chat-screen .oc-theme{ display:none !important; }
+#offline-chat-screen .oc-banner-edit{ display:none !important; }
+#offline-chat-screen .oc-chapter{ margin-bottom:16px !important; }
+.app-header .title, .app-header h1.title, .o404-header .title{
+  font-family: var(--font-family) !important;
+  font-weight:600 !important;
+  letter-spacing:.02em !important;
+  text-transform:none !important;
+}
+.app-header .subtitle, .app-header .oc-kicker{ font-family: var(--font-family) !important; letter-spacing:.16em !important; }
 </style>
 
 <div id="time-mail-screen" class="screen tp-screen">
