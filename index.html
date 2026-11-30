@@ -13159,7 +13159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.86";
+  const APP_VERSION = "v6.4.87";
   let db = {
     characters: [],
     groups: [],
@@ -27713,7 +27713,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const label = h.role === "user" ? "\u4F60 \xB7 \u548C\u672C\u4F53\u8BF4" : "\u672C\u4F53 \xB7 \u5199\u4F5C\u642D\u6863";
         mc.innerHTML = '<div class="oc-meta-tag">' + escapeHtml(label) + '</div><div class="oc-meta-body">'
           + (h.loading ? '<span class="typing-placeholder">正在想…</span>' : escapeHtml(String(h.content || "").replace(/\*\*/g, "")))
-          + '</div>';
+          + '</div>'
+          + (h.loading ? '' : '<div class="oc-meta-acts"><button class="obc-act" data-op="edit" data-ts="' + h.ts + '">编辑</button><button class="obc-act danger" data-op="del" data-ts="' + h.ts + '">删除</button></div>');
         if (h.loading) mc.dataset.loadingTs = String(h.ts);
         area.appendChild(mc);
         return;
@@ -29380,6 +29381,18 @@ function setupPhoneSystem() {
     } else {
       return;
     }
+    try {
+      const _old = Array.isArray(oc.metaNotes) ? oc.metaNotes.slice() : [];
+      const _keep = {};
+      _old.forEach(function (n) { if (n && n.text) _keep[String(n.text).trim()] = n; });
+      oc.metaNotes = (oc.history || []).filter(function (h) {
+        return h && h.type === "meta" && h.role === "assistant" && !h.loading && String(h.content || "").trim();
+      }).slice(-3).map(function (h) {
+        const tx = String(h.content || "").trim();
+        const prev = _keep[tx];
+        return { text: tx, ts: h.ts, rounds: prev ? (prev.rounds || 0) : (oc.rounds || 0) };
+      });
+    } catch (eMN) {}
     await saveData();
     renderOfflineBubbles(oc, char);
     if (op === "roll") await offlineGetReply();
@@ -46154,6 +46167,10 @@ window.bsRoomAI = bsRoomAI;
 .oc-meta-card .oc-meta-body{ font-size:13px; line-height:1.78; color:#26262a; white-space:pre-wrap; word-break:break-word; }
 .oc-meta-card.me{ background:#fff; border-style:solid; }
 .oc-meta-card.me .oc-meta-body{ color:#3a3a3f; }
+
+.oc-meta-card .oc-meta-acts{ display:flex; gap:14px; margin-top:9px; }
+.oc-meta-card .oc-meta-acts .obc-act{ border:0; background:transparent; padding:0; font-size:11px; color:#8a8a90; letter-spacing:.04em; }
+.oc-meta-card .oc-meta-acts .obc-act:hover{ color:#0a0a0a; }
 </style>
 
 <div id="time-mail-screen" class="screen tp-screen">
