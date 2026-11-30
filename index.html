@@ -13158,7 +13158,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.74";
+  const APP_VERSION = "v6.4.75";
   let db = {
     characters: [],
     groups: [],
@@ -27588,6 +27588,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.renderOfflineLetterHead = renderOfflineLetterHead;
 
+  function offlineCountChars(text) {
+    var raw = String(text == null ? "" : text);
+    var cap = null;
+    try { cap = mxgSplitHtmlLoose(raw); } catch (e) { cap = null; }
+    var body = cap ? [cap.before, cap.after].join("\n") : raw;
+    body = body.replace(/```[\s\S]*?```/g, " ");
+    body = body.replace(/<[^>]+>/g, " ");
+    try { body = stripSideNote(body); } catch (e2) {}
+    body = body.replace(/[\s\u3000\u200B\uFEFF]/g, "");
+    try { return Array.from(body).length; } catch (e3) { return body.length; }
+  }
   function renderOfflineStateLine(oc) {
     var tx = document.getElementById("oc-state-tx");
     var st = document.getElementById("oc-state-st");
@@ -27657,7 +27668,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const saveLink = h.writableId ? ' <span class="save-writing" data-id="'.concat(h.writableId, '">\u6536\u85CF</span>') : "";
       const __nm = isUser ? (char.myName || "\u4F60") : displayName;
       const __plain = cleanBubbleText(stripSideNote(h.content || ""));
-      const __wcount = String(__plain).replace(/[\s\u3000]/g, "").length;
+      const __wcount = offlineCountChars(h.content || "");
       const __lay = "\u7B2C " + ((__hi || 0) + 1) + " \u5C42 \xB7 " + __wcount + " \u5B57";
       const __tm = (function () { var d = new Date(h.ts || Date.now()); return pad(d.getHours()) + ":" + pad(d.getMinutes()); })();
       const __peerName = (function () {
@@ -29123,7 +29134,7 @@ function setupPhoneSystem() {
         content = "";
       }
     }
-    if (minChars > 50 && content.replace(/\s+/g, "").length < minChars) {
+    if (minChars > 50 && offlineCountChars(content) < minChars) {
       disableBtn();
       try {
         const extendSys = chars.length > 1 ? generateOfflineMultiSystemPrompt(chars, oc) : generateOfflineSystemPrompt(chars[0], oc);
@@ -29145,9 +29156,9 @@ function setupPhoneSystem() {
       ph.writableId = writableId;
       ph.charId = chars.length > 1 ? "all" : chars[0].id;
       ph.chain = chain;
-      ph.roundLabel = "\u7B2C".concat(oc.rounds + 1, "\u8F6E \xB7 ").concat(content.length, "\u5B57");
+      ph.roundLabel = "\u7B2C".concat(oc.rounds + 1, "\u8F6E \xB7 ").concat(offlineCountChars(content), "\u5B57");
     } else {
-      oc.history.push({ role: "assistant", charId: chars.length > 1 ? "all" : chars[0].id, content, ts: Date.now(), writableId, roundLabel: "\u7B2C".concat(oc.rounds + 1, "\u8F6E \xB7 ").concat(content.length, "\u5B57") });
+      oc.history.push({ role: "assistant", charId: chars.length > 1 ? "all" : chars[0].id, content, ts: Date.now(), writableId, roundLabel: "\u7B2C".concat(oc.rounds + 1, "\u8F6E \xB7 ").concat(offlineCountChars(content), "\u5B57") });
     }
     oc.rounds += 1;
     if (oc.rounds === 1 && !oc.title) {
@@ -35907,6 +35918,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     try { _wb2api.generatePrivateSystemPrompt = generatePrivateSystemPrompt; } catch (e5) {}
     try { _wb2api.generateGroupSystemPrompt = generateGroupSystemPrompt; } catch (e6) {}
     try { window.renderOfflineStateLine = renderOfflineStateLine; } catch (eS2) {}
+    try { window.offlineCountChars = offlineCountChars; } catch (eS3) {}
     try { _wb2api.generateOfflineSystemPrompt = generateOfflineSystemPrompt; } catch (e7) {}
     try { _wb2api.generateOfflineMultiSystemPrompt = generateOfflineMultiSystemPrompt; } catch (e8) {}
     _wb2api.saveWorldBooks = saveWorldBookBackup;
