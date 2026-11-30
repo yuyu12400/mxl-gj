@@ -13154,7 +13154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.65";
+  const APP_VERSION = "v6.4.66";
   let db = {
     characters: [],
     groups: [],
@@ -45720,7 +45720,7 @@ window.bsRoomAI = bsRoomAI;
 #offline-chat-screen .app-header{
   position:fixed !important; left:0 !important; right:0 !important; top:0 !important;
   width:auto !important; height:auto !important; min-height:0 !important; margin:0 !important;
-  padding:calc(env(safe-area-inset-top) + 15px) 18px 14px !important;
+  padding:calc(env(safe-area-inset-top) + 15px) 18px 16px !important;
   background:#fff !important; border:0 !important; border-radius:0 !important;
   box-shadow:none !important; overflow:visible !important; z-index:80 !important;
   -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
@@ -45827,6 +45827,22 @@ window.bsRoomAI = bsRoomAI;
 #offline-chat-screen .oc-state{ margin-top:8px; padding-left:36px; display:flex; align-items:center; gap:10px; }
 #offline-chat-screen .oc-state-tx{ font-size:7.5px; letter-spacing:.18em; color:#c9cace; text-transform:uppercase; }
 #offline-chat-screen .oc-mini{ -webkit-appearance:none; appearance:none; border:0 !important; background:transparent !important; padding:0; box-shadow:none !important; font-size:7.5px; letter-spacing:.14em; color:#c9cace; cursor:pointer; }
+
+/* ===== v6.4.66 · 线下 信头固定 ===== */
+#offline-chat-screen .content{
+  padding:calc(env(safe-area-inset-top) + 62px) 0 0 !important;
+}
+#offline-chat-screen .oc-letter-top{
+  position:sticky !important;
+  top:0 !important;
+  z-index:5 !important;
+  padding:0 !important;
+  background:#fff !important;
+  box-shadow:0 8px 16px -14px rgba(17,17,17,.5);
+}
+#offline-chat-screen .oc-letter-top::after{
+  content:""; display:block; height:1px; background:#ededee; margin-top:14px;
+}
 </style>
 
 <div id="time-mail-screen" class="screen tp-screen">
