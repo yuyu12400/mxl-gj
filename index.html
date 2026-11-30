@@ -13159,7 +13159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.85";
+  const APP_VERSION = "v6.4.86";
   let db = {
     characters: [],
     groups: [],
@@ -29008,6 +29008,20 @@ function setupPhoneSystem() {
       showToast("\u8BB0\u5FC6\u5DF2\u66F4\u65B0");
     });
   }
+  function offlineMetaFixBlock(oc) {
+    try {
+      const notes = (oc && Array.isArray(oc.metaNotes) ? oc.metaNotes : []).filter(function (n) {
+        return n && n.text && ((oc.rounds || 0) - (n.rounds || 0) <= 3);
+      });
+      if (!notes.length) return "";
+      let t = "【本轮修正·必须执行】这是刚才与写作搭档核对这一场时指出的问题。这一轮必须按它改，不能把同样的写法接着写下去：\n";
+      notes.slice(-2).forEach(function (n, i) {
+        t += (i + 1) + ". " + String(n.text).replace(/\n+/g, " ").slice(0, 280) + "\n";
+      });
+      t += "把这些当成这一轮的下笔约束，而不是参考建议；上一轮已经出现过的同类问题，这一轮要主动避开。\n\n";
+      return t;
+    } catch (e) { return ""; }
+  }
   function offlineMetaSystemPrompt(oc, chars) {
     const g = getOfflineGlobalConfig();
     const names = (chars || []).map(function (c) { return c.remarkName || c.realName; }).join("、") || "（未选角色）";
@@ -29022,7 +29036,7 @@ function setupPhoneSystem() {
     if (wb) p += "【世界书】\n" + wb + "\n";
     p += "【当前身份·用户】" + (function () { try { const m = offlineMaskForChat(oc, chars && chars[0]); return (m && (m.name || m.persona)) ? (m.name || "面具") + "：" + (m.persona || "") : (chars && chars[0] && chars[0].myName) || "用户"; } catch (e) { return "用户"; } })() + "\n";
     p += "【判断标准】角色说的每句话，都要能追回到他自己的设定：他的成长背景决定他用什么称呼、什么词、什么语气；设定里没有的共同过去不算发生过；职务与身份不等于别人对他的称呼；场景、时间、能做的事都要落在预设和世界书里。发现偏差就指出来，并给出符合设定的写法。\n";
-    p += "【回答方式】简短直接，通常三五句话；要改就给出改写后的段落，用「可替换：」开头，方便作者直接拿去用；不需要改就明说哪里没问题。\n";
+    p += "【回答方式】简短直接，先一句话说清哪里不对、为什么不对，再给出一到三条下笔时必须遵守的修正要求，每条一句话，直接写成要求。不要写「可替换」的成品段落，不要复述剧情，不要鼓励。这些要求会原样交给下一轮写作，所以越具体越有用（例如「不要再让三个人各交一句完整台词，让其中一个这轮不说话」）。\n";
     return p;
   }
   async function offlineMetaSend(text, oc) {
@@ -29052,6 +29066,10 @@ function setupPhoneSystem() {
     } else if (ph) {
       ph.content = String(out).trim();
       delete ph.loading;
+      const _t = String(out).trim();
+      if (_t) {
+        oc.metaNotes = (oc.metaNotes || []).concat([{ text: _t, ts: Date.now(), rounds: oc.rounds || 0 }]).slice(-3);
+      }
     }
     await saveData();
     renderOfflineBubbles(oc, chars[0]);
@@ -29512,6 +29530,8 @@ function setupPhoneSystem() {
     const activePreset = getActiveOfflinePresetText();
     let prompt = "你就是这场线下里的在场角色：" + names + "。你们不是被“写”出来的纸片人，而是正活在同一个时间线里的人；此刻的场景正在发生，你们各自带着自己的生活、情绪和记忆参与其中。\n\n";
     if (activePreset) prompt += "【预设·故事基底·这场戏的底层规则】以下是这次线下的世界观与背景设定，优先级高于后面所有写法要求：人物的身份、称呼习惯、常识、日常细节、能做什么不能做什么，都落在这里面；场景与剧情只能在这个世界里发生，不要用别的世界的常识覆盖它：\n" + activePreset + "\n\n";
+    const _metaFixM = offlineMetaFixBlock(oc);
+    if (_metaFixM) prompt += _metaFixM;
     prompt += "【在场角色（每个人都独立）】\n他们各有自己的生活、朋友圈、工作或学业、兴趣、烦恼与秘密；对方只是各自生活里重要的一部分，不是谁的全部。\n";
     chars.forEach(function(c, i) {
       prompt += (i + 1) + ". " + c.realName + "\n" + (c.persona || "一个有着自己生活与情感的人。") + "\n";
@@ -31395,6 +31415,7 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     let prompt = "你就是「" + character.realName + "」。此刻你正以这个人的身份，经历线下正在发生的一切；对方就在你面前。\n\n";
     prompt += "【角色内核】" + (character.persona || "一个有着自己生活与情感的人。") + "\n";
     if (activePreset) prompt += "【预设·故事基底·这场戏的底层规则】以下是这次线下的世界观与背景设定，优先级高于后面所有写法要求：你的身份、称呼习惯、常识与日常都建立在这上面，场景与剧情只能在这个世界里发生，不要用别的世界的常识覆盖它：\n" + activePreset + "\n\n";
+    { const _mfS = offlineMetaFixBlock(oc); if (_mfS) prompt += _mfS; }
     prompt += "【活人原则】你有自己独立的生活、朋友、工作或学业、兴趣、烦恼与秘密；对方是你生活里重要的一部分，但不是你生活的全部。你会犹豫、改口、嘴硬、心软，也有没说出口的话。人设写明的性格、经历、喜恶、底线，是你真实的一部分；人设没写到的细节，就按这个人在当下自然反应，不要照本宣科，也不要机械套模板。\n";
     prompt += "【关系】你与「" + userName + "」的关系，以角色设定、已有互动和下面的关系状态为准；没有明确设定时，按认识且有过往来处理。" + (relU ? "目前关系：" + relU + "。" : "") + "\n";
     if (mask) {
@@ -36080,6 +36101,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     try { _wb2api.generateGroupSystemPrompt = generateGroupSystemPrompt; } catch (e6) {}
     try { window.renderOfflineStateLine = renderOfflineStateLine; } catch (eS2) {}
     try { window.renderOfflineBubbles = renderOfflineBubbles; } catch (eS2b) {}
+    try { window.offlineMetaFixBlock = offlineMetaFixBlock; } catch (eS2c) {}
     try { window.offlineCountChars = offlineCountChars; } catch (eS3) {}
     try { _wb2api.generateOfflineSystemPrompt = generateOfflineSystemPrompt; } catch (e7) {}
     try { _wb2api.generateOfflineMultiSystemPrompt = generateOfflineMultiSystemPrompt; } catch (e8) {}
