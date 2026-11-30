@@ -11524,6 +11524,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 <span class="oc-state-tx" id="oc-state-tx">叙事小说体 · 400–1200 字 · 第一人称</span>
                 <span class="oc-state-tx" id="oc-state-st">· 未发送</span>
                 <button class="oc-mini" id="offline-reply-btn" title="让Ta接话" style="border:0!important;background:transparent!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;">让Ta接话</button>
+                <button class="oc-mini oc-meta-toggle" id="oc-meta-btn" title="召唤模型本体，和它商量这一场怎么写">召唤本体</button>
             </div>
         </div>
     </div>
@@ -13158,7 +13159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.84";
+  const APP_VERSION = "v6.4.85";
   let db = {
     characters: [],
     groups: [],
@@ -19166,6 +19167,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function splitHistoryRounds(history, isUserFn) {
     /* 一轮 = 一来一回：当前这轮已有回复后，新的我方消息才开启下一轮 */
+    history = (history || []).filter(function (m) { return !(m && m.type === "meta"); });
     const rounds = [];
     let cur = [];
     let hasReply = false;
@@ -27680,7 +27682,7 @@ document.addEventListener("DOMContentLoaded", () => {
     var perMap = { first: "第一人称", second: "第二人称", third: "第三人称" };
     var per = perMap[pe] || "第一人称";
     tx.textContent = label + " · " + mn + "\u2013" + mx + " 字 · " + per;
-    if (st) st.textContent = window.__ocBusy ? "· 生成中" : "· 未发送";
+    if (st) st.textContent = window.__ocBusy ? "· 生成中" : ((oc && oc.metaOn) ? "· 本体模式" : "· 未发送");
   }
   function renderOfflineBubbles(oc, char) {
     char = offlineIdentityFor(char, oc);
@@ -27694,6 +27696,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) {}
     if (window.renderOfflineLetterHead) { try { window.renderOfflineLetterHead(oc); } catch (e) {} }
     try { renderOfflineStateLine(oc); } catch (eSt) {}
+    try { if (window.__mxgPaintMetaBtn) window.__mxgPaintMetaBtn(); } catch (eMB) {}
     if (!oc.history.length) {
       const emptyName = char.remarkName || char.realName;
       area.innerHTML = '<div class="offline-empty-hint" style="padding:40px 0;">\u548C' + escapeHtml(emptyName) + "\u7EBF\u4E0B\u89C1\u9762\u5427\uFF1A\u53D1\u6D88\u606F\u6216\u6309\u56DE\u590D\u952E\u8BA9Ta\u63A5\u8BDD</div>";
@@ -27704,6 +27707,17 @@ document.addEventListener("DOMContentLoaded", () => {
       charById[c.id] = c;
     });
     oc.history.forEach((h, __hi) => {
+      if (h && h.type === "meta") {
+        const mc = document.createElement("div");
+        mc.className = "oc-meta-card" + (h.role === "user" ? " me" : "");
+        const label = h.role === "user" ? "\u4F60 \xB7 \u548C\u672C\u4F53\u8BF4" : "\u672C\u4F53 \xB7 \u5199\u4F5C\u642D\u6863";
+        mc.innerHTML = '<div class="oc-meta-tag">' + escapeHtml(label) + '</div><div class="oc-meta-body">'
+          + (h.loading ? '<span class="typing-placeholder">正在想…</span>' : escapeHtml(String(h.content || "").replace(/\*\*/g, "")))
+          + '</div>';
+        if (h.loading) mc.dataset.loadingTs = String(h.ts);
+        area.appendChild(mc);
+        return;
+      }
       if (h && h.type === "sys_note" && window.__mxgSysNode) { area.appendChild(window.__mxgSysNode(h)); return; }
       if (h && h.type === "images" && window.__mxgImgCard) { area.appendChild(window.__mxgImgCard(h)); return; }
       if (h && h.type === "family_card") { return; } /* v6.4.72 线下不显示亲属卡（含旧剧场已存在的） */
@@ -28825,6 +28839,27 @@ function setupPhoneSystem() {
         saveData();
       });
     })();
+    (function () {
+      var mb = document.getElementById("oc-meta-btn");
+      if (!mb) return;
+      var paint = function () {
+        var oc = null;
+        try { oc = getOfflineChat(currentOfflineSessionId); } catch (e) { oc = null; }
+        var on = !!(oc && oc.metaOn);
+        mb.classList.toggle("on", on);
+      };
+      mb.addEventListener("click", function () {
+        var oc = getOfflineChat(currentOfflineSessionId);
+        if (!oc) return;
+        oc.metaOn = !oc.metaOn;
+        paint();
+        saveData();
+        try { renderOfflineStateLine(oc); } catch (e) {}
+        showToast(oc.metaOn ? "已召唤本体：接下来的消息发给它，用来纠正剧情" : "本体已收回，回到角色剧情");
+      });
+      window.__mxgPaintMetaBtn = paint;
+      paint();
+    })();
     (_i = document.getElementById("offline-send-btn")) == null ? void 0 : _i.addEventListener("click", offlineSendMessage);
     (_j = document.getElementById("offline-reply-btn")) == null ? void 0 : _j.addEventListener("click", () => {
       if (offlineAbort && !offlineAbort.signal.aborted) {
@@ -28973,6 +29008,56 @@ function setupPhoneSystem() {
       showToast("\u8BB0\u5FC6\u5DF2\u66F4\u65B0");
     });
   }
+  function offlineMetaSystemPrompt(oc, chars) {
+    const g = getOfflineGlobalConfig();
+    const names = (chars || []).map(function (c) { return c.remarkName || c.realName; }).join("、") || "（未选角色）";
+    const preset = getActiveOfflinePresetText();
+    const wb = (function () { try { return wbTextFor(chars || [], "offline", null, null, wbCtxJoin(oc.history || [])); } catch (e) { return ""; } })();
+    let p = "你是这个线下剧场作者的写作搭档，不扮演故事里的任何角色，也不以角色身份说话。你的工作是站在故事外面看这一场戏：检查它有没有偏离人物、有没有漏掉设定、节奏与时间是不是合理、有没有写着写着变成流水线；作者问什么就答什么，需要时给出可以直接替换进正文的段落。回答用平常的口吻，说清楚「哪里不对、为什么不对、可以怎么改」，不要复述剧情、不要写鼓励废话、不要自称助手。\n";
+    p += "【这一场】标题：" + (oc.title || "（还没起名）") + "；文风：" + (g.style || "novel") + "；人称：" + (g.persona || "first") + "；目标字数：" + (g.minChars || 400) + "–" + (g.maxChars || 1200) + "；在场角色：" + names + "。\n";
+    (chars || []).forEach(function (c) {
+      p += "【角色设定·" + (c.remarkName || c.realName) + "】\n" + String(c.persona || "（没有写人设）") + "\n";
+    });
+    if (preset) p += "【预设·故事基底】\n" + preset + "\n";
+    if (wb) p += "【世界书】\n" + wb + "\n";
+    p += "【当前身份·用户】" + (function () { try { const m = offlineMaskForChat(oc, chars && chars[0]); return (m && (m.name || m.persona)) ? (m.name || "面具") + "：" + (m.persona || "") : (chars && chars[0] && chars[0].myName) || "用户"; } catch (e) { return "用户"; } })() + "\n";
+    p += "【判断标准】角色说的每句话，都要能追回到他自己的设定：他的成长背景决定他用什么称呼、什么词、什么语气；设定里没有的共同过去不算发生过；职务与身份不等于别人对他的称呼；场景、时间、能做的事都要落在预设和世界书里。发现偏差就指出来，并给出符合设定的写法。\n";
+    p += "【回答方式】简短直接，通常三五句话；要改就给出改写后的段落，用「可替换：」开头，方便作者直接拿去用；不需要改就明说哪里没问题。\n";
+    return p;
+  }
+  async function offlineMetaSend(text, oc) {
+    const chars = (currentOfflineCharIds || []).map(function (id) { return db.characters.find(function (c) { return c.id === id; }); }).filter(Boolean);
+    const ts = Date.now();
+    oc.history.push({ role: "user", type: "meta", content: text, ts: ts });
+    const phTs = ts + 1;
+    oc.history.push({ role: "assistant", type: "meta", content: "", ts: phTs, loading: true });
+    await saveData();
+    renderOfflineBubbles(oc, chars[0]);
+    const area = document.getElementById("offline-chat-area");
+    if (area) area.scrollTop = area.scrollHeight;
+    const sys = offlineMetaSystemPrompt(oc, chars);
+    const hist = (oc.history || []).filter(function (h) { return h && h.type === "meta" && !h.loading; }).slice(-8).map(function (h) {
+      return { role: h.role === "user" ? "user" : "assistant", content: String(h.content || "") };
+    });
+    let out = "";
+    try {
+      out = await offlineRequest(sys, hist, 1600, false, null, null, { wb: { chars: chars, mode: "offline", context: wbCtxJoin(oc.history || []) } });
+    } catch (err) {
+      out = "";
+      showToast("本体请求失败：" + (err && err.message ? err.message : "未知错误"));
+    }
+    const ph = oc.history.find(function (h) { return h.ts === phTs; });
+    if (!String(out || "").trim()) {
+      oc.history = oc.history.filter(function (h) { return h.ts !== phTs; });
+    } else if (ph) {
+      ph.content = String(out).trim();
+      delete ph.loading;
+    }
+    await saveData();
+    renderOfflineBubbles(oc, chars[0]);
+    const a2 = document.getElementById("offline-chat-area");
+    if (a2) a2.scrollTop = a2.scrollHeight;
+  }
   async function offlineSendMessage() {
     if (!currentOfflineCharIds.length) {
       showToast("\u8BF7\u5148\u9009\u62E9\u89D2\u8272");
@@ -28985,6 +29070,11 @@ function setupPhoneSystem() {
       return;
     }
     const oc = getOfflineChat(currentOfflineSessionId);
+    if (oc && oc.metaOn) {
+      input.value = "";
+      await offlineMetaSend(text, oc);
+      return;
+    }
     const char = db.characters.find((c) => c.id === currentOfflineCharIds[0]);
     oc.history.push({ role: "user", content: text, ts: Date.now() });
     input.value = "";
@@ -29114,7 +29204,7 @@ function setupPhoneSystem() {
     if (!chars.length) return;
     const mainChar = chars[0];
     const contextDepth = Math.min(100, Math.max(1, getOfflineGlobalConfig().contextDepth || 40));
-    const history = (oc.history || []).slice(-contextDepth).map((h) => {
+    const history = (oc.history || []).filter((h) => !(h && h.type === "meta")).slice(-contextDepth).map((h) => {
       const role = h.role === "user" ? "user" : "assistant";
       if (h && h.type === "images" && Array.isArray(h.imgs) && h.imgs.length) {
         const segs = [{ type: "text", text: "（发来 " + h.imgs.length + " 张照片）" }];
@@ -29419,7 +29509,9 @@ function setupPhoneSystem() {
     const userName = leadMask ? (leadMask.name || lead.myName || "我") : (lead.myName || "我");
     const userRef = persona === "first" ? "你" : persona === "second" ? "我" : userName;
     const relM = getRelationship("user", "self", "char", chars[0].id);
+    const activePreset = getActiveOfflinePresetText();
     let prompt = "你就是这场线下里的在场角色：" + names + "。你们不是被“写”出来的纸片人，而是正活在同一个时间线里的人；此刻的场景正在发生，你们各自带着自己的生活、情绪和记忆参与其中。\n\n";
+    if (activePreset) prompt += "【预设·故事基底·这场戏的底层规则】以下是这次线下的世界观与背景设定，优先级高于后面所有写法要求：人物的身份、称呼习惯、常识、日常细节、能做什么不能做什么，都落在这里面；场景与剧情只能在这个世界里发生，不要用别的世界的常识覆盖它：\n" + activePreset + "\n\n";
     prompt += "【在场角色（每个人都独立）】\n他们各有自己的生活、朋友圈、工作或学业、兴趣、烦恼与秘密；对方只是各自生活里重要的一部分，不是谁的全部。\n";
     chars.forEach(function(c, i) {
       prompt += (i + 1) + ". " + c.realName + "\n" + (c.persona || "一个有着自己生活与情感的人。") + "\n";
@@ -29438,8 +29530,6 @@ function setupPhoneSystem() {
     if (g.style === "custom" && g.customStyle) styleText = "自定义文风要求：" + g.customStyle;
     else if (!styleText && g.customStyle) styleText = "自定义文风要求：" + g.customStyle;
     prompt += "【文风】" + (styleText || OFFLINE_STYLE_TEXT.novel) + "\n";
-    const activePreset = getActiveOfflinePresetText();
-    if (activePreset) prompt += "【预设·故事基底】以下是这次线下的世界观与背景设定，所有角色的言行、场景与剧情走向都建立在这些设定之上：\n" + activePreset + "\n\n";
     const _wbCtxM = wbCtxJoin(oc.history || []);
     const _wbOffM = wbBlocksFor(chars, "offline", null, null, _wbCtxM);
     const wbTextM = wbPosLabeledFor(chars, "offline", "middle", null, null, _wbCtxM);
@@ -31301,8 +31391,10 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     const userName = character.myName || (mask ? mask.name : "我") || "我";
     const userRef = persona === "first" ? "你" : persona === "second" ? "我" : userName;
     const relU = getRelationship("user", "self", "char", character.id);
+    const activePreset = getActiveOfflinePresetText();
     let prompt = "你就是「" + character.realName + "」。此刻你正以这个人的身份，经历线下正在发生的一切；对方就在你面前。\n\n";
     prompt += "【角色内核】" + (character.persona || "一个有着自己生活与情感的人。") + "\n";
+    if (activePreset) prompt += "【预设·故事基底·这场戏的底层规则】以下是这次线下的世界观与背景设定，优先级高于后面所有写法要求：你的身份、称呼习惯、常识与日常都建立在这上面，场景与剧情只能在这个世界里发生，不要用别的世界的常识覆盖它：\n" + activePreset + "\n\n";
     prompt += "【活人原则】你有自己独立的生活、朋友、工作或学业、兴趣、烦恼与秘密；对方是你生活里重要的一部分，但不是你生活的全部。你会犹豫、改口、嘴硬、心软，也有没说出口的话。人设写明的性格、经历、喜恶、底线，是你真实的一部分；人设没写到的细节，就按这个人在当下自然反应，不要照本宣科，也不要机械套模板。\n";
     prompt += "【关系】你与「" + userName + "」的关系，以角色设定、已有互动和下面的关系状态为准；没有明确设定时，按认识且有过往来处理。" + (relU ? "目前关系：" + relU + "。" : "") + "\n";
     if (mask) {
@@ -31314,8 +31406,6 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     if (g.style === "custom" && g.customStyle) styleText = "自定义文风要求：" + g.customStyle;
     else if (!styleText && g.customStyle) styleText = "自定义文风要求：" + g.customStyle;
     prompt += "【文风】" + (styleText || OFFLINE_STYLE_TEXT.novel) + "\n";
-    const activePreset = getActiveOfflinePresetText();
-    if (activePreset) prompt += "【预设·故事基底】以下是这次线下的世界观与背景设定，你的言行、场景与剧情走向都建立在这些设定之上：\n" + activePreset + "\n\n";
     const _wbCtxS = wbCtxJoin(oc.history || []);
     const _wbOffS = wbBlocksFor([character], "offline", null, null, _wbCtxS);
     const wbTextS = wbPosLabeledFor([character], "offline", "middle", null, null, _wbCtxS);
@@ -35989,6 +36079,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     try { _wb2api.generatePrivateSystemPrompt = generatePrivateSystemPrompt; } catch (e5) {}
     try { _wb2api.generateGroupSystemPrompt = generateGroupSystemPrompt; } catch (e6) {}
     try { window.renderOfflineStateLine = renderOfflineStateLine; } catch (eS2) {}
+    try { window.renderOfflineBubbles = renderOfflineBubbles; } catch (eS2b) {}
     try { window.offlineCountChars = offlineCountChars; } catch (eS3) {}
     try { _wb2api.generateOfflineSystemPrompt = generateOfflineSystemPrompt; } catch (e7) {}
     try { _wb2api.generateOfflineMultiSystemPrompt = generateOfflineMultiSystemPrompt; } catch (e8) {}
@@ -46032,6 +46123,15 @@ window.bsRoomAI = bsRoomAI;
 #offline-chat-screen .oc-pill{ transition:border-color .18s ease, box-shadow .18s ease; }
 #offline-chat-screen .oc-pill:focus-within{ border-color:#191a1d !important; box-shadow:0 0 0 2px rgba(25,26,29,.05) !important; }
 #offline-chat-screen .oc-state{ flex-wrap:nowrap; }
+
+/* v6.4.85 召唤模型本体 */
+#offline-chat-screen .oc-meta-toggle{ color:#8a8a90; }
+#offline-chat-screen .oc-meta-toggle.on{ color:#0a0a0a; text-decoration:underline; text-underline-offset:3px; }
+.oc-meta-card{ max-width:88%; margin:14px auto; padding:13px 15px 12px; border-radius:12px; background:#f2f2f4; border:1px solid rgba(10,10,10,.12); }
+.oc-meta-card .oc-meta-tag{ display:inline-block; margin-bottom:6px; font-size:10px; letter-spacing:.14em; color:#8a8a90; }
+.oc-meta-card .oc-meta-body{ font-size:13px; line-height:1.78; color:#26262a; white-space:pre-wrap; word-break:break-word; }
+.oc-meta-card.me{ background:#fff; border-style:solid; }
+.oc-meta-card.me .oc-meta-body{ color:#3a3a3f; }
 </style>
 
 <div id="time-mail-screen" class="screen tp-screen">
