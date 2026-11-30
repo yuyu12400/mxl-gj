@@ -13157,7 +13157,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.70";
+  const APP_VERSION = "v6.4.71";
   let db = {
     characters: [],
     groups: [],
@@ -27450,7 +27450,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const idx = String(chats.indexOf(oc) + 1).padStart(2, "0");
       const lineMask = offlineMaskForChat(oc, db.characters.find((c) => ids.includes(c.id)));
       const maskMeta = lineMask ? " \xB7 " + escapeHtml(lineMask.name || "") : "";
-      card.innerHTML = '<span class="line-idx">'.concat(idx, '</span><div class="line-info"><span class="line-name">').concat(escapeHtml(lineName), '</span>\n                    <span class="line-type ').concat(isSide ? "side" : "main", '">').concat(isSide ? "\u756A\u5916" : "\u4E3B\u7EBF", '</span></div>\n                    <span class="line-meta">').concat(oc.rounds || 0, ' \u8F6E').concat(maskMeta, '</span>\n                    <span class="offline-line-del" data-del="').concat(k, '">\u2715</span>');
+      const castNames = ids.slice(0, 3).map((id) => {
+        const c = db.characters.find((x) => x.id === id);
+        if (!c) return '';
+        const nm = c.remarkName || c.realName || '';
+        const av = c.avatar || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
+        return '<span class="lc"><img src="' + escapeHtml(av) + '" alt=""><b>' + escapeHtml(nm) + '</b></span>';
+      }).filter(Boolean).join("");
+      const castMore = ids.length > 3 ? '<span class="lc more">+' + (ids.length - 3) + '</span>' : '';
+      card.innerHTML = '<span class="line-idx">'.concat(idx, '</span><div class="line-info"><div class="line-head"><span class="line-name">').concat(escapeHtml(lineName), '</span>\n                    <span class="line-type ').concat(isSide ? "side" : "main", '">').concat(isSide ? "\u756A\u5916" : "\u4E3B\u7EBF", '</span></div><div class="line-cast">').concat(castNames || '<span class="lc more">\u672A\u8BB0\u5F55\u53C2\u4E0E\u8005</span>', castMore, '</div></div>\n                    <span class="line-meta">').concat(oc.rounds || 0, ' \u8F6E').concat(maskMeta, '</span>\n                    <span class="offline-line-del" data-del="').concat(k, '">\u2715</span>');
       card.addEventListener("click", (e) => {
         if (e.target.closest(".offline-line-del")) return;
         openOfflineChat(ids, isSide ? "side" : "main", oc.chatId);
@@ -45867,6 +45875,15 @@ window.bsRoomAI = bsRoomAI;
   letter-spacing:.02em !important;
 }
 #offline-chat-screen .app-header .title{ letter-spacing:.01em !important; }
+
+/* ===== v6.4.71 · 剧场列表显示参与者 ===== */
+.offline-line-card .line-info{ flex-direction:column !important; align-items:flex-start !important; gap:5px !important; }
+.offline-line-card .line-head{ display:flex; align-items:center; gap:8px; min-width:0; max-width:100%; }
+.offline-line-card .line-cast{ display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:1px; }
+.offline-line-card .line-cast .lc{ display:inline-flex; align-items:center; gap:5px; font-size:calc(var(--app-fs, 1) * 10.5px); color:#8a8a92; line-height:1; }
+.offline-line-card .line-cast .lc img{ width:16px; height:16px; border-radius:50%; object-fit:cover; background:#eee; display:block; }
+.offline-line-card .line-cast .lc b{ font-weight:500; max-width:76px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.offline-line-card .line-cast .lc.more{ color:#b0b0b6; font-size:calc(var(--app-fs, 1) * 9.5px); }
 </style>
 
 <div id="time-mail-screen" class="screen tp-screen">
