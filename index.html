@@ -13158,7 +13158,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.79";
+  const APP_VERSION = "v6.4.80";
   let db = {
     characters: [],
     groups: [],
@@ -20955,14 +20955,37 @@ document.addEventListener("DOMContentLoaded", () => {
     if (snBlock) {
       const block = snBlock[1];
       if (currentChatType === "group") {
-        block.split(/@/).filter((x) => x.trim()).forEach((seg) => {
-          const nm = seg.match(/^([^：:]+)[：:]\s*表层：([\s\S]*?)(?:；|，|\s)\s*深层：([\s\S]*?)$/);
-          if (nm) {
-            const name = nm[1].trim();
-            const surface = (nm[2] || "").trim();
-            const deep = (nm[3] || "").trim();
-            if (surface || deep) groupSideNotes[name] = { surface, deep };
+        /* v6.4.80：不依赖 @ 分段，也不依赖分号；按行拆，续行自动并回上一条 */
+        const _snItems = [];
+        String(block).replace(/\r/g, "").split(/\n/).forEach((line) => {
+          let t = line.replace(/^[@\s]+/, "").trim();
+          t = t.replace(/^([^：:\s]{1,20})\s+(?=表层[：:]|深层[：:])/, "$1：");
+          if (!t) return;
+          const isHead = /^[^：:]{1,20}[：:]/.test(t) && !/^(表层|深层)[：:]/.test(t);
+          if (_snItems.length && !isHead) {
+            _snItems[_snItems.length - 1] += " " + t;
+            return;
           }
+          _snItems.push(t);
+        });
+        _snItems.forEach((seg) => {
+          const m = seg.match(/^([^：:\n]{1,20})[：:]\s*([\s\S]*)$/);
+          if (!m) return;
+          const name = m[1].trim();
+          const body = m[2] || "";
+          const si = body.indexOf("表层");
+          const di = body.indexOf("深层");
+          let surface = "";
+          let deep = "";
+          if (si >= 0 && di > si) {
+            surface = body.slice(si + 2, di).replace(/^[：:]\s*/, "").replace(/[\s；;，,|/]+$/, "").trim();
+            deep = body.slice(di + 2).replace(/^[：:]\s*/, "").trim();
+          } else if (si >= 0) {
+            surface = body.slice(si + 2).replace(/^[：:]\s*/, "").trim();
+          } else if (di >= 0) {
+            deep = body.slice(di + 2).replace(/^[：:]\s*/, "").trim();
+          }
+          if (surface || deep) groupSideNotes[name] = { surface, deep };
         });
       } else {
         const snMatch = String(fullResponse).match(/表层：([\s\S]*?)(?:\s*深层：([\s\S]*))?$/);
@@ -21174,9 +21197,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 timestamp: Date.now(),
                 senderId: sender.id
               };
-              const snKey = sender.name || sender.realName;
-              if (groupSideNotes && groupSideNotes[snKey]) message.sideNote = groupSideNotes[snKey];
-              else if (groupSideNotes && groupSideNotes[sender.realName]) message.sideNote = groupSideNotes[sender.realName];
+              const snKeys = [sender.name, sender.realName, sender.groupNickname].filter(Boolean);
+              let _snHit = null;
+              for (const _k of snKeys) {
+                const _kk = String(_k).trim();
+                if (groupSideNotes && groupSideNotes[_kk]) { _snHit = groupSideNotes[_kk]; break; }
+                const _hitKey = Object.keys(groupSideNotes || {}).find((x) => String(x).replace(/\s/g, "") === _kk.replace(/\s/g, ""));
+                if (_hitKey) { _snHit = groupSideNotes[_hitKey]; break; }
+              }
+              if (_snHit) message.sideNote = _snHit;
               else if (idx === messages.length - 1 && sideNote) message.sideNote = sideNote;
               lastPushedMsgIds.push(message.id);
               group.history.push(stampMask(message, group));
