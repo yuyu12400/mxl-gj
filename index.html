@@ -13157,7 +13157,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.71";
+  const APP_VERSION = "v6.4.72";
   let db = {
     characters: [],
     groups: [],
@@ -27595,7 +27595,7 @@ document.addEventListener("DOMContentLoaded", () => {
     area.innerHTML = "";
     try {
       window.__mxgCurOfflineChat = function () { return oc; };
-      if (window.__mxgOfflineAugment) window.__mxgOfflineAugment(oc, char);
+      /* v6.4.72 线下不发亲属卡：不再调用自动发卡 */
     } catch (e) {}
     if (window.renderOfflineLetterHead) { try { window.renderOfflineLetterHead(oc); } catch (e) {} }
     if (!oc.history.length) {
@@ -27610,7 +27610,7 @@ document.addEventListener("DOMContentLoaded", () => {
     oc.history.forEach((h, __hi) => {
       if (h && h.type === "sys_note" && window.__mxgSysNode) { area.appendChild(window.__mxgSysNode(h)); return; }
       if (h && h.type === "images" && window.__mxgImgCard) { area.appendChild(window.__mxgImgCard(h)); return; }
-      if (h && h.type === "family_card" && window.__mxgFcNode) { area.appendChild(window.__mxgFcNode(h)); return; }
+      if (h && h.type === "family_card") { return; } /* v6.4.72 线下不显示亲属卡（含旧剧场已存在的） */
       const isUser = h.role === "user";
       let displayName = "";
       if (!isUser && h.charId === "all") {
@@ -31183,7 +31183,6 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     if (_wbOffS.before) prompt = _wbOffS.before + "\n\n" + prompt;
     if (wbTextS) prompt += "以下是已经成立的人和事；标了只属于你的，就只在你自己身上体现：\n" + wbTextS + "\n\n";
     if (_wbOffS.after) prompt += "\n" + _wbOffS.after + "\n\n";
-    prompt += "【你们之间的小工具】转账、礼物、亲属卡都是这个平台真实存在、对方能真的收到的功能。亲属卡是你给对方的一张卡：额度你自己定，每月从你的钱里出，它会以一张卡片出现在对方聊天里，不是转账。要不要给、给多少，完全按你的性格、处境和你们的关系决定；不想给就不给，可以直接说不想，但绝对不要说\"平台没有这个功能\"\"我发不了\"这类话，也不要用转账代替亲属卡。\n";
     prompt += "【表达与关系】叙述要有具体动作、对话、感官细节和情绪层次，像真人随手写下的文字，允许口语、停顿、说一半又改口，不要每段都工整漂亮或写成作文腔。表达克制、具体、有边界：不肉麻、不油腻、不说教、不摆爹味，不靠空泛夸赞和情绪价值撑场面；语气由你的人设决定，不要千人一面。对方是独立的人，不评判、不操控、不道德绑架。\n";
     prompt += "【用户输入怎么处理】用户每条输入都是「" + userName + "」此刻亲口说的话或亲手做的事。正文必须先把这条输入按当前人称自然转述进场景（当前人称下称「" + userRef + "」），再写你的反应；不能当作没发生、不能原样复读、不能曲解。\n";
     prompt += "【括号里的内容】用户用圆括号（）或方括号【】括起来的部分，不是对方说出口的话，而是写给你看的导演批注（动作提示、心理说明或对场景的要求）。你要照它安排动作、反应与氛围，但绝不能把括号里的字念出来、复述、引用，也不能表现得你“知道”括号里写的心理或指令；正文里不要出现括号本身，也不要把批注改写成对方的台词（例如不要写“你说你有点紧张”“你心里想着……”）。如果批注是动作，就让人物自然做出，不要给它加标注。\n";
