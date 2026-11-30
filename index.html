@@ -13158,7 +13158,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.80";
+  const APP_VERSION = "v6.4.81";
   let db = {
     characters: [],
     groups: [],
@@ -20955,38 +20955,66 @@ document.addEventListener("DOMContentLoaded", () => {
     if (snBlock) {
       const block = snBlock[1];
       if (currentChatType === "group") {
-        /* v6.4.80：不依赖 @ 分段，也不依赖分号；按行拆，续行自动并回上一条 */
-        const _snItems = [];
-        String(block).replace(/\r/g, "").split(/\n/).forEach((line) => {
-          let t = line.replace(/^[@\s]+/, "").trim();
-          t = t.replace(/^([^：:\s]{1,20})\s+(?=表层[：:]|深层[：:])/, "$1：");
-          if (!t) return;
-          const isHead = /^[^：:]{1,20}[：:]/.test(t) && !/^(表层|深层)[：:]/.test(t);
-          if (_snItems.length && !isHead) {
-            _snItems[_snItems.length - 1] += " " + t;
-            return;
-          }
-          _snItems.push(t);
-        });
-        _snItems.forEach((seg) => {
-          const m = seg.match(/^([^：:\n]{1,20})[：:]\s*([\s\S]*)$/);
-          if (!m) return;
-          const name = m[1].trim();
-          const body = m[2] || "";
-          const si = body.indexOf("表层");
-          const di = body.indexOf("深层");
+        /* v6.4.81：清洗 + 按行切 + 全局兜底，尽量不丢任何一个人的心声 */
+        const _snClean = function (x) {
+          return String(x || "")
+            .replace(/[*＊`]/g, "")
+            .replace(/[（(][^）)]{0,12}[）)]/g, "")
+            .replace(/^[@\s　]+|[@\s　]+$/g, "")
+            .trim();
+        };
+        const _snAdd = function (rawName, body) {
+          const name = _snClean(rawName);
+          if (!name) return;
+          const b = String(body || "");
+          const si = b.indexOf("表层");
+          const di = b.indexOf("深层");
           let surface = "";
           let deep = "";
           if (si >= 0 && di > si) {
-            surface = body.slice(si + 2, di).replace(/^[：:]\s*/, "").replace(/[\s；;，,|/]+$/, "").trim();
-            deep = body.slice(di + 2).replace(/^[：:]\s*/, "").trim();
+            surface = b.slice(si + 2, di).replace(/^[：:]\s*/, "").replace(/[\s；;，,|/]+$/, "").trim();
+            deep = b.slice(di + 2).replace(/^[：:]\s*/, "").trim();
           } else if (si >= 0) {
-            surface = body.slice(si + 2).replace(/^[：:]\s*/, "").trim();
+            surface = b.slice(si + 2).replace(/^[：:]\s*/, "").trim();
           } else if (di >= 0) {
-            deep = body.slice(di + 2).replace(/^[：:]\s*/, "").trim();
+            deep = b.slice(di + 2).replace(/^[：:]\s*/, "").trim();
+          } else {
+            surface = b.trim();
           }
+          surface = surface.replace(/[*＊`]/g, "").trim();
+          deep = deep.replace(/[*＊`]/g, "").trim();
           if (surface || deep) groupSideNotes[name] = { surface, deep };
-        });
+        };
+        try {
+          const _lines = String(block).replace(/\r/g, "").split(/\n/).map((x) => x.trim()).filter(Boolean);
+          const _units = [];
+          _lines.forEach((line) => {
+            let t = line.replace(/^[@\s　]+/, "").trim();
+            t = t.replace(/^([^：:\s]{1,20})\s+(?=表层[：:]|深层[：:])/, "$1：");
+            const isHead = /^[^：:]{1,24}[：:]/.test(t) && !/^(表层|深层)[：:]/.test(t);
+            if (_units.length && !isHead) { _units[_units.length - 1] += " " + t; return; }
+            _units.push(t);
+          });
+          _units.forEach((u) => {
+            const m = u.match(/^([^：:\n]{1,24})[：:]\s*([\s\S]*)$/);
+            if (m) _snAdd(m[1], m[2]);
+            else if (/^(表层|深层)/.test(u)) _snAdd("__last__", u);
+          });
+          if (!Object.keys(groupSideNotes).length) {
+            /* 兜底：整块用全局正则扫「名字 + 表层/深层」 */
+            const re = /([^\s@：:]{1,20})\s*[：:]?\s*表层[：:]\s*([\s\S]*?)(?=\n\s*[@]?[^\s：:]{1,20}\s*[：:]?\s*(?:表层|深层)[：:]|$)/g;
+            let mm;
+            while ((mm = re.exec(block)) !== null) _snAdd(mm[1], mm[2]);
+          }
+          /* 只有表层、深层被写成单独一行且没有名字时，退给第一个出现的名字 */
+          if (groupSideNotes["__last__"]) {
+            const first = Object.keys(groupSideNotes).find((k) => k !== "__last__");
+            if (first) { groupSideNotes[first] = Object.assign({}, groupSideNotes[first], groupSideNotes["__last__"]); }
+            delete groupSideNotes["__last__"];
+          }
+        } catch (eSN) {
+          console.warn("心声解析失败", eSN);
+        }
       } else {
         const snMatch = String(fullResponse).match(/表层：([\s\S]*?)(?:\s*深层：([\s\S]*))?$/);
         if (snMatch) {
@@ -21197,14 +21225,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 timestamp: Date.now(),
                 senderId: sender.id
               };
-              const snKeys = [sender.name, sender.realName, sender.groupNickname].filter(Boolean);
+              const _norm = function (x) {
+                return String(x || "").replace(/[（(][^）)]{0,12}[）)]/g, "").replace(/[\s　*_`@]/g, "").trim();
+              };
+              const snKeys = [sender.realName, sender.groupNickname, sender.name].filter(Boolean).map(_norm);
               let _snHit = null;
-              for (const _k of snKeys) {
-                const _kk = String(_k).trim();
-                if (groupSideNotes && groupSideNotes[_kk]) { _snHit = groupSideNotes[_kk]; break; }
-                const _hitKey = Object.keys(groupSideNotes || {}).find((x) => String(x).replace(/\s/g, "") === _kk.replace(/\s/g, ""));
-                if (_hitKey) { _snHit = groupSideNotes[_hitKey]; break; }
+              const _snAll = Object.keys(groupSideNotes || {});
+              for (const _kk of snKeys) {
+                if (!_kk) continue;
+                const exact = _snAll.find((x) => _norm(x) === _kk);
+                if (exact) { _snHit = groupSideNotes[exact]; break; }
+                const loose = _snAll.find((x) => _norm(x).indexOf(_kk) >= 0 || _kk.indexOf(_norm(x)) >= 0);
+                if (loose) { _snHit = groupSideNotes[loose]; break; }
               }
+              if (!_snHit && idx === 0 && _snAll.length === 1) _snHit = groupSideNotes[_snAll[0]];
               if (_snHit) message.sideNote = _snHit;
               else if (idx === messages.length - 1 && sideNote) message.sideNote = sideNote;
               lastPushedMsgIds.push(message.id);
