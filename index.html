@@ -13542,7 +13542,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.95";
+  const APP_VERSION = "v6.4.96";
   let db = {
     characters: [],
     groups: [],
@@ -14094,58 +14094,91 @@ document.addEventListener("DOMContentLoaded", () => {
     function libFresh(it) { return !!(it && it.pv === ART_PV); }
     /* 立绘抠像：从四边泛洪去掉背景色，再把四周透明边裁掉，输出透明 PNG */
     function alphaCut(url, tol) {
+      /* 白底抠像：中位背景色 + 边缘泛洪；三档容差择优（吃掉主体就换更严的），
+         并对轮廓做去白边，最后裁掉透明边输出 PNG。失败返回 "" 由调用方回退。 */
+      var base = Number(tol) || 46;
+      var levels = [base, 78, 30];
+      if (levels[0] === 78 || levels[0] === 30) levels = [base, 46, 110];
       return new Promise(function (resolve) {
-        try {
-          var im = new Image();
-          im.crossOrigin = "anonymous";
-          im.onload = function () {
-            try {
-              var w = im.naturalWidth, h = im.naturalHeight;
-              var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-              var cx = cv.getContext("2d"); cx.drawImage(im, 0, 0);
-              var id = cx.getImageData(0, 0, w, h), d = id.data;
-              function P(x, y) { var i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2]]; }
-              var a = P(0, 0), b = P(w - 1, 0), c = P(0, h - 1), e = P(w - 1, h - 1);
-              var bg = [Math.round((a[0] + b[0] + c[0] + e[0]) / 4), Math.round((a[1] + b[1] + c[1] + e[1]) / 4), Math.round((a[2] + b[2] + c[2] + e[2]) / 4)];
-              var T = Number(tol) || 38;
-              var seen = new Uint8Array(w * h), stack = [];
-              for (var x0 = 0; x0 < w; x0++) { stack.push(x0, 0); stack.push(x0, h - 1); }
-              for (var y0 = 0; y0 < h; y0++) { stack.push(0, y0); stack.push(w - 1, y0); }
+        var im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onerror = function () { resolve(""); };
+        im.onload = function () {
+          try {
+            var w = im.naturalWidth, h = im.naturalHeight;
+            if (!w || !h) return resolve("");
+            var cv0 = document.createElement("canvas"); cv0.width = w; cv0.height = h;
+            var c0 = cv0.getContext("2d"); c0.drawImage(im, 0, 0);
+            var src = c0.getImageData(0, 0, w, h).data;
+            var sr = [], sg = [], sb = [], k, t1, t2, t3, t4;
+            for (k = 0; k < w; k += 4) {
+              t1 = k * 4; t2 = ((h - 1) * w + k) * 4;
+              sr.push(src[t1]); sg.push(src[t1 + 1]); sb.push(src[t1 + 2]);
+              sr.push(src[t2]); sg.push(src[t2 + 1]); sb.push(src[t2 + 2]);
+            }
+            for (k = 0; k < h; k += 4) {
+              t3 = (k * w) * 4; t4 = (k * w + w - 1) * 4;
+              sr.push(src[t3]); sg.push(src[t3 + 1]); sb.push(src[t3 + 2]);
+              sr.push(src[t4]); sg.push(src[t4 + 1]); sb.push(src[t4 + 2]);
+            }
+            function med(a) { a.sort(function (x, y) { return x - y; }); return a[Math.floor(a.length / 2)]; }
+            var bg = [med(sr), med(sg), med(sb)];
+            var best = null, bestScore = 99;
+            for (var li = 0; li < levels.length; li++) {
+              var T = levels[li];
+              var id = c0.createImageData(w, h);
+              id.data.set(src);
+              var d = id.data, seen = new Uint8Array(w * h), stack = [], x0, y0, cut = 0, xx, yy, idx, i4;
+              for (x0 = 0; x0 < w; x0++) { stack.push(x0, 0); stack.push(x0, h - 1); }
+              for (y0 = 0; y0 < h; y0++) { stack.push(0, y0); stack.push(w - 1, y0); }
               while (stack.length) {
-                var yy = stack.pop(), xx = stack.pop();
+                yy = stack.pop(); xx = stack.pop();
                 if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-                var idx = yy * w + xx;
+                idx = yy * w + xx;
                 if (seen[idx]) continue;
                 seen[idx] = 1;
-                var i4 = idx * 4;
+                i4 = idx * 4;
                 if (Math.abs(d[i4] - bg[0]) + Math.abs(d[i4 + 1] - bg[1]) + Math.abs(d[i4 + 2] - bg[2]) > T) continue;
-                d[i4 + 3] = 0;
+                d[i4 + 3] = 0; cut++;
                 stack.push(xx + 1, yy); stack.push(xx - 1, yy); stack.push(xx, yy + 1); stack.push(xx, yy - 1);
               }
-              cx.putImageData(id, 0, 0);
-              /* 裁掉透明边 */
-              var minX = w, minY = h, maxX = 0, maxY = 0;
-              for (var yy2 = 0; yy2 < h; yy2++) {
-                for (var xx2 = 0; xx2 < w; xx2++) {
-                  if (d[(yy2 * w + xx2) * 4 + 3] > 8) {
-                    if (xx2 < minX) minX = xx2; if (xx2 > maxX) maxX = xx2;
-                    if (yy2 < minY) minY = yy2; if (yy2 > maxY) maxY = yy2;
-                  }
+              var ratio = cut / (w * h);
+              /* 择优：优先“删得够但不吃人”的档位，比例越小越保守 */
+              var score = (ratio >= 0.06 && ratio <= 0.55) ? ratio : (ratio < 0.72 ? ratio + 1 : 9);
+              if (score < bestScore) { bestScore = score; best = { T: T, data: id, ratio: ratio }; }
+              if (score < 0.55) break;   /* 已落在甜区，不再试更宽/更严的档 */
+            }
+            if (!best || best.ratio > 0.72 || best.ratio < 0.004) return resolve("");
+            var d2 = best.data.data, xx2, yy2;
+            for (yy2 = 1; yy2 < h - 1; yy2++) {
+              for (xx2 = 1; xx2 < w - 1; xx2++) {
+                var pe = (yy2 * w + xx2) * 4;
+                if (d2[pe + 3] === 0) continue;
+                if (d2[pe + 7] === 0 || d2[pe + 3 - 4] === 0 || d2[pe + w * 4 + 3] === 0 || d2[pe - w * 4 + 3] === 0) d2[pe + 3] = 208;
+              }
+            }
+            var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+            cv.getContext("2d").putImageData(best.data, 0, 0);
+            var minX = w, minY = h, maxX = 0, maxY = 0;
+            for (yy2 = 0; yy2 < h; yy2++) {
+              for (xx2 = 0; xx2 < w; xx2++) {
+                if (d2[(yy2 * w + xx2) * 4 + 3] > 8) {
+                  if (xx2 < minX) minX = xx2; if (xx2 > maxX) maxX = xx2;
+                  if (yy2 < minY) minY = yy2; if (yy2 > maxY) maxY = yy2;
                 }
               }
-              if (maxX <= minX || maxY <= minY) return resolve("");
-              var mx = Math.round(w * 0.03), my = Math.round(h * 0.03);
-              minX = Math.max(0, minX - mx); maxX = Math.min(w - 1, maxX + mx);
-              minY = Math.max(0, minY - my); maxY = Math.min(h - 1, maxY + my);
-              var ww = maxX - minX + 1, hh = maxY - minY + 1;
-              var cv2 = document.createElement("canvas"); cv2.width = ww; cv2.height = hh;
-              cv2.getContext("2d").drawImage(cv, minX, minY, ww, hh, 0, 0, ww, hh);
-              resolve(cv2.toDataURL("image/png"));
-            } catch (err) { resolve(""); }
-          };
-          im.onerror = function () { resolve(""); };
-          im.src = url;
-        } catch (err) { resolve(""); }
+            }
+            if (maxX <= minX || maxY <= minY) return resolve("");
+            var mx = Math.round(w * 0.03), my = Math.round(h * 0.03);
+            minX = Math.max(0, minX - mx); maxX = Math.min(w - 1, maxX + mx);
+            minY = Math.max(0, minY - my); maxY = Math.min(h - 1, maxY + my);
+            var ww = maxX - minX + 1, hh = maxY - minY + 1;
+            var cv2 = document.createElement("canvas"); cv2.width = ww; cv2.height = hh;
+            cv2.getContext("2d").drawImage(cv, minX, minY, ww, hh, 0, 0, ww, hh);
+            resolve(cv2.toDataURL("image/png"));
+          } catch (e) { resolve(""); }
+        };
+        im.src = url;
       });
     }
     function canImg() {
@@ -15246,6 +15279,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ---------------- 入口与事件 ---------------- */
+    try {
+      if (/[?&]open=vf([&=]|$)/.test(location.search)) {
+        setTimeout(function () { try { window.vfOpen(); } catch (e) {} }, 900);
+      }
+    } catch (e) {}
     window.vfOpen = function () {
       var sc = D("vf-screen");
       if (sc && !sc.classList.contains("active")) {
@@ -15261,6 +15299,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.vfPick = pick;
     window.vfDemo = function () { renderList(); };
     window.vfDebug = {
+      cut: function (u, t) { return alphaCut(u, t); },
       kit: function (st) { VF.draft = st; renderKit(); },
       play: function (st, nid) { VF.story = st; VF.node = st.nodes[nid || st.cur]; renderPlay(); },
       end: function (st, title, text) { VF.story = st; st.ended = true; st.ending = { title: title || "冷宫", text: text || "", kind: "曲折" }; renderEnding(); },
