@@ -11700,7 +11700,390 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         <main class="content" id="memory-detail-container"></main>
     </div>
 
+    <style id="vf-style">
+/* ===== 另一夜 · 文游 2.0（亮色 / 竖屏开局 + 横屏正文） ===== */
+@font-face{font-family:'VFSong';src:url('assets/VFSong.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
+#vf-screen,#vf-land{--vink:#1b2431;--vsub:#7d8493;--vline:#e3e6ea;--vgold:#a98a52;--vbg:#eceef1;--vcard:#fff;--vserif:"VFSong","Songti SC","Source Han Serif SC","Noto Serif SC","Noto Serif CJK SC","STSong","SimSun",serif;--vsans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;}
+#vf-screen{background:var(--vbg);color:var(--vink);font-family:var(--vsans);overflow:hidden;}
+#vf-screen .vf-screen-inner{position:absolute;inset:0;}
+
+/* ---------- 竖屏：列表 / 新建 / 设定卡 ---------- */
+#vf-screen{background:#dfe2e7;}
+#vf-port{position:absolute;left:50%;top:0;bottom:0;width:520px;max-width:100%;transform:translateX(-50%);display:flex;flex-direction:column;overflow:hidden;background:#eceef1;box-shadow:0 0 40px rgba(24,32,48,.08);}
+#vf-port textarea,#vf-port input{font-family:var(--vserif)!important;}
+#vf-port .vp-head{flex:none;display:flex;align-items:center;gap:10px;padding:22px 16px 10px;}
+#vf-port .vp-bk{background:none;border:0;color:#8d94a2;font-size:20px;line-height:1;padding:0 2px;cursor:pointer;}
+#vf-port .vp-tt{display:flex;flex-direction:column;gap:2px;}
+#vf-port .vp-tt b{font-family:var(--vserif)!important;font-size:17px;letter-spacing:4px;font-weight:600;color:#141b26;}
+#vf-port .vp-tt span{font-size:8px;letter-spacing:3px;color:#a2a9b5;}
+#vf-port .vp-hr{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:9px;letter-spacing:1.5px;color:#8d94a2;}
+#vf-port .vp-lib{font-size:9px;letter-spacing:1px;color:#8d94a2;border:1px solid #dde1e6;border-radius:3px;padding:5px 8px;background:#fff;}
+#vf-port .vp-body{flex:1;min-height:0;overflow-y:auto;padding:0 16px 18px;-webkit-overflow-scrolling:touch;}
+#vf-port .vp-foot{flex:none;padding:10px 16px 20px;background:linear-gradient(180deg,rgba(236,238,241,0),#eceef1 40%);}
+
+#vf-port .vp-lead{font-size:9px;letter-spacing:3px;color:#a2a9b5;margin:6px 0 4px;}
+#vf-port .vp-h1{font-family:var(--vserif)!important;font-size:15px;letter-spacing:1px;line-height:1.7;color:#2b3543;margin-bottom:14px;}
+
+#vf-port .v-card{display:flex;gap:12px;background:#fff;border:1px solid #e6e8ec;border-radius:10px;padding:11px;margin-bottom:10px;box-shadow:0 6px 18px rgba(24,32,48,.05);}
+#vf-port .v-card .v-th{width:58px;height:78px;flex:none;border-radius:6px;background:#dfe3e8 center/cover no-repeat;overflow:hidden;position:relative;}
+#vf-port .v-card .v-th .v-thp{position:absolute;left:0;right:0;bottom:0;font-size:6px;letter-spacing:1px;color:#fff;background:rgba(24,32,48,.55);text-align:center;padding:2px 0;}
+#vf-port .v-card .v-m{flex:1;min-width:0;}
+#vf-port .v-card .v-t{font-family:var(--vserif)!important;font-size:13px;letter-spacing:1.5px;color:#141b26;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#vf-port .v-card .v-d{font-size:9.5px;line-height:1.7;color:#8b93a1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+#vf-port .v-card .v-st{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:8px;letter-spacing:1px;color:#a98a52;}
+#vf-port .v-card .v-st i{font-style:normal;color:#c3c8d0;}
+#vf-port .v-act{display:flex;gap:6px;margin-top:7px;}
+#vf-port .v-b{border:1px solid #dfe3e8;background:#fbfcfd;color:#4b5563;font-size:9px;letter-spacing:1.5px;padding:5px 10px;border-radius:3px;cursor:pointer;font-family:inherit;}
+#vf-port .v-b.pri{border-color:#1b2431;background:#1b2431;color:#fff;}
+#vf-port .v-b.dim{color:#a2a9b5;}
+#vf-port .v-empty{font-size:11px;line-height:2;color:#98a0ae;padding:26px 4px;letter-spacing:1px;}
+
+#vf-port .v-new{background:#fff;border:1px solid #e6e8ec;border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(24,32,48,.05);}
+#vf-port .v-lbl{font-size:9px;letter-spacing:3px;color:#a2a9b5;margin:2px 0 7px;}
+#vf-port .v-ta{width:100%;box-sizing:border-box;border:1px solid #e3e6ea;border-radius:8px;background:#fbfcfd;color:#1b2431;font-size:13px;line-height:1.8;letter-spacing:.5px;padding:10px;resize:none;height:84px;outline:none;font-family:inherit;}
+#vf-port .v-ta:focus{border-color:#c9d2dd;background:#fff;}
+#vf-port .v-ta::placeholder{color:#b8bec8;}
+#vf-port .v-in{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #e3e6ea;background:transparent;color:#1b2431;font-size:12px;padding:7px 2px;outline:none;font-family:inherit;}
+#vf-port .v-in::placeholder{color:#b8bec8;}
+#vf-port .v-seg{display:flex;gap:7px;margin-bottom:12px;}
+#vf-port .v-seg button{flex:1;background:#f7f9fb;border:1px solid #e3e6ea;border-radius:7px;padding:9px 6px;cursor:pointer;font-family:inherit;text-align:center;}
+#vf-port .v-seg button b{display:block;font-size:11.5px;font-weight:500;letter-spacing:1px;color:#3a4453;}
+#vf-port .v-seg button s{display:block;font-size:8px;letter-spacing:.5px;color:#a2a9b5;text-decoration:none;margin-top:3px;line-height:1.5;}
+#vf-port .v-seg button.on{border-color:#1b2431;background:#fff;box-shadow:0 4px 12px rgba(24,32,48,.07);}
+#vf-port .v-seg button.on b{color:#141b26;}
+#vf-port .v-go{width:100%;background:#1b2431;color:#f5f6f8;border:0;border-radius:8px;font-size:11px;letter-spacing:5px;padding:13px 0;cursor:pointer;font-family:inherit;margin-top:4px;}
+#vf-port .v-go[disabled]{background:#c8ced6;color:#eef1f4;}
+#vf-port .v-tip{font-size:8.5px;line-height:1.9;letter-spacing:.5px;color:#a2a9b5;margin-top:9px;}
+#vf-port .v-more{margin-top:12px;background:#fff;border:1px solid #e6e8ec;border-radius:10px;overflow:hidden;}
+#vf-port .v-more .hd{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;cursor:pointer;}
+#vf-port .v-more .hd span{font-size:9px;letter-spacing:3px;color:#8b93a1;}
+#vf-port .v-more .hd em{font-style:normal;font-size:9px;letter-spacing:1px;color:#a98a52;}
+#vf-port .v-more .bd{display:none;padding:0 14px 14px;}
+#vf-port .v-more.on .bd{display:block;}
+#vf-port .v-fold{border-top:1px solid #f0f2f5;margin:10px 0 0;padding-top:10px;}
+
+/* 设定卡（竖屏） */
+#vf-port .v-kit{background:#fff;border:1px solid #e6e8ec;border-radius:12px;padding:16px;box-shadow:0 10px 26px rgba(24,32,48,.07);}
+#vf-port .v-kit .k-tt{font-family:var(--vserif)!important;font-size:19px;letter-spacing:4px;color:#141b26;line-height:1.5;}
+#vf-port .v-kit .k-tags{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0 12px;}
+#vf-port .v-kit .k-tag{font-size:7.5px;letter-spacing:1.5px;padding:2px 6px;border:1px solid #d9c6a2;color:#8a6f3f;background:#fdfaf4;border-radius:2px;}
+#vf-port .v-kit .k-tag.g{border-color:#cfd8e2;color:#4b5f78;background:#f7f9fc;}
+#vf-port .v-kit .k-rule{height:1px;background:#eef0f3;margin:10px 0;}
+#vf-port .v-kit .k-lb,#vf-port .v-kit .k-lbl{font-size:7.5px;letter-spacing:2.5px;color:#a2a9b5;margin-bottom:4px;font-weight:400;}
+#vf-port .v-kit .k-who{font-family:var(--vserif)!important;font-size:14px;letter-spacing:2px;color:#1b2431;}
+#vf-port .v-kit .k-who span{font-size:9px;letter-spacing:1px;color:#a98a52;margin-left:6px;}
+#vf-port .v-kit .k-desc{font-size:10px;line-height:1.9;letter-spacing:.3px;color:#69727f;margin-top:6px;}
+#vf-port .v-kit .k-kv{display:flex;gap:14px;margin-top:9px;flex-wrap:wrap;}
+#vf-port .v-kit .k-kv div{font-size:8px;letter-spacing:1px;color:#8b93a1;}
+#vf-port .v-kit .k-kv b{display:block;font-family:var(--vserif)!important;font-size:13px;letter-spacing:1px;color:#2b3543;margin-top:2px;font-weight:500;}
+#vf-port .v-kit .k-goal{background:#fbfcfd;border:1px solid #eceff3;border-left:2px solid #a98a52;padding:10px 11px;margin-top:3px;}
+#vf-port .v-kit .k-goal b{font-family:var(--vserif)!important;font-size:11px;letter-spacing:.5px;color:#2b3543;line-height:1.7;}
+#vf-port .v-kit .k-goal span{display:block;font-size:8.5px;letter-spacing:.3px;color:#8b93a1;margin-top:4px;line-height:1.7;}
+#vf-port .v-kit .k-cast{display:flex;align-items:center;gap:10px;margin-top:6px;}
+#vf-port .v-kit .k-por{width:46px;height:62px;border-radius:4px;background:#dfe3e8 center/cover no-repeat;flex:none;position:relative;}
+#vf-port .v-kit .k-por .k-porw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:7px;letter-spacing:1px;color:#aab1bc;}
+#vf-port .v-kit .k-castm{flex:1;min-width:0;font-size:9px;line-height:1.8;color:#69727f;}
+#vf-port .v-kit .k-castm b{color:#2b3543;font-size:10.5px;}
+#vf-port .v-kit .k-acts{display:flex;gap:8px;margin-top:14px;}
+#vf-port .v-kit .k-acts button{flex:1;border-radius:7px;font-size:10px;letter-spacing:3px;padding:12px 0;cursor:pointer;font-family:inherit;}
+#vf-port .v-kit .k-acts button.pri{background:#1b2431;border:0;color:#f5f6f8;}
+#vf-port .v-kit .k-acts button.sec{background:#fbfcfd;border:1px solid #dfe3e8;color:#5b6573;}
+
+/* ---------- 横屏：正文 ---------- */
+#vf-land{position:absolute;left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:50% 50%;background:#f6f7f9;color:var(--vink);overflow:hidden;display:none;font-family:var(--vsans)!important;}
+#vf-land.on{display:block;}
+
+.vw{position:absolute;inset:0;display:flex;flex-direction:column;background:#f6f7f9;}
+.vw-bar{flex:none;height:44px;display:flex;align-items:center;gap:11px;padding:0 16px;background:rgba(252,253,255,.94);border-bottom:1px solid #e8eaee;z-index:30;}
+.vw-bar .vw-bk{background:none;border:0;color:#8d94a2;font-size:15px;line-height:1;padding:2px 0;cursor:pointer;}
+.vw-bt{display:flex;align-items:center;gap:9px;min-width:0;}
+.vw-bt b{font-family:var(--vserif)!important;font-size:12px;letter-spacing:2.5px;color:#1b2431;font-weight:500;white-space:nowrap;}
+.vw-bt s{width:3px;height:3px;background:#cbb894;border-radius:50%;text-decoration:none;}
+.vw-bt span{font-size:7.5px;letter-spacing:1.4px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vw-br{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.vw-br .vw-cnt{font-size:8px;letter-spacing:1.8px;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.6);}
+.vw-br .vw-cnt b{color:#a98a52;font-weight:500;}
+.vw-br .vw-b{background:none;border:1px solid #e3e6ea;color:#8d94a2;font-size:8px;letter-spacing:1.5px;padding:4px 8px;border-radius:2px;cursor:pointer;font-family:inherit;}
+.vw-br .vw-b:hover{border-color:#c9d2dd;color:#3a4453;}
+
+.vw-main{flex:1;display:flex;min-height:0;}
+.vw-l{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+.vw-art{flex:1;min-height:0;position:relative;overflow:hidden;background:#20262f;}
+.vw-art .vw-img{position:absolute;inset:0;background:#20262f center/cover no-repeat;filter:none;}
+.vw-art .vw-img.nogray{filter:none;}
+.vw-art .vw-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,247,249,.14) 0%,rgba(246,247,249,0) 30%,rgba(246,247,249,.5) 82%,#f6f7f9 100%);}
+.vw-art .vw-cap{position:absolute;left:16px;top:11px;font-size:7px;letter-spacing:2.6px;color:rgba(255,255,255,.82);text-shadow:0 1px 6px rgba(0,0,0,.55);}
+.vw-art .vw-noart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.vw-art .vw-noart span{font-family:var(--vserif)!important;font-size:11px;letter-spacing:6px;color:rgba(255,255,255,.36);}
+
+.vw-dock{flex:none;position:relative;padding:0 18px 8px;z-index:20;}
+.vw-dlg{position:relative;background:#fff;border:1px solid #e6e8ec;border-top:2px solid #a98a52;border-radius:3px;padding:15px 16px 9px;box-shadow:0 10px 24px rgba(24,32,48,.1);margin-top:-34px;}
+.vw-name{position:absolute;top:-12px;left:12px;background:#fff;border:1px solid #d9c6a2;padding:1px 8px;font-family:var(--vserif)!important;font-size:10px;letter-spacing:2px;color:#8a6f3f;border-radius:2px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vw-txt{font-family:var(--vserif)!important;font-size:13.5px;line-height:1.95;letter-spacing:.4px;color:#28313d;max-height:96px;overflow-y:auto;white-space:pre-wrap;padding-right:4px;}
+.vw-txt::-webkit-scrollbar{width:0;}
+.vw-cur{display:inline-block;width:6px;height:11px;background:#22364f;opacity:.5;vertical-align:-1px;margin-left:1px;animation:vblink 1s steps(2) infinite;}
+@keyframes vblink{0%,49%{opacity:.5}50%,100%{opacity:0}}
+.vw-ft{display:flex;justify-content:space-between;align-items:center;margin-top:3px;}
+.vw-ft span{font-size:7px;letter-spacing:2px;color:#b0b7c2;}
+.vw-ft em{font-style:normal;font-size:8px;color:#a98a52;}
+
+.vw-chs{margin-top:7px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.vw-chs.one{grid-template-columns:1fr;}
+.vw-ch{display:flex;align-items:center;gap:9px;text-align:left;background:#fff;border:1px solid #e3e6ea;border-radius:2px;box-shadow:0 4px 12px rgba(24,32,48,.06);padding:7px 10px;cursor:pointer;font-family:inherit;transition:border-color .16s,background .16s;}
+.vw-ch:hover{border-color:#1b2431;}
+.vw-ch b{font-size:8px;letter-spacing:1.5px;color:#a98a52;font-weight:500;width:9px;flex:none;}
+.vw-ch span{flex:1;font-family:var(--vserif)!important;font-size:10.5px;letter-spacing:.6px;color:#3a4453;line-height:1.6;}
+.vw-ch i{font-style:normal;font-size:9px;color:#c3c8d0;}
+
+.vw-wait{padding:10px 2px;font-size:9px;letter-spacing:3px;color:#a2a9b5;display:flex;align-items:center;gap:8px;}
+.vw-wait i{width:10px;height:10px;border:1px solid #c9d2dd;border-top-color:#a98a52;border-radius:50%;animation:vspin .8s linear infinite;font-style:normal;}
+@keyframes vspin{to{transform:rotate(360deg)}}
+
+/* 右侧面板 */
+.vw-r{flex:none;width:268px;background:#fff;border-left:1px solid #e8eaee;padding:12px 14px;overflow-y:auto;}
+.vw-r::-webkit-scrollbar{width:0;}
+.vw-rank{display:flex;align-items:baseline;gap:7px;}
+.vw-rank span{font-size:7px;letter-spacing:2px;color:#a2a9b5;}
+.vw-rank b{font-family:var(--vserif)!important;font-size:14px;letter-spacing:2.5px;color:#1b2431;font-weight:600;}
+.vw-rank i{font-style:normal;font-size:6.5px;letter-spacing:1px;color:#a98a52;border:1px solid #e5d8bd;padding:1px 4px;}
+.vw-stat{margin-top:8px;}
+.vw-stat .t{display:flex;justify-content:space-between;font-size:7.5px;letter-spacing:1.4px;color:#8b93a1;margin-bottom:3px;}
+.vw-stat .t b{color:#2b3543;font-weight:500;}
+.vw-stat .bar{height:3px;background:#eef0f3;}
+.vw-stat .bar i{display:block;height:3px;background:#22364f;opacity:.72;transition:width .3s;}
+.vw-stat .bar i.g{background:#a98a52;}
+.vw-stat .bar i.c{background:#5b7a8f;}
+.vw-hr{height:1px;background:#eef0f3;margin:9px 0 7px;}
+.vw-rel{display:flex;align-items:center;gap:7px;padding:3px 0;}
+.vw-rel .nm{font-family:var(--vserif)!important;font-size:10px;letter-spacing:.5px;color:#2b3543;width:50px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vw-rel .no{flex:1;font-size:7.5px;letter-spacing:.5px;color:#8b93a1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vw-rel .tg{font-size:6.5px;letter-spacing:1px;padding:1px 4px;border:1px solid #e3e6ea;color:#8b93a1;flex:none;}
+.vw-clk{display:flex;align-items:center;gap:6px;}
+.vw-clk .nm{font-size:7.5px;letter-spacing:1px;color:#8b93a1;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vw-clk .dy{font-size:8.5px;letter-spacing:1px;color:#9a6a63;}
+.vw-clk .dy b{font-family:var(--vserif)!important;font-size:11px;color:#8a554f;}
+
+/* 行动条 */
+.vw-acts{flex:none;height:56px;background:#fff;border-top:1px solid #e8eaee;padding:7px 18px 0;display:flex;align-items:center;gap:12px;}
+.vw-acts .hd{flex:none;display:flex;flex-direction:column;gap:3px;}
+.vw-acts .hd s{font-size:7px;letter-spacing:1.8px;color:#a2a9b5;text-decoration:none;}
+.vw-acts .hd .dots{display:flex;gap:3px;}
+.vw-acts .hd .dots i{width:5px;height:5px;border-radius:50%;background:#22364f;opacity:.8;}
+.vw-acts .hd .dots i.off{background:#dfe3e8;opacity:1;}
+.vw-acts .hd b{color:#a98a52;font-weight:500;}
+.vw-acts .row{flex:1;display:flex;gap:6px;min-width:0;}
+.vw-actbtn{flex:1;min-width:0;text-align:center;font-size:8.5px;letter-spacing:.8px;color:#3a4453;background:#fbfcfd;border:1px solid #e3e6ea;border-radius:2px;padding:7px 4px;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vw-actbtn:hover{border-color:#a98a52;color:#8a6f3f;background:#fdfaf4;}
+.vw-actbtn[disabled]{opacity:.45;cursor:default;}
+
+/* 线索条 */
+.vw-clues{flex:none;height:42px;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-bottom:1px solid #e8eaee;}
+.vw-clues .k{font-size:7px;letter-spacing:2px;color:#a2a9b5;}
+.vw-clues .g{display:flex;gap:4px;}
+.vw-clues .s{width:18px;height:18px;border:1px solid #e3e6ea;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:7px;color:#c3c9d2;}
+.vw-clues .s.on{border-color:#a98a52;background:#fdfaf4;color:#8a6f3f;}
+.vw-clues .r{margin-left:auto;font-size:7px;letter-spacing:1.5px;color:#8b93a1;}
+.vw-clues .r b{color:#2b3543;font-weight:500;}
+.vw-stat .g{display:flex;gap:3px;margin-top:5px;}
+.vw-stat .g .s{width:15px;height:15px;border:1px solid #e3e6ea;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:6.5px;color:#c3c9d2;}
+.vw-stat .g .s.on{border-color:#a98a52;background:#fdfaf4;color:#8a6f3f;}
+.vw-art .vw-noart .vw-paper{border:1px solid rgba(27,36,49,.13);padding:15px 28px;display:flex;flex-direction:column;align-items:center;gap:7px;background:rgba(255,255,255,.42);}
+.vw-art .vw-desc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;padding:12px 9% 0;animation:vwUp .8s ease both;-webkit-mask-image:linear-gradient(180deg,#000 78%,rgba(0,0,0,.55) 94%,rgba(0,0,0,.35) 100%);}
+.vw-art .vw-desc b{font-size:6.5px;letter-spacing:5px;color:#a8afba;font-weight:400;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.vw-art .vw-desc p{font-family:var(--vserif)!important;font-size:14px;line-height:1.9;letter-spacing:.6px;color:#2e3744;margin:0;-webkit-font-smoothing:antialiased;}
+.vw-art .vw-desc em{font-style:normal;font-size:7px;letter-spacing:2.2px;color:#b6bcc6;font-weight:400;}
+@keyframes vwUp{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:none;}}
+.vw-art .vw-paper b{font-size:6.5px;letter-spacing:4px;color:#a2a9b5;font-weight:400;}
+.vw-art .vw-paper span{font-family:var(--vserif)!important;font-size:16px;letter-spacing:8px;color:#3a4453;}
+.vw-art .vw-paper i{font-style:normal;font-size:7px;letter-spacing:2px;color:#b0b7c2;}
+
+/* 结局 / 序章 */
+.vw-end{position:absolute;inset:0;padding:34px 46px;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;background:#f6f7f9;}
+.vw-end .etag{font-size:8px;letter-spacing:4px;color:#a98a52;}
+.vw-end .et{font-family:var(--vserif)!important;font-size:24px;letter-spacing:5px;color:#141b26;margin:8px 0 14px;}
+.vw-end .ex{font-family:var(--vserif)!important;font-size:12.5px;line-height:2.05;color:#4b5563;white-space:pre-wrap;max-width:78%;}
+.vw-end .emeta{margin-top:16px;font-size:8px;letter-spacing:1.5px;color:#a2a9b5;}
+.vw-end .eacts{margin-top:14px;display:flex;gap:8px;}
+.vw-end .eacts button{border:1px solid #dfe3e8;background:#fff;color:#4b5563;font-size:9px;letter-spacing:2px;padding:7px 14px;border-radius:3px;cursor:pointer;font-family:inherit;}
+.vw-end .eacts button.pri{background:#1b2431;border-color:#1b2431;color:#f5f6f8;}
+
+/* 素材库（竖屏） */
+#vf-port .v-lib-item{display:flex;gap:10px;background:#fff;border:1px solid #e6e8ec;border-radius:9px;padding:9px;margin-bottom:8px;}
+#vf-port .v-lib-item .t{width:56px;height:32px;border-radius:4px;background:#dfe3e8 center/cover no-repeat;flex:none;}
+#vf-port .v-lib-item .t.p{width:36px;height:48px;}
+#vf-port .v-lib-item .m{flex:1;min-width:0;}
+#vf-port .v-lib-item .m b{display:block;font-size:10px;letter-spacing:.5px;color:#2b3543;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#vf-port .v-lib-item .m span{font-size:8px;letter-spacing:.5px;color:#a2a9b5;}
+
+/* ===== v6.6.5 · 文游皮肤（全屏画面 / 半透明对话框 / 居中选项 / 抽屉面板） ===== */
+.vw{position:absolute;inset:0;display:block;background:#080d15;font-family:var(--vsans)!important;}
+.vw-main{position:absolute;inset:0;display:block;}
+.vw-l{position:absolute;inset:0;display:block;overflow:hidden;}
+
+/* 顶栏：浮在画面上的字，不是一条白条 */
+.vw-bar{position:absolute;left:0;right:0;top:0;height:62px;display:flex;align-items:center;gap:12px;padding:0 26px;border:0;z-index:40;
+  background:linear-gradient(180deg,rgba(4,8,14,.8) 0%,rgba(4,8,14,.34) 55%,rgba(4,8,14,0) 100%);}
+.vw-bar .vw-bk{display:none;}
+.vw-bt{display:flex;align-items:center;gap:10px;min-width:0;border:1px solid rgba(255,255,255,.22);padding:5px 12px;background:rgba(8,12,20,.28);}
+.vw-bt b{font-family:var(--vserif)!important;font-size:11px;letter-spacing:2.2px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);font-weight:400;white-space:nowrap;}
+.vw-bt s{width:10px;height:1px;background:rgba(255,255,255,.4);border-radius:0;}
+.vw-bt span{font-size:7.5px;letter-spacing:1.6px;color:rgba(255,255,255,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vw-br{margin-left:auto;display:flex;align-items:center;gap:9px;}
+.vw-br .vw-cnt{font-size:8px;letter-spacing:1.6px;color:rgba(255,255,255,.55);margin-right:4px;}
+.vw-br .vw-cnt b{color:#d8bf9a;font-weight:400;}
+.vw-br .vw-b{background:rgba(8,12,20,.32);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.82);
+  font-size:9px;letter-spacing:1px;width:27px;height:27px;padding:0;border-radius:0;display:flex;align-items:center;justify-content:center;}
+.vw-br .vw-b:hover{border-color:rgba(216,191,154,.7);color:#fff;}
+
+/* 画面铺满 */
+.vw-art{position:absolute;inset:0;background:#080d15;overflow:hidden;}
+.vw-art .vw-img{position:absolute;inset:0;background:#080d15 center/cover no-repeat;filter:saturate(.97) contrast(1.04) brightness(.97);}
+.vw-art .vw-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,8,14,.34) 0%,rgba(4,8,14,0) 24%,rgba(4,8,14,.16) 58%,rgba(4,8,14,.72) 100%);}
+.vw-art .vw-cap{display:none;}
+
+/* 对话框：半透明深色，压满底，姓名牌挂在上沿 */
+.vw-dock{position:absolute;left:0;right:0;bottom:0;height:136px;padding:0;z-index:30;}
+.vw-dlg{position:absolute;inset:0;margin:0;padding:0;border:0;border-top:1px solid rgba(201,173,132,.4);border-radius:0;box-shadow:none;
+  background:linear-gradient(180deg,rgba(8,12,20,.74),rgba(8,12,20,.9));}
+.vw-name{position:absolute;left:46px;top:-27px;padding:5px 14px;border:1px solid rgba(201,173,132,.55);border-bottom:none;border-radius:0;
+  background:rgba(8,12,20,.94);color:#dcc09a;font-family:var(--vserif)!important;font-size:10.5px;letter-spacing:2.6px;
+  max-width:56%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vw-txt{position:absolute;left:46px;right:66px;top:24px;bottom:28px;max-height:none;overflow-y:auto;padding-right:4px;
+  font-family:var(--vserif)!important;font-size:15.5px;line-height:1.86;letter-spacing:.5px;color:#f2f5f9;white-space:pre-wrap;}
+.vw-cur{width:7px;height:12px;background:#d8bf9a;opacity:.9;vertical-align:-1px;}
+.vw-ft{position:absolute;left:46px;right:44px;bottom:11px;display:flex;justify-content:space-between;align-items:center;margin:0;}
+.vw-ft span{font-size:7.5px;letter-spacing:3px;color:rgba(255,255,255,.5);}
+.vw-ft em{font-size:7.5px;letter-spacing:1.8px;color:rgba(255,255,255,.36);}
+
+/* 选项：居中一叠横条 */
+.vw-chs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:452px;margin:0;z-index:32;
+  display:flex;flex-direction:column;gap:8px;}
+.vw-chs.one{width:452px;}
+.vw-ch{flex:none;height:42px;padding:0 16px;border-radius:0;border:1px solid rgba(255,255,255,.2);border-left:2px solid rgba(201,173,132,.85);
+  background:linear-gradient(90deg,rgba(11,17,26,.9),rgba(11,17,26,.72) 50%,rgba(11,17,26,.9));box-shadow:none;justify-content:center;}
+.vw-ch:hover{border-color:rgba(216,191,154,.8);background:linear-gradient(90deg,rgba(18,26,38,.92),rgba(18,26,38,.78) 50%,rgba(18,26,38,.92));}
+.vw-ch b{display:none;}
+.vw-ch span{flex:1;text-align:center;font-family:var(--vserif)!important;font-size:13px;letter-spacing:1px;color:#f4f6fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vw-ch i{display:none;}
+.vw-wait{color:rgba(255,255,255,.6);justify-content:center;font-size:9px;letter-spacing:3px;}
+.vw-wait i{border-color:rgba(255,255,255,.25);border-top-color:#d8bf9a;}
+
+/* 行动：和选项同一叠横条，排在前面 */
+.vw-actswrap{position:absolute;right:20px;bottom:154px;width:146px;z-index:31;}
+.vw-actgroup{display:flex;flex-direction:column;gap:6px;}
+.vw-acthead{display:flex;align-items:center;gap:9px;padding:0 3px;}
+.vw-acthead s{flex:none;white-space:nowrap;font-size:6.4px;letter-spacing:2.2px;color:rgba(255,255,255,.86);text-decoration:none;text-shadow:0 1px 4px rgba(4,8,14,.8);}
+.vw-acthead s b{color:#d8bf9a;font-weight:400;}
+.vw-acthead .dots{display:flex;gap:3px;margin-left:auto;}
+.vw-acthead .dots i{width:5px;height:5px;border-radius:50%;background:#d8bf9a;opacity:.9;}
+.vw-acthead .dots i.off{background:rgba(255,255,255,.22);opacity:1;}
+.vw-actbtn{flex:none;height:29px;padding:0 10px;border-radius:0;border:1px solid rgba(255,255,255,.18);
+  background:rgba(11,17,26,.6);color:#eceff4;font-family:var(--vserif)!important;font-size:10.5px;letter-spacing:1px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.vw-actbtn:hover{border-color:rgba(216,191,154,.7);color:#fff;background:rgba(20,28,40,.86);}
+.vw-actbtn[disabled]{opacity:.35;cursor:default;}
+
+/* 面板：抽屉，默认收起 */
+.vw-r{position:absolute;right:0;top:54px;bottom:136px;width:248px;display:none;z-index:38;
+  background:rgba(9,14,22,.92);border-left:1px solid rgba(255,255,255,.12);border-top:1px solid rgba(255,255,255,.06);padding:14px 16px;overflow-y:auto;}
+.vw-r.on{display:block;animation:vwSlide .22s ease both;}
+@keyframes vwSlide{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:none;}}
+.vw-r .vw-rank span{color:rgba(255,255,255,.5);}
+.vw-r .vw-rank b{color:#f4f6fa;font-weight:500;}
+.vw-r .vw-rank i{color:#d8bf9a;border-color:rgba(216,191,154,.4);}
+.vw-r .vw-stat .t{color:rgba(255,255,255,.52);}
+.vw-r .vw-stat .t b{color:#eef1f6;}
+.vw-r .vw-stat .bar{background:rgba(255,255,255,.13);}
+.vw-r .vw-stat .bar i{background:#8fa6bf;opacity:.9;}
+.vw-r .vw-stat .bar i.g{background:#d8bf9a;}
+.vw-r .vw-stat .bar i.c{background:#7fa0b9;}
+.vw-r .vw-hr{background:rgba(255,255,255,.1);}
+.vw-r .vw-rel .nm{color:#eef1f6;}
+.vw-r .vw-rel .no{color:rgba(255,255,255,.45);}
+.vw-r .vw-rel .tg{border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.6);}
+.vw-r .vw-clk .nm{color:rgba(255,255,255,.5);}
+.vw-r .vw-clk .dy{color:rgba(224,180,170,.85);}
+.vw-r .vw-clk .dy b{color:#e5b3a6;}
+.vw-r .vw-clues{background:none;border:0;padding:0;height:auto;}
+
+/* 无图：整屏纸面 */
+.vw-art.nop{background:radial-gradient(116% 92% at 50% 0%,#fff 0%,#fafbfd 58%,#f4f6f8 100%);}
+.vw-art.nop .vw-fade{display:none;}
+.vw-art .vw-desc{position:absolute;left:0;right:0;top:0;bottom:136px;padding:0 9%;display:flex;flex-direction:column;justify-content:center;
+  -webkit-mask-image:none;}
+.vw-art .vw-desc b{font-size:7px;letter-spacing:4px;color:#b0946c;margin-bottom:12px;display:flex;align-items:center;gap:10px;justify-content:flex-end;}
+.vw-art .vw-desc b em{color:#c3cad2;}
+.vw-art .vw-desc p{font-family:var(--vserif)!important;font-size:16px;line-height:1.98;letter-spacing:.7px;color:#1d2836;}
+
+/* 属性页（养成） */
+.vw-mask{position:absolute;inset:0;background:rgba(6,10,16,.5);z-index:59;animation:vwFade .18s ease both;}
+.vw-sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,1000px);max-height:92%;z-index:60;
+  background:radial-gradient(120% 92% at 40% 0%,#fff 0%,#fbfbfd 55%,#f5f7fa 100%);
+  border:1px solid rgba(19,42,69,.12);box-shadow:0 26px 60px -30px rgba(6,11,18,.5);
+  padding:20px 26px 18px;display:flex;flex-direction:column;animation:vwFade .18s ease both;}
+@keyframes vwFade{from{opacity:0;}to{opacity:1;}}
+.sh-hd{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex:none;}
+.sh-hd b{font-family:var(--vserif)!important;font-size:15px;letter-spacing:5px;color:#141f2c;font-weight:400;}
+.sh-hd span{font-size:8px;letter-spacing:1.8px;color:#8d98a6;}
+.sh-hd .ln{flex:1;height:1px;background:rgba(19,42,69,.1);}
+.sh-hd button{background:none;border:1px solid rgba(19,42,69,.16);color:#4d5a69;font-size:8.5px;letter-spacing:2px;padding:5px 12px;cursor:pointer;font-family:inherit;}
+.sh-body{flex:1;display:flex;gap:26px;min-height:0;}
+.sh-l{flex:1;min-width:0;display:flex;flex-direction:column;}
+.sh-tabs{display:flex;gap:0;margin-bottom:14px;flex:none;}
+.sh-tabs button{background:none;border:0;border-bottom:1px solid rgba(19,42,69,.12);color:#8d98a6;font-family:var(--vserif)!important;
+  font-size:11px;letter-spacing:2.4px;padding:0 16px 8px;cursor:pointer;}
+.sh-tabs button.on{color:#141f2c;border-bottom:1px solid #a9855a;}
+.sh-list{flex:1;overflow-y:auto;padding-right:8px;padding-bottom:6px;}
+.sh-list::-webkit-scrollbar{width:0;}
+.sh-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(19,42,69,.06);}
+.sh-row .k{font-family:var(--vserif)!important;font-size:11px;letter-spacing:1.4px;color:#5d6a7a;width:76px;flex:none;}
+.sh-row .v{font-family:var(--vserif)!important;font-size:13px;letter-spacing:1px;color:#16222f;width:96px;flex:none;text-align:right;}
+.sh-row .bar{flex:1;height:2px;background:rgba(19,42,69,.1);}
+.sh-row .bar i{display:block;height:2px;background:#132a45;}
+.sh-row .bar i.g{background:#a9855a;}
+.sh-row .note{font-size:7.5px;letter-spacing:1px;color:#a2adb9;width:112px;flex:none;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sh-txt{font-family:var(--vserif)!important;font-size:12px;line-height:2.1;color:#25313f;}
+.sh-txt .em{color:#9c7642;}
+/* 人际小卡 */
+.sh-rc{border:1px solid rgba(19,42,69,.1);padding:10px 12px 9px;margin-bottom:8px;background:rgba(255,255,255,.6);}
+.sh-rch{display:flex;align-items:baseline;gap:8px;}
+.sh-rch b{font-family:var(--vserif)!important;font-size:13px;letter-spacing:1px;color:#141f2c;font-weight:600;}
+.sh-rch i{font-style:normal;font-size:9px;letter-spacing:1px;color:#8d98a6;border:1px solid rgba(19,42,69,.12);padding:1px 5px;}
+.sh-rch .fv{margin-left:auto;font-size:12px;font-family:var(--vserif)!important;}
+.sh-rch .fv em{font-style:normal;font-size:9px;color:#8d98a6;margin-left:5px;letter-spacing:.5px;}
+.fv.pos,.sh-rlog b.pos{color:#2f6b4f;}
+.fv.neg,.sh-rlog b.neg{color:#9c3b3b;}
+.sh-fav{position:relative;height:3px;background:rgba(19,42,69,.07);margin:7px 0 8px;}
+.sh-fav s{position:absolute;left:50%;top:-3px;width:1px;height:9px;background:rgba(19,42,69,.28);}
+.sh-fav i{position:absolute;top:0;height:3px;background:#2f6b4f;}
+.sh-fav i.l{background:#9c3b3b;right:50%;}
+.sh-fav i.r{left:50%;}
+.sh-rnote{font-family:var(--vserif)!important;font-size:11px;line-height:1.6;color:#40505f;}
+.sh-rlog{font-size:9.5px;letter-spacing:.5px;color:#8a6f3f;margin-top:3px;}
+.sh-rlog.dim{color:#a9b3bf;}
+/* 境况分段 */
+.sh-sec{font-size:8px;letter-spacing:2.6px;color:#a9855a;margin:15px 0 3px;}
+.sh-sec:first-child{margin-top:0;}
+.sh-dots{display:flex;gap:4px;align-items:center;}
+.sh-dots u{width:6px;height:6px;border-radius:50%;background:#1d3a5c;text-decoration:none;}
+.sh-dots u.off{background:rgba(19,42,69,.14);}
+.sh-txt.dim{color:#a9b3bf;}
+.sh-por{flex:none;width:176px;height:232px;background:radial-gradient(110% 80% at 50% 12%,#f7fbfa 0%,#e8f0ee 55%,#dbe6e4 100%);border:1px solid rgba(19,42,69,.1);position:relative;align-self:flex-start;}
+.sh-por img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 16px rgba(30,60,55,.16));}
+.sh-por .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8d98a6;}
+.sh-por .ph b{font-family:var(--vserif)!important;font-size:34px;letter-spacing:2px;color:#5d6a7a;font-weight:400;}
+.sh-por .ph button{background:none;border:1px solid rgba(19,42,69,.18);color:#4d5a69;font-size:8px;letter-spacing:1.6px;padding:5px 10px;cursor:pointer;font-family:inherit;}
+.sh-por .cap{position:absolute;left:10px;bottom:8px;font-size:7px;letter-spacing:2px;color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.5);}
+
+</style>
     <!-- ===== 线下文稿库 ===== -->
+    <!-- ===== 另一夜 · 文游（竖屏开局 / 横屏正文） ===== -->
+    <div id="vf-screen" class="screen">
+      <div id="vf-port"></div>
+      <div id="vf-land"><div id="vf-body"></div></div>
+    </div>
+
+    
     <div id="writings-screen" class="screen">
         <header class="app-header">
             <button class="back-btn" data-target="profile-screen">‹</button>
@@ -13159,7 +13542,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.94";
+  const APP_VERSION = "v6.4.95";
   let db = {
     characters: [],
     groups: [],
@@ -13589,6 +13972,1375 @@ document.addEventListener("DOMContentLoaded", () => {
     window.__mxgLoadSource = hasCharacters(data) ? "shards" : "empty";
     if (data) db = data;
     window.db = db;
+/* ===== 另一夜 · 文游 2.0（竖屏开局 / 横屏正文 / 玩法合同 / 素材库） ===== */
+  (function () {
+    "use strict";
+
+    var VF = {
+      view: "list", story: null, node: null, busy: false, typing: false, timer: null,
+      full: "", theme: "", tone: "quiet", len: "mid",
+      mode: "plot", stuff: "light", lossy: "soft", img: true,
+      castName: "", castNote: "", draft: null, more: false, panel: false, shTab: "attr"
+    };
+
+    var TONES = [
+      { k: "quiet", n: "安静", d: "低饱和、留白多、语气克制" },
+      { k: "rain", n: "雨夜", d: "潮、慢、话少，光都在暗处" },
+      { k: "summer", n: "夏天", d: "亮、热、吵，汗和蝉声" },
+      { k: "cold", n: "冷", d: "干、硬、短句，距离感" }
+    ];
+    var LENS = [
+      { k: "short", n: "短篇", d: "十来步就收", n2: 12 },
+      { k: "mid", n: "中篇", d: "二十几步", n2: 22 },
+      { k: "long", n: "长篇", d: "三十几步", n2: 34 }
+    ];
+    var MODES = [
+      { k: "plot", n: "被剧情推着走", d: "一段接一段，你只选方向" },
+      { k: "manage", n: "自己安排每一天", d: "给你行动点，自己排" }
+    ];
+    var STUFFS = [
+      { k: "light", n: "只要对话", d: "不要数字，干净" },
+      { k: "heavy", n: "手上有点东西", d: "数值、线索、关系" }
+    ];
+    var LOSSES = [
+      { k: "soft", n: "输了还有别的路", d: "不会卡死" },
+      { k: "hard", n: "可能真的会死", d: "有死亡结局" }
+    ];
+    var SYS_TYPES = ["bar", "clue", "res"];
+
+    function D(id) { return document.getElementById(id); }
+    function dbv() {
+      if (!window.db.vf || typeof window.db.vf !== "object") window.db.vf = { stories: [], lib: [] };
+      if (!Array.isArray(window.db.vf.stories)) window.db.vf.stories = [];
+      if (!Array.isArray(window.db.vf.lib)) window.db.vf.lib = [];
+      return window.db.vf;
+    }
+    function uid(p) { return (p || "vf") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function esc(x) {
+      try { return escapeHtml(String(x == null ? "" : x)); }
+      catch (e) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+    }
+    function norm(k) { return String(k == null ? "" : k).replace(/[\s·・,，、]+/g, "·").replace(/^·|·$/g, "").trim(); }
+    function txt(k) {
+      for (var i = 0; i < TONES.length; i++) if (TONES[i].k === k) return TONES[i].d;
+      return "克制、有生活感";
+    }
+    function lenN(k) {
+      for (var i = 0; i < LENS.length; i++) if (LENS[i].k === k) return LENS[i].n2;
+      return 22;
+    }
+    function nmOf(arr, k) {
+      for (var i = 0; i < arr.length; i++) if (arr[i].k === k) return arr[i].n;
+      return "";
+    }
+    async function persist() { try { if (typeof saveData === "function") await saveData(); } catch (e) {} }
+    function toast(t) { try { showToast(t); } catch (e) {} }
+    function pj(t) {
+      if (!t) return null;
+      var x = String(t).replace(/<think[^>]*>[\s\S]*?<\/think[^>]*>/gi, "").replace(/```[a-z]*/gi, "").replace(/```/g, "").trim();
+      var a = x.indexOf("{"), b = x.lastIndexOf("}");
+      if (a < 0 || b < 0 || b <= a) return null;
+      var s2 = x.slice(a, b + 1).replace(/,\s*\}/g, "}").replace(/,\s*\]/g, "]");
+      try { return JSON.parse(s2); } catch (e) { return null; }
+    }
+    async function askJSON(sys, user, maxTok) {
+      try {
+        var t = await offlineRequest(sys, [{ role: "user", content: user }], maxTok, true);
+        return pj(t);
+      } catch (e) { return null; }
+    }
+
+    /* ---------------- 素材库：先查库，命中就不调生图 ---------------- */
+    function libFind(key) {
+      var k = norm(key);
+      if (!k) return null;
+      var L = dbv().lib;
+      for (var i = 0; i < L.length; i++) if (norm(L[i].key) === k) return L[i];
+      return null;
+    }
+    async function libSrc(it) {
+      if (!it) return "";
+      var u = String(it.url || "");
+      if (u.indexOf("@lib:") === 0) {
+        try {
+          var o = await dataStorage.getData("vflib_" + it.id);
+          return (o && o.url) || "";
+        } catch (e) { return ""; }
+      }
+      return u;
+    }
+    var ART_PV = "c1";  /* 提示词版本：库里旧版图（黑白时代）自动判为过期，重画一张覆盖 */
+    async function libPut(key, label, url, kind, ratio) {
+      if (!url) return null;
+      var id = uid("as");
+      var it = { id: id, key: norm(key), label: String(label || "").slice(0, 40), kind: kind || "scene", ratio: ratio || "16:9", url: url, used: 1, at: Date.now(), pv: ART_PV };
+      if (String(url).indexOf("data:") === 0) {
+        try { await dataStorage.saveData("vflib_" + id, { url: url }); it.url = "@lib:" + id; } catch (e) {}
+      }
+      dbv().lib.push(it);
+      return it;
+    }
+    async function libRepl(key, label, url, kind, ratio) {
+      if (!url) return null;
+      var it = libFind(key);
+      if (!it) return await libPut(key, label, url, kind, ratio);
+      if (String(url).indexOf("data:") === 0) {
+        try { await dataStorage.saveData("vflib_" + it.id, { url: url }); url = "@lib:" + it.id; } catch (e) {}
+      }
+      it.url = url; it.pv = ART_PV; it.at = Date.now(); it.kind = kind || it.kind; it.ratio = ratio || it.ratio;
+      if (label) it.label = String(label).slice(0, 40);
+      return it;
+    }
+    function libFresh(it) { return !!(it && it.pv === ART_PV); }
+    /* 立绘抠像：从四边泛洪去掉背景色，再把四周透明边裁掉，输出透明 PNG */
+    function alphaCut(url, tol) {
+      return new Promise(function (resolve) {
+        try {
+          var im = new Image();
+          im.crossOrigin = "anonymous";
+          im.onload = function () {
+            try {
+              var w = im.naturalWidth, h = im.naturalHeight;
+              var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+              var cx = cv.getContext("2d"); cx.drawImage(im, 0, 0);
+              var id = cx.getImageData(0, 0, w, h), d = id.data;
+              function P(x, y) { var i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2]]; }
+              var a = P(0, 0), b = P(w - 1, 0), c = P(0, h - 1), e = P(w - 1, h - 1);
+              var bg = [Math.round((a[0] + b[0] + c[0] + e[0]) / 4), Math.round((a[1] + b[1] + c[1] + e[1]) / 4), Math.round((a[2] + b[2] + c[2] + e[2]) / 4)];
+              var T = Number(tol) || 38;
+              var seen = new Uint8Array(w * h), stack = [];
+              for (var x0 = 0; x0 < w; x0++) { stack.push(x0, 0); stack.push(x0, h - 1); }
+              for (var y0 = 0; y0 < h; y0++) { stack.push(0, y0); stack.push(w - 1, y0); }
+              while (stack.length) {
+                var yy = stack.pop(), xx = stack.pop();
+                if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+                var idx = yy * w + xx;
+                if (seen[idx]) continue;
+                seen[idx] = 1;
+                var i4 = idx * 4;
+                if (Math.abs(d[i4] - bg[0]) + Math.abs(d[i4 + 1] - bg[1]) + Math.abs(d[i4 + 2] - bg[2]) > T) continue;
+                d[i4 + 3] = 0;
+                stack.push(xx + 1, yy); stack.push(xx - 1, yy); stack.push(xx, yy + 1); stack.push(xx, yy - 1);
+              }
+              cx.putImageData(id, 0, 0);
+              /* 裁掉透明边 */
+              var minX = w, minY = h, maxX = 0, maxY = 0;
+              for (var yy2 = 0; yy2 < h; yy2++) {
+                for (var xx2 = 0; xx2 < w; xx2++) {
+                  if (d[(yy2 * w + xx2) * 4 + 3] > 8) {
+                    if (xx2 < minX) minX = xx2; if (xx2 > maxX) maxX = xx2;
+                    if (yy2 < minY) minY = yy2; if (yy2 > maxY) maxY = yy2;
+                  }
+                }
+              }
+              if (maxX <= minX || maxY <= minY) return resolve("");
+              var mx = Math.round(w * 0.03), my = Math.round(h * 0.03);
+              minX = Math.max(0, minX - mx); maxX = Math.min(w - 1, maxX + mx);
+              minY = Math.max(0, minY - my); maxY = Math.min(h - 1, maxY + my);
+              var ww = maxX - minX + 1, hh = maxY - minY + 1;
+              var cv2 = document.createElement("canvas"); cv2.width = ww; cv2.height = hh;
+              cv2.getContext("2d").drawImage(cv, minX, minY, ww, hh, 0, 0, ww, hh);
+              resolve(cv2.toDataURL("image/png"));
+            } catch (err) { resolve(""); }
+          };
+          im.onerror = function () { resolve(""); };
+          im.src = url;
+        } catch (err) { resolve(""); }
+      });
+    }
+    function canImg() {
+      try {
+        var a = db.apiSettings || {};
+        if (!a.imgGenEnabled) return false;
+        var base = String(a.imgGenUrl || a.url || "").trim();
+        var key = String(a.imgGenKey || a.key || "").trim();
+        var m = String(a.imgGenModel || "").trim();
+        return !!(base && key && m);
+      } catch (e) { return false; }
+    }
+    /* 场景键四段：地点·室内外·时段·天候 → 拆成提示词要素 */
+    function shotLex(shot) {
+      var p = String(shot || "").split("·").map(function (x) { return x.trim(); }).filter(Boolean);
+      var place = p[0] || "一处安静的旧屋子";
+      var mod = p[1] || "", time = p[2] || "", wea = p[3] || "";
+      var io = /内/.test(mod) ? "interior" : (/外/.test(mod) ? "exterior" : "");
+      var t = "soft neutral daylight, gentle shadow falloff";
+      if (/深夜/.test(time)) t = "deep night, one small practical light, near-black shadows, faint cool fill";
+      else if (/夜/.test(time)) t = "night, a single warm practical lamp, deep ambient darkness, cold window glow";
+      else if (/黄昏|傍晚/.test(time)) t = "late dusk, low amber rim light from one side, long soft shadows";
+      else if (/清晨|黎明/.test(time)) t = "early dawn, blue-grey mist, low contrast, cold flat light";
+      else if (/午后|中午/.test(time)) t = "afternoon sun, high soft key light, one defined shadow direction";
+      else if (/晨|上午/.test(time)) t = "morning, cool clean daylight, crisp shadow edges";
+      var w = "still air, faint dust motes";
+      if (/雪/.test(wea)) w = "falling snow, snow-laden eaves and ledges, cold blue ambient, breath-fog air";
+      else if (/雨/.test(wea)) w = "wet ground with specular reflections, thin rain streaks, steam off warm surfaces";
+      else if (/雾|霾/.test(wea)) w = "layered haze, soft depth falloff, distant shapes muted into grey";
+      else if (/风/.test(wea)) w = "wind-blown dust and loose cloth, slight motion blur in the air";
+      else if (/晴/.test(wea)) w = "clear air, crisp edges, long clean shadows";
+      var pal = "cool daylight on warm timber, soft umber and slate blue";
+      if (/深夜|夜/.test(time)) pal = "deep indigo shadows, amber lamp pools, warm glow on paper windows, cold blue night air outside";
+      else if (/黄昏|傍晚/.test(time)) pal = "apricot and rose sky, warm orange rim light, violet shadows, dust gold";
+      else if (/清晨|黎明/.test(time)) pal = "pale blue and rose dawn, silver mist, muted celadon";
+      else if (/午后|中午/.test(time)) pal = "warm ivory sun, olive and ochre surfaces, crisp blue shadow";
+      else if (/晨|上午/.test(time)) pal = "cool clean light, celadon and pale gold, soft grey-blue shadow";
+      if (/雪/.test(wea)) pal += ", snow rendered as blue-white with warm reflected lamplight — never flat grey";
+      if (/雨/.test(wea)) pal += ", wet slate with orange and green reflections on the ground";
+      return { place: place, io: io, time: t, wea: w, pal: pal };
+    }
+    /* 按题材选画风：古风走「淡青雾气水彩」，其它走「电影感彩色」 */
+    function artStyleOf(st) {
+      var t = String((st && st.map && st.map.era) || (st && st.theme) || "") + " "
+        + String((st && st.map && st.map.place) || "") + " "
+        + String((st && st.map && st.map.title) || "");
+      return /(宫|殿|阁|楼|府|朝堂|王朝|古|侠|江湖|书院|县衙|客栈|民国|侯|妃|娘娘|宫墙|庭院|园|寺|观|庙|山门|御|巷|坊)/.test(t) || st && st.theme === "宫斗" ? "guofeng" : "cine";
+    }
+
+    function shotPrompt(shot, vis, style) {
+      var L = shotLex(shot);
+      var night = /夜|深夜/.test(String(shot || ""));
+      var cam = L.io === "interior"
+        ? "eye-level wide interior, 28mm equivalent, a doorway or window used as the framing element, foreground furniture edge thrown out of focus"
+        : "wide establishing exterior, 24mm equivalent, a foreground railing, branch or stone ledge thrown out of focus";
+      if (style === "guofeng") {
+        return "Cinematic environmental still — a painting of a place, not a scene with actors. "
+          + "STYLE — Chinese 古风 watercolour-and-gouache hybrid, semi-thick painterly, soft bleeding edges, visible xuan-paper grain and translucent glaze layers, fine line only where structure demands it; NOT 3D, NOT CGI, NOT anime cel shading, NOT oil impasto. "
+          + "16:9 horizontal composition, " + cam + ". "
+          + "Place: " + L.place + ". "
+          + "PALETTE — base is pale celadon green and misty mint, drifting white fog filling the middle distance, accents of pale cherry-blossom pink, and one or two ink-black notes (lattice window, umbrella ribs, lantern frame, roof ridge). High key, airy, luminous, generous empty mist space; low-to-mid contrast, nothing crushed to black. "
+          + (night ? "NIGHT: celadon deepens to teal-indigo, a single warm paper lantern glows and lights the fog from inside, pink petals catch that light — still airy, never a harsh black night. " : "")
+          + "Foreground: out-of-focus blossom branches, willow strands, a paper umbrella or hanging lanterns framing the upper edge and the corners. "
+          + "Air and weather: " + L.wea + (night ? "" : ", plus drifting mist and a few floating petals") + ". "
+          + "Surface detail: " + (vis ? String(vis).replace(/[。．.]+$/g, "").slice(0, 150) + "。" : "")
+          + "Material honesty — xuan paper texture, aged timber lattice, celadon glaze, wet stone, silk gauze catching light. "
+          + "Nobody in frame: no face, no full figure, no silhouette at center; at most a sleeve, a hand or a hem at the extreme edge, cropped. "
+          + "Mood: quiet, cool, faintly melancholy, a held breath. "
+          + "FULL COLOUR, never black-and-white, never greyscale, never sepia. "
+          + "No text, no watermark, no signage, no letters, no UI, no border, no frame, no collage, no split screen. "
+          + "Negative: 3D render, CGI, plastic, heavy bloom, HDR glow, lens flare, high saturation, neon, dark horror lighting, person, crowd, close-up face, text, watermark, logo, border, frame, sticker outline.";
+      }
+      var PAL = L.pal || "muted cinematic colour, warm neutrals with cool shadow";
+      return "Cinematic environmental still — a painting of a place, not a scene with actors. "
+        + "Korean semi-thick painterly painting, WLOP-inspired 2.5D semi-realistic hybrid, visible hand-painted brushwork, restrained value range, subtle film grain, NOT 3D, NOT CGI, NOT photobash, NOT airbrushed. "
+        + "16:9 horizontal composition, " + cam + ". "
+        + "Place: " + L.place + ". "
+        + "Light: " + L.time + ". Air and weather: " + L.wea + ". "
+        + "Surface detail: " + (vis ? String(vis).replace(/[。．.]+$/g, "").slice(0, 150) + "。" : "")
+        + "Material honesty — stone grain, worn lacquer, frayed fabric weave, ice crust, ash; small asymmetries, nothing perfectly symmetrical. "
+        + "Nobody in frame: no face, no full figure, no silhouette at center; at most a hand, a shoulder or a hem at the extreme edge, cropped. "
+        + "Mood: quiet, restrained, faintly ominous. "
+        + "COLOUR — this must be a FULL COLOUR painting, never black-and-white, never greyscale, never sepia. Cinematic muted palette: shadows keep their hue instead of collapsing to grey; the palette is built from the light source — " + PAL + ". "
+        + "One saturated accent is allowed and wanted (red lacquer, ember orange, gold thread, plum blossom, indigo cloth); everything else sits about 25-35% desaturated. Never neon, never flat plastic colour. "
+        + "No text, no watermark, no signage, no letters, no UI, no border, no frame, no collage, no split screen. "
+        + "Negative: 3D render, CGI, plastic surface, over-smoothing, oversaturated, heavy bloom, HDR glow, lens flare, fisheye, cartoon outline, sticker style, person, crowd, close-up face, text, watermark, logo, border, frame.";
+    }
+    async function imgFor(shot, cap, vis, style) {
+      var key = norm(shot);
+      var sty = style || artStyleOf(VF.story || VF.draft);
+      if (key) {
+        var hit = libFind(key);
+        if (hit && libFresh(hit)) {
+          hit.used = (hit.used || 0) + 1;
+          var u0 = await libSrc(hit);
+          if (u0) return u0;
+        }
+      }
+      if (!canImg() || !window.aiGenerateImage) return "";
+      var url = "";
+      try { url = await window.aiGenerateImage(shotPrompt(shot, String(vis || cap || ""), sty), "1792x1024"); } catch (e) { return ""; }
+      if (!url) return "";
+      await libRepl(key || ("随手·" + String(shot || "").slice(0, 12)), shot, url, "scene", "16:9");
+      try { await persist(); } catch (e) {}
+      return url;
+    }
+    function charPrompt(c, style) {
+      var sex = c && c.sex === "man" ? "a man" : (c && c.sex === "woman" ? "a woman" : "a person");
+      var look = (c && c.look ? String(c.look).slice(0, 90) + ", " : "");
+      var wear = (c && c.wear ? String(c.wear).slice(0, 90) + ", " : "layered robe with fine embroidery, ");
+      var face = "Half-body standing portrait of " + sex + ", " + (Number(c && c.age) || 27)
+        + " years old, mature adult face, defined jawline, high nose bridge, natural lips, calm controlled expression, gaze three-quarter past the lens — NOT childlike, NOT doll eyes. ";
+      if (style === "guofeng") {
+        return "Chinese 古风 watercolour-and-gouache character illustration, semi-thick painterly, soft bleeding edges, visible xuan-paper grain, translucent silk layers, fine line only where structure demands it; NOT 3D, NOT CGI, NOT anime cel shading, NOT oil impasto. "
+          + face + look + wear
+          + "hands folded in front of the waist, slightly turned toward camera. "
+          + "FULL COLOUR painted portrait — never monochrome, never greyscale, never sepia. Hair ink-black with a deep blue-teal sheen and a few loose strands lifting; garment in pale celadon, moonlight white or lotus-root pink silk, one muted antique-gold embroidered edge, and a single dark ink note at the collar or sash; skin cool-warm with a translucent pink undertone, visible brushwork, not airbrushed. "
+          + "Light: soft diffused daylight from upper left, faint cool rim on the hair, no hard shadow. "
+          + "BACKGROUND: none — the figure is isolated on a completely plain pure-white (#ffffff) seamless field, like a studio cut-out. No scenery, no wall, no window, no petals, no floor, no shadow on the ground, no gradient. Clean, evenly lit white edge all around the figure, at least 6% empty margin on every side, head and shoulders fully inside the frame, nothing cropped. The background must be a uniform flat white that can be keyed out. 3:4 vertical. No text, no watermark. "
+          + "Negative: 3D render, CGI, plastic oily skin, airbrush, over-smoothing, chibi, childlike proportions, huge glossy eyes, oversaturated colour, neon, heavy bloom, sticker outline, extra fingers, warped hands, text, watermark.";
+      }
+      return "Korean semi-thick painterly illustration, WLOP-inspired 2.5D semi-realistic hybrid rendering, soft painterly edge control, restrained value range, hand-painted fabric texture visible, NOT 3D, NOT CGI, NOT airbrush. "
+        + face + look + wear
+        + "hands folded in front of the waist, slightly turned toward camera. Soft key light upper left, cool fill from right, thin rim light separating hair from background. "
+        + "FULL COLOUR painted portrait — never monochrome, never greyscale, never sepia. Hair ink-black with a cool blue sheen; garment in one deep saturated base colour (crimson, ink green, indigo or oxblood) with muted antique-gold embroidery that catches the light; skin warm with a pink undertone and visible brushwork, not airbrushed. "
+        + "BACKGROUND: none — isolated on a completely plain pure-white (#ffffff) seamless field, studio cut-out, no scenery, no props, no floor shadow, no gradient. Even white margin of at least 6% on every side, head and shoulders fully in frame, nothing cropped. 3:4 vertical. No text, no watermark. "
+        + "Negative: 3D render, CGI, plastic oily skin, airbrush, over-smoothing, chibi, childlike proportions, huge glossy eyes, oversaturated color, heavy bloom, sticker outline, extra fingers, warped hands, text, watermark.";
+    }
+    async function charPortrait(c) {
+      if (!c || !c.name) return "";
+      var key = "人物·" + c.name;
+      var hit = libFind(key);
+      if (hit && libFresh(hit)) { hit.used = (hit.used || 0) + 1; return await libSrc(hit); }
+      if (!canImg() || !window.aiGenerateImage) return "";
+      var url = "";
+      try { url = await window.aiGenerateImage(charPrompt(c, artStyleOf(VF.story || VF.draft)), "1024x1365"); } catch (e) { return ""; }
+      if (!url) return "";
+      var cut = "";
+      try { cut = await alphaCut(url, 38); } catch (e0) { cut = ""; }
+      await libRepl(key, c.name + " 立绘", cut || url, "char", "3:4");
+      try { await persist(); } catch (e) {}
+      return cut || url;
+    }
+
+    /* ---------------- 玩法合同：白名单 + 上限 + 降级 ---------------- */
+    function clampCfg(c) {
+      var cfg = { systems: [], relations: [], clock: null, actions: [], perDay: 3 };
+      if (!c || typeof c !== "object") return cfg;
+      var sys = Array.isArray(c.systems) ? c.systems : [];
+      for (var i = 0; i < sys.length && cfg.systems.length < 5; i++) {
+        var s = sys[i];
+        if (!s || typeof s !== "object") continue;
+        var t = SYS_TYPES.indexOf(String(s.type)) >= 0 ? String(s.type) : "bar";
+        var id = String(s.id == null ? "" : s.id).replace(/[^\w\u4e00-\u9fa5]/g, "").slice(0, 12) || ("v" + i);
+        var max = Math.max(3, Math.min(200, Number(s.max) || 100));
+        var st0 = Math.max(0, Math.min(max, Number(s.start) || 0));
+        var lab = String(s.label == null ? "数值" : s.label).slice(0, 6);
+        if (!lab) continue;
+        cfg.systems.push({ id: id, label: lab, type: t, max: max, start: st0 });
+      }
+      var rel = Array.isArray(c.relations) ? c.relations : [];
+      for (var j = 0; j < rel.length && cfg.relations.length < 5; j++) {
+        var r = rel[j];
+        if (!r) continue;
+        var n = String(r.name == null ? "" : r.name).slice(0, 8);
+        if (!n) continue;
+        cfg.relations.push({ name: n, role: String(r.role == null ? "" : r.role).slice(0, 10),
+          note: String(r.note == null ? "" : r.note).slice(0, 18),
+          fav: Math.max(-100, Math.min(100, Number(r.fav) || 0)) });
+      }
+      if (c.clock && typeof c.clock === "object") {
+        var dl = Math.max(1, Math.min(60, Number(c.clock.days) || 0));
+        var cl = String(c.clock.label == null ? "" : c.clock.label).slice(0, 10);
+        if (dl && cl) cfg.clock = { label: cl, days: dl };
+      }
+      var act = Array.isArray(c.actions) ? c.actions : [];
+      for (var k = 0; k < act.length && cfg.actions.length < 6; k++) {
+        var a = act[k];
+        var al = String(a && a.label != null ? a.label : a || "").slice(0, 8);
+        if (al) cfg.actions.push({ label: al });
+      }
+      cfg.perDay = Math.max(1, Math.min(5, Number(c.perDay) || 3));
+      if (!cfg.actions.length) cfg.perDay = 0;
+      return cfg;
+    }
+
+    /* ---------------- 提示词 ---------------- */
+    var SYS_WRITER = "你是中文互动小说的作者，同时也是这部作品的玩法设计者。只输出一个 JSON 对象：不要解释、不要 markdown、不要代码块、不要在 JSON 外写任何字。所有文字用中文，对话用中文引号“”。";
+    function startPrompt(st) {
+      var castPart = "";
+      if (st.castName) {
+        castPart = "\n带入的角色：" + st.castName + (st.castNote ? "（性格：" + st.castNote + "）" : "（性格取常见理解）")
+          + "\n→ 请把他/她安排成这个故事里的一个角色，性格保留，身份、样貌、立场、名字都按故事重新设定，禁止沿用现实身份。";
+      }
+      return "主题：" + st.theme
+        + "\n玩家想要的玩法手感：" + nmOf(MODES, st.mode) + "；手上" + nmOf(STUFFS, st.stuff) + "；" + nmOf(LOSSES, st.lossy)
+        + "\n气氛：" + txt(st.tone) + "\n篇幅：" + lenN(st.len) + " 步左右"
+        + castPart
+        + "\n\n先想清楚这个故事该怎么玩，再写设定和第一节。规则：\n"
+        + "1) 身份、地点、时代必须属于这个故事本身，不能是玩家现实里的身份。\n"
+        + "2) 只有故事本身需要，才开系统。系统只能用三种类型：bar（数值条）、clue（线索格）、res（资源），总数 0-4 个。纯剧情就给空数组。\n"
+        + "3) 有明确目标或期限才给 clock；有值得计较的人才给 relations；两者都没有就 null / 空数组。\n"
+        + "4) actions 是“一天里可做的几件事”，最多 6 个，只有开了 clock 或数值才有意义，否则给空数组。\n"
+        + "5) relations 的 fav 是开局对你的态度，-100 至 100：负数是想弄你，0 是还没把你放在眼里，正数是替你说话。role 是他/她在这个世界里的位置，两到四个字。\n"
+        + "6) chapters 写 4 节，起、乱、转、落。open 是序章独白。node 是第一节。\n"
+        + "7) 选项是三种不同方向，不分好坏，不暗示哪个更对。\n"
+        + "输出 JSON：\n"
+        + '{"title":"故事名2-8字","logline":"一句话","era":"时代","place":"地点一句",'
+        + '"you":{"name":"故事里的名字","title":"位分或职业","desc":"两句出身","attrs":[{"k":"容貌","v":71}]},'
+        + '"goal":"这一局的目标一句","stake":"做不到会怎样一句",'
+        + '"chars":[{"name":"","role":"","sex":"woman|man","age":27,"wear":"服装一句","look":"长相一句"}],'
+        + '"systems":[{"id":"chongai","label":"宠爱","type":"bar","max":100,"start":20}],'
+        + '"relations":[{"name":"皇后","role":"主位","note":"看着你长大","fav":-15}],'
+        + '"clock":{"label":"太后寿宴","days":12}或null,'
+        + '"actions":[{"label":"去请安"}],"perDay":3,'
+        + '"chapters":[{"t":"第一章 · 入宫","s":"一句"}],'
+        + '"open":"序章独白150-250字，第二人称",'
+        + '"node":{"ch":"第一章 · 入宫","shot":"宫殿·室内·夜·雪","visual":"这一节的画面描写","scene":"正文300-500字","choices":["一句","一句","一句"]}}\nvisual 是这一节「用眼睛能看到的东西」：地点长什么样、光从哪来、什么颜色、什么材质、天气、空气里飘着什么，70-100字，写成能读的一段话；不要人物对话，不要情节，不要心理活动。';
+    }
+
+    var SYS_STEP = "你是中文互动小说的写作者，第二人称，沉浸式，只推进一到两个动作、一两句对话，不要一口气写完一大段人生。只输出一个 JSON，不要解释，不要 markdown。";
+    function stepPrompt(st, choice, actionLabel) {
+      var last = st.nodes[st.cur] || {};
+      var trail = (st.trail || []).slice(-4).map(function (x) { return "· " + x.c; }).join("\n");
+      var vars = "";
+      if (st.cfg && st.cfg.systems && st.cfg.systems.length) {
+        vars = st.cfg.systems.map(function (s) { return s.label + "=" + (st.state.vars[s.id] == null ? s.start : st.state.vars[s.id]); }).join("、");
+      }
+      var acts = st.cfg && st.cfg.actions && st.cfg.actions.length ? ("可做的日常行动：" + st.cfg.actions.map(function (a) { return a.label; }).join("、") + "。") : "";
+      return "故事：" + (st.map && st.map.title || st.title) + "（" + (st.map && st.map.logline || "") + "）\n"
+        + "你是：" + (st.you && st.you.name || "你") + "，" + (st.you && st.you.title || "") + "。" + (st.you && st.you.desc || "") + "\n"
+        + "目标：" + (st.map && st.map.goal || "") + "；输了：" + (st.map && st.map.stake || "") + "\n"
+        + "场上的人：" + ((st.map && st.map.chars || []).map(function (c) { return c.name + "=" + c.role; }).join("；") || "无") + "\n"
+        + (vars ? "当前数值：" + vars + "\n" : "")
+        + (acts ? acts + "\n" : "")
+        + "已经走过：" + (trail || "（这是第一节）") + "\n"
+        + (actionLabel ? "玩家这个半天做了：" + actionLabel + "\n" : "")
+        + (choice ? "玩家这次选了：" + choice + "\n" : "")
+        + "上一节结尾：" + String(last.scene || "").slice(-150) + "\n"
+        + "现在是第 " + (st.state.day || 1) + " 天。\n"
+        + "输出 JSON：\n"
+        + '{"ch":"小节名，如 第一章 · 入宫","shot":"画面关键词，用「地点·室内/室外·时段·天候」四段，如 宫殿·室内·夜·雪","visual":"这一节的画面描写，70-100字，只写眼睛能看到的：地点样子、光的方向与颜色、材质、天气、空气里的东西；不写对话、不写情节、不写心理","scene":"正文300-500字","choices":["一句","一句","一句"],"delta":{"系统id":+6},"rel":{"人物名":-4},"day":1}\n'
+        + 'delta 只给本次真正变化的系统（正负整数），没有就给 {}；rel 只给这一下真正得罪或讨好了的人（用 relations 里的名字，正负整数，没有就给 {}）；day 是这个半天过去几天，通常 0 或 1。\n'
+        + "如果故事到这里该收了，改输出：\n"
+        + '{"ending":true,"title":"结局名2-8字","text":"收尾250-400字","kind":"近|另一种好|曲折|意外"}';
+    }
+
+    /* ---------------- 生成 ---------------- */
+    async function genStart(st) {
+      var o = await askJSON(SYS_WRITER, startPrompt(st), 6000);
+      if (!o || !o.node || !String(o.node.scene || "").trim()) {
+        var o2 = await askJSON(SYS_WRITER, startPrompt(st), 6000);
+        o = o2;
+      }
+      if (!o || !o.node || !String(o.node.scene || "").trim()) return null;
+      return o;
+    }
+    async function genStep(st, choice, actionLabel) {
+      var o = await askJSON(SYS_STEP, stepPrompt(st, choice, actionLabel), 4200);
+      if (!o) return null;
+      if (o.ending) {
+        return { ending: true, title: String(o.title || "结局"), text: String(o.text || ""), kind: String(o.kind || "另一种好") };
+      }
+      var scene = String(o.scene || "").trim();
+      if (!scene) return null;
+      var chs = (Array.isArray(o.choices) ? o.choices : []).map(function (x) { return String(x || "").trim(); }).filter(Boolean).slice(0, 3);
+      return {
+        ch: String(o.ch || ""), shot: String(o.shot || ""), visual: String(o.visual || "").slice(0, 160), scene: scene,
+        choices: chs, delta: (o.delta && typeof o.delta === "object") ? o.delta : {},
+        rel: (o.rel && typeof o.rel === "object") ? o.rel : {},
+        day: Math.max(0, Math.min(7, Number(o.day) || 0))
+      };
+    }
+
+    /* ---------------- 状态 ---------------- */
+    function initState(st) {
+      var vars = {};
+      (st.cfg.systems || []).forEach(function (s) { vars[s.id] = s.start; });
+      st.state = { vars: vars, day: 1, slots: st.cfg.perDay || 0 };
+      st.relLog = st.relLog || [];
+      (st.cfg.relations || []).forEach(function (r) { if (typeof r.fav !== "number") r.fav = 0; });
+    }
+    function applyRel(st, rel, why) {
+      if (!rel || typeof rel !== "object") return;
+      var list = (st.cfg && st.cfg.relations) || [];
+      Object.keys(rel).forEach(function (k) {
+        var d = Number(rel[k]) || 0; if (!d) return;
+        var r = null;
+        for (var i = 0; i < list.length; i++) { if (norm(list[i].name) === norm(k)) { r = list[i]; break; } }
+        if (!r) return;
+        r.fav = Math.max(-100, Math.min(100, (Number(r.fav) || 0) + d));
+        st.relLog = st.relLog || [];
+        st.relLog.push({ name: r.name, d: d, fav: r.fav, day: (st.state && st.state.day) || 1, why: String(why || "").slice(0, 24) });
+        if (st.relLog.length > 40) st.relLog = st.relLog.slice(-40);
+      });
+    }
+    function applyDelta(st, delta) {
+      if (!delta) return;
+      (st.cfg.systems || []).forEach(function (s) {
+        var key = null;
+        Object.keys(delta).forEach(function (k) {
+          if (norm(k) === norm(s.id) || String(k) === s.id || String(k) === s.label) key = k;
+        });
+        if (!key) return;
+        var v = Number(delta[key]) || 0;
+        var cur = st.state.vars[s.id] == null ? s.start : st.state.vars[s.id];
+        st.state.vars[s.id] = Math.max(0, Math.min(s.max, cur + v));
+      });
+    }
+
+    /* ---------------- 竖屏视图 ---------------- */
+    function showPort() {
+      var p = D("vf-port"), l = D("vf-land");
+      if (p) p.style.display = "";
+      if (l) l.classList.remove("on");
+    }
+    function showLand() {
+      var p = D("vf-port"), l = D("vf-land");
+      if (p) p.style.display = "none";
+      if (l) l.classList.add("on");
+      vfFit();
+    }
+    function vfFit() {
+      var r = D("vf-land");
+      if (!r) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      if (w > h) {
+        r.style.width = w + "px"; r.style.height = h + "px";
+        r.style.left = "0"; r.style.top = "0";
+        r.style.transform = "none";
+      } else {
+        r.style.width = h + "px"; r.style.height = w + "px";
+        r.style.left = "50%"; r.style.top = "50%";
+        r.style.transform = "translate(-50%,-50%) rotate(90deg)";
+      }
+    }
+    window.vfFit = vfFit;
+    window.addEventListener("resize", function () {
+      try { if (D("vf-land") && D("vf-land").classList.contains("on")) vfFit(); } catch (e) {}
+    });
+
+    function portHead(title, sub, right) {
+      return '<div class="vp-head">'
+        + '<button class="vp-bk" data-act="back">‹</button>'
+        + '<div class="vp-tt"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>'
+        + '<div class="vp-hr">' + (right || "") + '</div></div>';
+    }
+
+    function renderList() {
+      VF.view = "list"; VF.story = null; VF.node = null; VF.draft = null;
+      showPort();
+      var p = D("vf-port"); if (!p) return;
+      var L = dbv().stories;
+      var rows = L.slice().reverse().map(function (st, i) {
+        var idx = String(L.length - i).padStart(2, "0");
+        var cov = "";
+        try { cov = (st.cover && String(st.cover).indexOf("data:") !== 0) ? st.cover : ""; } catch (e) {}
+        var stateTxt = st.ended ? ("已收束 · " + (st.ending && st.ending.title || ""))
+          : ("进行中 · 第 " + (st.state && st.state.day || 1) + " 天 · " + ((st.trail && st.trail.length) || 0) + " 步");
+        return '<div class="v-card">'
+          + '<div class="v-th"' + (cov ? ' style="background-image:url(\'' + esc(cov) + '\')"' : "") + '>' + (cov ? "" : '<div class="v-thp">NO.' + idx + '</div>') + '</div>'
+          + '<div class="v-m"><div class="v-t">' + esc(st.title || st.theme) + '</div>'
+          + '<div class="v-d">' + esc(st.theme || "") + '</div>'
+          + '<div class="v-st">' + esc(stateTxt) + ' <i>' + esc((st.cfg && st.cfg.systems && st.cfg.systems.length) ? (st.cfg.systems.map(function (s) { return s.label; }).join("/")) : "纯剧情") + '</i></div>'
+          + '<div class="v-act">'
+          + '<button class="v-b pri" data-act="play" data-sid="' + esc(st.id) + '">' + (st.ended ? "重读" : "继续") + '</button>'
+          + '<button class="v-b" data-act="again" data-sid="' + esc(st.id) + '">从头</button>'
+          + '<button class="v-b dim" data-act="del" data-sid="' + esc(st.id) + '">删</button>'
+          + '</div></div></div>';
+      }).join("");
+
+      var libN = dbv().lib.length;
+      p.innerHTML = portHead("另一夜", "ANOTHER NIGHT", '<button class="vp-lib" data-act="lib">素材 ' + libN + '</button>')
+        + '<div class="vp-body">'
+        + '<div class="vp-lead">VISUAL NOVEL · 独立存档 · 不进角色记忆</div>'
+        + '<div class="vp-h1">写一个主题，它替你决定这一部怎么玩。</div>'
+        + (rows || '<div class="v-empty">还没有故事。<br>点下面开始，它会先给你一份「这一部怎么玩」的设定，你点头才进第一幕。</div>')
+        + '</div>'
+        + '<div class="vp-foot"><button class="v-go" data-act="new">新故事 +</button></div>';
+    }
+
+    function segRow(label, arr, cur, actName) {
+      return '<div class="v-lbl">' + esc(label) + '</div><div class="v-seg">'
+        + arr.map(function (x) {
+          return '<button data-act="' + actName + '" data-k="' + x.k + '" class="' + (cur === x.k ? "on" : "") + '"><b>' + esc(x.n) + '</b><s>' + esc(x.d) + '</s></button>';
+        }).join("") + '</div>';
+    }
+
+    function syncNew() {
+      var t = D("vf-theme"); if (t) VF.theme = String(t.value || "");
+      var c = D("vf-cast"); if (c) VF.castName = String(c.value || "");
+    }
+
+    function renderNew() {
+      VF.view = "new"; VF.story = null; VF.node = null; VF.draft = null;
+      showPort();
+      var p = D("vf-port"); if (!p) return;
+      var cast = VF.castName ? (' value="' + esc(VF.castName) + '"') : "";
+      var toneBtns = TONES.map(function (t) {
+        return '<button data-act="tone" data-k="' + t.k + '" class="' + (VF.tone === t.k ? "on" : "") + '"><b>' + esc(t.n) + '</b></button>';
+      }).join("");
+      var moreInner = '<div class="v-lbl">带入的人（可不填）</div>'
+        + '<input class="v-in" id="vf-cast" placeholder="名字，或一句性格"' + cast + '>'
+        + '<div class="v-fold"><div class="v-lbl">气氛</div><div class="v-seg" style="flex-wrap:wrap">' + toneBtns + '</div></div>'
+        + '<div class="v-fold">' + segRow("篇幅", LENS, VF.len, "len") + '</div>'
+        + '<div class="v-fold">' + segRow("你想怎么玩", MODES, VF.mode, "mode") + '</div>'
+        + '<div class="v-fold">' + segRow("输得起吗", LOSSES, VF.lossy, "lossy") + '</div>'
+        + '<div class="v-fold"><div class="v-lbl">画面</div><div class="v-seg">'
+        + '<button data-act="img" data-k="1" class="' + (VF.img ? "on" : "") + '"><b>自动配图</b><s>先查素材库</s></button>'
+        + '<button data-act="img" data-k="0" class="' + (!VF.img ? "on" : "") + '"><b>只要文字</b><s>用字写画面</s></button>'
+        + '</div></div>';
+
+      p.innerHTML = portHead("新故事", "NEW STORY", "")
+        + '<div class="vp-body">'
+        + '<div class="v-lbl" style="margin-top:10px">写一个主题</div>'
+        + '<textarea class="v-ta" id="vf-theme" style="height:118px;font-size:14px;line-height:1.9" placeholder="一个宫女要在太后寿宴前活下去">' + esc(VF.theme) + '</textarea>'
+        + '<button class="v-go" id="vf-go" style="margin-top:14px">开 始</button>'
+        + '<div class="v-tip">其余交给它：这一部是养成、是纯剧情、还是查线索，它自己判断，先给你一张设定卡，你点头才进第一幕。</div>'
+        + '<div class="v-more' + (VF.more ? " on" : "") + '">'
+        + '<div class="hd" data-act="more"><span>更多设置</span><em>' + (VF.more ? "收 起" : "展 开") + '</em></div>'
+        + '<div class="bd">' + moreInner + '</div></div>'
+        + '</div>';
+    }
+
+    function renderLib() {
+      VF.view = "lib";
+      showPort();
+      var p = D("vf-port"); if (!p) return;
+      var L = dbv().lib.slice().reverse();
+      var rows = L.map(function (it) {
+        var u = String(it.url || "");
+        var thumb = u.indexOf("@lib:") === 0 ? "" : u;
+        return '<div class="v-lib-item"><div class="t' + (it.kind === "char" ? " p" : "") + '"' + (thumb ? ' style="background-image:url(\'' + esc(thumb) + '\')"' : "") + '></div>'
+          + '<div class="m"><b>' + esc(it.label || it.key) + '</b><span>' + esc(it.key) + ' · ' + (it.kind === "char" ? "立绘" : "场景") + ' · 用过 ' + (it.used || 0) + ' 次</span></div>'
+          + '<button class="v-b dim" data-act="libdel" data-iid="' + esc(it.id) + '">删</button></div>';
+      }).join("");
+      p.innerHTML = portHead("素材库", "ASSET LIBRARY", '<span style="font-size:9px;color:#a2a9b5">' + L.length + ' 张</span>')
+        + '<div class="vp-body"><div class="vp-lead">跨故事共用 · 命中就不调生图</div>'
+        + (rows || '<div class="v-empty">还是空的。配过图之后，同一类场景会自动入库，第二部故事直接取用。</div>')
+        + '</div>';
+    }
+
+    function renderLoading(t, s) {
+      showPort();
+      var p = D("vf-port"); if (!p) return;
+      p.innerHTML = portHead("正在生成", "WRITING", "")
+        + '<div class="vp-body" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-height:60vh">'
+        + '<div style="font-family:var(--vserif)!important;font-size:14px;letter-spacing:3px;color:#2b3543">' + esc(t) + '</div>'
+        + '<div style="font-size:9.5px;letter-spacing:1px;color:#a2a9b5;text-align:center;line-height:2;max-width:78%">' + esc(s || "") + '</div>'
+        + '</div>';
+    }
+
+    function renderFail(msg) {
+      showPort();
+      var p = D("vf-port"); if (!p) return;
+      p.innerHTML = portHead("没生成出来", "FAILED", "")
+        + '<div class="vp-body" style="display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:60vh">'
+        + '<div style="font-family:var(--vserif)!important;font-size:13px;letter-spacing:1px;color:#2b3543;line-height:2">' + esc(msg) + '</div>'
+        + '<button class="v-go" data-act="new" style="max-width:220px">重新来一次</button>'
+        + '</div>';
+    }
+
+    /* 设定卡 */
+    function renderKit() {
+      VF.view = "kit";
+      showPort();
+      var st = VF.draft; if (!st) return renderList();
+      var p = D("vf-port"); if (!p) return;
+      var cfg = st.cfg, you = st.you || {}, map = st.map || {};
+      var tags = [];
+      if ((map.chapters || []).length) tags.push("剧情");
+      if (cfg.systems.length) tags.push("数值");
+      if (cfg.relations.length) tags.push("关系");
+      if (cfg.clock) tags.push("倒计时");
+      if (cfg.actions.length) tags.push("行动点");
+      var tagHtml = tags.map(function (t, i) { return '<span class="k-tag' + (i > 1 ? " g" : "") + '">' + esc(t) + '</span>'; }).join("");
+      var attrs = (you.attrs || []).slice(0, 4).map(function (a) {
+        return '<div>' + esc(a.k || "") + '<b>' + esc(a.v || 0) + '</b></div>';
+      }).join("");
+      var cast = "";
+      if (st.castFrom) {
+        var pc = (map.chars || []).filter(function (c) { return c.fromCast; })[0] || (map.chars || [])[0];
+        cast = '<div class="k-lbl" style="margin-top:10px">带 进 来 的 人</div>'
+          + '<div class="k-cast">'
+          + '<div class="k-por" id="vf-por"><div class="k-porw">立绘</div></div>'
+          + '<div class="k-castm"><b>' + esc(st.castFrom) + '</b> → 在这个故事里是 <b>' + esc(pc ? pc.name : "") + '</b>' + (pc && pc.role ? "，" + esc(pc.role) : "") + '<br>性子没变，身份、样貌、立场都是故事里的。</div>'
+          + '</div>';
+      }
+      p.innerHTML = portHead("这一部怎么玩", "SETUP", "")
+        + '<div class="vp-body">'
+        + '<div class="v-kit">'
+        + '<div class="k-tt">' + esc(map.title || st.title) + '</div>'
+        + '<div class="k-tags">' + tagHtml + '</div>'
+        + '<div class="k-lb">你 在 这 个 故 事 里</div>'
+        + '<div class="k-who">' + esc(you.name || "你") + '<span>' + esc(you.title || "") + '</span></div>'
+        + '<div class="k-desc">' + esc(you.desc || map.logline || "") + '</div>'
+        + (attrs ? '<div class="k-kv">' + attrs + '</div>' : '')
+        + '<div class="k-rule"></div>'
+        + '<div class="k-lb">这 一 局 的 目 标</div>'
+        + '<div class="k-goal"><b>' + esc(map.goal || "活下去，或者活得更好") + '</b><span>' + esc(map.stake || "") + (cfg.clock ? "　期限：" + cfg.clock.label + "前，还剩 " + cfg.clock.days + " 天。" : "") + '</span></div>'
+        + cast
+        + '<div class="k-rule"></div>'
+        + '<div class="k-lb">玩 法（它自己选的，你可以换一局）</div>'
+        + '<div class="k-desc">' + esc(cfg.systems.length ? "数值：" + cfg.systems.map(function (s) { return s.label; }).join("、") : "没有数值") + '；'
+        + esc(cfg.actions.length ? "每天可做：" + cfg.actions.map(function (a) { return a.label; }).join("、") : "不排日程") + '；'
+        + esc(cfg.relations.length ? "关系：" + cfg.relations.map(function (r) { return r.name; }).join("、") : "只有主要关系") + '。</div>'
+        + '<div class="k-acts">'
+        + '<button class="sec" data-act="new">换一局</button>'
+        + '<button class="pri" data-act="enter">进入第一日</button>'
+        + '</div></div></div>';
+      if (st.castFrom) {
+        (async function () {
+          var u = await charPortrait((map.chars || []).filter(function (c) { return c.fromCast; })[0] || (map.chars || [])[0]);
+          var por = D("vf-por");
+          if (por && u) { por.style.backgroundImage = "url('" + u + "')"; var w = por.querySelector(".k-porw"); if (w) w.remove(); }
+        })();
+      }
+    }
+
+    /* ---------------- 横屏正文 ---------------- */
+    function artBlock(st, nd) {
+      var shot = nd.shot || "";
+      var url = (st.imgs && st.imgs[nd.id]) ? st.imgs[nd.id] : "";
+      if (url) {
+        return '<div class="vw-art"><div class="vw-img" style="background-image:url(\'' + esc(url) + '\')"></div><div class="vw-fade"></div>'
+          + '<div class="vw-cap">' + esc(shot || nd.ch || "") + '</div></div>';
+      }
+      var vis = String(nd.visual || "").trim();
+      if (!vis) {
+        var bits = shot ? shot.split(/[·•]/).filter(Boolean) : [];
+        vis = bits.length >= 2 ? (bits[0] + "。室内外的光、墙面的质地、空气里的温度，都在这一个时辰里慢慢显出来。" ) : (nd.ch ? (nd.ch + "。这里没有画面，只有文字在往下走。") : "这一节没有留下画面。");
+      }
+      return '<div class="vw-art nop">'
+        + '<div class="vw-desc"><b>画 面' + (shot ? '<em>' + esc(shot) + '</em>' : '') + '</b><p>' + esc(vis) + '</p></div></div>';
+    }
+
+    function sideBlock(st) {
+      var cfg = st.cfg || {}, sys = cfg.systems || [], rel = cfg.relations || [];
+      if (!sys.length && !rel.length && !cfg.clock) return "";
+      var h = "";
+      if (st.you && (st.you.title || st.you.name)) {
+        h += '<div class="vw-rank"><span>身份</span><b>' + esc(st.you.title || st.you.name) + '</b></div>';
+      }
+      sys.forEach(function (s) {
+        var v = st.state.vars[s.id] == null ? s.start : st.state.vars[s.id];
+        if (s.type === "clue") {
+          var n = Math.round(v), m = Math.min(12, Math.round(s.max));
+          var cells = "";
+          for (var i = 0; i < m; i++) cells += '<div class="s' + (i < n ? " on" : "") + '">' + (i < n ? (i + 1) : "") + '</div>';
+          h += '<div class="vw-stat" style="margin-top:8px"><div class="t"><span>' + esc(s.label) + '</span><b>' + n + "/" + m + '</b></div><div class="g" style="display:flex;gap:3px;margin-top:4px">' + cells + '</div></div>';
+          return;
+        }
+        var pct = Math.round(Math.max(0, Math.min(1, v / s.max)) * 100);
+        h += '<div class="vw-stat"><div class="t"><span>' + esc(s.label) + '</span><b>' + Math.round(v) + '</b></div><div class="bar"><i class="' + (s.type === "res" ? "c" : (pct > 60 ? "g" : "")) + '" style="width:' + pct + '%"></i></div></div>';
+      });
+      if (rel.length) {
+        h += '<div class="vw-hr"></div>';
+        rel.forEach(function (r) {
+          var nt = String(r.note || "");
+          var neg = /[-−]\s?\d/.test(nt);
+          var pos = /\+\s?\d/.test(nt);
+          var bad = neg || (!pos && /敌|厌|恶|疑|恨|不喜|疏/.test(nt));
+          var good = !bad && (pos || /亲|信任|好|善|护|忠/.test(nt));
+          h += '<div class="vw-rel"><span class="nm">' + esc(r.name) + '</span><span class="no">' + esc(r.note || "") + '</span><span class="tg' + (bad ? '" style="border-color:#d8c1bd;color:#9a6a63' : (good ? '" style="border-color:#d9c6a2;color:#8a6f3f' : "")) + '">' + (bad ? "疏" : (good ? "近" : "中")) + '</span></div>';
+        });
+      }
+      if (cfg.clock) {
+        var left = Math.max(0, cfg.clock.days - ((st.state.day || 1) - 1));
+        h += '<div class="vw-hr"></div><div class="vw-clk"><span class="nm">' + esc(cfg.clock.label) + '</span><span class="dy">还剩 <b>' + left + '</b> 天</span></div>';
+      }
+      return '<div class="vw-r" id="vw-side">' + h + '</div>';
+    }
+
+    function actsBlock(st) {
+      var cfg = st.cfg || {};
+      if (!cfg.actions || !cfg.actions.length) return "";
+      var slots = st.state.slots == null ? cfg.perDay : st.state.slots;
+      var dots = "";
+      for (var i = 0; i < cfg.perDay; i++) dots += '<i class="' + (i < slots ? "" : "off") + '"></i>';
+      return '<div class="vw-actgroup">'
+        + '<div class="vw-acthead"><s>今 日 · 还 剩 <b>' + slots + '</b> 次</s><div class="dots">' + dots + '</div></div>'
+        + cfg.actions.map(function (a, i) {
+          return '<button class="vw-actbtn" data-act="do" data-i="' + i + '"' + (slots <= 0 ? " disabled" : "") + '>' + esc(a.label) + '</button>';
+        }).join("")
+        + '</div>';
+    }
+
+    /* ---------------- 属性页（养成 / 人际 / 境况） ---------------- */
+    function sheetPickChar() {
+      var st = VF.story; if (!st) return null;
+      var chars = ((st.map || {}).chars || []);
+      return chars.filter(function (c) { return c.fromCast; })[0] || chars[0] || null;
+    }
+
+    function renderSheet() {
+      var st = VF.story; if (!st) return;
+      var nd = VF.node || st.nodes[st.cur] || {};
+      var old = D("vw-sheet"); if (old) old.remove(); var om = D("vw-mask"); if (om) om.remove();
+      var cfg = st.cfg || {}, tab = VF.shTab || "attr";
+      var you = st.you || {};
+      var ch = sheetPickChar();
+      var porName = ch && ch.name ? ch.name : (you.name || "你");
+      var porKey = "人物·" + porName;
+      var hit = libFind(porKey);
+      if (hit && !libFresh(hit)) hit = null;
+      var porHtml = hit
+        ? '<div class="sh-por" id="sh-por"><img src="" alt=""><span class="cap">' + esc(porName) + '</span></div>'
+        : '<div class="sh-por" id="sh-por"><div class="ph"><b>' + esc(String(porName).slice(0, 1)) + '</b>'
+          + (canImg() ? '<button data-act="porgen">生 成 立 绘</button>' : '<span style="font-size:7.5px;letter-spacing:1.6px">还没有立绘</span>')
+          + '</div><span class="cap">' + esc(porName) + '</span></div>';
+
+      var tabs = [["attr", "属 性"], ["rel", "人 际"], ["cond", "境 况"]].map(function (x) {
+        return '<button data-act="shoptab" data-k="' + x[0] + '" class="' + (tab === x[0] ? "on" : "") + '">' + x[1] + '</button>';
+      }).join("");
+
+      var body = "";
+      if (tab === "attr") {
+        body = '<div class="sh-row" style="border-bottom:1px solid rgba(19,42,69,.14);padding-bottom:9px;margin-bottom:6px"><span class="k">身 份</span><span class="v" style="width:auto;font-size:12.5px;text-align:left">' + esc(you.title || you.name || "你") + '</span></div>'
+          + (cfg.systems.length ? cfg.systems.map(function (s) {
+          var v = st.state.vars[s.id] == null ? s.start : st.state.vars[s.id];
+          var pct = Math.round(Math.max(0, Math.min(1, v / s.max)) * 100);
+          return '<div class="sh-row"><span class="k">' + esc(s.label) + '</span><span class="v">' + Math.round(v) + '</span>'
+            + '<span class="bar"><i class="' + (s.type === "res" ? "" : (pct > 60 ? "g" : "")) + '" style="width:' + pct + '%"></i></span>'
+            + '<span class="note">/ ' + Math.round(s.max) + '</span></div>';
+        }).join("") : '<div class="sh-txt">这一部没有数值。它只问你做了什么，不问你攒了多少。</div>')
+          + '<div class="sh-txt" style="margin-top:12px;font-size:11px;color:#8d98a6">' + esc(((st.map || {}).goal) || "活下去，或者活得更好")
+          + '</div>';
+      } else if (tab === "rel") {
+        /* 人际：每个人一张小卡 —— 位置、好感、初始态度、最近一次变化 */
+        body = cfg.relations.length ? cfg.relations.map(function (r) {
+          var fav = Number(r.fav) || 0;
+          var pw = Math.round(Math.min(50, Math.abs(fav) / 2));
+          var logs = (st.relLog || []).filter(function (x) { return norm(x.name) === norm(r.name); });
+          var last = logs.length ? logs[logs.length - 1] : null;
+          var tag = fav >= 40 ? "亲近" : (fav >= 10 ? "偏向你" : (fav >= -9 ? "生分" : (fav >= -39 ? "不对付" : "要你命")));
+          return '<div class="sh-rc">'
+            + '<div class="sh-rch"><b>' + esc(r.name) + '</b>'
+            + (r.role ? '<i>' + esc(r.role) + '</i>' : '')
+            + '<span class="fv ' + (fav >= 0 ? "pos" : "neg") + '">' + (fav > 0 ? "+" : "") + fav + '<em>／' + tag + '</em></span></div>'
+            + '<div class="sh-fav"><s></s><i class="' + (fav >= 0 ? "r" : "l") + '" style="width:' + pw + '%"></i></div>'
+            + (r.note ? '<div class="sh-rnote">' + esc(r.note) + '</div>' : '')
+            + (last
+              ? '<div class="sh-rlog">最近 · 第 ' + last.day + ' 天　' + (last.why ? esc(last.why) + ' ' : '')
+                + '<b class="' + (last.d >= 0 ? "pos" : "neg") + '">' + (last.d > 0 ? "+" : "") + last.d + '</b></div>'
+              : '<div class="sh-rlog dim">还没真正打过交道</div>')
+            + '</div>';
+        }).join("") : '<div class="sh-txt">这一部不记关系。人对你的态度，写在话里。</div>';
+      } else {
+        /* 境况：时间 / 场景 / 手上 / 处境 / 进度，分段列 */
+        var day = st.state.day || 1;
+        var left = cfg.clock ? Math.max(0, cfg.clock.days - (day - 1)) : 0;
+        var slots = st.state.slots == null ? (cfg.perDay || 0) : st.state.slots;
+        var done = (st.trail || []).length, total = st.len2 || lenN(st.len || "mid");
+        var clockPct = cfg.clock ? Math.round(Math.max(0, Math.min(1, left / cfg.clock.days)) * 100) : 0;
+        var clueS = (cfg.systems || []).filter(function (x) { return x.type === "clue"; });
+        var resS = (cfg.systems || []).filter(function (x) { return x.type === "res"; });
+        var dots = "";
+        for (var di = 0; di < (cfg.perDay || 0); di++) dots += '<u class="' + (di < slots ? "" : "off") + '"></u>';
+        body = '<div class="sh-sec">时 间</div>'
+          + '<div class="sh-row"><span class="k">第 几 天</span><span class="v" style="font-size:12px">第 ' + day + ' 天</span></div>'
+          + (cfg.clock
+            ? '<div class="sh-row"><span class="k">' + esc(cfg.clock.label) + '</span><span class="v" style="font-size:12px">还剩 ' + left + ' 天</span>'
+              + '<span class="bar"><i style="width:' + clockPct + '%"></i></span></div>'
+            : '<div class="sh-row"><span class="k">期 限</span><span class="v" style="width:auto;font-size:12px;color:#8d98a6">这一部没有倒计时</span></div>')
+          + (cfg.actions && cfg.actions.length
+            ? '<div class="sh-row" style="border-bottom:0"><span class="k">今 日 行 动</span><span class="sh-dots">' + dots + '</span><span class="note">剩 ' + slots + ' 次</span></div>'
+            : '')
+          + '<div class="sh-sec">这 一 幕</div>'
+          + '<div class="sh-txt">' + esc((nd && nd.shot) || (st.map || {}).place || "还没落到具体场景") + '</div>'
+          + '<div class="sh-sec">手 上</div>'
+          + ((clueS.length || resS.length)
+            ? clueS.map(function (x) { var v = st.state.vars[x.id]; return '<div class="sh-row"><span class="k">' + esc(x.label) + '</span><span class="v" style="font-size:12px">' + (v == null ? x.start : v) + ' 条</span><span class="note">可换一次翻盘</span></div>'; }).join("")
+              + resS.map(function (x) { var v = st.state.vars[x.id]; return '<div class="sh-row"><span class="k">' + esc(x.label) + '</span><span class="v" style="font-size:12px">' + Math.round(v == null ? x.start : v) + '</span><span class="note">能花出去</span></div>'; }).join("")
+            : '<div class="sh-txt dim">手里什么都没有，只能靠一张嘴。</div>')
+          + '<div class="sh-sec">处 境</div>'
+          + '<div class="sh-txt">' + esc(you.desc || (st.map || {}).logline || "") + '</div>'
+          + '<div class="sh-sec">进 度</div>'
+          + '<div class="sh-row" style="border-bottom:0"><span class="k">走 到</span><span class="v" style="font-size:12px">第 ' + done + ' / ' + total + ' 步</span>'
+          + '<span class="bar"><i style="width:' + Math.round(Math.min(1, done / Math.max(1, total)) * 100) + '%"></i></span></div>';
+      }
+
+      var html = '<div class="vw-mask" id="vw-mask"></div><div class="vw-sheet" id="vw-sheet">'
+        + '<div class="sh-hd"><b>属 性</b><span>' + esc(st.title) + ' · 第 ' + (st.state.day || 1) + ' 天</span><span class="ln"></span>'
+        + '<button data-act="sheetclose">收 起</button></div>'
+        + '<div class="sh-body"><div class="sh-l"><div class="sh-tabs">' + tabs + '</div><div class="sh-list">' + body + '</div></div>'
+        + porHtml + '</div></div>';
+      var vw = D("vf-body").querySelector(".vw");
+      if (vw) vw.insertAdjacentHTML("beforeend", html);
+
+      if (hit) {
+        (async function () {
+          var u = await libSrc(hit);
+          var box = D("sh-por");
+          if (box && u) { var im = box.querySelector("img"); if (im) im.src = u; }
+        })();
+      }
+    }
+
+    async function makePortrait() {
+      var st = VF.story; if (!st) return;
+      var ch = sheetPickChar();
+      if (!ch && st.you) ch = { name: st.you.name || "你", sex: "woman", age: 25, look: st.you.title || "" };
+      if (!ch) return;
+      var box = D("sh-por");
+      if (box) box.innerHTML = '<div class="ph"><b>·</b><span style="font-size:7.5px;letter-spacing:1.6px">正在画</span></div>';
+      var u = await charPortrait(ch);
+      if (u) {
+        var b2 = D("sh-por");
+        if (b2) b2.innerHTML = '<img src="' + esc(u) + '" alt=""><span class="cap">' + esc(ch.name || "") + '</span>';
+        try { await persist(); } catch (e) {}
+      } else {
+        renderSheet();
+      }
+    }
+
+    /* ---------------- 提前把图生成好（后面几步的场景 + 立绘） ---------------- */
+    var __vfPre = false;
+    async function prefetchArt(st, want) {
+      if (__vfPre || !st || !VF.img || !canImg() || !window.aiGenerateImage) return;
+      __vfPre = true;
+      var dirty = false, made = 0;
+      var max = Math.max(1, Math.min(6, Number(want) || 3));
+      try {
+        /* 1. 场景图：从当前位置往后，按节点顺序补齐缺图（同场景键命中素材库则不花调用） */
+        var ids = Object.keys(st.nodes || {}), cur = VF.node ? VF.node.id : "";
+        var at = Math.max(0, ids.indexOf(cur) + 1);
+        if (!cur && VF.story === st) at = 0;
+        for (var i = at; i < ids.length && made < max; i++) {
+          if (VF.story !== st && VF.draft !== st) break;
+          var nd = st.nodes[ids[i]];
+          if (!nd || !nd.shot) continue;
+          if (st.imgs && st.imgs[nd.id]) continue;
+          /* 同一个场景键只打一次：先查库，库里有就直接挂上，不重复调 */
+          var u = await imgFor(nd.shot, nd.visual || nd.ch, nd.visual, artStyleOf(st));
+          if (u) {
+            st.imgs = st.imgs || {}; st.imgs[nd.id] = u; made++; dirty = true;
+          }
+        }
+        /* 2. 主角立绘（属性页右侧那一格） */
+        var pn = (st.you && st.you.name) || "";
+        if (pn && !(libFind("人物·" + pn) && libFresh(libFind("人物·" + pn))) && made < max + 1) {
+          var up = await charPortrait({ name: pn, sex: "woman", age: 26,
+            look: (st.you && st.you.title) || "", wear: (st.you && st.you.attrs || []).map(function (a) { return a.k; }).join("、") });
+          if (up) dirty = true;
+        }
+        /* 3. 配角立绘：只打前两位还没图的，人物一出场就有脸可看 */
+        if (VF.img !== "off") {
+          var cast = ((st.map || {}).chars || []).slice(0, 2);
+          for (var j = 0; j < cast.length; j++) {
+            var c = cast[j];
+            if (!c || !c.name) continue;
+            if (libFind("人物·" + c.name) && libFresh(libFind("人物·" + c.name))) continue;
+            if (made >= max + 2) break;
+            var cu = await charPortrait(c);
+            if (cu) { dirty = true; made++; }
+          }
+        }
+      } catch (e) {}
+      if (dirty) { try { await persist(); } catch (e2) {} }
+      __vfPre = false;
+    }
+
+    function renderPlay(animate) {
+      var st = VF.story, nd = VF.node;
+      if (!st || !nd) return renderList();
+      VF.view = "play";
+      showLand();
+      var el = D("vf-body"); if (!el) return;
+      var cfg = st.cfg || {};
+      var tr = (st.trail || []).length;
+      var total = st.len2 || lenN(st.len || "mid");
+      var chs = (nd.choices || []);
+      el.innerHTML = '<div class="vw">'
+        + '<div class="vw-bar">'
+        + '<button class="vw-bk" data-act="pause">‹</button>'
+        + '<div class="vw-bt"><b>' + esc(nd.ch || st.title) + '</b><s></s><span>' + esc(st.title) + ' · 第 ' + (st.state.day || 1) + ' 天</span></div>'
+        + '<div class="vw-br"><span class="vw-cnt"><b>' + String(tr + 1).padStart(2, "0") + '</b> / ' + total + '</span>'
+        + '<button class="vw-b" data-act="pause" title="存档">存</button>'
+        + '<button class="vw-b" data-act="skip" title="快进这一句">快</button>'
+        + '<button class="vw-b" data-act="sheet" title="属性">属</button>'
+        + '<button class="vw-b" data-act="panel" title="面板">' + (VF.panel ? "收" : "菜") + '</button>'
+        + '</div>'
+        + '</div>'
+        + '<div class="vw-main">'
+        + '<div class="vw-l">'
+        + artBlock(st, nd)
+        + '<div class="vw-actswrap" id="vw-acts">' + actsBlock(st) + '</div>'
+        + '<div class="vw-chs' + (chs.length === 1 ? " one" : "") + '" id="vw-chs" style="display:none">'
+        + chs.map(function (c, i) {
+          return '<button class="vw-ch" data-act="pick" data-i="' + i + '"><b>' + String.fromCharCode(65 + i) + '</b><span>' + esc(c) + '</span><i>›</i></button>';
+        }).join("")
+        + '</div>'
+        + '<div class="vw-dock">'
+        + '<div class="vw-dlg" id="vw-dlg"><div class="vw-name">' + esc(nd.ch || st.you && st.you.name || "旁白") + '</div>'
+        + '<div class="vw-txt" id="vw-txt"></div>'
+        + '<div class="vw-ft"><span>点 击 继 续</span><em>' + esc(nd.shot || "") + '</em></div></div>'
+        + '</div></div>'
+        + sideBlock(st)
+        + '</div>'
+        + '</div>';
+
+      if (VF.panel) { var sd0 = D("vw-side"); if (sd0) sd0.classList.add("on"); }
+
+      typeIn(D("vw-txt"), String(nd.scene || ""), function () {
+        var box = D("vw-chs");
+        if (box && chs.length) box.style.display = "";
+      });
+
+      var nid = nd.id, has = st.imgs && st.imgs[nid];
+      if (!has && VF.img && nd.shot) {
+        (async function () {
+          var u = await imgFor(nd.shot, nd.visual || nd.ch, nd.visual);
+          if (!u) return;
+          st.imgs = st.imgs || {};
+          st.imgs[nid] = u;
+          if (VF.story === st && VF.node === nd) {
+            var art = D("vf-body") && D("vf-body").querySelector(".vw-art");
+            if (art) {
+              art.innerHTML = '<div class="vw-img" style="background-image:url(\'' + u + '\')"></div><div class="vw-fade"></div>'
+                + '<div class="vw-cap">' + esc(nd.shot || "") + '</div>';
+            }
+          }
+          if (!st.cover) { st.cover = u; }
+          try { await persist(); } catch (e) {}
+        })();
+      }
+      if (VF.img) { setTimeout(function () { prefetchArt(st, 3); }, 700); }
+    }
+
+    function renderWait(t) {
+      var box = D("vw-chs");
+      if (box) {
+        box.style.display = "";
+        box.className = "vw-chs one";
+        box.innerHTML = '<div class="vw-wait"><i></i>' + esc(t || "正在写这一步…") + '</div>';
+      }
+    }
+
+    function renderEnding() {
+      var st = VF.story;
+      if (!st || !st.ending) return renderList();
+      VF.view = "end";
+      showLand();
+      var e = st.ending;
+      var el = D("vf-body"); if (!el) return;
+      el.innerHTML = '<div class="vw"><div class="vw-bar">'
+        + '<button class="vw-bk" data-act="pause">‹</button>'
+        + '<div class="vw-bt"><b>' + esc(e.title) + '</b><s></s><span>' + esc(st.title) + ' · 结局</span></div>'
+        + '<div class="vw-br"><button class="vw-b" data-act="pause">存档</button></div>'
+        + '</div>'
+        + '<div class="vw-end">'
+        + '<div class="etag">ENDING · ' + esc(e.kind || "") + '</div>'
+        + '<div class="et">' + esc(e.title) + '</div>'
+        + '<div class="ex">' + esc(e.text || "") + '</div>'
+        + '<div class="emeta">共走了 ' + ((st.trail && st.trail.length) || 0) + ' 步 · 第 ' + (st.state && st.state.day || 1) + ' 天 · 存档在本地，不进角色记忆</div>'
+        + '<div class="eacts">'
+        + '<button class="pri" data-act="again2">从头再走一次</button>'
+        + '<button data-act="pause">回到列表</button>'
+        + '</div></div></div>';
+    }
+
+    /* ---------------- 打字机 ---------------- */
+    function typeIn(el, text, done) {
+      if (!el) { done && done(); return; }
+      clearInterval(VF.timer);
+      VF.full = text;
+      VF.typing = true;
+      el.textContent = "";
+      var cur = document.createElement("span");
+      cur.className = "vw-cur";
+      el.appendChild(cur);
+      var i = 0, step = Math.max(1, Math.round(text.length / 80));
+      VF.timer = setInterval(function () {
+        if (i >= text.length) {
+          clearInterval(VF.timer);
+          VF.typing = false;
+          if (cur.parentNode) cur.parentNode.removeChild(cur);
+          done && done();
+          return;
+        }
+        cur.insertAdjacentText("beforebegin", text.slice(i, i + step));
+        i += step;
+        el.scrollTop = el.scrollHeight;
+      }, 26);
+      el.scrollTop = 0;
+    }
+    function finishType() {
+      clearInterval(VF.timer);
+      VF.typing = false;
+      var el = D("vw-txt");
+      if (el) {
+        el.textContent = VF.full;
+        var cur = el.querySelector(".vw-cur");
+        if (cur) cur.remove();
+      }
+      var box = D("vw-chs");
+      if (box && VF.node && (VF.node.choices || []).length) box.style.display = "";
+    }
+
+    /* ---------------- 流程 ---------------- */
+    async function startStory() {
+      syncNew();
+      var ta = D("vf-theme");
+      var th = ta ? String(ta.value || "").trim() : "";
+      if (!th) { toast("先写一个主题"); return; }
+      var castIn = D("vf-cast");
+      var castRaw = castIn ? String(castIn.value || "").trim() : "";
+      VF.theme = th;
+      VF.castName = castRaw;
+      VF.busy = true;
+      renderLoading("正在写这部作品", "设定、玩法、大纲、序章和第一幕一起出。只调这一次。");
+
+      var st = {
+        id: uid("vf"), theme: th, tone: VF.tone, len: VF.len, len2: lenN(VF.len),
+        mode: VF.mode, stuff: VF.stuff, lossy: VF.lossy, img: VF.img,
+        castFrom: castRaw, createdAt: Date.now(),
+        map: null, you: null, cfg: null, nodes: {}, cur: null, first: null,
+        trail: [], branches: {}, state: null, ended: false, ending: null, imgs: {}, cover: ""
+      };
+
+      var o = await genStart(st);
+      if (!o) {
+        VF.busy = false;
+        renderFail("接口没接通，或者返回的格式不对。检查一下 API 设置，再试一次。");
+        return;
+      }
+      var map = o || {};
+      st.map = {
+        title: String(map.title || th).slice(0, 14),
+        logline: String(map.logline || "").slice(0, 60),
+        era: String(map.era || "").slice(0, 14),
+        place: String(map.place || "").slice(0, 40),
+        goal: String(map.goal || "").slice(0, 60),
+        stake: String(map.stake || "").slice(0, 60),
+        chapters: (Array.isArray(map.chapters) ? map.chapters : []).slice(0, 6).map(function (c) {
+          return { t: String(c && c.t || "").slice(0, 20), s: String(c && c.s || "").slice(0, 60) };
+        }),
+        chars: (Array.isArray(map.chars) ? map.chars : []).slice(0, 4).map(function (c) {
+          return {
+            name: String(c && c.name || "").slice(0, 10), role: String(c && c.role || "").slice(0, 40),
+            sex: c && c.sex === "man" ? "man" : "woman", age: Number(c && c.age) || 27,
+            wear: String(c && c.wear || "").slice(0, 60), look: String(c && c.look || "").slice(0, 60),
+            fromCast: !!(castRaw && c && String(c.name || "").indexOf(castRaw.slice(0, 2)) >= 0)
+          };
+        })
+      };
+      if (castRaw && !st.map.chars.some(function (c) { return c.fromCast; }) && st.map.chars[0]) {
+        st.map.chars[0].fromCast = true;
+      }
+      st.you = {
+        name: String((map.you && map.you.name) || "你").slice(0, 12),
+        title: String((map.you && map.you.title) || "").slice(0, 12),
+        desc: String((map.you && map.you.desc) || "").slice(0, 100),
+        attrs: (Array.isArray(map.you && map.you.attrs) ? map.you.attrs : []).slice(0, 4).map(function (a) {
+          return { k: String(a && a.k || "").slice(0, 4), v: Number(a && a.v) || 0 };
+        })
+      };
+      st.title = st.map.title || th;
+      st.cfg = clampCfg(map);
+      initState(st);
+      if (!st.map.chars.length) st.map.chars = [];
+      st.nodes.open = { id: "open", ch: "序章", shot: st.map.place || "", visual: String(map.visual || "").slice(0, 220), scene: String(map.open || "").slice(0, 600), choices: [] };
+      var n1 = map.node || {};
+      var s1 = String(n1.scene || "").trim();
+      if (!s1) {
+        VF.busy = false;
+        renderFail("第一幕没写出来。再试一次，或把主题写得更具体一点。");
+        return;
+      }
+      st.nodes.n1 = {
+        id: "n1", ch: String(n1.ch || st.map.chapters[0] && st.map.chapters[0].t || "第一章").slice(0, 20),
+        shot: String(n1.shot || "").slice(0, 40), visual: String(n1.visual || "").slice(0, 220), scene: s1,
+        choices: (Array.isArray(n1.choices) ? n1.choices : []).map(function (x) { return String(x || "").trim(); }).filter(Boolean).slice(0, 3)
+      };
+      if (!st.nodes.n1.choices.length) st.nodes.n1.choices = ["往前走一步。", "先停一下，看清楚。", "转身，不看了。"];
+      st.first = "n1"; st.cur = "n1";
+      dbv().stories.push(st);
+      VF.draft = st; VF.busy = false;
+      try { await persist(); } catch (e) {}
+      renderKit();
+      /* 设定一落盘就把图提前打出去：序章 + 第一幕 + 前几个未生成节点 + 主角与两位配角立绘 */
+      setTimeout(function () { prefetchArt(st, 6); }, 900);
+    }
+
+    function enterStory() {
+      var st = VF.draft;
+      if (!st) return renderList();
+      VF.story = st; VF.draft = null;
+      VF.node = st.nodes.open;
+      st.cur = "open";
+      persist();
+      renderPlay(true);
+    }
+
+    function goNode(st, nid) {
+      st.cur = nid;
+      VF.node = st.nodes[nid];
+      if (!VF.node) return renderList();
+      persist();
+      renderPlay(true);
+    }
+
+    async function pick(i) {
+      var st = VF.story, nd = VF.node;
+      if (!st || !nd || VF.busy) return;
+      var c = (nd.choices || [])[i];
+      if (!c) return;
+      if (!st.ended && st.nodes.open && nd.id === "open") { goNode(st, st.first); return; }
+      var bk = nd.id + ":" + i;
+      if (st.branches && st.branches[bk] && st.nodes[st.branches[bk]]) {
+        goNode(st, st.branches[bk]);
+        return;
+      }
+      VF.busy = true;
+      renderWait("正在写这一步…");
+      var r = await genStep(st, c, "");
+      VF.busy = false;
+      if (!r) {
+        renderWait("没写出来，再点一次。");
+        var box = D("vw-chs");
+        if (box) box.innerHTML = '<button class="vw-ch" data-act="retry" data-i="' + i + '"><b>!</b><span>再试一次</span><i>›</i></button>';
+        return;
+      }
+      st.trail.push({ c: c });
+      if (r.ending) {
+        st.ended = true;
+        st.ending = { title: r.title, text: r.text, kind: r.kind };
+        await persist();
+        renderEnding();
+        return;
+      }
+      var nid = "n" + (Object.keys(st.nodes).length + 1);
+      st.nodes[nid] = { id: nid, ch: r.ch || nd.ch, shot: r.shot || "", visual: r.visual || "", scene: r.scene, choices: r.choices };
+      st.branches[bk] = nid;
+      applyDelta(st, r.delta);
+      applyRel(st, r.rel, c);
+      if (r.day) { st.state.day = (st.state.day || 1) + r.day; st.state.slots = st.cfg.perDay || 0; }
+      goNode(st, nid);
+    }
+
+    async function doAction(i) {
+      var st = VF.story;
+      if (!st || VF.busy) return;
+      if ((st.state.slots || 0) <= 0) { toast("今天的行动用完了，先往下推剧情"); return; }
+      var a = st.cfg.actions[i];
+      if (!a) return;
+      VF.busy = true;
+      renderWait("正在写这半天…");
+      var r = await genStep(st, "", a.label);
+      VF.busy = false;
+      if (!r) { renderWait("没写出来，再点一次。"); return; }
+      st.state.slots = Math.max(0, (st.state.slots || 0) - 1);
+      if (r.ending) {
+        st.ended = true; st.ending = { title: r.title, text: r.text, kind: r.kind };
+        await persist(); renderEnding(); return;
+      }
+      var nid = "n" + (Object.keys(st.nodes).length + 1);
+      st.nodes[nid] = { id: nid, ch: r.ch || "", shot: r.shot || "", visual: r.visual || "", scene: r.scene, choices: r.choices };
+      applyDelta(st, r.delta);
+      applyRel(st, r.rel, a.label);
+      if (r.day) st.state.day = (st.state.day || 1) + r.day;
+      goNode(st, nid);
+    }
+
+    async function openStory(id) {
+      var st = dbv().stories.filter(function (x) { return x.id === id; })[0];
+      if (!st) return renderList();
+      VF.story = st;
+      if (st.ended && st.ending) { renderEnding(); return; }
+      if (!st.nodes[st.cur]) st.cur = st.first;
+      VF.node = st.nodes[st.cur];
+      if (!VF.node) return renderList();
+      renderPlay(true);
+    }
+
+    async function againStory(id) {
+      var st = dbv().stories.filter(function (x) { return x.id === id; })[0] || VF.story;
+      if (!st) return;
+      st.trail = []; st.ended = false; st.ending = null;
+      st.state.slots = st.cfg.perDay || 0;
+      st.cur = st.nodes.open ? "open" : st.first;
+      VF.story = st;
+      VF.node = st.nodes[st.cur];
+      await persist();
+      renderPlay(true);
+    }
+
+    function pause() {
+      if (VF.busy) { toast("正在写，等这一步出来"); return; }
+      try { renderList(); } catch (e) {}
+    }
+
+    function goHome() {
+      VF.story = null; VF.node = null;
+      try { switchScreen("home-screen"); } catch (e) {
+        document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+      }
+    }
+
+    /* ---------------- 入口与事件 ---------------- */
+    window.vfOpen = function () {
+      var sc = D("vf-screen");
+      if (sc && !sc.classList.contains("active")) {
+        try { switchScreen("vf-screen"); } catch (e) {
+          document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+          if (sc) sc.classList.add("active");
+        }
+      }
+      VF.story = null; VF.node = null; VF.draft = null;
+      try { renderList(); } catch (e) {}
+      vfFit();
+    };
+    window.vfPick = pick;
+    window.vfDemo = function () { renderList(); };
+    window.vfDebug = {
+      kit: function (st) { VF.draft = st; renderKit(); },
+      play: function (st, nid) { VF.story = st; VF.node = st.nodes[nid || st.cur]; renderPlay(); },
+      end: function (st, title, text) { VF.story = st; st.ended = true; st.ending = { title: title || "冷宫", text: text || "", kind: "曲折" }; renderEnding(); },
+      shot: function (k, v, sty) { return shotPrompt(k, v, sty || 'guofeng'); },
+      char: function (c, sty) { return charPrompt(c, sty || 'guofeng'); }
+    };
+
+    document.addEventListener("click", function (e) {
+      var root = D("vf-screen");
+      if (!root || !root.classList.contains("active")) return;
+      var t = e.target.closest && e.target.closest("[data-act]");
+      var dlg = e.target.closest && e.target.closest("#vw-dlg");
+      if (dlg && !t) {
+        if (VF.typing) { finishType(); return; }
+        if (VF.node && VF.node.id === "open" && VF.story && VF.story.first) { goNode(VF.story, VF.story.first); return; }
+        var b = D("vw-chs");
+        if (b) { if (b.style.display === "none") b.style.display = ""; }
+        return;
+      }
+      if (!t) return;
+      var act = t.getAttribute("data-act");
+      var k = t.getAttribute("data-k");
+      if (act === "back") { if (VF.view === "list") { goHome(); } else { renderList(); } return; }
+      if (act === "more") { syncNew(); VF.more = !VF.more; renderNew(); return; }
+      if (act === "panel") {
+        VF.panel = !VF.panel;
+        var side = D("vw-side");
+        if (side) { if (VF.panel) side.classList.add("on"); else side.classList.remove("on"); }
+        t.textContent = VF.panel ? "收" : "菜";
+        return;
+      }
+      if (act === "skip") {
+        if (VF.typing) { finishType(); return; }
+        var sc = D("vw-chs");
+        if (sc && sc.style.display === "none" && VF.node && (VF.node.choices || []).length) sc.style.display = "";
+        return;
+      }
+      if (act === "sheet") { renderSheet(); return; }
+      if (act === "sheetclose") { var sh = D("vw-sheet"); if (sh) sh.remove(); var msk = D("vw-mask"); if (msk) msk.remove(); return; }
+      if (act === "shoptab") { VF.shTab = t.getAttribute("data-k"); renderSheet(); return; }
+      if (act === "porgen") { makePortrait(); return; }
+      if (act === "new") { renderNew(); return; }
+      if (act === "lib") { renderLib(); return; }
+      if (act === "tone") { syncNew(); VF.tone = k; renderNew(); return; }
+      if (act === "mode") { syncNew(); VF.mode = k; renderNew(); return; }
+      if (act === "stuff") { syncNew(); VF.stuff = k; renderNew(); return; }
+      if (act === "lossy") { syncNew(); VF.lossy = k; renderNew(); return; }
+      if (act === "len") { syncNew(); VF.len = k; renderNew(); return; }
+      if (act === "img") { syncNew(); VF.img = (k === "1"); renderNew(); return; }
+      if (act === "play") { openStory(t.getAttribute("data-sid")); return; }
+      if (act === "del") {
+        var sid = t.getAttribute("data-sid");
+        if (confirm("删掉这个故事？素材库里的图还会留着。")) {
+          dbv().stories = dbv().stories.filter(function (x) { return x.id !== sid; });
+          persist(); renderList();
+        }
+        return;
+      }
+      if (act === "again") { if (confirm("从头再走一次？已经生成过的路会直接复用，不重新调接口。")) againStory(t.getAttribute("data-sid")); return; }
+      if (act === "enter") { enterStory(); return; }
+      if (act === "pause") { pause(); return; }
+      if (act === "pick") { pick(parseInt(t.getAttribute("data-i"), 10) || 0); return; }
+      if (act === "retry") { pick(parseInt(t.getAttribute("data-i"), 10) || 0); return; }
+      if (act === "do") { doAction(parseInt(t.getAttribute("data-i"), 10) || 0); return; }
+      if (act === "again2") { againStory(); return; }
+      if (act === "libdel") {
+        var iid = t.getAttribute("data-iid");
+        dbv().lib = dbv().lib.filter(function (x) { return x.id !== iid; });
+        persist(); renderLib(); return;
+      }
+    }, true);
+
+    document.addEventListener("click", function (e) {
+      var go = e.target.closest && e.target.closest("#vf-go");
+      if (!go) return;
+      if (VF.busy) return;
+      startStory();
+    }, true);
+  })();
+
     if (!db.__localKV || typeof db.__localKV !== "object" || Array.isArray(db.__localKV)) db.__localKV = {};
     let __migratedLocalKeys = false;
     MXG_BACKUP_LOCAL_KEYS.forEach(function (key) {
@@ -13829,6 +15581,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const switchScreen = (targetId) => {
     var _a;
     window.__curScreen = targetId;
+    if (targetId === "vf-screen") { try { if (window.vfOpen) window.vfOpen(); } catch (e) {} }
     try { if (typeof muTogBarUpdate === "function") muTogBarUpdate(targetId); } catch (e) { }
     screens.forEach((screen) => screen.classList.remove("active"));
     (_a = document.getElementById(targetId)) == null ? void 0 : _a.classList.add("active");
@@ -15248,6 +17001,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (nb) nb.textContent = db.widgetNote || "\u70B9\u51FB\u5199\u4E0B\u6B64\u523B\u7684\u60F3\u6CD5\u2026";
   }
   const appIconSvgs = {
+    "vf-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18"/><path d="M8 4v5"/><path d="M6.5 13.5c1.6 0 1.6 2.2 3.2 2.2s1.6-2.2 3.2-2.2 1.6 2.2 3.2 2.2"/></svg>',
     "chat-list-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.6 0-3.1-.43-4.4-1.18L3 20l1.18-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg>',
     "api-settings-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     "wallpaper-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
@@ -15408,7 +17162,7 @@ document.addEventListener("DOMContentLoaded", () => {
       + '<div class="hw-msg m2"><div class="hw-ava" data-widget-ava="hw-bubble-ava2">' + (getIcon('hw-bubble-ava2') ? '<img src="' + getIcon('hw-bubble-ava2') + '" alt="">' : '我') + '</div>'
       + '<span class="hw-mtext"><b>我</b><span data-edit-key="hw-bubble2">' + hwTxt('hw-bubble2', '我挺好的，你呢？') + '</span></span>'
       + '<span class="hw-mtime">09:26</span></div>'
-      + hwGrid('p1', [['wb2-library-screen', '世界书', 'WORLD'], ['offline-home-screen', '线下', 'OFFLINE'], ['memory-screen', '记忆', 'MEMORY'], ['forum-screen', '论坛', 'FORUM']], 'hw-grid g5')
+      + hwGrid('p1', [['vf-screen', '另一夜', 'STORY'], ['wb2-library-screen', '世界书', 'WORLD'], ['offline-home-screen', '线下', 'OFFLINE'], ['memory-screen', '记忆', 'MEMORY'], ['forum-screen', '论坛', 'FORUM']], 'hw-grid g5')
       + '</div>';
 
     /* ---------- 第二页 ---------- */
@@ -15458,7 +17212,7 @@ document.addEventListener("DOMContentLoaded", () => {
       + '<span class="hw-captxt"><em data-edit-key="hw-cap-em">' + hwTxt('hw-cap-em', 'TONIGHT / 一起看 · 播客台') + '</em><b data-edit-key="hw-cap-t">' + hwTxt('hw-cap-t', 'stay a while.') + '</b><i data-edit-key="hw-cap-sub">' + hwTxt('hw-cap-sub', 'PLAY SOMETHING IN THE DARK') + '</i></span>'
       + '<span class="hw-capwave"><svg viewBox="0 0 84 16" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1"><polyline points="0,8 8,8 11,3 14,13 17,1 20,14 23,6 26,10 30,4 34,12 38,8 42,9 46,5 50,12 54,8 58,8 64,6 68,10 72,3 76,13 80,8 84,8"/></svg></span>'
       + '</div>'
-      + hwGrid('p3', [['pdd-screen', '拼多多', 'SHOP'], ['movie-screen', '一起看', 'WATCH'], ['bookstore-screen', '书城', 'BOOKS'], ['podcast-screen', '播客台', 'PODCAST']], 'hw-p3grid')
+      + hwGrid('p3', [['vf-screen', '另一夜', 'STORY'], ['pdd-screen', '拼多多', 'SHOP'], ['movie-screen', '一起看', 'WATCH'], ['bookstore-screen', '书城', 'BOOKS'], ['podcast-screen', '播客台', 'PODCAST']], 'hw-p3grid')
       + '<div class="hw-awake" data-edit-key="hw-awake">' + hwTxt('hw-awake', 'still awake.') + '</div>'
       + '<div class="hw-awakesub" data-edit-key="hw-awakesub">' + hwTxt('hw-awakesub', '02:48 / NO ONE ONLINE') + '</div>'
       + '</div>';
