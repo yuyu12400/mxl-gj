@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.13";
+  const APP_VERSION = "v6.6.14";
   let db = {
     characters: [],
     groups: [],
@@ -15316,7 +15316,7 @@ document.addEventListener("DOMContentLoaded", () => {
         build(); if (!st) return;
         D("vf2stage").style.display = "grid"; fit();
         D("v2boot").style.display = "none";
-        D("v2dnm").textContent = ""; D("v2dtx").textContent = "正在把这一章写完……";
+        D("v2dnm").textContent = ""; D("v2dtx").textContent = "正在把这一章写完……最久等 16 秒，等不到就先给你预置的一章试形态。";
         D("v2chs").classList.remove("on"); D("v2chs").innerHTML = "";
         var cfgTxt = ""; try { cfgTxt = JSON.stringify(st.cfg || {}).slice(0, 1400) } catch (e) {}
         var sys = "你是中文互动小说（视觉小说）的分幕编剧。只输出一个 JSON 对象，不要任何解释、不要代码块标记。";
@@ -15329,7 +15329,10 @@ document.addEventListener("DOMContentLoaded", () => {
           + "5. 结局不要都用好感阈值决定；有的走向死，有的爬到高处，有的只是散。至少一条路是死亡。\n"
           + "输出：{\"chapter\":{...},\"nodes\":{...},\"first\":\"n1\"}";
         var j = null;
-        try { j = await askJSON(sys, user, 2200) } catch (e) { j = null }
+        try {
+          var q = askJSON(sys, user, 1400);
+          j = await Promise.race([q, new Promise(function (r) { setTimeout(function () { r(null) }, 16000) })]);
+        } catch (e) { j = null }
         var tree = fixTree(j, st, chNo);
         st.tree = tree; st.chNo = chNo;
         st.seen = st.seen || []; st.vals = {};
@@ -15359,8 +15362,36 @@ document.addEventListener("DOMContentLoaded", () => {
         return { no: ch.no || ("第" + chNo + "章"), place: ch.place || "", scene: ch.scene || "", nodes: good, first: first, ch: chNo };
       }
       function fallback(st, chNo) {
-        var n = { sp: "", who: "other", line: ["这一夜没写完。灯还亮着，门没关，话停在半句上。"], choices: [], end: { title: "半页", kind: "幕间", text: "写到这里断了。你可以再试一次——整章会被重新写完整。" } };
-        return { no: "第" + chNo + "章", place: (st && st.title) || "", scene: "夜里的一间屋子，窗纸被风顶得鼓起又陷下去，灯芯剪得很短。", nodes: { n1: n }, first: "n1", ch: chNo };
+        var N = {
+          a1: { sp: "", who: "other", line: ["你踩上廊子的第一步，靴底压出一声轻响。",
+                 "那人回过头。不是惊慌，是那种等了很久之后、终于等到有人来的安静。",
+                 "“这么晚了。”她说，声音很轻，“你也是睡不着？”"],
+                choices: [{ t: "走近她，接过那把没撑开的伞", next: "b1" },
+                          { t: "站在原地，只问一句“你在等谁”", next: "c1" },
+                          { t: "退回门里，把门轻轻带上", next: "d1" }] },
+          b1: { sp: "她", who: "other", line: ["她把伞递过来，没松手，两只手在伞柄上停了一瞬。",
+                 "“伞是旧的，”她说，“撑开就漏。可我还是每夜带它出来。”"],
+                choices: [{ t: "替她撑开，哪怕漏", next: "e1", eff: { 恩: 1 } },
+                          { t: "把伞按回去：“今夜不用伞。”", next: "e2", eff: { 疑: 1 } }] },
+          c1: { sp: "她", who: "other", line: ["“等一个不会再来的。”她说完，自己先笑了，“这话我说了三年了。”",
+                 "她往廊外走了半步，雪落在肩上，也不拍。你忽然明白，这半步是留给你的。"],
+                choices: [{ t: "跟上去", next: "e1", eff: { 恩: 1 } },
+                          { t: "叫住她，告诉她那人不来了", next: "x1", eff: { 疑: 2 } }] },
+          d1: { sp: "你", who: "hero", line: ["门在你身后合上，廊上的光被切掉一条。你没走。",
+                 "你隔着门缝看：她还站在那里，把伞抱在怀里，像抱一件不能说的事。"],
+                choices: [{ t: "再看一会儿", next: "x1" }, { t: "走开，回房去", next: "e2" }] },
+          x1: { sp: "", who: "other", line: ["第二日，廊下换了人守。", "有人来问你昨夜为何在廊上，笔尖在纸上停了一下——停得很久。"],
+                end: { title: "杖下", kind: "BE", text: "你没能走出那个冬天。廊上的灯换成了新的，再没有人记得你在那儿站过多久。" } },
+          e1: { sp: "她", who: "other", line: ["伞撑开，果然漏。雪水顺着伞骨滴在你手背上，凉的。",
+                 "她没躲，反而往伞下靠了靠，肩膀碰到你的肩。", "“漏就漏吧。”她说，“总比一个人淋着强。”"],
+                end: { title: "伞下的温度", kind: "章末", text: "那一夜之后，廊下的灯多亮了一盏。她开始每夜带伞出来，也每夜等到你。故事不是在这里结束，是从这里开始。" } },
+          e2: { sp: "", who: "other", line: ["你走了。她也没有留。", "第二天、第三天，廊下都没有人。第四天夜里，那盏灯灭了。",
+                 "你偶尔还会想起那把没撑开的旧伞，想起自己当时本可以多做一件事。"],
+                end: { title: "各走各的", kind: "章末", text: "两条路在那一夜之后彻底分开。有些故事不是死，只是散了。" } }
+        };
+        return { no: "第" + chNo + "章", place: "宫廊 · 廊下", first: "a1", ch: chNo,
+                 scene: "檐下雪水一滴一滴落进石阶缝里。廊子很长，灯只亮了两盏，一盏在头顶，一盏在很远的那头。对面的人站在背光里，袖口是旧的，手里的伞没撑开。风从廊尾灌进来，带着湿木头的气味。",
+                 nodes: N };
       }
 
       function node() { var t = st2 && st2.tree; return (t && t.nodes[S.nid]) || null }
