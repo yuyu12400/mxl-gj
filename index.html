@@ -13159,7 +13159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.87";
+  const APP_VERSION = "v6.4.88";
   let db = {
     characters: [],
     groups: [],
@@ -29593,10 +29593,14 @@ function setupPhoneSystem() {
       });
     }
     if (g.chainEnabled) {
+      const _ctM0 = String((oc && oc.chainTemplate) || g.chainTemplate || "").trim();
+      if (_ctM0) {
+        prompt += "【回复前的内心推理·按作者的模板】作者给这段推理定了具体的写法，照它的顺序、关注点和条目来写，不要换成别的结构，也不要只写一句概括：\n" + _ctM0 + "\n";
+      }
       if (persona === "third") {
-        prompt += "【回复前的内心推理】以在场角色各自的立场，用2-4句话写此刻每个人如何理解眼前处境、有什么情绪、接下来打算怎么推进；放在【思维链】后面。这段会被折叠，正文不要提及。\n";
+        prompt += "【回复前的内心推理】以这一轮真正会被牵动的人的立场写：他此刻怎么理解眼前的事、有什么情绪、下一步打算做什么；被牵动的通常只有一两个，不必给在场每个人都写一段内心。这段会被折叠，正文不要提及。\n";
       } else {
-        prompt += "【回复前的内心推理】只以「" + lead.realName + "」的立场，用2-4句话写这个“我”如何理解眼前处境、有什么情绪、接下来打算怎么回应；不要写其他角色的内心，只能从他们的表情、动作和语气去判断。这段会被折叠，正文不要提及。\n";
+        prompt += "【回复前的内心推理】以「" + lead.realName + "」的立场写这个“我”此刻怎么理解眼前的事、有什么情绪、下一步打算怎么回应；其余人的想法只从表情、动作和语气里看出来，不写他们的内心。这段会被折叠，正文不要提及。\n";
       }
       prompt += "格式：第一行【思维链】+推理；第二行【正文】+正式正文。\n";
     }
@@ -31467,7 +31471,11 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     const cpCtxS = buildCoupleContext(character.id);
     if (cpCtxS) prompt += cpCtxS + "\n";
     if (g.chainEnabled) {
-      prompt += "【回复前的内心推理】下笔前先以「" + character.realName + "」的立场，用2-4句话写此刻如何理解眼前处境、有哪些情绪、接下来打算怎么回应；必须符合人设。这段会被折叠，正文不要提及。\n";
+      const _ctS0 = String((oc && oc.chainTemplate) || g.chainTemplate || "").trim();
+      if (_ctS0) {
+        prompt += "【回复前的内心推理·按作者的模板】作者给这段推理定了具体的写法，照它的顺序、关注点和条目来写，不要换成别的结构，也不要只写一句概括：\n" + _ctS0 + "\n";
+      }
+      prompt += "【回复前的内心推理】下笔前先以「" + character.realName + "」的立场，写此刻如何理解眼前处境、有哪些情绪、接下来打算怎么回应；必须符合人设。这段会被折叠，正文不要提及。\n";
       prompt += "格式：第一行【思维链】+推理；第二行【正文】+正式正文。\n";
     }
     prompt += "【篇幅】目标 " + g.minChars + "–" + g.maxChars + " 字。用动作、对话、感官细节和人物反应推进，不要把记忆逐条复述、不要排比堆砌、不要用总结凑字数。\n";
