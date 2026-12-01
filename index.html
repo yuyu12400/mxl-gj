@@ -13159,7 +13159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.4.88";
+  const APP_VERSION = "v6.4.89";
   let db = {
     characters: [],
     groups: [],
@@ -29598,7 +29598,7 @@ function setupPhoneSystem() {
         prompt += "【回复前的内心推理·按作者的模板】作者给这段推理定了具体的写法，照它的顺序、关注点和条目来写，不要换成别的结构，也不要只写一句概括：\n" + _ctM0 + "\n";
       }
       if (persona === "third") {
-        prompt += "【回复前的内心推理】以这一轮真正会被牵动的人的立场写：他此刻怎么理解眼前的事、有什么情绪、下一步打算做什么；被牵动的通常只有一两个，不必给在场每个人都写一段内心。这段会被折叠，正文不要提及。\n";
+        prompt += "【回复前的内心推理】以此刻真正有反应的人的立场写：谁被眼前的事牵动了，就写他此刻怎么理解、有什么情绪、下一步打算做什么；没被牵动的人不写。写几个人不设限，全看这一轮发生了什么。这段会被折叠，正文不要提及。\n";
       } else {
         prompt += "【回复前的内心推理】以「" + lead.realName + "」的立场写这个“我”此刻怎么理解眼前的事、有什么情绪、下一步打算怎么回应；其余人的想法只从表情、动作和语气里看出来，不写他们的内心。这段会被折叠，正文不要提及。\n";
       }
