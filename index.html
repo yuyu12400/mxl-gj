@@ -15329,7 +15329,7 @@ document.addEventListener("DOMContentLoaded", () => {
         D("v2tch").textContent = tree.no || ("第" + chNo + "章");
         D("v2dnm").textContent = ""; D("v2dtx").textContent = "正在把这一章写完……";
 
-        var buf = "", lastD = Date.now(), dead = false, ended = false;
+        var buf = "", lastD = Date.now(), ended = false, gotAny = false, tStart = Date.now();
 
         function take(o) {
           if (!o || typeof o !== "object") return;
@@ -15376,13 +15376,15 @@ document.addEventListener("DOMContentLoaded", () => {
             if (o) take(o);
           }
         }
-        function onD(d) { if (!d) return; lastD = Date.now(); buf += d; scan() }
+        function onD(d) { if (!d) return; lastD = Date.now(); gotAny = true; buf += d; scan() }
 
         var ac = null;
         if (typeof AbortController !== "undefined") ac = new AbortController();
         var wd = setInterval(function () {                       /* 20 秒没新东西就提示 */
           if (ended) return;
           var idle = Math.round((Date.now() - lastD) / 1000);
+          var total = Math.round((Date.now() - tStart) / 1000);
+          if (!gotAny) { D("v2dtx").textContent = "接口还没吐字（这个通道可能不是流式），在等整段回来…… " + total + " 秒"; return; }
           if (idle >= 6) D("v2dtx").textContent = "还在写…… 已停 " + idle + " 秒没动静";
           if (idle >= 22) {
             wd2clear();
@@ -15426,7 +15428,7 @@ document.addEventListener("DOMContentLoaded", () => {
           + "写「第" + chNo + "章」一整棵剧情树，按下面格式，一行一个 JSON 对象，从上到下依次输出：\n"
           + "第 1 行：{\"type\":\"scene\",\"no\":\"第X章\",\"place\":\"具体地点·时段\",\"scene\":\"2~3 句场景白描\"}\n"
           + "之后每行一个节点：{\"type\":\"node\",\"id\":\"n1\",\"sp\":\"说话人，旁白留空\",\"line\":[\"3~5 句，每句 18~40 字\"],\"choices\":[{\"t\":\"选项≤16字\",\"next\":\"n2\",\"need\":{\"数值\":2},\"eff\":{\"数值\":1}}],\"end\":{\"title\":\"结局名\",\"kind\":\"BE或章末\",\"text\":\"120~200字\"}}\n"
-          + "规则：5~7 个节点，id 依次 n1..nN；1~2 个有 choices，其余无 choices 且必须有 end；choices.next 只能是后面会出现或已出现的 id；至少一条路通向 BE；不要用 markdown。";
+          + "总输出 600~900 字，宁短勿长。规则：4~6 个节点，id 依次 n1..nN；1~2 个有 choices，其余无 choices 且必须有 end；choices.next 只能是后面会出现或已出现的 id；至少一条路通向 BE；不要用 markdown。";
       }
 
       function paintSceneOnly() {
@@ -15598,11 +15600,14 @@ document.addEventListener("DOMContentLoaded", () => {
         D("v2ek").textContent = (e.kind === "BE" ? "BAD ENDING" : "ENDING");
         D("v2et").textContent = e.title || "—"; D("v2ep").textContent = e.text || "";
         D("v2end").classList.add("on");
-        var key = (e.title || "") + "|" + (chObj().ch || 1);
-        if (!st2.seen) st2.seen = [];
-        if (!st2.seen.some(function (x) { return (x.title + "|" + x.ch) === key })) {
-          st2.seen.push({ title: e.title || "", kind: e.kind || "", ch: chObj().ch || 1, text: e.text || "" });
-          try { persist() } catch (err) {}
+        var chn = 1; try { chn = (st2 && st2.chNo) || 1 } catch (e0) {}
+        var key = (e.title || "") + "|" + chn;
+        if (st2) {
+          if (!st2.seen) st2.seen = [];
+          if (!st2.seen.some(function (x) { return (x.title + "|" + x.ch) === key })) {
+            st2.seen.push({ title: e.title || "", kind: e.kind || "", ch: chn, text: e.text || "" });
+            try { persist() } catch (err) {}
+          }
         }
         book();
       }
