@@ -11700,7 +11700,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         <main class="content" id="memory-detail-container"></main>
     </div>
 
-    <style id="vf-style">
+    <!-- ===== 线下文稿库 ===== -->
+
+<style id="vf-style">
 /* ===== 另一夜 · 文游 2.0（亮色 / 竖屏开局 + 横屏正文） ===== */
 @font-face{font-family:'VFSong';src:url('assets/VFSong.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
 #vf-screen,#vf-land{--vink:#1b2431;--vsub:#7d8493;--vline:#e3e6ea;--vgold:#a98a52;--vbg:#eceef1;--vcard:#fff;--vserif:"VFSong","Songti SC","Source Han Serif SC","Noto Serif SC","Noto Serif CJK SC","STSong","SimSun",serif;--vsans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;}
@@ -12076,14 +12078,13 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .sh-por .cap{position:absolute;left:10px;bottom:8px;font-size:7px;letter-spacing:2px;color:rgba(255,255,255,.9);text-shadow:0 1px 4px rgba(0,0,0,.5);}
 
 </style>
-    <!-- ===== 线下文稿库 ===== -->
+
     <!-- ===== 另一夜 · 文游（竖屏开局 / 横屏正文） ===== -->
     <div id="vf-screen" class="screen">
       <div id="vf-port"></div>
       <div id="vf-land"><div id="vf-body"></div></div>
     </div>
 
-    
     <div id="writings-screen" class="screen">
         <header class="app-header">
             <button class="back-btn" data-target="profile-screen">‹</button>
@@ -13542,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.11";
+  const APP_VERSION = "v6.6.12";
   let db = {
     characters: [],
     groups: [],
@@ -13972,6 +13973,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.__mxgLoadSource = hasCharacters(data) ? "shards" : "empty";
     if (data) db = data;
     window.db = db;
+
 /* ===== 另一夜 · 文游 2.0（竖屏开局 / 横屏正文 / 玩法合同 / 素材库） ===== */
   (function () {
     "use strict";
@@ -14093,7 +14095,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     function libFresh(it) { return !!(it && it.pv === ART_PV); }
     /* 立绘抠像：从四边泛洪去掉背景色，再把四周透明边裁掉，输出透明 PNG */
-    function alphaCut(url, tol) {
+        function alphaCut(url, tol) {
       /* 白底抠像：中位背景色 + 边缘泛洪；三档容差择优（吃掉主体就换更严的），
          并对轮廓做去白边，最后裁掉透明边输出 PNG。失败返回 "" 由调用方回退。 */
       var base = Number(tol) || 46;
@@ -14427,33 +14429,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ---------------- 生成 ---------------- */
-    async function genStart(st) {
-      var o = await askJSON(SYS_WRITER, startPrompt(st), 6000);
-      if (!o || !o.node || !String(o.node.scene || "").trim()) {
-        var o2 = await askJSON(SYS_WRITER, startPrompt(st), 6000);
-        o = o2;
-      }
-      if (!o || !o.node || !String(o.node.scene || "").trim()) return null;
-      return o;
-    }
-    async function genStep(st, choice, actionLabel) {
-      var o = await askJSON(SYS_STEP, stepPrompt(st, choice, actionLabel), 4200);
-      if (!o) return null;
-      if (o.ending) {
-        return { ending: true, title: String(o.title || "结局"), text: String(o.text || ""), kind: String(o.kind || "另一种好") };
-      }
-      var scene = String(o.scene || "").trim();
-      if (!scene) return null;
-      var chs = (Array.isArray(o.choices) ? o.choices : []).map(function (x) { return String(x || "").trim(); }).filter(Boolean).slice(0, 3);
-      return {
-        ch: String(o.ch || ""), shot: String(o.shot || ""), visual: String(o.visual || "").slice(0, 160), scene: scene,
-        choices: chs, delta: (o.delta && typeof o.delta === "object") ? o.delta : {},
-        rel: (o.rel && typeof o.rel === "object") ? o.rel : {},
-        day: Math.max(0, Math.min(7, Number(o.day) || 0))
-      };
-    }
+    async function genStart(st) { var x = (arguments[0] || VF.story || VF.draft); return VF2.gen(x, 1); }
 
-    /* ---------------- 状态 ---------------- */
+    function genStep(st) { var x = (arguments[0] || VF.story || VF.draft); return VF2.gen(x, ((x && x.tree && x.tree.ch) || 1) + 1); }
+
     function initState(st) {
       var vars = {};
       (st.cfg.systems || []).forEach(function (s) { vars[s.id] = s.start; });
@@ -14941,72 +14920,7 @@ document.addEventListener("DOMContentLoaded", () => {
       __vfPre = false;
     }
 
-    function renderPlay(animate) {
-      var st = VF.story, nd = VF.node;
-      if (!st || !nd) return renderList();
-      VF.view = "play";
-      showLand();
-      var el = D("vf-body"); if (!el) return;
-      var cfg = st.cfg || {};
-      var tr = (st.trail || []).length;
-      var total = st.len2 || lenN(st.len || "mid");
-      var chs = (nd.choices || []);
-      el.innerHTML = '<div class="vw">'
-        + '<div class="vw-bar">'
-        + '<button class="vw-bk" data-act="pause">‹</button>'
-        + '<div class="vw-bt"><b>' + esc(nd.ch || st.title) + '</b><s></s><span>' + esc(st.title) + ' · 第 ' + (st.state.day || 1) + ' 天</span></div>'
-        + '<div class="vw-br"><span class="vw-cnt"><b>' + String(tr + 1).padStart(2, "0") + '</b> / ' + total + '</span>'
-        + '<button class="vw-b" data-act="pause" title="存档">存</button>'
-        + '<button class="vw-b" data-act="skip" title="快进这一句">快</button>'
-        + '<button class="vw-b" data-act="sheet" title="属性">属</button>'
-        + '<button class="vw-b" data-act="panel" title="面板">' + (VF.panel ? "收" : "菜") + '</button>'
-        + '</div>'
-        + '</div>'
-        + '<div class="vw-main">'
-        + '<div class="vw-l">'
-        + artBlock(st, nd)
-        + '<div class="vw-actswrap" id="vw-acts">' + actsBlock(st) + '</div>'
-        + '<div class="vw-chs' + (chs.length === 1 ? " one" : "") + '" id="vw-chs" style="display:none">'
-        + chs.map(function (c, i) {
-          return '<button class="vw-ch" data-act="pick" data-i="' + i + '"><b>' + String.fromCharCode(65 + i) + '</b><span>' + esc(c) + '</span><i>›</i></button>';
-        }).join("")
-        + '</div>'
-        + '<div class="vw-dock">'
-        + '<div class="vw-dlg" id="vw-dlg"><div class="vw-name">' + esc(nd.ch || st.you && st.you.name || "旁白") + '</div>'
-        + '<div class="vw-txt" id="vw-txt"></div>'
-        + '<div class="vw-ft"><span>点 击 继 续</span><em>' + esc(nd.shot || "") + '</em></div></div>'
-        + '</div></div>'
-        + sideBlock(st)
-        + '</div>'
-        + '</div>';
-
-      if (VF.panel) { var sd0 = D("vw-side"); if (sd0) sd0.classList.add("on"); }
-
-      typeIn(D("vw-txt"), String(nd.scene || ""), function () {
-        var box = D("vw-chs");
-        if (box && chs.length) box.style.display = "";
-      });
-
-      var nid = nd.id, has = st.imgs && st.imgs[nid];
-      if (!has && VF.img && nd.shot) {
-        (async function () {
-          var u = await imgFor(nd.shot, nd.visual || nd.ch, nd.visual);
-          if (!u) return;
-          st.imgs = st.imgs || {};
-          st.imgs[nid] = u;
-          if (VF.story === st && VF.node === nd) {
-            var art = D("vf-body") && D("vf-body").querySelector(".vw-art");
-            if (art) {
-              art.innerHTML = '<div class="vw-img" style="background-image:url(\'' + u + '\')"></div><div class="vw-fade"></div>'
-                + '<div class="vw-cap">' + esc(nd.shot || "") + '</div>';
-            }
-          }
-          if (!st.cover) { st.cover = u; }
-          try { await persist(); } catch (e) {}
-        })();
-      }
-      if (VF.img) { setTimeout(function () { prefetchArt(st, 3); }, 700); }
-    }
+    function renderPlay(a) { try { VF2.render(); } catch (e) { try { console.error("[vf2]", e) } catch (x) {} } }
 
     function renderWait(t) {
       var box = D("vw-chs");
@@ -15297,9 +15211,284 @@ document.addEventListener("DOMContentLoaded", () => {
       vfFit();
     };
     window.vfPick = pick;
+    window.vf2Open = function(){ try { VF2.open((window.VF && VF.story) || null) } catch(e){} };
+    window.vf2Close = function(){ try { VF2.close() } catch(e){} };
     window.vfDemo = function () { renderList(); };
+
+    /* ================= vf2 · 橙光式横屏舞台 / 整章预写 ================= */
+    var VF2 = (function () {
+      var CSS = "#vf2stage,#vf2stage *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}\n#vf2stage{position:fixed;inset:0;z-index:9999;display:none;place-items:center;background:#070b0c;\n font-family:\"Songti SC\",\"Noto Serif CJK SC\",STSong,SimSun,serif;color:#20282b;user-select:none;--u:8px;--dlg:rgba(8,13,15,.80)}\n#vf2stage, #vf2stage *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}\n#vf2stage #vf2stage{position:fixed;inset:0;display:grid;place-items:center;background:#070b0c}\n#vf2stage #vf2frame{position:relative;overflow:hidden;background:#dfe4e3;\n  width:min(100vw, calc(100vh * 16 / 9)); height:min(100vh, calc(100vw * 9 / 16))}\n#vf2stage /* 背景 图 / 字 */\n#v2bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .5s}\n#vf2stage #v2bt{position:absolute;inset:0;display:none;padding:8% 30% 27% 6%;\n  background:linear-gradient(150deg,#f8fbfa,#e8f0ee 62%,#dde8e6);\n  color:#3f4e4d;font-size:clamp(12px,calc(var(--u)*1.55),22px);line-height:2.05;letter-spacing:.04em;\n  text-align:justify;overflow:auto}\n#vf2stage #v2bt .lbl{font-size:clamp(9px,calc(var(--u)*1.05),14px);letter-spacing:.34em;color:#8fa19f;margin-bottom:2.2%}\n#vf2stage #v2bt p{margin-bottom:.95em}\n#vf2stage #vf2stage.mode-text #v2bt{display:block}\n#vf2stage #vf2stage.mode-text #v2bg{opacity:0}\n#vf2stage #vf2stage.mode-text #v2port{opacity:.34}\n#vf2stage #v2vig{position:absolute;inset:0;pointer-events:none;\n  background:linear-gradient(to bottom,rgba(5,9,11,.58),rgba(5,9,11,0) 24%),\n             linear-gradient(to top,rgba(5,9,11,.66),rgba(5,9,11,.05) 40%,rgba(5,9,11,0) 56%)}\n#vf2stage /* 立绘 + 姓名牌 */\n#v2port{position:absolute;right:0;bottom:23%;height:70%;max-width:46%;\n  object-fit:contain;opacity:0;transform:translateY(6px);\n  transition:opacity .4s,transform .4s;filter:drop-shadow(0 6px 16px rgba(0,0,0,.3));pointer-events:none}\n#vf2stage #v2port.on{opacity:1;transform:none}\n#vf2stage #v2np{position:absolute;right:2.2%;top:24%;padding:1.4% .55%;\n  writing-mode:vertical-rl;text-orientation:upright;\n  background:linear-gradient(180deg,rgba(10,16,18,.84),rgba(10,16,18,.58));\n  border-top:2px solid #b79a63;color:#f2e7cd;\n  font-size:clamp(11px,calc(var(--u)*1.4),18px);letter-spacing:.28em;\n  opacity:0;transform:translateY(-6px);transition:.4s;pointer-events:none}\n#vf2stage #v2np.on{opacity:1;transform:none}\n#vf2stage #v2np.left{right:auto;left:2.2%;border-top:none;border-bottom:2px solid #b79a63}\n#vf2stage #v2port.dim{filter:brightness(.82) saturate(.92) drop-shadow(0 6px 16px rgba(0,0,0,.3))}\n#vf2stage /* 顶栏 */\n#v2top{position:absolute;left:0;right:0;top:0;padding:2.2% 3% 3.4%;display:flex;align-items:center;gap:1.5%;color:#f2f5f4;\n  background:linear-gradient(to bottom,rgba(4,8,10,.62),rgba(4,8,10,.10) 78%,rgba(4,8,10,0))}\n#vf2stage #v2top .ch{font-size:clamp(10px,calc(var(--u)*1.35),16px);letter-spacing:.22em;opacity:.95;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.62)}\n#vf2stage #v2top .no{margin-left:auto;font-size:clamp(9px,calc(var(--u)*1.15),14px);letter-spacing:.2em;opacity:.8;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.62)}\n#vf2stage #v2top .r{display:flex;gap:.9%;margin-left:2%}\n#vf2stage .knob{width:clamp(26px,calc(var(--u)*2.6),40px);height:clamp(26px,calc(var(--u)*2.6),40px);\n  border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(8,13,15,.42);\n  display:grid;place-items:center;color:#eef2f0;font-size:clamp(10px,calc(var(--u)*1.15),15px);\n  backdrop-filter:blur(6px);cursor:pointer}\n#vf2stage .knob:active{transform:scale(.94)}\n#vf2stage /* 对话框 */\n#v2dlg{position:absolute;left:0;right:0;bottom:0;height:23%;display:flex;flex-direction:column;justify-content:center;padding:1.8% 4%;\n  background:var(--dlg);backdrop-filter:blur(3px);border-top:1px solid rgba(255,255,255,.12);\n  color:#eef2f0;cursor:pointer}\n#vf2stage #v2dlg .nm{font-size:clamp(10px,calc(var(--u)*1.3),16px);letter-spacing:.16em;margin-bottom:.9%}\n#vf2stage #v2dlg .tx{font-size:clamp(13px,calc(var(--u)*1.85),26px);line-height:1.72;letter-spacing:.03em}\n#vf2stage #v2dlg .go{position:absolute;right:3%;bottom:1.6%;font-size:clamp(9px,calc(var(--u)*1.05),14px);color:rgba(255,255,255,.4)}\n#vf2stage #v2dlg .go i{display:inline-block;animation:v2v2blink 1.5s infinite}\n#vf2stage /* 选项 */\n#v2chs{position:absolute;left:50%;bottom:25.5%;transform:translateX(-50%);\n  width:min(46%,520px);display:none;flex-direction:column;gap:2.1%}\n#vf2stage #v2chs.on{display:flex}\n#vf2stage .opt{width:100%;padding:1.35% 3%;text-align:center;\n  background:rgba(252,252,250,.93);color:#23302e;\n  font-size:clamp(12px,calc(var(--u)*1.7),22px);letter-spacing:.06em;\n  box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;animation:v2v2v2up .32s both}\n#vf2stage .opt:nth-child(2){animation-delay:.05s}\n#vf2stage .opt:nth-child(3){animation-delay:.1s}\n#vf2stage .opt:active{transform:translateY(1px)}\n#vf2stage .opt.lock{opacity:.42;filter:grayscale(.3)}\n#vf2stage .opt .need{display:block;font-size:clamp(8px,calc(var(--u)*.95),13px);color:#8b6b4a;letter-spacing:.1em;margin-top:.3%}\n#vf2stage /* 数值条 */\n#v2bars{position:absolute;left:3%;top:9.5%;width:15%;display:none;flex-direction:column;gap:1.2%}\n#vf2stage #v2bars.on{display:flex}\n#vf2stage .bar{font-size:clamp(8px,calc(var(--u)*.95),13px);letter-spacing:.12em;color:rgba(246,249,247,.88);\n  text-shadow:0 1px 4px rgba(0,0,0,.5)}\n#vf2stage .bar s{display:block;height:3px;background:rgba(255,255,255,.22);margin-top:.4%}\n#vf2stage .bar s i{display:block;height:100%;background:#d9c08a;transition:width .4s}\n#vf2stage /* 面板 */\n.sheet{position:absolute;inset:0;background:rgba(6,10,12,.93);backdrop-filter:blur(8px);\n  display:none;flex-direction:column;padding:5% 7% 3%;color:#eef2f0;z-index:20}\n#vf2stage .sheet.on{display:flex}\n#vf2stage .sheet h4{font-size:clamp(9px,calc(var(--u)*1.1),14px);letter-spacing:.4em;color:#8d9a97;font-weight:400;margin-bottom:2%}\n#vf2stage .sheet .mi{padding:1.35% 0;border-bottom:1px solid rgba(255,255,255,.09);\n  font-size:clamp(11px,calc(var(--u)*1.5),19px);letter-spacing:.1em;cursor:pointer}\n#vf2stage .sheet .mi:active{color:#d9c08a}\n#vf2stage .sheet .tag{font-size:clamp(8px,calc(var(--u)*.92),12px);letter-spacing:.2em;color:#8d9a97;margin-left:1.2%}\n#vf2stage .sheet .num{float:right;color:#d9c08a}\n#vf2stage .sheet .back{margin-top:auto;font-size:clamp(10px,calc(var(--u)*1.2),15px);letter-spacing:.2em;color:#9fb0ac;padding:1.6% 0;text-align:center;cursor:pointer}\n#vf2stage /* 结局页 */\n#v2end{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;\n  padding:0 12%;background:rgba(5,9,11,.97);color:#eef2f0;z-index:30;text-align:center}\n#vf2stage #v2end.on{display:flex}\n#vf2stage #v2end .k{font-size:clamp(8px,calc(var(--u)*.95),13px);letter-spacing:.44em;color:#8f8046;margin-bottom:2%}\n#vf2stage #v2end h2{font-size:clamp(18px,calc(var(--u)*2.9),44px);letter-spacing:.14em;margin-bottom:2.4%;color:#f1e6cb}\n#vf2stage #v2end p{font-size:clamp(11px,calc(var(--u)*1.45),20px);line-height:1.95;color:#c7cfcb;letter-spacing:.04em;max-width:78%;margin:0 auto}\n#vf2stage #v2end .btns{margin-top:3.6%;display:flex;justify-content:center;gap:1.4%}\n#vf2stage #v2end .b{min-width:16%;padding:1.5% 2%;border:1px solid rgba(255,255,255,.24);\n  font-size:clamp(10px,calc(var(--u)*1.25),17px);letter-spacing:.14em;cursor:pointer}\n#vf2stage #v2end .b:active{background:rgba(255,255,255,.1)}\n#vf2stage /* 开场 */\n#v2boot{position:absolute;inset:0;background:#f5f2ea;display:flex;flex-direction:column;\n  justify-content:center;align-items:center;z-index:40}\n#vf2stage #v2boot .t{font-size:clamp(8px,calc(var(--u)*1),13px);letter-spacing:.5em;color:#8d8674;margin-bottom:1%}\n#vf2stage #v2boot .h{font-size:clamp(16px,calc(var(--u)*2.3),34px);letter-spacing:.18em;color:#2c3532;margin-bottom:3%}\n#vf2stage #v2boot .row{display:flex;gap:1.6%;width:min(78%,720px)}\n#vf2stage #v2boot .mo{flex:1;padding:1.9% 2.4%;text-align:left;border:1px solid #d6d0c0;background:#fffdf8;cursor:pointer}\n#vf2stage #v2boot .mo b{font-size:clamp(11px,calc(var(--u)*1.35),18px);letter-spacing:.1em;color:#33403c;display:block}\n#vf2stage #v2boot .mo span{font-size:clamp(9px,calc(var(--u)*1),13px);color:#8a8473;letter-spacing:.03em;line-height:1.6;display:block;margin-top:.6%}\n#vf2stage #v2boot .mo:active, #vf2stage #v2boot .mo.sel{border-color:#8b9a8d;background:#f1f5f0}\n#vf2stage #v2boot .tip{font-size:clamp(9px,calc(var(--u)*.95),12px);color:#a09a88;letter-spacing:.08em;margin-top:2.6%;text-align:center;line-height:1.8}\n@keyframes v2blink{0%,100%{opacity:.22}50%{opacity:1}}\n@keyframes v2up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}";
+      var st2 = null, built = false;
+      var S = { nid: "", si: 0, typing: false, tm: null, full: "", mode: "story", text: false,
+                vals: {}, seen: [], ch: 1, log: [] };
+      var DPORT = "https://aka.doubaocdn.com/s/SW608P1kWo";
+      function D(x) { return document.getElementById(x) }
+
+      function inject() {
+        if (document.getElementById("vf2css")) return;
+        var st = document.createElement("style"); st.id = "vf2css"; st.textContent = CSS;
+        document.head.appendChild(st);
+      }
+      function build() {
+        if (built) return;
+        inject();
+        var h = ''
+          + '<div id="vf2frame">'
+          + '<div id="v2bg"></div><div id="v2bt"></div><div id="v2vig"></div>'
+          + '<img id="v2port" alt="">'
+          + '<div id="v2np"></div>'
+          + '<div id="v2top"><span class="ch" id="v2tch"></span><span class="no" id="v2tno"></span>'
+          + '<div class="r"><div class="knob" id="v2book">册</div><div class="knob" id="v2menu">☰</div></div></div>'
+          + '<div id="v2bars"></div><div id="v2chs"></div>'
+          + '<div id="v2dlg"><div class="nm" id="v2dnm"></div><div class="tx" id="v2dtx"></div>'
+          + '<div class="go" id="v2dgo"><i>▾</i></div></div>'
+          + '<div class="sheet" id="v2smenu"><h4>MENU</h4>'
+          + '<div class="mi" data-m="save">保存进度</div><div class="mi" data-m="load">读取进度</div>'
+          + '<div class="mi" data-m="attr">人物属性 / 数值</div><div class="mi" data-m="text">环境设置（图 / 字）</div>'
+          + '<div class="mi" data-m="finish">就此完结这一本</div><div class="mi" data-m="restart">重玩这一本（不重生成）</div>'
+          + '<div class="back" id="v2mback">返回正文</div></div>'
+          + '<div class="sheet" id="v2sbook"><h4>ENDINGS</h4><div id="v2bklist"></div><div class="back" id="v2bkback">返回正文</div></div>'
+          + '<div class="sheet" id="v2sattr"><h4>STATUS</h4><div id="v2atlist"></div><div class="back" id="v2atback">返回正文</div></div>'
+          + '<div id="v2end"><div class="k" id="v2ek">ENDING</div><h2 id="v2et">—</h2><p id="v2ep"></p>'
+          + '<div class="btns"><div class="b" id="v2enext">进下一章</div><div class="b" id="v2eagain">重玩这一本</div>'
+          + '<div class="b" id="v2ebook">结局册</div></div></div>'
+          + '<div id="v2boot"><div class="t">ANOTHER NIGHT</div><div class="h">另一夜</div>'
+          + '<div class="row">'
+          + '<div class="mo sel" data-mode="story"><b>纯剧情向</b><span>选项就是路。点哪条走哪条，结局由走法长出来，不靠数值。</span></div>'
+          + '<div class="mo" data-mode="raise"><b>养成向</b><span>有数値。够数才开得动那扇门，够高才看得到那个收场。</span></div>'
+          + '<div class="mo" data-mode="mix"><b>混合</b><span>主线照走，数値够才开隐藏线。</span></div>'
+          + '</div><div class="tip" id="v2btip"></div></div>'
+          + '</div>';
+        var host = document.createElement("div"); host.id = "vf2stage"; host.innerHTML = h;
+        document.body.appendChild(host);
+
+        D("v2menu").onclick = function (e) { e.stopPropagation(); D("v2smenu").classList.add("on") };
+        D("v2book").onclick = function (e) { e.stopPropagation(); book(); D("v2sbook").classList.add("on") };
+        D("v2mback").onclick = closeSheets; D("v2bkback").onclick = closeSheets; D("v2atback").onclick = closeSheets;
+        D("v2dlg").onclick = adv;
+        D("v2eagain").onclick = restart;
+        D("v2ebook").onclick = function () { D("v2end").classList.remove("on"); book(); D("v2sbook").classList.add("on") };
+        D("v2enext").onclick = nextCh;
+        var mis = host.querySelectorAll("[data-m]");
+        for (var i = 0; i < mis.length; i++) mis[i].onclick = onMenu;
+        var mos = host.querySelectorAll(".mo");
+        for (var k = 0; k < mos.length; k++) mos[k].onclick = onMode;
+        window.addEventListener("resize", fit); window.addEventListener("orientationchange", function () { setTimeout(fit, 220) });
+        built = true;
+      }
+      function fit() { var f = D("vf2frame"); if (!f) return;
+        document.documentElement.style.setProperty("--u", "0px");
+        var u = Math.max(f.clientWidth, 260) / 72; document.getElementById("vf2stage").style.setProperty("--u", u + "px");
+      }
+      function closeSheets() { ["v2smenu", "v2sbook", "v2sattr"].forEach(function (i) { var e = D(i); if (e) e.classList.remove("on") }); }
+
+      function story() { return st2 || (window.VF && VF.story) || null }
+
+      function open(st) {
+        build(); D("vf2stage").style.display = "grid"; fit();
+        st2 = st || story();
+        if (!st2) return;
+        if (!st2.tree) { showBoot(); return; }
+        play();
+      }
+      function showBoot() {
+        D("v2boot").style.display = "flex";
+        D("v2btip").textContent = "点一个玩法，再点一下就开始。这一章会一次性写完，之后走哪条都不再生成。";
+      }
+      function onMode(e) {
+        var el = e.currentTarget, all = document.querySelectorAll("#vf2stage .mo");
+        for (var i = 0; i < all.length; i++) all[i].classList.remove("sel");
+        el.classList.add("sel"); S.mode = el.getAttribute("data-mode");
+        D("v2btip").textContent = "已选：" + (S.mode === "story" ? "纯剧情向" : S.mode === "raise" ? "养成向" : "混合") + " · 再点一下这个按钮就开始";
+        el.onclick = function () {
+          D("v2boot").style.display = "none";
+          if (st2) { try { st2.v2mode = S.mode; persist(); } catch (err) {} }
+          gen(st2, 1);
+        };
+      }
+
+      /* ---------- 整章生成 ---------- */
+      async function gen(st, chNo) {
+        build(); if (!st) return;
+        D("vf2stage").style.display = "grid"; fit();
+        D("v2boot").style.display = "none";
+        D("v2dnm").textContent = ""; D("v2dtx").textContent = "正在把这一章写完……";
+        D("v2chs").classList.remove("on"); D("v2chs").innerHTML = "";
+        var cfgTxt = ""; try { cfgTxt = JSON.stringify(st.cfg || {}).slice(0, 1400) } catch (e) {}
+        var sys = "你是中文互动小说（视觉小说）的分幕编剧。只输出一个 JSON 对象，不要任何解释、不要代码块标记。";
+        var user = "【设定】" + (st.title || "") + " | " + cfgTxt + "\n\n"
+          + "请写「第" + chNo + "章」完整的一棵剧情树。要求：\n"
+          + "1. nodes 是对象，键用 n1..nN，共 5~8 个节点；其中 1~2 个是岔口（有 choices），其余是推进；至少 2 个是结局节点（带 end）。\n"
+          + "2. 每个节点：{\"sp\":\"说话人名字，旁白留空\",\"who\":\"hero\"或\"other\",\"line\":[\"3~5 句，每句 18~40 字，逐句点出来\"],\"choices\":[{\"t\":\"选项 ≤16 字\",\"next\":\"节点id\",\"eff\":{\"数值名\":1},\"need\":{\"数值名\":2}}],\"end\":{\"title\":\"结局名 ≤6 字\",\"kind\":\"BE或章末或幕间\",\"text\":\"120~200 字收束\"}}\n"
+          + "3. 有 choices 的节点不要 end；没有 choices 的节点必须有 end。choices 的 next 必须指向存在的节点，不能指向自己。\n"
+          + "4. 顶部字段：{\"no\":\"第X章\",\"place\":\"具体地点 · 时段\",\"scene\":\"2~3 句场景白描（会用它当背景画面）\"}\n"
+          + "5. 结局不要都用好感阈值决定；有的走向死，有的爬到高处，有的只是散。至少一条路是死亡。\n"
+          + "输出：{\"chapter\":{...},\"nodes\":{...},\"first\":\"n1\"}";
+        var j = null;
+        try { j = await askJSON(sys, user, 2200) } catch (e) { j = null }
+        var tree = fixTree(j, st, chNo);
+        st.tree = tree; st.chNo = chNo;
+        st.seen = st.seen || []; st.vals = {};
+        if (tree.mode && S.mode === "story") S.mode = st.v2mode || "story";
+        try { persist() } catch (e) {}
+        try { prefetchArt(st, 3) } catch (e) {}
+        play();
+      }
+      function fixTree(j, st, chNo) {
+        var nodes = (j && j.nodes) || {}, first = (j && j.first) || "", ch = (j && j.chapter) || {};
+        var ids = Object.keys(nodes);
+        if (!ids.length) return fallback(st, chNo);
+        if (!first || !nodes[first]) first = ids[0];
+        var good = {};
+        ids.forEach(function (id) {
+          var n = nodes[id]; if (!n || typeof n !== "object") return;
+          var lines = (n.line && n.line.length) ? n.line : (n.text ? [n.text] : []);
+          if (!lines.length) return;
+          var nx = [];
+          (n.choices || []).forEach(function (c) {
+            if (c && c.t && nodes[c.next] && c.next !== id) nx.push({ t: String(c.t).slice(0, 24), next: c.next, eff: c.eff || null, need: c.need || null });
+          });
+          good[id] = { id: id, sp: n.sp || "", who: (n.who === "hero" ? "hero" : "other"), line: lines, choices: nx, end: n.end || null, eff: n.eff || null };
+          if (!nx.length && !good[id].end) { good[id].end = { title: "这一页停在这里", kind: "幕间", text: (lines[lines.length - 1] || "") }; }
+        });
+        if (!good[first]) first = Object.keys(good)[0];
+        return { no: ch.no || ("第" + chNo + "章"), place: ch.place || "", scene: ch.scene || "", nodes: good, first: first, ch: chNo };
+      }
+      function fallback(st, chNo) {
+        var n = { sp: "", who: "other", line: ["这一夜没写完。灯还亮着，门没关，话停在半句上。"], choices: [], end: { title: "半页", kind: "幕间", text: "写到这里断了。你可以再试一次——整章会被重新写完整。" } };
+        return { no: "第" + chNo + "章", place: (st && st.title) || "", scene: "夜里的一间屋子，窗纸被风顶得鼓起又陷下去，灯芯剪得很短。", nodes: { n1: n }, first: "n1", ch: chNo };
+      }
+
+      function node() { var t = st2 && st2.tree; return (t && t.nodes[S.nid]) || null }
+      function chObj() { return (st2 && st2.tree) || {} }
+
+      function paint() {
+        var ch = chObj(), host = D("vf2stage");
+        var img = D("v2bg"), tx = D("v2bt");
+        var sceneArt = (st2 && st2.arts && (st2.arts.scene || st2.arts.bg)) || "";
+        var shot = (ch.place || "") + "｜" + (ch.scene || "").slice(0, 40);
+        if (!sceneArt) { try { sceneArt = imgFor(shot, ch.place, true) } catch (e) {} }
+        img.style.backgroundImage = sceneArt ? "url('" + sceneArt + "')" : "none";
+        tx.innerHTML = '<div class="lbl">' + esc(ch.place || "") + "</div>" + String(ch.scene || "").split("。").filter(Boolean).map(function (p) { return "<p>" + esc(p) + "。</p>" }).join("");
+        host.classList.toggle("mode-text", S.text || !sceneArt);
+        var p = D("v2port");
+        var hero = (st2 && st2.arts && (st2.arts.hero || st2.arts.me)) || st2 && st2.portrait || DPORT;
+        if (!p.getAttribute("src")) p.src = hero;
+        p.classList.add("on");
+        D("v2tch").textContent = ch.no || "";
+        D("v2tno").textContent = String(ch.ch || 1).padStart(2, "0") + " / ?";
+        bars();
+      }
+      function bars() {
+        var box = D("v2bars");
+        if (S.mode === "story" || !Object.keys(S.vals).length) { box.classList.remove("on"); return }
+        box.innerHTML = Object.keys(S.vals).map(function (k) {
+          var v = S.vals[k], pct = Math.max(0, Math.min(100, v * 25));
+          return '<div class="bar">' + esc(k) + " · " + v + '<s><i style="width:' + pct + '%"></i></s></div>';
+        }).join("");
+        box.classList.add("on");
+      }
+      function speak(nm) {
+        D("v2dnm").textContent = nm || "旁白";
+        D("v2dnm").style.color = nm ? "#e6d3a8" : "#9fb0ad";
+        var np = D("v2np");
+        if (nm) { np.textContent = nm; np.classList.add("on"); np.classList.toggle("left", nm !== "你");
+          D("v2port").classList.toggle("dim", nm !== "你"); }
+        else { np.classList.remove("on"); D("v2port").classList.remove("dim") }
+      }
+      function type(t) {
+        var el = D("v2dtx"), i = 0; S.typing = true; S.full = t; el.textContent = ""; D("v2dgo").style.visibility = "hidden";
+        clearInterval(S.tm);
+        S.tm = setInterval(function () { i += 2; el.textContent = t.slice(0, i); if (i >= t.length) done() }, 38);
+      }
+      function done() { clearInterval(S.tm); S.typing = false; D("v2dtx").textContent = S.full; D("v2dgo").style.visibility = "visible" }
+
+      function play() {
+        var ch = chObj(); if (!ch.nodes) { showBoot(); return }
+        if (!S.nid || !ch.nodes[S.nid]) S.nid = ch.first;
+        S.si = 0; paint();
+        var n = node(); if (!n) return;
+        speak(n.sp); type(n.line[0]);
+        closeSheets(); D("v2end").classList.remove("on");
+        if (st2) { st2.v2cur = S.nid; try { persist() } catch (e) {} }
+      }
+      function adv() {
+        var n = node(); if (!n) return;
+        if (S.typing) { done(); return }
+        if (S.si < n.line.length - 1) { S.si++; type(n.line[S.si]); return }
+        if (n.end) { ending(n.end); return }
+        if (n.choices && n.choices.length) { choices(n); return }
+        if (n.end) ending(n.end);
+      }
+      function choices(n) {
+        var box = D("v2chs"); box.innerHTML = "";
+        n.choices.forEach(function (c) {
+          var d = document.createElement("div"); d.className = "opt";
+          var lock = false, need = "";
+          if (c.need) { var k = Object.keys(c.need)[0], v = c.need[k]; if ((S.vals[k] || 0) < v) { lock = true; need = "需 " + k + " ≥ " + v } }
+          d.innerHTML = "<span>" + esc(c.t) + "</span>" + (need ? '<span class="need">' + esc(need) + "</span>" : "");
+          if (lock) d.classList.add("lock");
+          d.onclick = function (e) { e.stopPropagation(); if (!lock) pick(c) };
+          box.appendChild(d);
+        });
+        box.classList.add("on"); D("v2dgo").style.visibility = "hidden";
+      }
+      function pick(c) {
+        D("v2chs").classList.remove("on"); D("v2chs").innerHTML = "";
+        if (c.eff) Object.keys(c.eff).forEach(function (k) { S.vals[k] = (S.vals[k] || 0) + (c.eff[k] || 0) });
+        S.nid = c.next; S.si = 0;
+        if (st2) st2.v2cur = S.nid;
+        var n = node(); if (!n) { showBoot(); return }
+        speak(n.sp); type(n.line[0]); bars();
+        try { persist() } catch (e) {}
+        if (st2) st2.vals = S.vals;
+      }
+      function ending(e) {
+        D("v2ek").textContent = (e.kind === "BE" ? "BAD ENDING" : "ENDING");
+        D("v2et").textContent = e.title || "—"; D("v2ep").textContent = e.text || "";
+        D("v2end").classList.add("on");
+        var key = (e.title || "") + "|" + (chObj().ch || 1);
+        if (!st2.seen) st2.seen = [];
+        if (!st2.seen.some(function (x) { return (x.title + "|" + x.ch) === key })) {
+          st2.seen.push({ title: e.title || "", kind: e.kind || "", ch: chObj().ch || 1, text: e.text || "" });
+          try { persist() } catch (err) {}
+        }
+        book();
+      }
+      function book() {
+        var seen = (st2 && st2.seen) || [];
+        D("v2bklist").innerHTML = seen.length ? seen.map(function (x) {
+          return '<div class="mi">' + esc(x.title) + ' <span class="tag">已读 · ' + esc(x.kind) + " · " + (x.ch || "") + "</span></div>";
+        }).join("") : '<div class="mi" style="opacity:.5">还没走到任何一个结局</div>';
+      }
+      function onMenu(e) {
+        var m = e.currentTarget.getAttribute("data-m");
+        if (m === "attr") {
+          D("v2atlist").innerHTML = Object.keys(S.vals).map(function (k) {
+            return '<div class="mi">' + esc(k) + ' <span class="num">' + S.vals[k] + "</span></div>";
+          }).join("") || '<div class="mi" style="opacity:.5">这一本没有数值</div>';
+          closeSheets(); D("v2sattr").classList.add("on"); return;
+        }
+        if (m === "text") { S.text = !S.text; paint(); closeSheets(); return }
+        if (m === "save" || m === "load") { try { persist(); toast && toast(m === "save" ? "已存" : "已读") } catch (err) {} closeSheets(); return }
+        if (m === "finish") { closeSheets(); ending({ title: "你合上了这一本", kind: "自定", text: "不是死，也不是谁给的收场。你只是觉得，到这里就够了。" }); return }
+        if (m === "restart") { closeSheets(); restart(); return }
+      }
+      function restart() {
+        if (!st2 || !st2.tree) return;
+        S.nid = st2.tree.first; S.si = 0; S.vals = {}; D("v2end").classList.remove("on"); closeSheets(); play();
+      }
+      function nextCh() {
+        D("v2end").classList.remove("on");
+        var n = ((st2 && st2.tree && st2.tree.ch) || 1) + 1;
+        gen(st2, n);
+      }
+      function close() { var h = document.getElementById("vf2stage"); if (h) h.style.display = "none" }
+
+      return { open: open, render: function () { open((window.VF && VF.story) || st2) }, gen: gen, close: close, play: function () { play() } };
+    })();
+
     window.vfDebug = {
-      cut: function (u, t) { return alphaCut(u, t); },
       kit: function (st) { VF.draft = st; renderKit(); },
       play: function (st, nid) { VF.story = st; VF.node = st.nodes[nid || st.cur]; renderPlay(); },
       end: function (st, title, text) { VF.story = st; st.ended = true; st.ending = { title: title || "冷宫", text: text || "", kind: "曲折" }; renderEnding(); },
@@ -15379,6 +15568,7 @@ document.addEventListener("DOMContentLoaded", () => {
       startStory();
     }, true);
   })();
+
 
     if (!db.__localKV || typeof db.__localKV !== "object" || Array.isArray(db.__localKV)) db.__localKV = {};
     let __migratedLocalKeys = false;
@@ -15620,7 +15810,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const switchScreen = (targetId) => {
     var _a;
     window.__curScreen = targetId;
-    if (targetId === "vf-screen") { try { if (window.vfOpen) window.vfOpen(); } catch (e) {} }
     try { if (typeof muTogBarUpdate === "function") muTogBarUpdate(targetId); } catch (e) { }
     screens.forEach((screen) => screen.classList.remove("active"));
     (_a = document.getElementById(targetId)) == null ? void 0 : _a.classList.add("active");
@@ -15645,6 +15834,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (targetId === "offline-settings-screen") loadOfflineSettingsView();
     if (targetId === "profile-screen") renderProfile();
     if (targetId === "char-profile-screen") renderCharProfile();
+    if (targetId === "vf-screen") { try { if (window.vfOpen) window.vfOpen(); } catch (e) {} }
     if (targetId === "mask-screen") renderMaskGrid();
     if (targetId === "dynamic-screen") renderFeeds();
     if (targetId === "contacts-screen") renderContactList();
@@ -17063,6 +17253,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "bookstore-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
     "podcast-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="11" rx="3"/><path d="M9 11h6M9 14h4"/><path d="M8 4.5 4.8 7M16 4.5 19.2 7" /></svg>'
   };
+  appIconSvgs["vf-screen"] = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16"/><path d="M4 12h6l3-5 3 9 3-4h5"/><circle cx="14" cy="7" r="1.1"/></svg>';
   appIconSvgs["wb2-library-screen"] = appIconSvgs["world-book-screen"];
   function initPolaCarousel() {
     const car = document.getElementById("hw-pola-carousel");
@@ -24399,7 +24590,7 @@ document.addEventListener("DOMContentLoaded", () => {
         fimg.disabled = false;
       }
     });
-    window.aiGenerateImage = async function(promptText) {
+    window.aiGenerateImage = async function(promptText, optSize) {
       const st = db.apiSettings || {};
       if (!st.imgGenEnabled) return null;
       let base = (st.imgGenUrl || "").trim();
@@ -24412,7 +24603,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       base = base.replace(/\/$/, "");
       if (!base.endsWith("/v1")) base = base + "/v1";
-      const size = st.imgGenSize || "1024x1024";
+      const size = optSize || st.imgGenSize || "1024x1024";
       try {
         const res = await fetch(base + "/images/generations", {
           method: "POST",
