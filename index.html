@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.15";
+  const APP_VERSION = "v6.6.16";
   let db = {
     characters: [],
     groups: [],
@@ -15330,17 +15330,25 @@ document.addEventListener("DOMContentLoaded", () => {
           + "4. 顶部字段：{\"no\":\"第X章\",\"place\":\"具体地点 · 时段\",\"scene\":\"2~3 句场景白描（会用它当背景画面）\"}\n"
           + "5. 结局不要都用好感阈值决定；有的走向死，有的爬到高处，有的只是散。至少一条路是死亡。\n"
           + "输出：{\"chapter\":{...},\"nodes\":{...},\"first\":\"n1\"}";
-        var j = null, T0 = Date.now();
-        T0 = Date.now();
+        var j = null, errMsg = "";
+        var T0 = Date.now();
         var tick = setInterval(function () {
           var sec = Math.round((Date.now() - T0) / 1000);
-          D("v2dtx").textContent = "正在把这一章写完…… 已等 " + sec + " 秒（最多 75 秒，左上角可随时退回书架）";
-        }, 3000);
+          D("v2dtx").textContent = "正在把这一章写完…… 已等 " + sec + " 秒（最多 40 秒）";
+        }, 2000);
+        var ac = null, to = null;
         try {
-          var q = askJSON(sys, user, 1500);
-          j = await Promise.race([q, new Promise(function (r) { setTimeout(function () { r(null) }, 75000) })]);
-        } catch (e) { j = null }
+          if (typeof AbortController !== "undefined") ac = new AbortController();
+          to = setTimeout(function () { try { if (ac) ac.abort() } catch (e1) {} }, 40000);
+          var t = await offlineRequest(sys, [{ role: "user", content: user }], 1500, true, ac ? ac.signal : undefined);
+          clearTimeout(to);
+          j = pj(t);
+        } catch (e) { j = null; errMsg = String((e && e.message) || e || "").slice(0, 120) }
         clearInterval(tick);
+        if (!j || !j.nodes) {
+          D("v2dtx").textContent = "这一章没写出来。" + (errMsg ? "（" + errMsg + "）" : "（40 秒没有返回）") + " 点左上角退回，或重试。";
+          return;
+        }
         var tree = fixTree(j, st, chNo);
         st.tree = tree; st.chNo = chNo;
         st.seen = st.seen || []; st.vals = {};
