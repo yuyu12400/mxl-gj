@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.20";
+  const APP_VERSION = "v6.6.21";
   let db = {
     characters: [],
     groups: [],
@@ -15378,8 +15378,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         function onD(d) { if (!d) return; lastD = Date.now(); gotAny = true; buf += d; scan() }
 
-        var ac = null;
+        var ac = null, timedOut = false;
         if (typeof AbortController !== "undefined") ac = new AbortController();
+        var tmo = setTimeout(function () { timedOut = true; try { ac && ac.abort() } catch (eT) {} }, 45000);
         var wd = setInterval(function () {                       /* 20 秒没新东西就提示 */
           if (ended) return;
           var idle = Math.round((Date.now() - lastD) / 1000);
@@ -15401,6 +15402,7 @@ document.addEventListener("DOMContentLoaded", () => {
             4096, false, ac ? ac.signal : undefined, onD
           );
         } catch (e) { missed = true }
+        clearTimeout(tmo);
         ended = true; wd2clear();
 
         /* 兜底 1：接口没走流，整段一起回来，再解析一次 */
@@ -15429,7 +15431,7 @@ document.addEventListener("DOMContentLoaded", () => {
             tree.first = "p1"; tree.soft = true; if (!S.entered) begin(tree.first); try { persist() } catch (e7) {}; return
             D("v2tch").textContent = (tree.no || "") + " · 散演";
           } else {
-            D("v2dtx").textContent = "没认出剧情。原始返回（节选）：" + (raw ? raw.slice(0, 220) : "（空，接口没给内容）");
+            D("v2dtx").textContent = (timedOut ? "请求 45 秒没返回（排队卡住或连接不关）。" : "") + "没认出剧情。原始返回（节选）：" + (raw ? raw.slice(0, 220) : "（空，接口没给内容）");
             return;
           }
         }
