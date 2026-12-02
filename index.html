@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.17";
+  const APP_VERSION = "v6.6.19";
   let db = {
     characters: [],
     groups: [],
@@ -15411,8 +15411,26 @@ document.addEventListener("DOMContentLoaded", () => {
           if (j && j.nodes) { take(j) }
         }
         if (!tree.nodes[tree.first]) {
-          D("v2dtx").textContent = "这一章没写出来" + (missed ? "（请求断了）" : "（返回内容认不出来）") + "。点左上角退回，或再写一次。";
-          return;
+          var raw = String(out || "").trim();
+          var sents = [], pt = "";
+          for (var q = 0; q < raw.length; q++) {
+            var cc = raw.charAt(q); pt += cc;
+            if ("。！？…".indexOf(cc) >= 0 || (cc === "\n" && pt.trim().length > 8)) {
+              sents.push(pt.replace(/^[\s"']+|[\s"']+$/g, "")); pt = "";
+            }
+          }
+          if (pt.trim()) sents.push(pt.trim());
+          sents = sents.filter(function (x) {
+            return x.length > 1 && x.indexOf("\"id\"") < 0 && x.indexOf("\"line\"") < 0 && x.indexOf("choices") < 0 && x.indexOf("```") < 0 && x.indexOf("{\"") < 0;
+          });
+          if (sents.length >= 2) {                       /* 不是 JSON 也照演，绝不白等 */
+            tree.nodes["p1"] = { id: "p1", sp: "", who: "other", line: sents.slice(0, 30), choices: [], end: null };
+            tree.first = "p1"; tree.soft = true;
+            D("v2tch").textContent = (tree.no || "") + " · 散演";
+          } else {
+            D("v2dtx").textContent = "没认出剧情。原始返回（节选）：" + (raw ? raw.slice(0, 220) : "（空，接口没给内容）");
+            return;
+          }
         }
         tree.first = tree.first || Object.keys(tree.nodes)[0];
         st.seen = st.seen || [];
