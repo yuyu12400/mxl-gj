@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.21";
+  const APP_VERSION = "v6.6.22";
   let db = {
     characters: [],
     groups: [],
@@ -15414,7 +15414,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (!tree.nodes[tree.first]) {
           var raw = String(out || "").trim();
-          if (parsePipes(raw, tree) && tree.nodes[tree.first]) { D("v2tch").textContent = (tree.no || "") + " · 行版"; if (!S.entered) begin(tree.first); try { persist() } catch (e6) {}; return }
+          if (parsePipes(raw, tree) && tree.nodes[tree.first]) { D("v2tch").textContent = (tree.no || "") + " · 行版"; safeBegin(tree.first); try { persist() } catch (e6) {}; return }
           var sents = [], pt = "";
           for (var q = 0; q < raw.length; q++) {
             var cc = raw.charAt(q); pt += cc;
@@ -15428,7 +15428,7 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           if (sents.length >= 2) {                       /* 不是 JSON 也照演，绝不白等 */
             tree.nodes["p1"] = { id: "p1", sp: "", who: "other", line: sents.slice(0, 30), choices: [], end: null };
-            tree.first = "p1"; tree.soft = true; if (!S.entered) begin(tree.first); try { persist() } catch (e7) {}; return
+            tree.first = "p1"; tree.soft = true; safeBegin(tree.first); try { persist() } catch (e7) {}; return
             D("v2tch").textContent = (tree.no || "") + " · 散演";
           } else {
             D("v2dtx").textContent = (timedOut ? "请求 45 秒没返回（排队卡住或连接不关）。" : "") + "没认出剧情。原始返回（节选）：" + (raw ? raw.slice(0, 220) : "（空，接口没给内容）");
@@ -15439,7 +15439,7 @@ document.addEventListener("DOMContentLoaded", () => {
         st.seen = st.seen || [];
         try { persist() } catch (e4) {}
         try { prefetchArt(st, 3) } catch (e5) {}
-        if (!S.entered) begin(tree.first);
+        safeBegin(tree.first);
         D("v2tno").textContent = String(chNo).padStart(2, "0") + " / ?";
       }
 
@@ -15481,6 +15481,10 @@ function parsePipes(txt, tree) {
         if (!got) return false;
         tree.first = tree.nodes.n1 ? "n1" : Object.keys(tree.nodes)[0];
         return true;
+      }
+      function safeBegin(nid) {
+        try { if (!S.entered) begin(nid) }
+        catch (eb) { try { D("v2dtx").textContent = "进场出错：" + (eb && eb.message || eb) } catch (e2) {} }
       }
       function begin(nid) {
         if (!st2 || !st2.tree || !st2.tree.nodes[nid]) return;
@@ -15690,7 +15694,9 @@ function parsePipes(txt, tree) {
       return { open: open, render: function () { open((window.VF && VF.story) || st2) }, gen: gen, close: close, play: function () { play() } };
     })();
 
-    window.vfDebug = {
+    window.__vfErr = function (m) { try { var d = document.getElementById("v2dtx"); var st = document.getElementById("vf2stage"); if (d && st && st.style.display !== "none") d.textContent = "运行出错：" + m } catch (e) {} };
+      window.addEventListener("error", function (ev) { window.__vfErr(ev && ev.message ? ev.message : "unknown") });
+      window.vfDebug = {
       kit: function (st) { VF.draft = st; renderKit(); },
       play: function (st, nid) { VF.story = st; VF.node = st.nodes[nid || st.cur]; renderPlay(); },
       end: function (st, title, text) { VF.story = st; st.ended = true; st.ending = { title: title || "冷宫", text: text || "", kind: "曲折" }; renderEnding(); },
