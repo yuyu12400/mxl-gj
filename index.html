@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.22";
+  const APP_VERSION = "v6.6.23";
   let db = {
     characters: [],
     groups: [],
@@ -15397,7 +15397,7 @@ document.addEventListener("DOMContentLoaded", () => {
         var out = "", missed = false;
         try {
           out = await offlineRequest(
-            "你是中文互动小说（视觉小说）的分幕编剧。严格按“一行一个 JSON 对象”输出，不要代码块、不要解释。",
+            "你是中文互动小说（视觉小说）的分幕编剧。严格按用户给定的以 # 开头的竖线行格式输出，一行一条，不要 JSON、不要代码块、不要任何解释。",
             [{ role: "user", content: '' + userPromptText(st, chNo) }],
             4096, false, ac ? ac.signal : undefined, onD
           );
@@ -33846,7 +33846,9 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         messages: [{ role: "system", content: systemPrompt }, ...wbMessages],
         temperature: (_f = base.temperature) != null ? _f : 1,
         stream: wantStream,
-        max_tokens: Math.min(16384, Math.max(maxTokens || 2e3, 4096))
+        reasoning_effort: "none",
+        thinking_budget: 0,
+        max_tokens: Math.min(16384, Math.max(maxTokens || 2e3, 6144))
         // 超大 token 上限，防截断
       };
       const endpoint = "".concat(url, "/v1/chat/completions");
