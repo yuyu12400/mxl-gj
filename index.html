@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.24";
+  const APP_VERSION = "v6.6.25";
   let db = {
     characters: [],
     groups: [],
@@ -15441,7 +15441,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       function userPromptText(st, chNo) {
         var cfgTxt = ""; try { cfgTxt = JSON.stringify(st.cfg || {}).slice(0, 1000) } catch (e) {}
-        return "【设定】" + (st.title || "") + " | " + cfgTxt + "\n\n"
+        return castText() + "【设定】" + (st.title || "") + " | " + cfgTxt + "\n\n"
           + "写「第" + chNo + "章」。只输出下面这种行，一行一条，不要 JSON、不要代码块、不要解释，总字数 500~800：\n"
           + "#场景|地点·时段|两句场景白描\n"
           + "#n1|旁白|一句旁白（12~28字）\n"
@@ -15478,7 +15478,39 @@ function parsePipes(txt, tree) {
         tree.first = tree.nodes.n1 ? "n1" : Object.keys(tree.nodes)[0];
         return true;
       }
-      var V2SYS = "你是中文互动小说（视觉小说）的分幕编剧。严格按用户给定的以 # 开头的竖线行格式输出，一行一条，不要 JSON、不要代码块、不要任何解释。";
+      function castText() {
+        var pool = [];
+        function add(x) { if (x && typeof x === "object" && (x.name || x["姓名"]) && pool.length < 40) pool.push(x) }
+        try {
+          if (typeof db !== "undefined" && db) {
+            ["chars", "characters", "cast", "persons", "roles", "charList"].forEach(function (k) {
+              var v = db[k]; if (Array.isArray(v)) v.forEach(add)
+            })
+          }
+        } catch (e) {}
+        try { var w = (typeof wbInfo !== "undefined" && wbInfo && wbInfo.chars) || null; if (Array.isArray(w)) w.forEach(add) } catch (e) {}
+        if (!pool.length) {
+          try {
+            for (var i = 0; i < localStorage.length; i++) {
+              var v0 = localStorage.getItem(localStorage.key(i));
+              if (!v0 || (v0.indexOf('"persona') < 0 && v0.indexOf('"personality"') < 0)) continue;
+              var j0 = JSON.parse(v0), list = Array.isArray(j0) ? j0 : (j0.chars || j0.characters || j0.list);
+              if (Array.isArray(list)) list.forEach(add);
+              if (pool.length) break;
+            }
+          } catch (e) {}
+        }
+        if (!pool.length) return "";
+        var out = ["【演员表】只沿用名字与性格；他们在本故事里是全新身份，禁止沿用原作品的身份、关系、记忆、剧情与称呼。"];
+        pool.slice(0, 6).forEach(function (c) {
+          var nm = c.name || c["姓名"] || "";
+          var ps = c.persona || c.personality || c.profile || c.desc || c.intro || c.setting || c["性格"] || c["设定"] || c["描述"] || "";
+          ps = String(ps).replace(/[\r\n]+/g, " ").slice(0, 150);
+          if (nm) out.push("- " + nm + (ps ? "｜" + ps : ""));
+        });
+        return out.join("\n") + "\n\n";
+      }
+      var V2SYS = "你是中文互动小说（视觉小说）的分幕编剧。严格按用户给定的以 # 开头的竖线行格式输出，一行一条，不要 JSON、不要代码块、不要任何解释。若给了【演员表】，只沿用名字与性格，把他们放进全新身份，不要引用其它作品的设定与关系。";
       function v2api() {
         var a = null; try { a = (window.db && window.db.apiSettings) || (typeof db !== "undefined" && db.apiSettings) || null } catch (e) { a = null }
         if (!a || !(a.key || a.apiKey || a.token)) {
