@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.25";
+  const APP_VERSION = "v6.6.26";
   let db = {
     characters: [],
     groups: [],
@@ -15385,7 +15385,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (ended) return;
           var idle = Math.round((Date.now() - lastD) / 1000);
           var total = Math.round((Date.now() - tStart) / 1000);
-          if (!gotAny) { D("v2dtx").textContent = "接口还没吐字（这个通道可能不是流式），在等整段回来…… " + total + " 秒"; return; }
+          if (!gotAny) { D("v2dtx").textContent = "正在写这一章（整段一次拿，通常 8~15 秒）…… " + total + " 秒"; return; }
           if (idle >= 6) D("v2dtx").textContent = "还在写…… 已停 " + idle + " 秒没动静";
           if (idle >= 22) {
             wd2clear();
@@ -15540,48 +15540,39 @@ function parsePipes(txt, tree) {
           var base = String(A.base).replace(/\/+$/, "");
           if (!/\/v1$/.test(base)) base += "/v1";
           var body = {
-            model: A.model, stream: true, temperature: (A.t === undefined ? 0.85 : A.t),
+            model: A.model, stream: false, temperature: (A.t === undefined ? 0.85 : A.t),
             reasoning_effort: "none", thinking_budget: 0, max_tokens: 6144,
             messages: [{ role: "system", content: V2SYS }, { role: "user", content: userText }]
           };
-          var ac = new AbortController();
-          var to = setTimeout(function () { try { ac.abort() } catch (e) {} }, 60000);
-          fetch(base + "/chat/completions", {
-            method: "POST", signal: ac.signal,
-            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + A.key },
-            body: JSON.stringify(body)
-          }).then(function (r) {
-            if (!r.ok) return r.text().then(function (t) { throw new Error("HTTP " + r.status + " " + String(t).slice(0, 100)) });
-            var ct = r.headers.get("content-type") || "";
-            if (ct.indexOf("event-stream") < 0) {
-              return r.json().then(function (j) {
-                var c = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
-                if (!c) throw new Error("返回为空（思考吃掉了预算）");
-                if (onDelta) onDelta(c);
-                clearTimeout(to); res(c);
-              });
-            }
-            var rd = r.body.getReader(), dec = new TextDecoder(), acc = "", out = "";
-            (function pump() {
-              rd.read().then(function (x) {
-                if (x.done) { clearTimeout(to); return res(out) }
-                acc += dec.decode(x.value, { stream: true });
-                var i;
-                while ((i = acc.indexOf("\n")) >= 0) {
-                  var ln = acc.slice(0, i).trim(); acc = acc.slice(i + 1);
-                  if (ln.indexOf("data:") === 0) {
-                    var d = ln.slice(5).trim(); if (d === "[DONE]") continue;
-                    try {
-                      var j2 = JSON.parse(d);
-                      var c2 = (j2.choices && j2.choices[0] && j2.choices[0].delta && j2.choices[0].delta.content) || "";
-                      if (c2) { out += c2; if (onDelta) onDelta(c2) }
-                    } catch (e) {}
-                  }
-                }
-                pump();
-              }).catch(function (e) { clearTimeout(to); rej(e) })
-            })();
-          }).catch(function (e) { clearTimeout(to); rej(e) });
+          var tries = 0, lastErr = null;
+          function once() {
+            tries++;
+            var ac = new AbortController();
+            var to = setTimeout(function () { try { ac.abort() } catch (e) {} }, 32000);
+            fetch(base + "/chat/completions", {
+              method: "POST", signal: ac.signal,
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + A.key },
+              body: JSON.stringify(body)
+            }).then(function (r) {
+              if (!r.ok) return r.text().then(function (t) { throw new Error("HTTP " + r.status + " " + String(t).slice(0, 100)) });
+              return r.json();
+            }).then(function (j) {
+              clearTimeout(to);
+              var c = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+              if (!c || !c.trim()) {
+                var th = j.usage && j.usage.billing_usage && j.usage.billing_usage.gemini_usage_metadata && j.usage.billing_usage.gemini_usage_metadata.thoughtsTokenCount;
+                throw new Error("返回为空" + (th ? "（思考烧了 " + th + " token）" : ""));
+              }
+              if (onDelta) onDelta(c);
+              res(c);
+            }).catch(function (e) {
+              clearTimeout(to);
+              lastErr = e;
+              if (tries < 2) { setTimeout(once, 1500); return }
+              rej(e);
+            });
+          }
+          once();
         });
       }
       function safeBegin(nid) {
