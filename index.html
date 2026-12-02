@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.19";
+  const APP_VERSION = "v6.6.20";
   let db = {
     characters: [],
     groups: [],
@@ -15412,6 +15412,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (!tree.nodes[tree.first]) {
           var raw = String(out || "").trim();
+          if (parsePipes(raw, tree) && tree.nodes[tree.first]) { D("v2tch").textContent = (tree.no || "") + " · 行版"; if (!S.entered) begin(tree.first); try { persist() } catch (e6) {}; return }
           var sents = [], pt = "";
           for (var q = 0; q < raw.length; q++) {
             var cc = raw.charAt(q); pt += cc;
@@ -15425,7 +15426,7 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           if (sents.length >= 2) {                       /* 不是 JSON 也照演，绝不白等 */
             tree.nodes["p1"] = { id: "p1", sp: "", who: "other", line: sents.slice(0, 30), choices: [], end: null };
-            tree.first = "p1"; tree.soft = true;
+            tree.first = "p1"; tree.soft = true; if (!S.entered) begin(tree.first); try { persist() } catch (e7) {}; return
             D("v2tch").textContent = (tree.no || "") + " · 散演";
           } else {
             D("v2dtx").textContent = "没认出剧情。原始返回（节选）：" + (raw ? raw.slice(0, 220) : "（空，接口没给内容）");
@@ -15441,12 +15442,18 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       function userPromptText(st, chNo) {
-        var cfgTxt = ""; try { cfgTxt = JSON.stringify(st.cfg || {}).slice(0, 1200) } catch (e) {}
+        var cfgTxt = ""; try { cfgTxt = JSON.stringify(st.cfg || {}).slice(0, 1000) } catch (e) {}
         return "【设定】" + (st.title || "") + " | " + cfgTxt + "\n\n"
-          + "写「第" + chNo + "章」一整棵剧情树，按下面格式，一行一个 JSON 对象，从上到下依次输出：\n"
-          + "第 1 行：{\"type\":\"scene\",\"no\":\"第X章\",\"place\":\"具体地点·时段\",\"scene\":\"2~3 句场景白描\"}\n"
-          + "之后每行一个节点：{\"type\":\"node\",\"id\":\"n1\",\"sp\":\"说话人，旁白留空\",\"line\":[\"3~5 句，每句 18~40 字\"],\"choices\":[{\"t\":\"选项≤16字\",\"next\":\"n2\",\"need\":{\"数值\":2},\"eff\":{\"数值\":1}}],\"end\":{\"title\":\"结局名\",\"kind\":\"BE或章末\",\"text\":\"120~200字\"}}\n"
-          + "总输出 600~900 字，宁短勿长。规则：4~6 个节点，id 依次 n1..nN；1~2 个有 choices，其余无 choices 且必须有 end；choices.next 只能是后面会出现或已出现的 id；至少一条路通向 BE；不要用 markdown。";
+          + "写「第" + chNo + "章」。只输出下面这种行，一行一条，不要 JSON、不要代码块、不要解释，总字数 500~800：\n"
+          + "#场景|地点·时段|两句场景白描\n"
+          + "#n1|旁白|一句旁白（12~28字）\n"
+          + "#n1|她|一句台词\n"
+          + "#n1|你|一句台词\n"
+          + "#n1|选项|选项一（14字内）|n2\n"
+          + "#n1|选项|选项二（14字内）|n3\n"
+          + "#n2|旁白|……（后面接选项或结局）\n"
+          + "#n2|结局|BE|结局名|120字左右结局文字\n"
+          + "规则：节点 id 依次 n1..n6；同一人连说多句就重复同一 id；“旁白”=无人说话；没选项的节点必须有一行结局；至少一条路通向 BE。";
       }
 
       function paintSceneOnly() {
@@ -15454,6 +15461,24 @@ document.addEventListener("DOMContentLoaded", () => {
         paint();
         D("v2tch").textContent = ch.no || "";
         D("v2dtx").textContent = "正在把这一章写完……（你随时可以点，后面会跟上）";
+      }
+function parsePipes(txt, tree) {
+        var lines = String(txt || "").split(/\r?\n/), got = 0, i, ln, f, id, ty, rest, n;
+        for (i = 0; i < lines.length; i++) {
+          ln = lines[i].trim(); if (ln.charAt(0) !== "#") continue;
+          f = ln.split("|"); if (f.length < 3) continue;
+          id = f[0].slice(1).trim(); ty = f[1].trim(); rest = f.slice(2);
+          if (ty === "场景" || id === "场景") { tree.place = rest[0] || ""; tree.scene = rest.slice(1).join("|"); continue }
+          if (!id) continue;
+          n = tree.nodes[id];
+          if (!n) { n = { id: id, sp: "", who: "other", line: [], choices: [], end: null }; tree.nodes[id] = n; got++ }
+          if (ty === "选项" && rest.length >= 2) { n.choices.push({ t: rest[0] || "", next: (rest[1] || "").trim() }) }
+          else if (ty === "结局") { n.end = { kind: (rest[0] || "BE").trim(), title: rest[1] || "", text: rest.slice(2).join("|") } }
+          else { if (ty !== "旁白") n.sp = ty; if (rest.length) n.line.push(rest.join("|")) }
+        }
+        if (!got) return false;
+        tree.first = tree.nodes.n1 ? "n1" : Object.keys(tree.nodes)[0];
+        return true;
       }
       function begin(nid) {
         if (!st2 || !st2.tree || !st2.tree.nodes[nid]) return;
