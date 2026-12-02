@@ -13543,7 +13543,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.23";
+  const APP_VERSION = "v6.6.24";
   let db = {
     characters: [],
     groups: [],
@@ -15394,14 +15394,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 2000);
         function wd2clear() { clearInterval(wd); }
 
-        var out = "", missed = false;
+        var out = "", missed = false, errMsg = "";
         try {
-          out = await offlineRequest(
-            "你是中文互动小说（视觉小说）的分幕编剧。严格按用户给定的以 # 开头的竖线行格式输出，一行一条，不要 JSON、不要代码块、不要任何解释。",
-            [{ role: "user", content: '' + userPromptText(st, chNo) }],
-            4096, false, ac ? ac.signal : undefined, onD
-          );
-        } catch (e) { missed = true }
+          out = await v2call(userPromptText(st, chNo), onD);
+        } catch (e) { missed = true; errMsg = (e && e.message) || String(e) }
         clearTimeout(tmo);
         ended = true; wd2clear();
 
@@ -15481,6 +15477,80 @@ function parsePipes(txt, tree) {
         if (!got) return false;
         tree.first = tree.nodes.n1 ? "n1" : Object.keys(tree.nodes)[0];
         return true;
+      }
+      var V2SYS = "你是中文互动小说（视觉小说）的分幕编剧。严格按用户给定的以 # 开头的竖线行格式输出，一行一条，不要 JSON、不要代码块、不要任何解释。";
+      function v2api() {
+        var a = null; try { a = (window.db && window.db.apiSettings) || (typeof db !== "undefined" && db.apiSettings) || null } catch (e) { a = null }
+        if (!a || !(a.key || a.apiKey || a.token)) {
+          try { a = JSON.parse(localStorage.getItem("mxg_api") || localStorage.getItem("apiSettings") || "null") || a } catch (e) {}
+        }
+        if (!a || !(a.key || a.apiKey || a.token)) {                    /* 扫一遍本地存储，找带 sk- 的那份配置 */
+          try {
+            for (var i0 = 0; i0 < localStorage.length; i0++) {
+              var v0 = localStorage.getItem(localStorage.key(i0));
+              if (!v0 || v0.indexOf("sk-") < 0) continue;
+              var o0 = JSON.parse(v0);
+              var cd = o0 && (o0.apiSettings || o0.api || o0);
+              if (cd && (cd.key || cd.apiKey || cd.token)) { a = cd; break }
+            }
+          } catch (e) {}
+        }
+        if (!a) return null;
+        var base = a.url || a.baseUrl || a.apiBase || a.endpoint || "";
+        var key = a.key || a.apiKey || a.token || "";
+        var model = a.model || a.chatModel || "";
+        return { base: base, key: key, model: model, t: a.temperature };
+      }
+      function v2call(userText, onDelta) {
+        return new Promise(function (res, rej) {
+          var A = v2api();
+          if (!A || !A.base || !A.key || !A.model) { rej(new Error("接口设置没读到（url/key/model）")); return }
+          var base = String(A.base).replace(/\/+$/, "");
+          if (!/\/v1$/.test(base)) base += "/v1";
+          var body = {
+            model: A.model, stream: true, temperature: (A.t === undefined ? 0.85 : A.t),
+            reasoning_effort: "none", thinking_budget: 0, max_tokens: 6144,
+            messages: [{ role: "system", content: V2SYS }, { role: "user", content: userText }]
+          };
+          var ac = new AbortController();
+          var to = setTimeout(function () { try { ac.abort() } catch (e) {} }, 60000);
+          fetch(base + "/chat/completions", {
+            method: "POST", signal: ac.signal,
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + A.key },
+            body: JSON.stringify(body)
+          }).then(function (r) {
+            if (!r.ok) return r.text().then(function (t) { throw new Error("HTTP " + r.status + " " + String(t).slice(0, 100)) });
+            var ct = r.headers.get("content-type") || "";
+            if (ct.indexOf("event-stream") < 0) {
+              return r.json().then(function (j) {
+                var c = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+                if (!c) throw new Error("返回为空（思考吃掉了预算）");
+                if (onDelta) onDelta(c);
+                clearTimeout(to); res(c);
+              });
+            }
+            var rd = r.body.getReader(), dec = new TextDecoder(), acc = "", out = "";
+            (function pump() {
+              rd.read().then(function (x) {
+                if (x.done) { clearTimeout(to); return res(out) }
+                acc += dec.decode(x.value, { stream: true });
+                var i;
+                while ((i = acc.indexOf("\n")) >= 0) {
+                  var ln = acc.slice(0, i).trim(); acc = acc.slice(i + 1);
+                  if (ln.indexOf("data:") === 0) {
+                    var d = ln.slice(5).trim(); if (d === "[DONE]") continue;
+                    try {
+                      var j2 = JSON.parse(d);
+                      var c2 = (j2.choices && j2.choices[0] && j2.choices[0].delta && j2.choices[0].delta.content) || "";
+                      if (c2) { out += c2; if (onDelta) onDelta(c2) }
+                    } catch (e) {}
+                  }
+                }
+                pump();
+              }).catch(function (e) { clearTimeout(to); rej(e) })
+            })();
+          }).catch(function (e) { clearTimeout(to); rej(e) });
+        });
       }
       function safeBegin(nid) {
         try { if (!S.entered) begin(nid) }
