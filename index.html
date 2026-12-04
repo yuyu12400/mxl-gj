@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.33";
+  const APP_VERSION = "v6.6.34";
   let db = {
     characters: [],
     groups: [],
@@ -16099,11 +16099,36 @@ function parsePipes(txt, tree) {
         ctx.putImageData(dd, 0, 0);
       }
 
-      function bake(img, w, h, flip, doCut) {
+      /* v6.6.34 · 先算出素材本体占的框，把四周多余的透明/同色留白剔掉 */
+      function trimRect(img, W, H) {
+        try {
+          var c = document.createElement("canvas"); c.width = W; c.height = H;
+          var x = c.getContext("2d"); x.drawImage(img, 0, 0);
+          var d = x.getImageData(0, 0, W, H).data;
+          var ref = [d[0], d[1], d[2], d[3]], tol = 24;
+          function blank(xx, yy) {
+            var o = (yy * W + xx) * 4;
+            if (d[o + 3] < 10) return true;
+            return Math.abs(d[o] - ref[0]) <= tol && Math.abs(d[o + 1] - ref[1]) <= tol &&
+                   Math.abs(d[o + 2] - ref[2]) <= tol && Math.abs(d[o + 3] - ref[3]) <= tol;
+          }
+          var t = 0, b = H - 1, l = 0, r = W - 1, i, j, clean;
+          for (j = 0; j < H; j++) { clean = 1; for (i = 0; i < W; i++) if (!blank(i, j)) { clean = 0; break } if (!clean) { t = j; break } }
+          for (j = H - 1; j >= 0; j--) { clean = 1; for (i = 0; i < W; i++) if (!blank(i, j)) { clean = 0; break } if (!clean) { b = j; break } }
+          for (i = 0; i < W; i++) { clean = 1; for (j = 0; j < H; j++) if (!blank(i, j)) { clean = 0; break } if (!clean) { l = i; break } }
+          for (i = W - 1; i >= 0; i--) { clean = 1; for (j = 0; j < H; j++) if (!blank(i, j)) { clean = 0; break } if (!clean) { r = i; break } }
+          var nw = r - l + 1, nh = b - t + 1;
+          if (nw < 8 || nh < 8) return null;
+          if (nw > W * 0.96 && nh > H * 0.96) return null;
+          return [l, t, nw, nh, W - nw, H - nh];
+        } catch (e) { return null }
+      }
+
+      function bake(img, w, h, flip, doCut, sx, sy, sw, sh) {
         var c = document.createElement("canvas"); c.width = w; c.height = h;
         var x = c.getContext("2d");
         if (flip) { x.translate(w, 0); x.scale(-1, 1) }
-        x.drawImage(img, 0, 0, w, h);
+        x.drawImage(img, sx || 0, sy || 0, sw || img.naturalWidth || img.width, sh || img.naturalHeight || img.height, 0, 0, w, h);
         if (doCut) { try { flood(x, w, h) } catch (e) {} }
         var d = "";
         try { d = c.toDataURL("image/webp", 0.92); if (d.indexOf("data:image/webp") !== 0) d = "" } catch (e) {}
@@ -16114,16 +16139,19 @@ function parsePipes(txt, tree) {
         var src = URL.createObjectURL(file), img = new Image();
         img.onload = function () {
           var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+          var box = type === "bubble" ? trimRect(img, W, H) : null;
+          var sx = 0, sy = 0, sw = W, sh = H, cut = 0;
+          if (box) { sx = box[0]; sy = box[1]; sw = box[2]; sh = box[3]; cut = 1 }
           var cap = type === "frame" ? 240 : 340;
-          var sc = Math.min(1, cap / Math.max(W, H));
-          var w = Math.max(32, Math.round(W * sc)), h = Math.max(32, Math.round(H * sc));
-          var A = bake(img, w, h, false, type === "bubble");
-          var B = type === "bubble" ? bake(img, w, h, true, true) : "";
+          var sc = Math.min(1, cap / Math.max(sw, sh));
+          var w = Math.max(32, Math.round(sw * sc)), h = Math.max(32, Math.round(sh * sc));
+          var A = bake(img, w, h, false, type === "bubble", sx, sy, sw, sh);
+          var B = type === "bubble" ? bake(img, w, h, true, true, sx, sy, sw, sh) : "";
           var s = type === "frame"
             ? Math.max(10, Math.min(48, Math.round(Math.min(w, h) * 0.22)))
             : Math.max(14, Math.min(64, Math.round(Math.min(w, h) * 0.26)));
           try { URL.revokeObjectURL(src) } catch (e) {}
-          done({ u: A, u2: B, s: s, w: w, h: h });
+          done({ u: A, u2: B, s: s, w: w, h: h, cut: cut, ow: W, oh: H });
         };
         img.onerror = function () { try { URL.revokeObjectURL(src) } catch (e) {} ; done(null) };
         img.src = src;
@@ -16137,7 +16165,9 @@ function parsePipes(txt, tree) {
           if (!r) { tx(tip, "这张图读不了，换一张"); return }
           a.push({ id: uid(), name: (file.name || type).replace(/\.[^.]+$/, "").slice(0, 18), type: type, u: r.u, u2: r.u2, s: r.s, ts: Date.now() });
           if (!stash(a)) return;
-          tx(tip, "已存入（" + r.w + "×" + r.h + "，切片 " + r.s + "px）。去聊天设置里选它。");
+          tx(tip, "已存入（" + r.w + "×" + r.h + "，切片 " + r.s + "px" +
+            (r.cut ? "，已裁掉四周留白 " + r.ow + "×" + r.oh + " → " + r.w + "×" + r.h : "，没找到多余留白") +
+            "）。去聊天设置里选它。");
           render(true);
         });
       }
@@ -16232,6 +16262,9 @@ function parsePipes(txt, tree) {
         }
         if (empty) empty.style.display = "none";
         a.style.display = ""; b.style.display = "";
+        var wvn = parseInt((document.getElementById("mxg-t-wide") || {}).value, 10) || 220;
+        a.style.width = wvn + "px"; b.style.width = wvn + "px";
+        var wvo = document.getElementById("mxg-v-wide"); if (wvo) wvo.textContent = wvn;
         var v = vals();
         applyBox(a, imgs[0], v);
         applyBox(b, imgs[1] || imgs[0], v);
@@ -16293,11 +16326,12 @@ function parsePipes(txt, tree) {
           '</div>' +
           '<div class="mxg-st-btns"><button type="button" id="mxg-st-auto">按比例估</button>' +
           '<button type="button" id="mxg-st-apply">写回气泡</button></div>' +
-          '<div class="mxg-st-note">四边分开调：哪个角变形就加大那一边；中间被拉糊就减小。</div>';
+          '<div class="mxg-st-grid" style="grid-template-columns:1fr"><label><span>宽</span><input type="range" id="mxg-t-wide" min="120" max="300" value="220"><b id="mxg-v-wide">220</b></label></div>' +
+          '<div class="mxg-st-note">四边分开调：哪个角变形就加大那一边；中间被拉糊就减小。上面那条「宽」是预览宽度，拖一下就知道真实聊天里窄消息和长消息各是什么样。</div>';
         tools.appendChild(d);
-        ["top", "right", "bottom", "left"].forEach(function (k) {
+        ["top", "right", "bottom", "left", "wide"].forEach(function (k) {
           var e = document.getElementById("mxg-t-" + k);
-          if (e) e.addEventListener("input", preview);
+          if (e) e.addEventListener("input", function () { preview(true) });
         });
         var au = document.getElementById("mxg-st-auto"), ap = document.getElementById("mxg-st-apply");
         if (au) au.addEventListener("click", autoSlice);
