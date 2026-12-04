@@ -10118,6 +10118,10 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                         <button type="button" id="bskin-import-btn">导入气泡图 · 自动切九宫</button>
                         <input type="file" id="bskin-file" accept="image/*" style="display:none">
                         <div id="bskin-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin:2px 0 6px;">选一张气泡图（PNG/WebP/GIF），自动裁切、生成左右两套、切片交给 border-image。</div>
+                        <button type="button" id="bskin-frame-btn">导入头像框</button>
+                        <button type="button" id="bskin-frame-clear">去掉头像框</button>
+                        <input type="file" id="bskin-frame-file" accept="image/*" style="display:none">
+                        <div id="bskin-frame-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin:2px 0 6px;">聊天头像已统一为圆形。头像框请选一张中间透明、四角有花纹的 PNG，会叠在头像外圈。</div>
                     </div>
                     <div id="private-bubble-css-preview" class="bubble-css-preview" style="background: #ffffff; border: 1px solid #eee; border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px;"></div>
                     <textarea id="setting-custom-bubble-css" rows="6" placeholder="在此输入CSS代码...&#10;例如：&#10;.message-bubble.sent { background-color: #A5D6A7; }&#10;.message-bubble.received { background-color: #E1E1E1; }" disabled></textarea>
@@ -13546,7 +13550,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.27";
+  const APP_VERSION = "v6.6.28";
   let db = {
     characters: [],
     groups: [],
@@ -15849,6 +15853,64 @@ function parsePipes(txt, tree) {
         img.src = u;
       }
       bootBskin();
+      var IMGSEL = "#offline-chat-screen .oc-av img,.message-avatar img,.avatar img,.chat-avatar img";
+      var BOXSEL = "#offline-chat-screen .oc-av,.message-avatar,.avatar,.chat-avatar";
+      function bskc() {
+        var el = document.getElementById("bskavcss");
+        if (!el) { el = document.createElement("style"); el.id = "bskavcss"; document.head.appendChild(el) }
+        return el;
+      }
+      function bskaApply(url, slice) {
+        var css = "";
+        BOXSEL.split(",").forEach(function (x) { css += x + "{border-radius:50% !important;overflow:hidden !important;}\n" });
+        IMGSEL.split(",").forEach(function (x) {
+          css += x + "{border-radius:50% !important;object-fit:cover !important;}\n";
+          if (url) css += x + "{border:" + slice + "px solid transparent !important;border-image:url('" + url + "') " + slice + " / " + slice + "px / 0 stretch !important;border-radius:0 !important;box-sizing:border-box !important;}\n";
+        });
+        bskc().textContent = css;
+      }
+      function bskaLoadLocal() {
+        try {
+          var j = JSON.parse(localStorage.getItem("mxg_aframe") || "null");
+          if (j && j.u) bskaApply(j.u, j.s || 14); else bskaApply(null, 0);
+        } catch (e) { bskaApply(null, 0) }
+      }
+      function frameMake(file) {
+        var tip = $b("bskin-frame-tip");
+        function say(t) { if (tip) tip.textContent = t }
+        say("处理中…");
+        var u = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+          var sc = Math.min(1, 240 / Math.max(W, H));
+          var w = Math.max(32, Math.round(W * sc)), h = Math.max(32, Math.round(H * sc));
+          var c = document.createElement("canvas"); c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          var d = "";
+          try { d = c.toDataURL("image/webp", 0.92); if (d.indexOf("data:image/webp") !== 0) d = "" } catch (e) {}
+          if (!d) d = c.toDataURL("image/png");
+          var slice = Math.max(10, Math.min(48, Math.round(Math.min(w, h) * 0.22)));
+          localStorage.setItem("mxg_aframe", JSON.stringify({ u: d, s: slice }));
+          bskaApply(d, slice);
+          say("头像框已套上（" + w + "×" + h + "，切片 " + slice + "px）。中间的框要是挡了脸，换一张中间留白的。");
+          try { URL.revokeObjectURL(u) } catch (e) {}
+        };
+        img.onerror = function () { say("这张图读不了"); try { URL.revokeObjectURL(u) } catch (e) {} };
+        img.src = u;
+      }
+      function bootFrame() {
+        var btn = $b("bskin-frame-btn"), inp = $b("bskin-frame-file"), clr = $b("bskin-frame-clear");
+        if (!btn || !inp) { setTimeout(bootFrame, 900); return }
+        if (btn.__fr) return; btn.__fr = 1;
+        btn.addEventListener("click", function () { inp.value = ""; inp.click() });
+        inp.addEventListener("change", function () { var f = inp.files && inp.files[0]; if (f) frameMake(f) });
+        if (clr) clr.addEventListener("click", function () {
+          localStorage.removeItem("mxg_aframe"); bskaApply(null, 0);
+          var t = $b("bskin-frame-tip"); if (t) t.textContent = "已去掉头像框，头像保持圆形。";
+        });
+        bskaLoadLocal();
+      }
+      try { bootFrame(); setTimeout(bskaLoadLocal, 1500) } catch (e) {}
       window.bskinMake = bskinMake;
     })();
     window.vfDebug = {
