@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.40";
+  const APP_VERSION = "v6.6.41";
   let db = {
     characters: [],
     groups: [],
@@ -16278,8 +16278,12 @@ function parsePipes(txt, tree) {
         NP.zoom = 0; npZoom();
       }
       function npSlices() {
-        return [Math.round(NP.l[0]), Math.round(NP.w - NP.t[1]),
-                Math.round(NP.h - NP.l[1]), Math.round(NP.t[0])];
+        var w = NP.w, h = NP.h, capW = Math.round(w * 0.45), capH = Math.round(h * 0.45);
+        var L = Math.min(Math.round(NP.t[0]), capW);
+        var R = Math.min(Math.max(0, Math.round(w - NP.t[1])), capW);
+        var T = Math.min(Math.round(NP.l[0]), capH);
+        var B = Math.min(Math.max(0, Math.round(h - NP.l[1])), capH);
+        return [T, R, B, L];
       }
       function npPos(ev, rect, side) {
         var v = (side === "t" || side === "b") ? (ev.clientX - rect.left) / Math.max(1, rect.width)
@@ -16361,9 +16365,10 @@ function parsePipes(txt, tree) {
         var rd = document.getElementById("mxg-np-read");
         if (rd) {
           var sv = npSlices();
+          var capped = (NP.t[0] > NP.w * 0.45 || NP.l[0] > NP.h * 0.45);
           rd.textContent = "横拉 " + Math.round(NP.t[0]) + "–" + Math.round(NP.t[1]) +
             " · 纵拉 " + Math.round(NP.l[0]) + "–" + Math.round(NP.l[1]) +
-            " · 切片 " + sv.join("/");
+            " · 切片 " + sv.join("/") + (capped ? "（超一半已自动收）" : "");
         }
       }
       function npPreview() {
