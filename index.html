@@ -13375,12 +13375,13 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="stg-hero">
         <div class="stg-hero-k">MENU / 目录</div>
         <div class="stg-hero-t">把这里，<br><em>调成你的样子。</em></div>
-        <div class="stg-hero-sub">接口、数据、外观。全部只保存在这台设备上。</div>
+        <div class="stg-hero-sub">接口、数据、外观、聊天装扮。全部只保存在这台设备上。</div>
       </div>
       <div class="stg-menu">
         <button type="button" class="stg-item" data-stg-go="api"><span class="num">01</span><span class="main"><b>API / 接口</b><em>服务商、密钥、模型、生图与总结</em></span><span class="arrow">↗</span></button>
         <button type="button" class="stg-item" data-stg-go="data"><span class="num">02</span><span class="main"><b>数据 / DATA</b><em>数据分布与内存占用 · 导出 / 导入 JSON</em></span><span class="arrow">↗</span></button>
         <button type="button" class="stg-item" data-stg-go="look"><span class="num">03</span><span class="main"><b>外观 / LOOK</b><em>壁纸、日夜、字体与桌面图标</em></span><span class="arrow">↗</span></button>
+        <button type="button" class="stg-item" data-stg-go="skin"><span class="num">04</span><span class="main"><b>聊天外观 / SKIN</b><em>气泡皮肤 · 头像框 · 素材库</em></span><span class="arrow">↗</span></button>
       </div>
       <div class="stg-foot">MXG / SETTINGS — V6.3.22</div>
     </section>
@@ -13498,6 +13499,29 @@ document.addEventListener("DOMContentLoaded", () => {
         <form id="customize-form"></form>
       </div>
     </section>
+
+    <section class="stg-view" data-stg-page="skin">
+      <div class="stg-vhead">
+        <button type="button" class="stg-inback" data-stg-back>‹</button>
+        <div class="vt"><span>04 / SKIN</span><b>聊天外观</b></div>
+        <em class="ve">BUBBLE /<br>FRAME</em>
+      </div>
+      <div class="stg-block" id="mxg-skin-lib-block">
+        <div class="stg-label"><b>LIBRARY / 素材库</b><em>全局・所有角色可共用</em></div>
+        <div style="font-size:10px;color:#8a8f98;line-height:1.75;margin-top:9px">
+          气泡和头像框存在这里，进某个聊天的设置页里选。<br>
+          聊天头像已统一圆形；头像框请选中间透明、四角有花纹的图。
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <label for="mxg-skin-bubble-file" class="stg-mini solid" style="flex:1;text-align:center;cursor:pointer">+ 气泡</label>
+          <label for="mxg-skin-frame-file" class="stg-mini" style="flex:1;text-align:center;cursor:pointer">+ 头像框</label>
+        </div>
+        <input type="file" id="mxg-skin-bubble-file" accept="image/*" style="display:none">
+        <input type="file" id="mxg-skin-frame-file" accept="image/*" style="display:none">
+        <div id="mxg-skin-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin-top:8px"></div>
+        <div id="mxg-skin-lib-list" style="margin-top:6px"></div>
+      </div>
+    </section>
   </div>
 </main>`;
   document.getElementById("wallpaper-screen").innerHTML = "";
@@ -13577,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.31";
+  const APP_VERSION = "v6.6.32";
   let db = {
     characters: [],
     groups: [],
@@ -16000,7 +16024,7 @@ function parsePipes(txt, tree) {
       window.bskinMake = bskinMake;
       window.bskaApply = bskaApply;
     })();
-    /* ===== v6.6.31 · 聊天外观素材库（主页设置里存 / 聊天设置里选） ===== */
+    /* ===== v6.6.32 · 聊天外观素材库（主页设置里存 / 聊天设置里选） ===== */
     (function () {
       var KEY = "mxg_skin_lib", MAX = 12;
       var CSSID = "mxg-skin-lib-css";
@@ -16158,36 +16182,22 @@ function parsePipes(txt, tree) {
 
       function mount() {
         injectCss();
-        var look = document.querySelector('[data-stg-page="look"]');
-        if (look && !document.getElementById("mxg-skin-lib-block")) {
-          var blocks = look.querySelectorAll(".stg-block");
-          var last = blocks.length ? blocks[blocks.length - 1] : null;
-          var d = document.createElement("div");
-          d.className = "stg-block"; d.id = "mxg-skin-lib-block";
-          d.innerHTML = '<div class="stg-label"><b>SKIN / 聊天外观</b><em>全局素材库</em></div>' +
-            '<div style="font-size:10px;color:#8a8f98;line-height:1.7;margin-top:9px">气泡和头像框存在这里，聊天设置里直接选。<br>聊天头像已统一圆形；头像框请选中间透明、四角有花纹的图。</div>' +
-            '<div style="display:flex;gap:8px;margin-top:12px">' +
-            '<label for="mxg-skin-bubble-file" class="stg-mini solid" style="flex:1;text-align:center;cursor:pointer">+ 气泡</label>' +
-            '<label for="mxg-skin-frame-file" class="stg-mini" style="flex:1;text-align:center;cursor:pointer">+ 头像框</label>' +
-            '</div>' +
-            '<input type="file" id="mxg-skin-bubble-file" accept="image/*" style="display:none">' +
-            '<input type="file" id="mxg-skin-frame-file" accept="image/*" style="display:none">' +
-            '<div id="mxg-skin-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin-top:8px"></div>' +
-            '<div id="mxg-skin-lib-list" style="margin-top:6px"></div>';
-          if (last && last.parentNode) last.parentNode.insertBefore(d, last.nextSibling);
-          else look.appendChild(d);
-
-          var fb = document.getElementById("mxg-skin-bubble-file");
-          var ff = document.getElementById("mxg-skin-frame-file");
-          if (fb) fb.addEventListener("change", function () { var x = fb.files && fb.files[0]; if (x) add(x, "bubble"); fb.value = "" });
-          if (ff) ff.addEventListener("change", function () { var x = ff.files && ff.files[0]; if (x) add(x, "frame"); ff.value = "" });
+        var fb = document.getElementById("mxg-skin-bubble-file");
+        var ff = document.getElementById("mxg-skin-frame-file");
+        if (fb && !fb.__b) {
+          fb.__b = 1;
+          fb.addEventListener("change", function () { var x = fb.files && fb.files[0]; if (x) add(x, "bubble"); fb.value = "" });
+        }
+        if (ff && !ff.__b) {
+          ff.__b = 1;
+          ff.addEventListener("change", function () { var x = ff.files && ff.files[0]; if (x) add(x, "frame"); ff.value = "" });
         }
         var tools = document.getElementById("custom-css-tools");
         if (tools && !document.getElementById("mxg-skin-picker")) {
           var pk = document.createElement("div"); pk.id = "mxg-skin-picker";
           tools.appendChild(pk);
         }
-        if (look || tools) render();
+        if (document.getElementById("mxg-skin-lib-list") || tools) render();
       }
 
       document.addEventListener("click", function (e) {
