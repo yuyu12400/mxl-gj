@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.43";
+  const APP_VERSION = "v6.6.44";
   let db = {
     characters: [],
     groups: [],
@@ -16202,15 +16202,16 @@ function parsePipes(txt, tree) {
         var ck = document.getElementById("setting-use-custom-css");
         if (!ta || !ck) { alert("先打开一个聊天的设置页再选"); return }
         var s = it.s;
-        var P = nBox(it.s);
+        var b = nBox(it.s), S = b.S, pd = nPad(S, b.P);
         var srcU = (NP.clean && NP.w) ? NP.clean : it.u;
         var srcU2 = (NP.clean && NP.w) ? NP.clean : (it.u2 || it.u);
-        var base = "padding:0 !important;border:" + P[0] + "px " + P[1] + "px " + P[2] + "px " + P[3] + "px solid transparent !important;" +
-          "border-image:url(%U) " + P[0] + " " + P[1] + " " + P[2] + " " + P[3] +
-          " fill / " + P[0] + "px " + P[1] + "px " + P[2] + "px " + P[3] + "px / 0 stretch !important;" +
+        var base = "border:" + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px solid transparent !important;" +
+          "padding:" + pd[0] + "px " + pd[1] + "px " + pd[2] + "px " + pd[3] + "px !important;" +
+          "border-image:url(%U) " + S[0] + " " + S[1] + " " + S[2] + " " + S[3] +
+          " fill / " + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px / 0 stretch !important;" +
           "background:transparent !important;border-radius:0 !important;box-shadow:none !important;" +
           "width:fit-content !important;max-width:min(74vw,286px) !important;" +
-          "box-sizing:border-box !important;height:auto !important;min-height:0 !important;overflow:visible !important;" +
+          "box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
           "color:var(--mxg-bub-fg,#141414) !important;";
         var baseA = base.replace(/url\(%U\)/, 'url("' + srcU + '")');
         var baseB = base.replace(/url\(%U\)/, 'url("' + srcU2 + '")');
@@ -16297,16 +16298,18 @@ function parsePipes(txt, tree) {
 
       function nBox(fb) {
         var w = NP.w || 0, h = NP.h || 0;
-        if (!w || !h) { var f = Math.max(4, Math.round(fb || 12)); return [f, f, f, f]; }
+        if (!w || !h) { var f = Math.max(4, Math.round(fb || 12)); return { S: [f, f, f, f], P: [f, f, f, f] }; }
         var S = npSlices();
         var p = NP.pad || {};
         var P = [Math.round(p.t || 0), Math.round(p.r || 0), Math.round(p.b || 0), Math.round(p.l || 0)];
-        for (var i = 0; i < 4; i++) if (P[i] < 3) P[i] = Math.max(3, Math.round(S[i] * 0.55));
-        P[0] = Math.min(P[0], Math.round(h * 0.45));
-        P[2] = Math.min(P[2], Math.round(h * 0.45));
-        P[1] = Math.min(P[1], Math.round(w * 0.45));
-        P[3] = Math.min(P[3], Math.round(w * 0.45));
-        return P;
+        for (var i = 0; i < 4; i++) if (P[i] < 3) P[i] = S[i];
+        return { S: S, P: P };
+      }
+
+      function nPad(S, P) {
+        var o = [];
+        for (var i = 0; i < 4; i++) o.push(Math.max(0, P[i] - S[i]));
+        return o;
       }
       function npPos(ev, rect, side) {
         var v = (side === "t" || side === "b") ? (ev.clientX - rect.left) / Math.max(1, rect.width)
@@ -16335,18 +16338,18 @@ function parsePipes(txt, tree) {
       }
       function applyBox(el, url, v) {
         if (!el || !url) return;
-        var P = nBox(12);
-        el.style.borderWidth = P.join("px ") + "px";
+        var b = nBox(12), S = b.S, pd = nPad(S, b.P);
+        el.style.borderWidth = S.join("px ") + "px";
         el.style.borderStyle = "solid";
         el.style.borderColor = "transparent";
         el.style.borderImageSource = 'url("' + url + '")';
-        el.style.borderImageSlice = P.join(" ") + " fill";
-        el.style.borderImageWidth = P.join("px ") + "px";
+        el.style.borderImageSlice = S.join(" ") + " fill";
+        el.style.borderImageWidth = S.join("px ") + "px";
         el.style.borderImageRepeat = "stretch";
         el.style.borderImageOutset = "0";
         el.style.background = "transparent";
         el.style.borderRadius = "0";
-        el.style.padding = "0";
+        el.style.padding = pd.join("px ") + "px";
         el.style.boxShadow = "none";
         el.style.boxSizing = "border-box";
         el.style.minHeight = "0";
@@ -16502,14 +16505,14 @@ function parsePipes(txt, tree) {
         if (!ta) return;
         var v = npSlices(), L = (NP.clean || imgs[0]), R = (imgs.length > 1 ? (NP.clean2 || imgs[1]) : L);
         function blk(u) {
-          var P = nBox(12);
-          return "padding:0 !important;" +
-            "border:" + P[0] + "px " + P[1] + "px " + P[2] + "px " + P[3] + "px solid transparent !important;" +
-            "border-image:url(" + u + ") " + P[0] + " " + P[1] + " " + P[2] + " " + P[3] +
-            " fill / " + P[0] + "px " + P[1] + "px " + P[2] + "px " + P[3] + "px / 0 stretch !important;" +
+          var b = nBox(12), S = b.S, pd = nPad(S, b.P);
+          return "border:" + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px solid transparent !important;" +
+            "padding:" + pd[0] + "px " + pd[1] + "px " + pd[2] + "px " + pd[3] + "px !important;" +
+            "border-image:url(" + u + ") " + S[0] + " " + S[1] + " " + S[2] + " " + S[3] +
+            " fill / " + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px / 0 stretch !important;" +
             "background:transparent !important;border-radius:0 !important;box-shadow:none !important;" +
             "width:fit-content !important;max-width:min(74vw,286px) !important;" +
-            "box-sizing:border-box !important;height:auto !important;min-height:0 !important;overflow:visible !important;" +
+            "box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
             "color:var(--mxg-bub-fg,#141414) !important;";
         }
         var css = ".message-bubble.received{" + blk(L) + "}\n.message-bubble.sent{" + blk(R) + "}\n";
@@ -16520,7 +16523,7 @@ function parsePipes(txt, tree) {
         if (ck) ck.dispatchEvent(new Event("change", { bubbles: true }));
         ta.dispatchEvent(new Event("input", { bubbles: true }));
         var st = document.getElementById("mxg-st-state");
-        if (st) st.textContent = "已写回 " + v.join("/") + "px";
+        if (st) { var bb = nBox(12); st.textContent = "已写回 边角 " + bb.S.join("/") + " · 内容框 " + bb.P.join("/") + "px" }
       }
       function autoSlice() {
         if (!NP.img) { alert("先在 04 里传一张气泡图"); return }
