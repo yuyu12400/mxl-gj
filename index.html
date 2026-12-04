@@ -10140,6 +10140,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                         <button type="button" id="bskin-frame-clear">去掉头像框</button>
                         <input type="file" id="bskin-frame-file" accept="image/*" style="display:none">
                         <div id="bskin-frame-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin:2px 0 6px;">聊天头像已统一为圆形。头像框请选一张中间透明、四角有花纹的 PNG，会叠在头像外圈。</div>
+                        <div id="mxg-skin-picker"></div>
                         <div id="bskin-grab">
                             <div class="grab-ttl">FROM LINK / 从链接提取</div>
                             <input id="bskin-link" placeholder="粘贴分享链接，或素材图直链">
@@ -13576,7 +13577,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.30";
+  const APP_VERSION = "v6.6.31";
   let db = {
     characters: [],
     groups: [],
@@ -15997,7 +15998,223 @@ function parsePipes(txt, tree) {
       }
       try { bootFrame(); setTimeout(bskaLoadLocal, 1500) } catch (e) {}
       window.bskinMake = bskinMake;
+      window.bskaApply = bskaApply;
     })();
+    /* ===== v6.6.31 · 聊天外观素材库（主页设置里存 / 聊天设置里选） ===== */
+    (function () {
+      var KEY = "mxg_skin_lib", MAX = 12;
+      var CSSID = "mxg-skin-lib-css";
+
+      function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]") } catch (e) { return [] } }
+      function stash(a) {
+        try { localStorage.setItem(KEY, JSON.stringify(a)); return true }
+        catch (e) { alert("本地存满了，先删几个旧的再传"); return false }
+      }
+      function uid() { return "sk" + Date.now() + Math.floor(Math.random() * 90) }
+      function tx(el, t) { if (el) el.textContent = t }
+
+      function injectCss() {
+        if (document.getElementById(CSSID)) return;
+        var st = document.createElement("style"); st.id = CSSID;
+        st.textContent = [
+          "#mxg-skin-lib-block{margin-top:26px}",
+          ".mxg-sk-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0f0}",
+          ".mxg-sk-thumb{width:44px;height:44px;flex:none;border-radius:8px;background:#f6f5f2 center/contain no-repeat}",
+          ".mxg-sk-info{flex:1;min-width:0}",
+          ".mxg-sk-info b{display:block;font-size:12px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+          ".mxg-sk-info span{display:block;font-size:9px;color:#9a9aa1;letter-spacing:.04em}",
+          ".mxg-sk-del{border:0;background:none;color:#c33;font-size:10px;letter-spacing:.06em;padding:4px 2px;cursor:pointer}",
+          "#mxg-skin-picker{flex:0 0 100%;width:100%;margin:6px 0 2px}",
+          ".mxg-pick-ttl{font-size:9px;font-weight:700;letter-spacing:.14em;color:#111;margin:4px 0 8px}",
+          ".mxg-pick-lbl{font-size:9px;color:#8a8f98;margin:8px 0 5px}",
+          ".mxg-pick-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}",
+          ".mxg-pick{flex:0 0 auto;width:62px;border:1px solid #ececec;background:#fff;border-radius:9px;padding:5px;cursor:pointer;text-align:center}",
+          ".mxg-pick img{width:100%;height:44px;object-fit:contain;display:block}",
+          ".mxg-pick span{display:block;font-size:8px;color:#666;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+          ".mxg-pick-empty{font-size:9px;color:#9a9aa1;line-height:1.7}",
+          "#mxg-skin-tip{font-size:9px;color:#8a8f98;line-height:1.6;margin-top:8px}"
+        ].join("\n");
+        document.head.appendChild(st);
+      }
+
+      function flood(ctx, w, h) {
+        var dd = ctx.getImageData(0, 0, w, h), px = dd.data;
+        var c0 = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4];
+        var al = 0;
+        for (var q = 0; q < 4; q++) if (px[c0[q] + 3] < 20) al++;
+        if (al >= 3) { ctx.putImageData(dd, 0, 0); return }
+        var ref = [px[c0[0]], px[c0[0] + 1], px[c0[0] + 2]], tol = 26;
+        var vis = new Uint8Array(w * h), st = [];
+        for (var q2 = 0; q2 < 4; q2++) st.push([Math.round((c0[q2] / 4) % w), Math.floor((c0[q2] / 4) / w)]);
+        while (st.length) {
+          var pt = st.pop(), xx = pt[0], yy = pt[1];
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          var id = yy * w + xx;
+          if (vis[id]) continue; vis[id] = 1;
+          var o = id * 4;
+          if (px[o + 3] < 8) continue;
+          if (Math.abs(px[o] - ref[0]) > tol || Math.abs(px[o + 1] - ref[1]) > tol || Math.abs(px[o + 2] - ref[2]) > tol) continue;
+          px[o + 3] = 0;
+          st.push([xx + 1, yy], [xx - 1, yy], [xx, yy + 1], [xx, yy - 1]);
+        }
+        ctx.putImageData(dd, 0, 0);
+      }
+
+      function bake(img, w, h, flip, doCut) {
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        var x = c.getContext("2d");
+        if (flip) { x.translate(w, 0); x.scale(-1, 1) }
+        x.drawImage(img, 0, 0, w, h);
+        if (doCut) { try { flood(x, w, h) } catch (e) {} }
+        var d = "";
+        try { d = c.toDataURL("image/webp", 0.92); if (d.indexOf("data:image/webp") !== 0) d = "" } catch (e) {}
+        return d || c.toDataURL("image/png");
+      }
+
+      function process(file, type, done) {
+        var src = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+          var cap = type === "frame" ? 240 : 340;
+          var sc = Math.min(1, cap / Math.max(W, H));
+          var w = Math.max(32, Math.round(W * sc)), h = Math.max(32, Math.round(H * sc));
+          var A = bake(img, w, h, false, type === "bubble");
+          var B = type === "bubble" ? bake(img, w, h, true, true) : "";
+          var s = type === "frame"
+            ? Math.max(10, Math.min(48, Math.round(Math.min(w, h) * 0.22)))
+            : Math.max(14, Math.min(64, Math.round(Math.min(w, h) * 0.26)));
+          try { URL.revokeObjectURL(src) } catch (e) {}
+          done({ u: A, u2: B, s: s, w: w, h: h });
+        };
+        img.onerror = function () { try { URL.revokeObjectURL(src) } catch (e) {} ; done(null) };
+        img.src = src;
+      }
+
+      function add(file, type) {
+        var a = load(), tip = document.getElementById("mxg-skin-tip");
+        if (a.length >= MAX) { alert("最多存 " + MAX + " 个，先在列表里删几个"); return }
+        tx(tip, "处理中…（大图要两三秒）");
+        process(file, type, function (r) {
+          if (!r) { tx(tip, "这张图读不了，换一张"); return }
+          a.push({ id: uid(), name: (file.name || type).replace(/\.[^.]+$/, "").slice(0, 18), type: type, u: r.u, u2: r.u2, s: r.s, ts: Date.now() });
+          if (!stash(a)) return;
+          tx(tip, "已存入（" + r.w + "×" + r.h + "，切片 " + r.s + "px）。去聊天设置里选它。");
+          render(true);
+        });
+      }
+
+      function applyBubble(it) {
+        var ta = document.getElementById("setting-custom-bubble-css");
+        var ck = document.getElementById("setting-use-custom-css");
+        if (!ta || !ck) { alert("先打开一个聊天的设置页再选"); return }
+        var s = it.s;
+        var base = "border:" + s + "px solid transparent !important;border-image:url(%U) " + s +
+          " fill / " + s + "px / 0 stretch !important;background:transparent !important;" +
+          "border-radius:0 !important;box-shadow:none !important;";
+        var css = ".message-bubble.received{" + base.replace("%U", it.u) + "}\n" +
+                  ".message-bubble.sent{" + base.replace("%U", it.u2 || it.u) + "}\n";
+        var MARK = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\/\n?/g;
+        ta.value = String(ta.value || "").replace(MARK, "").replace(/^\s+|\s+$/g, "") + "\n/*bskin*/\n" + css + "/*endbskin*/\n";
+        ta.disabled = false; ck.checked = true;
+        ck.dispatchEvent(new Event("change", { bubbles: true }));
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+
+      function applyFrame(it) {
+        localStorage.setItem("mxg_aframe", JSON.stringify({ u: it.u, s: it.s }));
+        if (window.bskaApply) window.bskaApply(it.u, it.s);
+      }
+
+      var lastSig = "";
+      function render(force) {
+        var a = load();
+        var sig = a.map(function (x) { return x.id + x.s }).join(",") + "|" + (!!document.getElementById("mxg-skin-lib-list")) + (!!document.getElementById("mxg-skin-picker"));
+        if (!force && sig === lastSig) return;
+        lastSig = sig;
+        var box = document.getElementById("mxg-skin-lib-list");
+        if (box) {
+          box.innerHTML = a.length ? a.map(function (it) {
+            return '<div class="mxg-sk-row"><div class="mxg-sk-thumb" style="background-image:url(' + it.u + ')"></div>' +
+              '<div class="mxg-sk-info"><b>' + it.name + '</b><span>' + (it.type === "frame" ? "头像框" : "气泡") +
+              ' · 切片 ' + it.s + 'px</span></div>' +
+              '<button type="button" class="mxg-sk-del" data-skin-del="' + it.id + '">删除</button></div>';
+          }).join("") : '<div id="mxg-skin-tip" style="font-size:9px;color:#9a9aa1;line-height:1.7;margin-top:10px">还没有素材。上面传一张气泡图或头像框图。</div>';
+        }
+
+        var p = document.getElementById("mxg-skin-picker");
+        if (p) {
+          var b = a.filter(function (x) { return x.type === "bubble" });
+          var f = a.filter(function (x) { return x.type === "frame" });
+          function row(arr, t) {
+            return arr.length ? '<div class="mxg-pick-row">' + arr.map(function (it) {
+              return '<button type="button" class="mxg-pick" data-skin-pick="' + it.id + '"><img src="' + it.u + '"><span>' + it.name + '</span></button>';
+            }).join("") + '</div>' : '<div class="mxg-pick-empty">库里还没有' + t + '，去「设置 → 外观 → 聊天外观」上传。</div>';
+          }
+          p.innerHTML = '<div class="mxg-pick-ttl">SKIN LIB / 从素材库选</div>' +
+            '<div class="mxg-pick-lbl">气泡</div>' + row(b, "气泡") +
+            '<div class="mxg-pick-lbl">头像框</div>' + row(f, "头像框");
+        }
+      }
+
+      function mount() {
+        injectCss();
+        var look = document.querySelector('[data-stg-page="look"]');
+        if (look && !document.getElementById("mxg-skin-lib-block")) {
+          var blocks = look.querySelectorAll(".stg-block");
+          var last = blocks.length ? blocks[blocks.length - 1] : null;
+          var d = document.createElement("div");
+          d.className = "stg-block"; d.id = "mxg-skin-lib-block";
+          d.innerHTML = '<div class="stg-label"><b>SKIN / 聊天外观</b><em>全局素材库</em></div>' +
+            '<div style="font-size:10px;color:#8a8f98;line-height:1.7;margin-top:9px">气泡和头像框存在这里，聊天设置里直接选。<br>聊天头像已统一圆形；头像框请选中间透明、四角有花纹的图。</div>' +
+            '<div style="display:flex;gap:8px;margin-top:12px">' +
+            '<label for="mxg-skin-bubble-file" class="stg-mini solid" style="flex:1;text-align:center;cursor:pointer">+ 气泡</label>' +
+            '<label for="mxg-skin-frame-file" class="stg-mini" style="flex:1;text-align:center;cursor:pointer">+ 头像框</label>' +
+            '</div>' +
+            '<input type="file" id="mxg-skin-bubble-file" accept="image/*" style="display:none">' +
+            '<input type="file" id="mxg-skin-frame-file" accept="image/*" style="display:none">' +
+            '<div id="mxg-skin-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin-top:8px"></div>' +
+            '<div id="mxg-skin-lib-list" style="margin-top:6px"></div>';
+          if (last && last.parentNode) last.parentNode.insertBefore(d, last.nextSibling);
+          else look.appendChild(d);
+
+          var fb = document.getElementById("mxg-skin-bubble-file");
+          var ff = document.getElementById("mxg-skin-frame-file");
+          if (fb) fb.addEventListener("change", function () { var x = fb.files && fb.files[0]; if (x) add(x, "bubble"); fb.value = "" });
+          if (ff) ff.addEventListener("change", function () { var x = ff.files && ff.files[0]; if (x) add(x, "frame"); ff.value = "" });
+        }
+        var tools = document.getElementById("custom-css-tools");
+        if (tools && !document.getElementById("mxg-skin-picker")) {
+          var pk = document.createElement("div"); pk.id = "mxg-skin-picker";
+          tools.appendChild(pk);
+        }
+        if (look || tools) render();
+      }
+
+      document.addEventListener("click", function (e) {
+        var del = e.target.closest && e.target.closest("[data-skin-del]");
+        if (del) {
+          var id = del.getAttribute("data-skin-del");
+          var a = load().filter(function (x) { return x.id !== id });
+          stash(a); render(); return;
+        }
+        var pk = e.target.closest && e.target.closest("[data-skin-pick]");
+        if (pk) {
+          var pid = pk.getAttribute("data-skin-pick");
+          var it = load().filter(function (x) { return x.id === pid })[0];
+          if (!it) return;
+          if (it.type === "frame") applyFrame(it); else applyBubble(it);
+          var t = document.getElementById("bskin-tip");
+          if (t) t.textContent = "已套用素材库：" + it.name + "（切片 " + it.s + "px）";
+          var t2 = document.getElementById("bskin-frame-tip");
+          if (t2 && it.type === "frame") t2.textContent = "已套用素材库头像框：" + it.name;
+        }
+      });
+
+      window.MXGSKIN = { list: load, applyBubble: applyBubble, applyFrame: applyFrame, render: render };
+      try { mount() } catch (e) {}
+      setInterval(mount, 900);
+    })();
+
     window.vfDebug = {
       kit: function (st) { VF.draft = st; renderKit(); },
       play: function (st, nid) { VF.story = st; VF.node = st.nodes[nid || st.cur]; renderPlay(); },
