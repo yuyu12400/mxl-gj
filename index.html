@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.36";
+  const APP_VERSION = "v6.6.37";
   let db = {
     characters: [],
     groups: [],
@@ -16072,15 +16072,22 @@ function parsePipes(txt, tree) {
           ".mxg-st-btns button{flex:1;min-height:32px;border-radius:999px;border:1px solid #111;background:#fff;color:#111;font-size:9px;letter-spacing:.1em;font-weight:600;cursor:pointer}",
           ".mxg-st-btns button:last-child{background:#111;color:#fff}",
           ".mxg-st-note{font-size:9px;color:#9a9aa1;line-height:1.6;margin-top:7px}",
-          "#mxg-np-wrap{margin-top:10px;padding:16px;background:#f7f6f3;border-radius:10px;display:flex;justify-content:center;overflow:hidden}",
+          "#mxg-np-wrap{margin-top:10px;padding:34px 32px;background:#f7f6f3;border-radius:10px;display:flex;justify-content:center;overflow:auto}",
           "#mxg-np-stage{position:relative;display:inline-block}",
           "#mxg-np-cv{display:block;background:transparent}",
-          ".np-bar{position:absolute;background:#e2e0da;border-radius:3px;touch-action:none;cursor:pointer}",
-          ".np-t{left:0;right:0;height:10px;top:-13px}",
-          ".np-b{left:0;right:0;height:10px;bottom:-13px}",
-          ".np-l{top:0;bottom:0;width:10px;left:-13px}",
-          ".np-r{top:0;bottom:0;width:10px;right:-13px}",
-          ".np-bar i{position:absolute;background:#111;border-radius:2px}"
+          ".np-bar{position:absolute;background:#e6e4de;border-radius:3px;touch-action:none;cursor:pointer}",
+          ".np-t{left:0;right:0;height:16px;top:-21px}",
+          ".np-b{left:0;right:0;height:16px;bottom:-21px}",
+          ".np-l{top:0;bottom:0;width:16px;left:-21px}",
+          ".np-r{top:0;bottom:0;width:16px;right:-21px}",
+          ".np-bar i{position:absolute;background:#111;border-radius:2px}",
+          ".np-bar b{position:absolute;width:16px;height:16px;border-radius:50%;background:#111;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28);transform:translate(-50%,-50%)}",
+          ".np-nums{margin-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}",
+          ".np-nums label{display:flex;align-items:center;gap:3px;font-size:9px;color:#8a8f98}",
+          ".np-nums label em{font-style:normal;color:#aaa}",
+          ".np-nums input{flex:1;width:0;min-width:0;border:1px solid #e8e8e8;border-radius:6px;padding:4px 4px;font-size:10px;text-align:center;color:#111;background:#fff;-webkit-appearance:none}",
+          "#np-z{border:1px solid #e8e8e8;background:#fff;border-radius:6px;font-size:9px;padding:2px 7px;color:#111;margin-left:4px;font-style:normal;letter-spacing:0}",
+          "#mxg-st-state{font-style:normal}"
         ].join("\n");
         document.head.appendChild(st);
       }
@@ -16255,6 +16262,7 @@ function parsePipes(txt, tree) {
         NP.b = [Math.round(NP.w * 0.16), Math.round(NP.w * 0.84)];
         NP.l = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
         NP.r = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
+        NP.zoom = 0; npZoom();
       }
       function npSlices() {
         return [Math.round(NP.l[0]), Math.round(NP.w - NP.t[1]),
@@ -16266,6 +16274,19 @@ function parsePipes(txt, tree) {
         return Math.max(0, Math.min(1, v));
       }
 
+      function npZoom() {
+        var base = 300 / (NP.w || 1);
+        NP.zoom = Math.max(1, Math.min(4, Math.round(base * 2) / 2));
+      }
+      function syncNums() {
+        ["t", "b", "l", "r"].forEach(function (k) {
+          for (var n = 0; n < 2; n++) {
+            var el = document.getElementById("np-" + k + n);
+            if (el && document.activeElement !== el) el.value = Math.round(NP[k][n]);
+          }
+        });
+        var z = document.getElementById("np-z"); if (z) z.textContent = (NP.zoom || 1) + "×";
+      }
       function npDraw() {
         var cv = document.getElementById("mxg-np-cv");
         if (!cv || !NP.img) return;
@@ -16273,7 +16294,8 @@ function parsePipes(txt, tree) {
         var x = cv.getContext("2d");
         x.clearRect(0, 0, NP.w, NP.h);
         x.drawImage(NP.img, 0, 0);
-        var dw = Math.min(NP.w, 276);
+        if (!NP.zoom) npZoom();
+        var dw = Math.round(NP.w * NP.zoom);
         cv.style.width = dw + "px";
         cv.style.height = Math.round(NP.h * dw / NP.w) + "px";
         ["t", "b", "l", "r"].forEach(function (k) {
@@ -16281,20 +16303,31 @@ function parsePipes(txt, tree) {
           if (!bar) return;
           var i = bar.querySelector("i"), sp = npSpan(k) || 1;
           var v0 = NP[k][0] / sp * 100, v1 = NP[k][1] / sp * 100;
-          if (k === "t" || k === "b") {
-            i.style.left = v0 + "%"; i.style.width = Math.max(0.8, v1 - v0) + "%";
-            i.style.top = "2px"; i.style.bottom = "2px"; i.style.height = "";
+          var horiz = (k === "t" || k === "b");
+          if (horiz) {
+            i.style.left = v0 + "%"; i.style.width = Math.max(0.6, v1 - v0) + "%";
+            i.style.top = "3px"; i.style.bottom = "3px"; i.style.height = "";
           } else {
-            i.style.top = v0 + "%"; i.style.height = Math.max(0.8, v1 - v0) + "%";
-            i.style.left = "2px"; i.style.right = "2px"; i.style.width = "";
+            i.style.top = v0 + "%"; i.style.height = Math.max(0.6, v1 - v0) + "%";
+            i.style.left = "3px"; i.style.right = "3px"; i.style.width = "";
+          }
+          var hs = bar.querySelectorAll("b");
+          if (hs.length === 2) {
+            if (horiz) {
+              hs[0].style.left = v0 + "%"; hs[0].style.top = "50%";
+              hs[1].style.left = v1 + "%"; hs[1].style.top = "50%";
+            } else {
+              hs[0].style.top = v0 + "%"; hs[0].style.left = "50%";
+              hs[1].style.top = v1 + "%"; hs[1].style.left = "50%";
+            }
           }
         });
+        syncNums();
         var rd = document.getElementById("mxg-np-read");
         if (rd) rd.textContent = "上 " + Math.round(NP.t[0]) + "–" + Math.round(NP.t[1]) +
           " 左 " + Math.round(NP.l[0]) + "–" + Math.round(NP.l[1]) +
           " 下 " + Math.round(NP.b[0]) + "–" + Math.round(NP.b[1]) +
-          " 右 " + Math.round(NP.r[0]) + "–" + Math.round(NP.r[1]) +
-          " ｜ " + NP.w + "×" + NP.h;
+          " 右 " + Math.round(NP.r[0]) + "–" + Math.round(NP.r[1]);
       }
 
       function applyBox(el, url, v) {
@@ -16400,15 +16433,15 @@ function parsePipes(txt, tree) {
         bar.addEventListener("pointerdown", function (ev) {
           ev.preventDefault();
           try { bar.setPointerCapture(ev.pointerId) } catch (e) {}
-          var rect = bar.getBoundingClientRect();
-          var st = npPos(ev, rect, side), sp = npSpan(side);
+          var rect = bar.getBoundingClientRect(), sp = npSpan(side);
+          var p = npPos(ev, rect, side) * sp;
+          var d0 = Math.abs(p - NP[side][0]), d1 = Math.abs(p - NP[side][1]);
+          var which = d0 <= d1 ? 0 : 1;
           function move(e2) {
-            var p = npPos(e2, rect, side);
-            var a0 = Math.min(st, p) * sp, b0 = Math.max(st, p) * sp;
-            var mn = Math.max(4, sp * 0.02);
-            if (b0 - a0 < mn) b0 = a0 + mn;
-            if (b0 > sp) { b0 = sp; a0 = Math.max(0, b0 - mn) }
-            NP[side] = [a0, b0];
+            var q = npPos(e2, rect, side) * sp;
+            var mn = Math.max(3, sp * 0.015);
+            if (which === 0) NP[side][0] = Math.max(0, Math.min(NP[side][1] - mn, q));
+            else NP[side][1] = Math.min(sp, Math.max(NP[side][0] + mn, q));
             npDraw(); npPreview();
           }
           function up() {
@@ -16427,24 +16460,51 @@ function parsePipes(txt, tree) {
         if (!tools || document.getElementById("mxg-slice-tune")) return;
         var d = document.createElement("div");
         d.id = "mxg-slice-tune";
-        d.innerHTML = '<div class="mxg-st-ttl">NINE PATCH / 点九画线 <em id="mxg-np-read">先在 04 传一张气泡图</em></div>' +
+        d.innerHTML = '<div class="mxg-st-ttl">NINE PATCH / 点九画线 <em><span id="mxg-np-read">先在 04 传一张气泡图</span> <button type="button" id="np-z">1×</button></em></div>' +
           '<div id="mxg-np-wrap"><div id="mxg-np-stage">' +
           '<canvas id="mxg-np-cv"></canvas>' +
-          '<div class="np-bar np-t" data-np="t"><i></i></div>' +
-          '<div class="np-bar np-b" data-np="b"><i></i></div>' +
-          '<div class="np-bar np-l" data-np="l"><i></i></div>' +
-          '<div class="np-bar np-r" data-np="r"><i></i></div>' +
+          '<div class="np-bar np-t" data-np="t"><i></i><b></b><b></b></div>' +
+          '<div class="np-bar np-b" data-np="b"><i></i><b></b><b></b></div>' +
+          '<div class="np-bar np-l" data-np="l"><i></i><b></b><b></b></div>' +
+          '<div class="np-bar np-r" data-np="r"><i></i><b></b><b></b></div>' +
           '</div></div>' +
+          '<div class="np-nums">' +
+          '<label>上 <input type="number" inputmode="numeric" id="np-t0"><em>–</em><input type="number" inputmode="numeric" id="np-t1"></label>' +
+          '<label>下 <input type="number" inputmode="numeric" id="np-b0"><em>–</em><input type="number" inputmode="numeric" id="np-b1"></label>' +
+          '<label>左 <input type="number" inputmode="numeric" id="np-l0"><em>–</em><input type="number" inputmode="numeric" id="np-l1"></label>' +
+          '<label>右 <input type="number" inputmode="numeric" id="np-r0"><em>–</em><input type="number" inputmode="numeric" id="np-r1"></label>' +
+          '</div>' +
           '<div class="mxg-st-prev"><span id="mxg-st-empty">还没有气泡图，先点上面「导入气泡图」</span>' +
           '<div id="mxg-st-a" class="mxg-st-b">短</div>' +
           '<div id="mxg-st-b" class="mxg-st-b">这是一条长一点的消息，用来看中间有没有被拉花、圆角有没有变方。</div></div>' +
-          '<div class="mxg-st-grid" style="grid-template-columns:1fr"><label><span>宽</span><input type="range" id="mxg-t-wide" min="120" max="300" value="220"><b id="mxg-v-wide">220</b></label></div>' +
           '<div class="mxg-st-btns"><button type="button" id="mxg-st-auto">按比例估</button>' +
           '<button type="button" id="mxg-np-exp">导出 .9.png</button>' +
           '<button type="button" id="mxg-st-apply">写回气泡</button></div>' +
-          '<div class="mxg-st-note">灰条上按住拖一段就是黑线：上=横向拉伸、左=纵向拉伸、下右=内容区。图在外面那圈灰条里画，随时看下面预览。<em id="mxg-st-state"> </em></div>';
+          '<div class="mxg-st-note">每条边上两个黑点就是两个端点，按住黑点单独拖；也可以直接改下面那排数字精确到像素。<em id="mxg-st-state"> </em></div>';
         tools.appendChild(d);
         ["t", "b", "l", "r"].forEach(function (k) { var b = d.querySelector('.np-bar[data-np="' + k + '"]'); if (b) bindBar(b, k) });
+        ["t", "b", "l", "r"].forEach(function (k) {
+          for (var n = 0; n < 2; n++) {
+            var el = document.getElementById("np-" + k + n);
+            if (!el) continue;
+            (function (side, idx, inp) {
+              inp.addEventListener("change", function () {
+                var sp = npSpan(side), mn = Math.max(3, sp * 0.015);
+                var v = Math.max(0, Math.min(sp, parseFloat(inp.value) || 0));
+                if (idx === 0) NP[side][0] = Math.max(0, Math.min(NP[side][1] - mn, v));
+                else NP[side][1] = Math.min(sp, Math.max(NP[side][0] + mn, v));
+                npDraw(); npPreview();
+              });
+            })(k, n, el);
+          }
+        });
+        var zbtn = document.getElementById("np-z");
+        if (zbtn) zbtn.addEventListener("click", function () {
+          var seq = [1, 1.5, 2, 2.5, 3, 4];
+          var i = seq.indexOf(NP.zoom);
+          NP.zoom = seq[(i + 1) % seq.length] || 1;
+          npDraw();
+        });
         var wid = document.getElementById("mxg-t-wide");
         if (wid) wid.addEventListener("input", npPreview);
         var au = document.getElementById("mxg-st-auto"), ap = document.getElementById("mxg-st-apply"), ex = document.getElementById("mxg-np-exp");
