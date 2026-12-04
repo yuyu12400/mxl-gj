@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.39";
+  const APP_VERSION = "v6.6.40";
   let db = {
     characters: [],
     groups: [],
@@ -16060,7 +16060,7 @@ function parsePipes(txt, tree) {
           "#mxg-slice-tune{flex:0 0 100%;width:100%;margin:10px 0 2px;border-top:1px solid #f0f0f0;padding-top:10px}",
           ".mxg-st-ttl{font-size:9px;font-weight:700;letter-spacing:.14em;color:#111;display:flex;justify-content:space-between;align-items:baseline}",
           ".mxg-st-ttl em{font-style:normal;font-weight:400;letter-spacing:.04em;color:#9a9aa1}",
-          ".mxg-st-prev{margin-top:9px;padding:12px;border-radius:10px;background:#f3f2ee;display:flex;flex-direction:column;gap:8px;align-items:flex-start}",
+          ".mxg-st-prev{margin-top:9px;padding:12px;border-radius:10px;background:#f3f2ee;display:flex;flex-direction:column;gap:8px;align-items:flex-start;overflow-x:auto;max-width:100%}",
           ".mxg-st-prev #mxg-st-empty{font-size:9px;color:#9a9aa1}",
           ".mxg-st-b{width:220px;max-width:100%;padding:8px 12px;font-size:11.5px;line-height:1.5;color:#fff;border-radius:14px;background:#e5322d;box-sizing:border-box}",
           ".mxg-st-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:11px}",
@@ -16082,7 +16082,9 @@ function parsePipes(txt, tree) {
           ".np9-tabs button.on::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:2px;background:#ff4d84}",
           ".np-bar{position:absolute;border-radius:2px;touch-action:none;pointer-events:auto;background:linear-gradient(90deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
           ".np-t{top:-13px;height:9px}",
-          ".np-b{bottom:-13px;height:9px}",
+          ".np-b{bottom:-13px;height:9px;opacity:.35;pointer-events:none}",
+          ".np-l{opacity:1}",
+          ".np-r{opacity:.35;pointer-events:none}",
           ".np-l{left:-13px;width:9px;background:linear-gradient(180deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
           ".np-r{right:-13px;width:9px;background:linear-gradient(180deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
           ".np-bar b{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:1px solid #bbb;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translate(-50%,-50%)}",
@@ -16311,6 +16313,10 @@ function parsePipes(txt, tree) {
         el.style.borderImage = "url(\"" + url + "\") " + t + " " + r + " " + b + " " + l +
           " fill / " + t + "px " + r + "px " + b + "px " + l + "px / 0 stretch";
         el.style.background = "transparent";
+        el.style.borderRadius = "0";
+        el.style.padding = "0";
+        el.style.boxShadow = "none";
+        el.style.minHeight = (t + b + 18) + "px";
       }
       function npDraw() {
         var cv = document.getElementById("mxg-np-cv");
@@ -16353,10 +16359,12 @@ function parsePipes(txt, tree) {
         if (pn) pn.style.display = (NPmode === "content" ? "" : "none");
         syncNums();
         var rd = document.getElementById("mxg-np-read");
-        if (rd) rd.textContent = "上 " + Math.round(NP.t[0]) + "–" + Math.round(NP.t[1]) +
-          " 左 " + Math.round(NP.l[0]) + "–" + Math.round(NP.l[1]) +
-          " 下 " + Math.round(NP.b[0]) + "–" + Math.round(NP.b[1]) +
-          " 右 " + Math.round(NP.r[0]) + "–" + Math.round(NP.r[1]);
+        if (rd) {
+          var sv = npSlices();
+          rd.textContent = "横拉 " + Math.round(NP.t[0]) + "–" + Math.round(NP.t[1]) +
+            " · 纵拉 " + Math.round(NP.l[0]) + "–" + Math.round(NP.l[1]) +
+            " · 切片 " + sv.join("/");
+        }
       }
       function npPreview() {
         var a = document.getElementById("mxg-st-a"), b = document.getElementById("mxg-st-b");
@@ -16369,9 +16377,9 @@ function parsePipes(txt, tree) {
         }
         if (empty) empty.style.display = "none";
         a.style.display = ""; b.style.display = "";
-        var wvn = parseInt((document.getElementById("mxg-t-wide") || {}).value, 10) || 220;
-        a.style.width = wvn + "px"; b.style.width = wvn + "px";
-        var wvo = document.getElementById("mxg-v-wide"); if (wvo) wvo.textContent = wvn;
+        var wvn = parseInt((document.getElementById("mxg-t-wide") || {}).value, 10) || 240;
+        a.style.width = Math.round(wvn * 0.5) + "px"; b.style.width = Math.round(wvn * 1.35) + "px";
+        var wvo = document.getElementById("mxg-v-wide"); if (wvo) wvo.textContent = wvn + "/" + Math.round(wvn * 1.35);
         var v = npSlices();
         applyBox(a, NP.src, v);
         applyBox(b, NP.src, v);
