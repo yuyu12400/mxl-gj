@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.44";
+  const APP_VERSION = "v6.6.45";
   let db = {
     characters: [],
     groups: [],
@@ -16212,6 +16212,7 @@ function parsePipes(txt, tree) {
           "background:transparent !important;border-radius:0 !important;box-shadow:none !important;" +
           "width:fit-content !important;max-width:min(74vw,286px) !important;" +
           "box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
+          "min-width:" + nMin()[0] + "px !important;min-height:" + nMin()[1] + "px !important;" +
           "color:var(--mxg-bub-fg,#141414) !important;";
         var baseA = base.replace(/url\(%U\)/, 'url("' + srcU + '")');
         var baseB = base.replace(/url\(%U\)/, 'url("' + srcU2 + '")');
@@ -16311,6 +16312,10 @@ function parsePipes(txt, tree) {
         for (var i = 0; i < 4; i++) o.push(Math.max(0, P[i] - S[i]));
         return o;
       }
+      function nMin() {
+        var w = Math.min(NP.w || 0, 320), h = Math.min(NP.h || 0, 240);
+        return [Math.max(0, w), Math.max(0, h)];
+      }
       function npPos(ev, rect, side) {
         var v = (side === "t" || side === "b") ? (ev.clientX - rect.left) / Math.max(1, rect.width)
                                                : (ev.clientY - rect.top) / Math.max(1, rect.height);
@@ -16352,7 +16357,9 @@ function parsePipes(txt, tree) {
         el.style.padding = pd.join("px ") + "px";
         el.style.boxShadow = "none";
         el.style.boxSizing = "border-box";
-        el.style.minHeight = "0";
+        var mn = nMin();
+        el.style.minWidth = mn[0] + "px";
+        el.style.minHeight = mn[1] + "px";
       }
       function npDraw() {
         var cv = document.getElementById("mxg-np-cv");
@@ -16513,6 +16520,7 @@ function parsePipes(txt, tree) {
             "background:transparent !important;border-radius:0 !important;box-shadow:none !important;" +
             "width:fit-content !important;max-width:min(74vw,286px) !important;" +
             "box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
+            "min-width:" + nMin()[0] + "px !important;min-height:" + nMin()[1] + "px !important;" +
             "color:var(--mxg-bub-fg,#141414) !important;";
         }
         var css = ".message-bubble.received{" + blk(L) + "}\n.message-bubble.sent{" + blk(R) + "}\n";
