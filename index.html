@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.35";
+  const APP_VERSION = "v6.6.36";
   let db = {
     characters: [],
     groups: [],
@@ -16295,6 +16295,15 @@ function parsePipes(txt, tree) {
           " 下 " + Math.round(NP.b[0]) + "–" + Math.round(NP.b[1]) +
           " 右 " + Math.round(NP.r[0]) + "–" + Math.round(NP.r[1]) +
           " ｜ " + NP.w + "×" + NP.h;
+      }
+
+      function applyBox(el, url, v) {
+        if (!el || !url) return;
+        var t = v[0], r = v[1], b = v[2], l = v[3];
+        el.style.border = t + "px " + r + "px " + b + "px " + l + "px solid transparent";
+        el.style.borderImage = "url(\"" + url + "\") " + t + " " + r + " " + b + " " + l +
+          " fill / " + t + "px " + r + "px " + b + "px " + l + "px / 0 stretch";
+        el.style.background = "transparent";
       }
 
       function npPreview() {
