@@ -15944,7 +15944,7 @@ function parsePipes(txt, tree) {
             css = ".message-bubble{background:transparent url(" + L + ") center / 100% 100% no-repeat !important;" +
               "border:0 !important;box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:" + pad + "px 16px !important;}\n";
           } else {
-            var base = "border:" + slice + "px solid transparent !important;border-image:url(%U) " + slice + " fill / " + slice + "px / 0 stretch !important;" +
+            var base = "border-width:" + slice + "px !important;border-style:solid !important;border-color:transparent !important;border-image:url(%U) " + slice + " fill / " + slice + "px / 0 stretch !important;" +
               "background:transparent !important;box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:" + pad + "px 16px !important;";
             css = ".message-bubble.received{" + base.replace("%U", L) + "}\n" +
                   ".message-bubble.sent{" + base.replace("%U", R) + "}\n";
@@ -15975,7 +15975,7 @@ function parsePipes(txt, tree) {
         BOXSEL.split(",").forEach(function (x) { css += x + "{border-radius:50% !important;overflow:hidden !important;}\n" });
         IMGSEL.split(",").forEach(function (x) {
           css += x + "{border-radius:50% !important;object-fit:cover !important;}\n";
-          if (url) css += x + "{border:" + slice + "px solid transparent !important;border-image:url('" + url + "') " + slice + " / " + slice + "px / 0 stretch !important;border-radius:0 !important;box-sizing:border-box !important;}\n";
+          if (url) css += x + "{border-width:" + slice + "px !important;border-style:solid !important;border-color:transparent !important;border-image:url('" + url + "') " + slice + " / " + slice + "px / 0 stretch !important;border-radius:0 !important;box-sizing:border-box !important;}\n";
         });
         bskc().textContent = css;
       }
@@ -16208,7 +16208,7 @@ function parsePipes(txt, tree) {
         var b = nBox(it.s), S = b.S, pd = nPad(S, b.P);
         var srcU = (NP.clean && NP.w) ? NP.clean : it.u;
         var srcU2 = (NP.clean && NP.w) ? NP.clean : (it.u2 || it.u);
-        var base = "border:" + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px solid transparent !important;" +
+        var base = "border-width:" + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px !important;border-style:solid !important;border-color:transparent !important;" +
           "padding:" + pd[0] + "px " + pd[1] + "px " + pd[2] + "px " + pd[3] + "px !important;" +
           "border-image:url(%U) " + S[0] + " " + S[1] + " " + S[2] + " " + S[3] +
           " fill / " + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px / 0 stretch !important;" +
@@ -16306,7 +16306,7 @@ function parsePipes(txt, tree) {
         var S = npSlices();
         var p = NP.pad || {};
         var P = [Math.round(p.t || 0), Math.round(p.r || 0), Math.round(p.b || 0), Math.round(p.l || 0)];
-        for (var i = 0; i < 4; i++) if (P[i] < 3) P[i] = S[i];
+        for (var i = 0; i < 4; i++) if (P[i] < S[i]) P[i] = S[i];
         return { S: S, P: P };
       }
 
@@ -16507,7 +16507,7 @@ function parsePipes(txt, tree) {
         var v = npSlices(), L = (NP.clean || imgs[0]), R = (imgs.length > 1 ? (NP.clean2 || imgs[1]) : L);
         function blk(u) {
           var b = nBox(12), S = b.S, pd = nPad(S, b.P);
-          return "border:" + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px solid transparent !important;" +
+          return "border-width:" + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px !important;border-style:solid !important;border-color:transparent !important;" +
             "padding:" + pd[0] + "px " + pd[1] + "px " + pd[2] + "px " + pd[3] + "px !important;" +
             "border-image:url(" + u + ") " + S[0] + " " + S[1] + " " + S[2] + " " + S[3] +
             " fill / " + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px / 0 stretch !important;" +
