@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.37";
+  const APP_VERSION = "v6.6.38";
   let db = {
     characters: [],
     groups: [],
@@ -16072,20 +16072,29 @@ function parsePipes(txt, tree) {
           ".mxg-st-btns button{flex:1;min-height:32px;border-radius:999px;border:1px solid #111;background:#fff;color:#111;font-size:9px;letter-spacing:.1em;font-weight:600;cursor:pointer}",
           ".mxg-st-btns button:last-child{background:#111;color:#fff}",
           ".mxg-st-note{font-size:9px;color:#9a9aa1;line-height:1.6;margin-top:7px}",
-          "#mxg-np-wrap{margin-top:10px;padding:34px 32px;background:#f7f6f3;border-radius:10px;display:flex;justify-content:center;overflow:auto}",
+          "#mxg-np-wrap{margin-top:10px;padding:24px 26px;background:#f7f6f3;border-radius:10px;display:flex;justify-content:center;overflow:auto}",
           "#mxg-np-stage{position:relative;display:inline-block}",
           "#mxg-np-cv{display:block;background:transparent}",
-          ".np-bar{position:absolute;background:#e6e4de;border-radius:3px;touch-action:none;cursor:pointer}",
-          ".np-t{left:0;right:0;height:16px;top:-21px}",
-          ".np-b{left:0;right:0;height:16px;bottom:-21px}",
-          ".np-l{top:0;bottom:0;width:16px;left:-21px}",
-          ".np-r{top:0;bottom:0;width:16px;right:-21px}",
-          ".np-bar i{position:absolute;background:#111;border-radius:2px}",
-          ".np-bar b{position:absolute;width:16px;height:16px;border-radius:50%;background:#111;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28);transform:translate(-50%,-50%)}",
+          "#np9-bars,#np9-cross{position:absolute;inset:0;pointer-events:none}",
+          ".np9-tabs{display:flex;border-top:1px solid #efefef;margin:0 0 12px}",
+          ".np9-tabs button{flex:1;border:0;background:none;padding:11px 0 10px;font-size:11px;letter-spacing:.08em;color:#8a8f98;position:relative;font-weight:600}",
+          ".np9-tabs button.on{color:#111}",
+          ".np9-tabs button.on::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:2px;background:#ff4d84}",
+          ".np-bar{position:absolute;border-radius:2px;touch-action:none;pointer-events:auto;background:linear-gradient(90deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
+          ".np-t{top:-13px;height:9px}",
+          ".np-b{bottom:-13px;height:9px}",
+          ".np-l{left:-13px;width:9px;background:linear-gradient(180deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
+          ".np-r{right:-13px;width:9px;background:linear-gradient(180deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
+          ".np-bar b{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:1px solid #bbb;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translate(-50%,-50%)}",
+          "#np9-vl{position:absolute;top:-14px;bottom:-14px;width:2px;background:#ff4d84;transform:translateX(-50%);touch-action:none;pointer-events:auto}",
+          "#np9-hl{position:absolute;left:-14px;right:-14px;height:2px;background:#3de0d0;transform:translateY(-50%);touch-action:none;pointer-events:auto}",
+          "#np9-vl b,#np9-hl b{position:absolute;width:12px;height:12px;border-radius:2px;background:#fff;border:1px solid #ff4d84;transform:translate(-50%,-50%)}",
+          "#np9-vl b{left:50%;top:0}",
+          "#np9-hl b{left:50%;top:50%}",
           ".np-nums{margin-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}",
           ".np-nums label{display:flex;align-items:center;gap:3px;font-size:9px;color:#8a8f98}",
           ".np-nums label em{font-style:normal;color:#aaa}",
-          ".np-nums input{flex:1;width:0;min-width:0;border:1px solid #e8e8e8;border-radius:6px;padding:4px 4px;font-size:10px;text-align:center;color:#111;background:#fff;-webkit-appearance:none}",
+          ".np-nums input{flex:1;width:0;min-width:0;border:1px solid #e8e8e8;border-radius:6px;padding:4px;font-size:10px;text-align:center;color:#111;background:#fff;-webkit-appearance:none}",
           "#np-z{border:1px solid #e8e8e8;background:#fff;border-radius:6px;font-size:9px;padding:2px 7px;color:#111;margin-left:4px;font-style:normal;letter-spacing:0}",
           "#mxg-st-state{font-style:normal}"
         ].join("\n");
@@ -16254,7 +16263,7 @@ function parsePipes(txt, tree) {
         return arr;
       }
       /* ---- v6.6.35 点九画线：四条边各拖一段黑线，导出标准 .9.png ---- */
-      var NP = { w: 0, h: 0, img: null, src: "", t: [0, 0], l: [0, 0], b: [0, 0], r: [0, 0] };
+      var NP = { w: 0, h: 0, img: null, src: "", t: [0, 0], l: [0, 0], b: [0, 0], r: [0, 0], pad: { l: 0, t: 0 } };
 
       function npSpan(side) { return (side === "t" || side === "b") ? NP.w : NP.h }
       function npReset() {
@@ -16262,6 +16271,7 @@ function parsePipes(txt, tree) {
         NP.b = [Math.round(NP.w * 0.16), Math.round(NP.w * 0.84)];
         NP.l = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
         NP.r = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
+        NP.pad = { l: Math.round(NP.w * 0.12), t: Math.round(NP.h * 0.12) };
         NP.zoom = 0; npZoom();
       }
       function npSlices() {
@@ -16274,9 +16284,10 @@ function parsePipes(txt, tree) {
         return Math.max(0, Math.min(1, v));
       }
 
+      var NPmode = "stretch";
       function npZoom() {
-        var base = 300 / (NP.w || 1);
-        NP.zoom = Math.max(1, Math.min(4, Math.round(base * 2) / 2));
+        var base = 286 / (NP.w || 1);
+        NP.zoom = Math.max(1, Math.min(4, Math.round(base * 4) / 4));
       }
       function syncNums() {
         ["t", "b", "l", "r"].forEach(function (k) {
@@ -16285,7 +16296,16 @@ function parsePipes(txt, tree) {
             if (el && document.activeElement !== el) el.value = Math.round(NP[k][n]);
           }
         });
-        var z = document.getElementById("np-z"); if (z) z.textContent = (NP.zoom || 1) + "×";
+        var z = document.getElementById("np-z");
+        if (z) z.textContent = (NP.zoom || 1) + "×";
+      }
+      function applyBox(el, url, v) {
+        if (!el || !url) return;
+        var t = v[0], r = v[1], b = v[2], l = v[3];
+        el.style.border = t + "px " + r + "px " + b + "px " + l + "px solid transparent";
+        el.style.borderImage = "url(\"" + url + "\") " + t + " " + r + " " + b + " " + l +
+          " fill / " + t + "px " + r + "px " + b + "px " + l + "px / 0 stretch";
+        el.style.background = "transparent";
       }
       function npDraw() {
         var cv = document.getElementById("mxg-np-cv");
@@ -16301,27 +16321,23 @@ function parsePipes(txt, tree) {
         ["t", "b", "l", "r"].forEach(function (k) {
           var bar = document.querySelector('.np-bar[data-np="' + k + '"]');
           if (!bar) return;
-          var i = bar.querySelector("i"), sp = npSpan(k) || 1;
+          var sp = npSpan(k) || 1;
           var v0 = NP[k][0] / sp * 100, v1 = NP[k][1] / sp * 100;
           var horiz = (k === "t" || k === "b");
-          if (horiz) {
-            i.style.left = v0 + "%"; i.style.width = Math.max(0.6, v1 - v0) + "%";
-            i.style.top = "3px"; i.style.bottom = "3px"; i.style.height = "";
-          } else {
-            i.style.top = v0 + "%"; i.style.height = Math.max(0.6, v1 - v0) + "%";
-            i.style.left = "3px"; i.style.right = "3px"; i.style.width = "";
-          }
+          if (horiz) { bar.style.left = v0 + "%"; bar.style.width = Math.max(0.4, v1 - v0) + "%"; bar.style.top = ""; }
+          else { bar.style.top = v0 + "%"; bar.style.height = Math.max(0.4, v1 - v0) + "%"; bar.style.left = ""; }
           var hs = bar.querySelectorAll("b");
           if (hs.length === 2) {
-            if (horiz) {
-              hs[0].style.left = v0 + "%"; hs[0].style.top = "50%";
-              hs[1].style.left = v1 + "%"; hs[1].style.top = "50%";
-            } else {
-              hs[0].style.top = v0 + "%"; hs[0].style.left = "50%";
-              hs[1].style.top = v1 + "%"; hs[1].style.left = "50%";
-            }
+            if (horiz) { hs[0].style.left = "0%"; hs[0].style.top = "50%"; hs[1].style.left = "100%"; hs[1].style.top = "50%"; }
+            else { hs[0].style.top = "0%"; hs[0].style.left = "50%"; hs[1].style.top = "100%"; hs[1].style.left = "50%"; }
           }
         });
+        var vl = document.getElementById("np9-vl"), hl = document.getElementById("np9-hl");
+        if (vl) vl.style.left = (NP.pad.l / NP.w * 100) + "%";
+        if (hl) hl.style.top = (NP.pad.t / NP.h * 100) + "%";
+        var bars = document.getElementById("np9-bars"), cross = document.getElementById("np9-cross");
+        if (bars) bars.style.display = (NPmode === "stretch" ? "" : "none");
+        if (cross) cross.style.display = (NPmode === "content" ? "" : "none");
         syncNums();
         var rd = document.getElementById("mxg-np-read");
         if (rd) rd.textContent = "上 " + Math.round(NP.t[0]) + "–" + Math.round(NP.t[1]) +
@@ -16329,16 +16345,6 @@ function parsePipes(txt, tree) {
           " 下 " + Math.round(NP.b[0]) + "–" + Math.round(NP.b[1]) +
           " 右 " + Math.round(NP.r[0]) + "–" + Math.round(NP.r[1]);
       }
-
-      function applyBox(el, url, v) {
-        if (!el || !url) return;
-        var t = v[0], r = v[1], b = v[2], l = v[3];
-        el.style.border = t + "px " + r + "px " + b + "px " + l + "px solid transparent";
-        el.style.borderImage = "url(\"" + url + "\") " + t + " " + r + " " + b + " " + l +
-          " fill / " + t + "px " + r + "px " + b + "px " + l + "px / 0 stretch";
-        el.style.background = "transparent";
-      }
-
       function npPreview() {
         var a = document.getElementById("mxg-st-a"), b = document.getElementById("mxg-st-b");
         var empty = document.getElementById("mxg-st-empty");
@@ -16358,7 +16364,6 @@ function parsePipes(txt, tree) {
         applyBox(b, NP.src, v);
       }
       function preview() { npSync() }
-
       function npSync() {
         if (!document.getElementById("mxg-np-cv")) return;
         var imgs = readImgs();
@@ -16378,7 +16383,6 @@ function parsePipes(txt, tree) {
         gi.onerror = function () { NP.img = null; npPreview() };
         gi.src = u;
       }
-
       function writeBack() {
         var imgs = readImgs();
         if (!imgs.length) { alert("先在 04 里传一张气泡图"); return }
@@ -16401,12 +16405,10 @@ function parsePipes(txt, tree) {
         var st = document.getElementById("mxg-st-state");
         if (st) st.textContent = "已写回 " + v.join("/") + "px";
       }
-
       function autoSlice() {
         if (!NP.img) { alert("先在 04 里传一张气泡图"); return }
         npReset(); npDraw(); npPreview();
       }
-
       function npExport() {
         if (!NP.img) { alert("先在 04 里传一张气泡图"); return }
         var w = NP.w, h = NP.h, c = document.createElement("canvas");
@@ -16428,20 +16430,31 @@ function parsePipes(txt, tree) {
           if (rd) rd.textContent = "已导出 bubble.9.png（" + (w + 2) + "×" + (h + 2) + "）";
         }, "image/png");
       }
-
       function bindBar(bar, side) {
         bar.addEventListener("pointerdown", function (ev) {
           ev.preventDefault();
           try { bar.setPointerCapture(ev.pointerId) } catch (e) {}
-          var rect = bar.getBoundingClientRect(), sp = npSpan(side);
+          var rect = (document.getElementById("mxg-np-stage") || bar).getBoundingClientRect();
+          var sp = npSpan(side);
+          var horiz = (side === "t" || side === "b");
+          var plen = (horiz ? rect.width : rect.height) || 1;
           var p = npPos(ev, rect, side) * sp;
-          var d0 = Math.abs(p - NP[side][0]), d1 = Math.abs(p - NP[side][1]);
-          var which = d0 <= d1 ? 0 : 1;
+          var d0 = Math.abs(p - NP[side][0]) / sp * plen;
+          var d1 = Math.abs(p - NP[side][1]) / sp * plen;
+          var md = (Math.min(d0, d1) < 26) ? (d0 <= d1 ? "a" : "b") : "move";
+          var grab = p - (md === "a" ? NP[side][0] : md === "b" ? NP[side][1] : (NP[side][0] + NP[side][1]) / 2);
           function move(e2) {
             var q = npPos(e2, rect, side) * sp;
-            var mn = Math.max(3, sp * 0.015);
-            if (which === 0) NP[side][0] = Math.max(0, Math.min(NP[side][1] - mn, q));
-            else NP[side][1] = Math.min(sp, Math.max(NP[side][0] + mn, q));
+            var mn = Math.max(3, sp * 0.02);
+            if (md === "move") {
+              var len = NP[side][1] - NP[side][0];
+              var n0 = Math.max(0, Math.min(sp - len, q - grab));
+              NP[side] = [n0, n0 + len];
+            } else if (md === "a") {
+              NP[side][0] = Math.max(0, Math.min(NP[side][1] - mn, q));
+            } else {
+              NP[side][1] = Math.min(sp, Math.max(NP[side][0] + mn, q));
+            }
             npDraw(); npPreview();
           }
           function up() {
@@ -16454,19 +16467,63 @@ function parsePipes(txt, tree) {
           bar.addEventListener("pointercancel", up);
         });
       }
-
+      function bindCross() {
+        var stage = document.getElementById("mxg-np-stage");
+        var vl = document.getElementById("np9-vl"), hl = document.getElementById("np9-hl");
+        if (!stage) return;
+        if (vl && !vl.__b) {
+          vl.__b = 1;
+          vl.addEventListener("pointerdown", function (ev) {
+            ev.preventDefault();
+            try { vl.setPointerCapture(ev.pointerId) } catch (e) {}
+            var r = stage.getBoundingClientRect();
+            function mv(e2) {
+              var v = (e2.clientX - r.left) / r.width * NP.w;
+              NP.pad.l = Math.max(0, Math.min(NP.w * 0.9, v));
+              npDraw();
+            }
+            function up() { vl.removeEventListener("pointermove", mv); vl.removeEventListener("pointerup", up); vl.removeEventListener("pointercancel", up) }
+            vl.addEventListener("pointermove", mv);
+            vl.addEventListener("pointerup", up);
+            vl.addEventListener("pointercancel", up);
+          });
+        }
+        if (hl && !hl.__b) {
+          hl.__b = 1;
+          hl.addEventListener("pointerdown", function (ev) {
+            ev.preventDefault();
+            try { hl.setPointerCapture(ev.pointerId) } catch (e) {}
+            var r = stage.getBoundingClientRect();
+            function mv(e2) {
+              var v = (e2.clientY - r.top) / r.height * NP.h;
+              NP.pad.t = Math.max(0, Math.min(NP.h * 0.9, v));
+              npDraw();
+            }
+            function up() { hl.removeEventListener("pointermove", mv); hl.removeEventListener("pointerup", up); hl.removeEventListener("pointercancel", up) }
+            hl.addEventListener("pointermove", mv);
+            hl.addEventListener("pointerup", up);
+            hl.addEventListener("pointercancel", up);
+          });
+        }
+      }
       function mountTune() {
         var tools = document.getElementById("custom-css-tools");
         if (!tools || document.getElementById("mxg-slice-tune")) return;
         var d = document.createElement("div");
         d.id = "mxg-slice-tune";
-        d.innerHTML = '<div class="mxg-st-ttl">NINE PATCH / 点九画线 <em><span id="mxg-np-read">先在 04 传一张气泡图</span> <button type="button" id="np-z">1×</button></em></div>' +
+        d.innerHTML =
+          '<div class="mxg-st-ttl">NINE PATCH <em><span id="mxg-np-read">先传一张气泡图</span> <button type="button" id="np-z">1×</button></em></div>' +
+          '<div class="np9-tabs"><button type="button" data-np-tab="stretch" class="on">拉伸区域</button>' +
+          '<button type="button" data-np-tab="content">内容区域</button></div>' +
           '<div id="mxg-np-wrap"><div id="mxg-np-stage">' +
           '<canvas id="mxg-np-cv"></canvas>' +
-          '<div class="np-bar np-t" data-np="t"><i></i><b></b><b></b></div>' +
-          '<div class="np-bar np-b" data-np="b"><i></i><b></b><b></b></div>' +
-          '<div class="np-bar np-l" data-np="l"><i></i><b></b><b></b></div>' +
-          '<div class="np-bar np-r" data-np="r"><i></i><b></b><b></b></div>' +
+          '<div id="np9-bars">' +
+          '<div class="np-bar np-t" data-np="t"><b></b><b></b></div>' +
+          '<div class="np-bar np-b" data-np="b"><b></b><b></b></div>' +
+          '<div class="np-bar np-l" data-np="l"><b></b><b></b></div>' +
+          '<div class="np-bar np-r" data-np="r"><b></b><b></b></div>' +
+          '</div>' +
+          '<div id="np9-cross"><div id="np9-vl"><b></b></div><div id="np9-hl"><b></b></div></div>' +
           '</div></div>' +
           '<div class="np-nums">' +
           '<label>上 <input type="number" inputmode="numeric" id="np-t0"><em>–</em><input type="number" inputmode="numeric" id="np-t1"></label>' +
@@ -16477,19 +16534,33 @@ function parsePipes(txt, tree) {
           '<div class="mxg-st-prev"><span id="mxg-st-empty">还没有气泡图，先点上面「导入气泡图」</span>' +
           '<div id="mxg-st-a" class="mxg-st-b">短</div>' +
           '<div id="mxg-st-b" class="mxg-st-b">这是一条长一点的消息，用来看中间有没有被拉花、圆角有没有变方。</div></div>' +
+          '<div class="mxg-st-grid" style="grid-template-columns:1fr"><label><span>宽</span><input type="range" id="mxg-t-wide" min="120" max="300" value="220"><b id="mxg-v-wide">220</b></label></div>' +
           '<div class="mxg-st-btns"><button type="button" id="mxg-st-auto">按比例估</button>' +
           '<button type="button" id="mxg-np-exp">导出 .9.png</button>' +
           '<button type="button" id="mxg-st-apply">写回气泡</button></div>' +
-          '<div class="mxg-st-note">每条边上两个黑点就是两个端点，按住黑点单独拖；也可以直接改下面那排数字精确到像素。<em id="mxg-st-state"> </em></div>';
+          '<div class="mxg-st-note">按在彩条上：抓两端是改长度，抓中间是整段挪。切到「内容区域」拖十字线定内边距。<em id="mxg-st-state"> </em></div>';
         tools.appendChild(d);
-        ["t", "b", "l", "r"].forEach(function (k) { var b = d.querySelector('.np-bar[data-np="' + k + '"]'); if (b) bindBar(b, k) });
+        ["t", "b", "l", "r"].forEach(function (k) {
+          var bar = d.querySelector('.np-bar[data-np="' + k + '"]');
+          if (bar) bindBar(bar, k);
+        });
+        bindCross();
+        [].slice.call(d.querySelectorAll("[data-np-tab]")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            NPmode = btn.getAttribute("data-np-tab");
+            [].slice.call(d.querySelectorAll("[data-np-tab]")).forEach(function (o) {
+              o.classList.toggle("on", o === btn);
+            });
+            npDraw();
+          });
+        });
         ["t", "b", "l", "r"].forEach(function (k) {
           for (var n = 0; n < 2; n++) {
             var el = document.getElementById("np-" + k + n);
             if (!el) continue;
             (function (side, idx, inp) {
               inp.addEventListener("change", function () {
-                var sp = npSpan(side), mn = Math.max(3, sp * 0.015);
+                var sp = npSpan(side), mn = Math.max(3, sp * 0.02);
                 var v = Math.max(0, Math.min(sp, parseFloat(inp.value) || 0));
                 if (idx === 0) NP[side][0] = Math.max(0, Math.min(NP[side][1] - mn, v));
                 else NP[side][1] = Math.min(sp, Math.max(NP[side][0] + mn, v));
