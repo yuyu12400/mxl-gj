@@ -7182,6 +7182,24 @@
 #chat-settings-screen #custom-css-tools {
   display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px;
 }
+#chat-settings-screen #custom-css-tools { flex-wrap:wrap !important; justify-content:flex-start !important; align-items:flex-end !important; }
+#chat-settings-screen #bskin-import-btn,
+#chat-settings-screen #bskin-frame-btn,
+#chat-settings-screen #bskin-frame-clear,
+#chat-settings-screen #bskin-parse-btn,
+#chat-settings-screen #bskin-get-bubble,
+#chat-settings-screen #bskin-get-frame {
+  width:auto !important; padding:0 0 3px !important; margin:8px 12px 0 0 !important;
+  border:0 !important; border-bottom:1px solid #0a0a0a !important;
+  background:transparent !important; color:#0a0a0a !important;
+  font-size:9px !important; font-weight:700 !important; letter-spacing:.06em;
+  white-space:nowrap !important; line-height:1.4 !important; flex:none !important;
+}
+#chat-settings-screen #bskin-tip,
+#chat-settings-screen #bskin-frame-tip { flex-basis:100% !important; font-size:9px !important; color:#8a8f98 !important; line-height:1.7 !important; margin:6px 0 0 !important; }
+#chat-settings-screen #bskin-grab { flex-basis:100% !important; margin-top:14px !important; padding-top:12px !important; border-top:1px solid #f0f0f0 !important; }
+#chat-settings-screen #bskin-grab .grab-ttl { font-size:9px !important; font-weight:700 !important; letter-spacing:.08em !important; color:#0a0a0a !important; margin-bottom:7px !important; }
+#chat-settings-screen #bskin-link { width:100% !important; box-sizing:border-box !important; border:1px solid #e6e6e6 !important; border-radius:0 !important; background:#fff !important; padding:9px 10px !important; font-size:11px !important; color:#0a0a0a !important; }
 #chat-settings-screen #copy-original-bubble-css-btn,
 #chat-settings-screen #reset-custom-bubble-css-btn {
   width:auto !important; padding:0 0 3px !important;
@@ -10122,6 +10140,14 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                         <button type="button" id="bskin-frame-clear">去掉头像框</button>
                         <input type="file" id="bskin-frame-file" accept="image/*" style="display:none">
                         <div id="bskin-frame-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin:2px 0 6px;">聊天头像已统一为圆形。头像框请选一张中间透明、四角有花纹的 PNG，会叠在头像外圈。</div>
+                        <div id="bskin-grab">
+                            <div class="grab-ttl">FROM LINK / 从链接提取</div>
+                            <input id="bskin-link" placeholder="粘贴分享链接，或素材图直链">
+                            <button type="button" id="bskin-parse-btn">识别</button>
+                            <button type="button" id="bskin-get-bubble">取为气泡</button>
+                            <button type="button" id="bskin-get-frame">取为头像框</button>
+                            <div id="bskin-grab-tip" style="font-size:9px;color:#8a8f98;line-height:1.7;margin-top:7px;">直链图可直接取；商品链接只能解析出 ID，素材本身要在平台域名上取。</div>
+                        </div>
                     </div>
                     <div id="private-bubble-css-preview" class="bubble-css-preview" style="background: #ffffff; border: 1px solid #eee; border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px;"></div>
                     <textarea id="setting-custom-bubble-css" rows="6" placeholder="在此输入CSS代码...&#10;例如：&#10;.message-bubble.sent { background-color: #A5D6A7; }&#10;.message-bubble.received { background-color: #E1E1E1; }" disabled></textarea>
@@ -13550,7 +13576,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.28";
+  const APP_VERSION = "v6.6.29";
   let db = {
     characters: [],
     groups: [],
@@ -15806,6 +15832,39 @@ function parsePipes(txt, tree) {
         inp.addEventListener("change", function () {
           var f = inp.files && inp.files[0]; if (f) bskinMake(f);
         });
+        var pbtn = $b("bskin-parse-btn"), gb = $b("bskin-get-bubble"), gf = $b("bskin-get-frame"), link = $b("bskin-link");
+        function gsay(t) { var e = $b("bskin-grab-tip"); if (e) e.textContent = t }
+        function parseOne() {
+          var v = String((link && link.value) || "").trim();
+          if (!v) { gsay("先把链接或图片地址粘进来"); return null }
+          var ids = [], m;
+          if ((m = v.match(/itemSkuId[=:%3D]+([0-9]+)/i))) ids.push("微信 SKU " + m[1]);
+          if ((m = v.match(/app_?id[=:%3D]+([0-9]+)/i))) ids.push("QQ app " + m[1]);
+          if ((m = v.match(/item_?id[=:%3D]+([0-9]+)/i))) ids.push("QQ item " + m[1]);
+          if ((m = v.match(/reward\/([0-9]+)/i))) ids.push("reward " + m[1]);
+          var isImg = /^https?:\/\//.test(v) && /\.(png|jpg|jpeg|webp|gif|apng)(\?|#|$)/i.test(v);
+          if (isImg) ids.push("直链图");
+          gsay(ids.length ? "识别到：" + ids.join(" · ") + (isImg ? "，可以直接取。" : "，这是商品页链接——里面的图要在该平台素材域名上取，网页直接抓会被跨域拦。") : "没认出 ID，检查是不是完整链接");
+          return { v: v, isImg: isImg };
+        }
+        if (pbtn) pbtn.addEventListener("click", parseOne);
+        function grab(kind) {
+          var r = parseOne(); if (!r) return;
+          if (!r.isImg) { gsay("商品链接只给 ID，不直接给图。把素材图存到相册，再用上面的“导入气泡图 / 导入头像框”。"); return }
+          gsay("正在取图…");
+          fetch(r.v, { mode: "cors" }).then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.blob();
+          }).then(function (b) {
+            var ext = (b.type.split("/")[1] || "png").replace("jpeg", "jpg");
+            var f = new File([b], "grab." + ext, { type: b.type || "image/png" });
+            if (kind === "frame") frameMake(f); else bskinMake(f);
+          }).catch(function (e) {
+            gsay("取不到：" + (e && e.message || e) + "（多半是跨域限制，先把图存到相册再导入）");
+          });
+        }
+        if (gb) gb.addEventListener("click", function () { grab("bubble") });
+        if (gf) gf.addEventListener("click", function () { grab("frame") });
       }
       function bskinMake(file) {
         var tip = $b("bskin-tip");
