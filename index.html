@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.38";
+  const APP_VERSION = "v6.6.39";
   let db = {
     characters: [],
     groups: [],
@@ -16086,11 +16086,9 @@ function parsePipes(txt, tree) {
           ".np-l{left:-13px;width:9px;background:linear-gradient(180deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
           ".np-r{right:-13px;width:9px;background:linear-gradient(180deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
           ".np-bar b{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:1px solid #bbb;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translate(-50%,-50%)}",
-          "#np9-vl{position:absolute;top:-14px;bottom:-14px;width:2px;background:#ff4d84;transform:translateX(-50%);touch-action:none;pointer-events:auto}",
-          "#np9-hl{position:absolute;left:-14px;right:-14px;height:2px;background:#3de0d0;transform:translateY(-50%);touch-action:none;pointer-events:auto}",
-          "#np9-vl b,#np9-hl b{position:absolute;width:12px;height:12px;border-radius:2px;background:#fff;border:1px solid #ff4d84;transform:translate(-50%,-50%)}",
-          "#np9-vl b{left:50%;top:0}",
-          "#np9-hl b{left:50%;top:50%}",
+          "#np9-box{position:absolute;border:1px dashed #ff4d84;background:rgba(255,77,132,.12);pointer-events:auto;touch-action:none;box-sizing:border-box}",
+          "#np9-box b{position:absolute;width:13px;height:13px;border-radius:2px;background:#fff;border:1px solid #ff4d84;transform:translate(-50%,-50%)}",
+          "#np9-box b:nth-child(1){left:0;top:0}#np9-box b:nth-child(2){left:100%;top:0}#np9-box b:nth-child(3){left:0;top:100%}#np9-box b:nth-child(4){left:100%;top:100%}",
           ".np-nums{margin-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}",
           ".np-nums label{display:flex;align-items:center;gap:3px;font-size:9px;color:#8a8f98}",
           ".np-nums label em{font-style:normal;color:#aaa}",
@@ -16263,7 +16261,7 @@ function parsePipes(txt, tree) {
         return arr;
       }
       /* ---- v6.6.35 点九画线：四条边各拖一段黑线，导出标准 .9.png ---- */
-      var NP = { w: 0, h: 0, img: null, src: "", t: [0, 0], l: [0, 0], b: [0, 0], r: [0, 0], pad: { l: 0, t: 0 } };
+      var NP = { w: 0, h: 0, img: null, src: "", t: [0, 0], l: [0, 0], b: [0, 0], r: [0, 0], pad: { l: 0, t: 0, r: 0, b: 0 } };
 
       function npSpan(side) { return (side === "t" || side === "b") ? NP.w : NP.h }
       function npReset() {
@@ -16271,7 +16269,10 @@ function parsePipes(txt, tree) {
         NP.b = [Math.round(NP.w * 0.16), Math.round(NP.w * 0.84)];
         NP.l = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
         NP.r = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
-        NP.pad = { l: Math.round(NP.w * 0.12), t: Math.round(NP.h * 0.12) };
+        NP.pad = {
+          l: Math.round(NP.w * 0.14), r: Math.round(NP.w * 0.14),
+          t: Math.round(NP.h * 0.14), b: Math.round(NP.h * 0.14)
+        };
         NP.zoom = 0; npZoom();
       }
       function npSlices() {
@@ -16295,6 +16296,10 @@ function parsePipes(txt, tree) {
             var el = document.getElementById("np-" + k + n);
             if (el && document.activeElement !== el) el.value = Math.round(NP[k][n]);
           }
+        });
+        ["l", "t", "r", "b"].forEach(function (k, i) {
+          var el = document.getElementById("np-p" + i);
+          if (el && document.activeElement !== el) el.value = Math.round(NP.pad ? NP.pad[k] || 0 : 0);
         });
         var z = document.getElementById("np-z");
         if (z) z.textContent = (NP.zoom || 1) + "×";
@@ -16332,12 +16337,20 @@ function parsePipes(txt, tree) {
             else { hs[0].style.top = "0%"; hs[0].style.left = "50%"; hs[1].style.top = "100%"; hs[1].style.left = "50%"; }
           }
         });
-        var vl = document.getElementById("np9-vl"), hl = document.getElementById("np9-hl");
-        if (vl) vl.style.left = (NP.pad.l / NP.w * 100) + "%";
-        if (hl) hl.style.top = (NP.pad.t / NP.h * 100) + "%";
+        var bx = document.getElementById("np9-box");
+        if (bx) {
+          var pw = Math.max(1, NP.w - NP.pad.l - NP.pad.r);
+          var ph = Math.max(1, NP.h - NP.pad.t - NP.pad.b);
+          bx.style.left = (NP.pad.l / NP.w * 100) + "%";
+          bx.style.top = (NP.pad.t / NP.h * 100) + "%";
+          bx.style.width = (pw / NP.w * 100) + "%";
+          bx.style.height = (ph / NP.h * 100) + "%";
+        }
         var bars = document.getElementById("np9-bars"), cross = document.getElementById("np9-cross");
+        var pn = document.getElementById("np9-padnums");
         if (bars) bars.style.display = (NPmode === "stretch" ? "" : "none");
         if (cross) cross.style.display = (NPmode === "content" ? "" : "none");
+        if (pn) pn.style.display = (NPmode === "content" ? "" : "none");
         syncNums();
         var rd = document.getElementById("mxg-np-read");
         if (rd) rd.textContent = "上 " + Math.round(NP.t[0]) + "–" + Math.round(NP.t[1]) +
@@ -16418,9 +16431,9 @@ function parsePipes(txt, tree) {
         x.fillStyle = "#000";
         function seg(px, py, pw, ph) { if (pw > 0 && ph > 0) x.fillRect(px, py, pw, ph) }
         seg(1 + Math.round(NP.t[0]), 0, Math.round(NP.t[1] - NP.t[0]), 1);
-        seg(1 + Math.round(NP.b[0]), h + 1, Math.round(NP.b[1] - NP.b[0]), 1);
+        seg(1 + Math.round(NP.pad.l), h + 1, Math.round(w - NP.pad.l - NP.pad.r), 1);
         seg(0, 1 + Math.round(NP.l[0]), 1, Math.round(NP.l[1] - NP.l[0]));
-        seg(w + 1, 1 + Math.round(NP.r[0]), 1, Math.round(NP.r[1] - NP.r[0]));
+        seg(w + 1, 1 + Math.round(NP.pad.t), 1, Math.round(h - NP.pad.t - NP.pad.b));
         c.toBlob(function (bl) {
           var u = URL.createObjectURL(bl), a = document.createElement("a");
           a.href = u; a.download = "bubble.9.png";
@@ -16467,45 +16480,50 @@ function parsePipes(txt, tree) {
           bar.addEventListener("pointercancel", up);
         });
       }
-      function bindCross() {
-        var stage = document.getElementById("mxg-np-stage");
-        var vl = document.getElementById("np9-vl"), hl = document.getElementById("np9-hl");
-        if (!stage) return;
-        if (vl && !vl.__b) {
-          vl.__b = 1;
-          vl.addEventListener("pointerdown", function (ev) {
-            ev.preventDefault();
-            try { vl.setPointerCapture(ev.pointerId) } catch (e) {}
-            var r = stage.getBoundingClientRect();
-            function mv(e2) {
-              var v = (e2.clientX - r.left) / r.width * NP.w;
-              NP.pad.l = Math.max(0, Math.min(NP.w * 0.9, v));
-              npDraw();
+      function bindBox() {
+        var box = document.getElementById("np9-box"), stage = document.getElementById("mxg-np-stage");
+        if (!box || box.__b || !stage) return;
+        box.__b = 1;
+        box.addEventListener("pointerdown", function (ev) {
+          ev.preventDefault();
+          try { box.setPointerCapture(ev.pointerId) } catch (e) {}
+          var r = stage.getBoundingClientRect();
+          var sx = (ev.clientX - r.left) / r.width * NP.w;
+          var sy = (ev.clientY - r.top) / r.height * NP.h;
+          var l0 = NP.pad.l, t0 = NP.pad.t, r0 = NP.w - NP.pad.r, b0 = NP.h - NP.pad.b;
+          var nl = Math.abs(sx - l0) < 24, nr = Math.abs(sx - r0) < 24;
+          var nt = Math.abs(sy - t0) < 24, nb = Math.abs(sy - b0) < 24;
+          var md = "move";
+          if (nl && nt) md = "tl"; else if (nr && nt) md = "tr";
+          else if (nl && nb) md = "bl"; else if (nr && nb) md = "br";
+          else if (nl) md = "l"; else if (nr) md = "r";
+          else if (nt) md = "t"; else if (nb) md = "b";
+          var ox = sx - l0, oy = sy - t0;
+          function mv(e2) {
+            var cx = (e2.clientX - r.left) / r.width * NP.w;
+            var cy = (e2.clientY - r.top) / r.height * NP.h;
+            var mn = 8;
+            if (md === "move") {
+              var w0 = NP.w - NP.pad.l - NP.pad.r, h0 = NP.h - NP.pad.t - NP.pad.b;
+              var p = Math.max(0, Math.min(NP.w - w0, cx - ox));
+              var q = Math.max(0, Math.min(NP.h - h0, cy - oy));
+              NP.pad.l = p; NP.pad.r = NP.w - w0 - p;
+              NP.pad.t = q; NP.pad.b = NP.h - h0 - q;
+            } else {
+              if (md === "l" || md === "tl" || md === "bl") NP.pad.l = Math.max(0, Math.min(NP.w - NP.pad.r - mn, cx));
+              if (md === "r" || md === "tr" || md === "br") NP.pad.r = Math.max(0, Math.min(NP.w - NP.pad.l - mn, NP.w - cx));
+              if (md === "t" || md === "tl" || md === "tr") NP.pad.t = Math.max(0, Math.min(NP.h - NP.pad.b - mn, cy));
+              if (md === "b" || md === "bl" || md === "br") NP.pad.b = Math.max(0, Math.min(NP.h - NP.pad.t - mn, NP.h - cy));
             }
-            function up() { vl.removeEventListener("pointermove", mv); vl.removeEventListener("pointerup", up); vl.removeEventListener("pointercancel", up) }
-            vl.addEventListener("pointermove", mv);
-            vl.addEventListener("pointerup", up);
-            vl.addEventListener("pointercancel", up);
-          });
-        }
-        if (hl && !hl.__b) {
-          hl.__b = 1;
-          hl.addEventListener("pointerdown", function (ev) {
-            ev.preventDefault();
-            try { hl.setPointerCapture(ev.pointerId) } catch (e) {}
-            var r = stage.getBoundingClientRect();
-            function mv(e2) {
-              var v = (e2.clientY - r.top) / r.height * NP.h;
-              NP.pad.t = Math.max(0, Math.min(NP.h * 0.9, v));
-              npDraw();
-            }
-            function up() { hl.removeEventListener("pointermove", mv); hl.removeEventListener("pointerup", up); hl.removeEventListener("pointercancel", up) }
-            hl.addEventListener("pointermove", mv);
-            hl.addEventListener("pointerup", up);
-            hl.addEventListener("pointercancel", up);
-          });
-        }
+            npDraw();
+          }
+          function up() { box.removeEventListener("pointermove", mv); box.removeEventListener("pointerup", up); box.removeEventListener("pointercancel", up) }
+          box.addEventListener("pointermove", mv);
+          box.addEventListener("pointerup", up);
+          box.addEventListener("pointercancel", up);
+        });
       }
+
       function mountTune() {
         var tools = document.getElementById("custom-css-tools");
         if (!tools || document.getElementById("mxg-slice-tune")) return;
@@ -16523,13 +16541,19 @@ function parsePipes(txt, tree) {
           '<div class="np-bar np-l" data-np="l"><b></b><b></b></div>' +
           '<div class="np-bar np-r" data-np="r"><b></b><b></b></div>' +
           '</div>' +
-          '<div id="np9-cross"><div id="np9-vl"><b></b></div><div id="np9-hl"><b></b></div></div>' +
+          '<div id="np9-cross"><div id="np9-box"><b></b><b></b><b></b><b></b></div></div>' +
           '</div></div>' +
           '<div class="np-nums">' +
           '<label>上 <input type="number" inputmode="numeric" id="np-t0"><em>–</em><input type="number" inputmode="numeric" id="np-t1"></label>' +
           '<label>下 <input type="number" inputmode="numeric" id="np-b0"><em>–</em><input type="number" inputmode="numeric" id="np-b1"></label>' +
           '<label>左 <input type="number" inputmode="numeric" id="np-l0"><em>–</em><input type="number" inputmode="numeric" id="np-l1"></label>' +
           '<label>右 <input type="number" inputmode="numeric" id="np-r0"><em>–</em><input type="number" inputmode="numeric" id="np-r1"></label>' +
+          '</div>' +
+          '<div class="np-nums" id="np9-padnums" style="display:none">' +
+          '<label>左 <input type="number" inputmode="numeric" id="np-p0"></label>' +
+          '<label>上 <input type="number" inputmode="numeric" id="np-p1"></label>' +
+          '<label>右 <input type="number" inputmode="numeric" id="np-p2"></label>' +
+          '<label>下 <input type="number" inputmode="numeric" id="np-p3"></label>' +
           '</div>' +
           '<div class="mxg-st-prev"><span id="mxg-st-empty">还没有气泡图，先点上面「导入气泡图」</span>' +
           '<div id="mxg-st-a" class="mxg-st-b">短</div>' +
@@ -16538,13 +16562,13 @@ function parsePipes(txt, tree) {
           '<div class="mxg-st-btns"><button type="button" id="mxg-st-auto">按比例估</button>' +
           '<button type="button" id="mxg-np-exp">导出 .9.png</button>' +
           '<button type="button" id="mxg-st-apply">写回气泡</button></div>' +
-          '<div class="mxg-st-note">按在彩条上：抓两端是改长度，抓中间是整段挪。切到「内容区域」拖十字线定内边距。<em id="mxg-st-state"> </em></div>';
+          '<div class="mxg-st-note">按在彩条上：抓两端是改长度，抓中间是整段挪。切到「内容区域」是拉那个框——框住的范围内放文字，框外的部分留给圆角。<em id="mxg-st-state"> </em></div>';
         tools.appendChild(d);
         ["t", "b", "l", "r"].forEach(function (k) {
           var bar = d.querySelector('.np-bar[data-np="' + k + '"]');
           if (bar) bindBar(bar, k);
         });
-        bindCross();
+        bindBox();
         [].slice.call(d.querySelectorAll("[data-np-tab]")).forEach(function (btn) {
           btn.addEventListener("click", function () {
             NPmode = btn.getAttribute("data-np-tab");
@@ -16568,6 +16592,19 @@ function parsePipes(txt, tree) {
               });
             })(k, n, el);
           }
+        });
+        ["l", "t", "r", "b"].forEach(function (k, i) {
+          var el = document.getElementById("np-p" + i);
+          if (!el) return;
+          (function (key, inp) {
+            inp.addEventListener("change", function () {
+              var sp = (key === "l" || key === "r") ? NP.w : NP.h;
+              var v = Math.max(0, Math.min(sp, parseFloat(inp.value) || 0));
+              var opp = key === "l" ? "r" : key === "r" ? "l" : key === "t" ? "b" : "t";
+              NP.pad[key] = Math.min(v, sp - (NP.pad[opp] || 0) - 6);
+              npDraw();
+            });
+          })(k, el);
         });
         var zbtn = document.getElementById("np-z");
         if (zbtn) zbtn.addEventListener("click", function () {
