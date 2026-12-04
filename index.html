@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.42";
+  const APP_VERSION = "v6.6.43";
   let db = {
     characters: [],
     groups: [],
@@ -16202,13 +16202,20 @@ function parsePipes(txt, tree) {
         var ck = document.getElementById("setting-use-custom-css");
         if (!ta || !ck) { alert("先打开一个聊天的设置页再选"); return }
         var s = it.s;
-        var base = "border:" + s + "px solid transparent !important;border-image:url(%U) " + s +
-          " fill / " + s + "px / 0 stretch !important;background:transparent !important;" +
-          "border-radius:0 !important;box-shadow:none !important;" +
+        var P = nBox(it.s);
+        var srcU = (NP.clean && NP.w) ? NP.clean : it.u;
+        var srcU2 = (NP.clean && NP.w) ? NP.clean : (it.u2 || it.u);
+        var base = "padding:0 !important;border:" + P[0] + "px " + P[1] + "px " + P[2] + "px " + P[3] + "px solid transparent !important;" +
+          "border-image:url(%U) " + P[0] + " " + P[1] + " " + P[2] + " " + P[3] +
+          " fill / " + P[0] + "px " + P[1] + "px " + P[2] + "px " + P[3] + "px / 0 stretch !important;" +
+          "background:transparent !important;border-radius:0 !important;box-shadow:none !important;" +
           "width:fit-content !important;max-width:min(74vw,286px) !important;" +
-          "box-sizing:border-box !important;height:auto !important;overflow:visible !important;";
-        var css = ".message-bubble.received{" + base.replace("%U", it.u) + "}\n" +
-                  ".message-bubble.sent{" + base.replace("%U", it.u2 || it.u) + "}\n";
+          "box-sizing:border-box !important;height:auto !important;min-height:0 !important;overflow:visible !important;" +
+          "color:var(--mxg-bub-fg,#141414) !important;";
+        var baseA = base.replace(/url\(%U\)/, 'url("' + srcU + '")');
+        var baseB = base.replace(/url\(%U\)/, 'url("' + srcU2 + '")');
+        var css = ".message-bubble.received{" + baseA + "}\n" +
+                  ".message-bubble.sent{" + baseB + "}\n";
         var MARK = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\/\n?/g;
         ta.value = String(ta.value || "").replace(MARK, "").replace(/^\s+|\s+$/g, "") + "\n/*bskin*/\n" + css + "/*endbskin*/\n";
         ta.disabled = false; ck.checked = true;
@@ -16287,6 +16294,20 @@ function parsePipes(txt, tree) {
         var B = Math.min(Math.max(0, Math.round(h - NP.l[1])), capH);
         return [T, R, B, L];
       }
+
+      function nBox(fb) {
+        var w = NP.w || 0, h = NP.h || 0;
+        if (!w || !h) { var f = Math.max(4, Math.round(fb || 12)); return [f, f, f, f]; }
+        var S = npSlices();
+        var p = NP.pad || {};
+        var P = [Math.round(p.t || 0), Math.round(p.r || 0), Math.round(p.b || 0), Math.round(p.l || 0)];
+        for (var i = 0; i < 4; i++) if (P[i] < 3) P[i] = Math.max(3, Math.round(S[i] * 0.55));
+        P[0] = Math.min(P[0], Math.round(h * 0.45));
+        P[2] = Math.min(P[2], Math.round(h * 0.45));
+        P[1] = Math.min(P[1], Math.round(w * 0.45));
+        P[3] = Math.min(P[3], Math.round(w * 0.45));
+        return P;
+      }
       function npPos(ev, rect, side) {
         var v = (side === "t" || side === "b") ? (ev.clientX - rect.left) / Math.max(1, rect.width)
                                                : (ev.clientY - rect.top) / Math.max(1, rect.height);
@@ -16314,15 +16335,21 @@ function parsePipes(txt, tree) {
       }
       function applyBox(el, url, v) {
         if (!el || !url) return;
-        var t = v[0], r = v[1], b = v[2], l = v[3];
-        el.style.border = t + "px " + r + "px " + b + "px " + l + "px solid transparent";
-        el.style.borderImage = "url(\"" + url + "\") " + t + " " + r + " " + b + " " + l +
-          " fill / " + t + "px " + r + "px " + b + "px " + l + "px / 0 stretch";
+        var P = nBox(12);
+        el.style.borderWidth = P.join("px ") + "px";
+        el.style.borderStyle = "solid";
+        el.style.borderColor = "transparent";
+        el.style.borderImageSource = 'url("' + url + '")';
+        el.style.borderImageSlice = P.join(" ") + " fill";
+        el.style.borderImageWidth = P.join("px ") + "px";
+        el.style.borderImageRepeat = "stretch";
+        el.style.borderImageOutset = "0";
         el.style.background = "transparent";
         el.style.borderRadius = "0";
         el.style.padding = "0";
         el.style.boxShadow = "none";
-        el.style.minHeight = (t + b + 18) + "px";
+        el.style.boxSizing = "border-box";
+        el.style.minHeight = "0";
       }
       function npDraw() {
         var cv = document.getElementById("mxg-np-cv");
@@ -16415,14 +16442,20 @@ function parsePipes(txt, tree) {
           for (var i = 1; i < w - 1; i++) { top.push(dark(i, 0)); bot.push(dark(i, h - 1)) }
           for (var j = 1; j < h - 1; j++) { lef.push(dark(0, j)); rig.push(dark(w - 1, j)) }
           var A = seg(top), B = seg(bot), C = seg(lef), D = seg(rig);
-          if (!A || !B || !C || !D) return null;
+          if (!A || !C) return null;
           var iw = w - 2, ih = h - 2;
           var g = document.createElement("canvas"); g.width = iw; g.height = ih;
           g.getContext("2d").drawImage(img, 1, 1, iw, ih, 0, 0, iw, ih);
+          var pad = {
+            l: Math.round(iw * 0.14), r: Math.round(iw * 0.14),
+            t: Math.round(ih * 0.12), b: Math.round(ih * 0.12)
+          };
+          if (B) { pad.l = B[0]; pad.r = Math.max(0, iw - B[1] - 1) }
+          if (D) { pad.t = D[0]; pad.b = Math.max(0, ih - D[1] - 1) }
           return {
             img: g, w: iw, h: ih,
             t: [A[0], A[1] + 1], l: [C[0], C[1] + 1],
-            pad: { l: B[0], r: iw - B[1] - 1, t: D[0], b: ih - D[1] - 1 }
+            pad: pad
           };
         } catch (e) { return null }
       }
@@ -16443,6 +16476,7 @@ function parsePipes(txt, tree) {
           var nine = parseNine(gi);
           if (nine) {
             NP.img = nine.img; NP.w = nine.w; NP.h = nine.h;
+            try { NP.clean = nine.img.toDataURL("image/png") } catch (e) { NP.clean = u }
             NP.t = nine.t; NP.l = nine.l;
             NP.b = [nine.t[0], nine.t[1]];
             NP.r = [nine.l[0], nine.l[1]];
@@ -16455,7 +16489,7 @@ function parsePipes(txt, tree) {
             if (st) st.textContent = "已按图里的黑线读好，可直接写回";
             return;
           }
-          NP.img = gi; NP.w = gi.naturalWidth; NP.h = gi.naturalHeight;
+          NP.img = gi; NP.w = gi.naturalWidth; NP.h = gi.naturalHeight; NP.clean = u;
           npReset(); npDraw(); npPreview();
         };
         gi.onerror = function () { NP.img = null; npPreview() };
@@ -16466,14 +16500,17 @@ function parsePipes(txt, tree) {
         if (!imgs.length) { alert("先在 04 里传一张气泡图"); return }
         var ta = document.getElementById("setting-custom-bubble-css"), ck = document.getElementById("setting-use-custom-css");
         if (!ta) return;
-        var v = npSlices(), L = imgs[0], R = imgs[1] || imgs[0];
+        var v = npSlices(), L = (NP.clean || imgs[0]), R = (imgs.length > 1 ? (NP.clean2 || imgs[1]) : L);
         function blk(u) {
-          return "border:" + v[0] + "px " + v[1] + "px " + v[2] + "px " + v[3] + "px solid transparent !important;" +
-            "border-image:url(" + u + ") " + v[0] + " " + v[1] + " " + v[2] + " " + v[3] +
-            " fill / " + v[0] + "px " + v[1] + "px " + v[2] + "px " + v[3] + "px / 0 stretch !important;" +
+          var P = nBox(12);
+          return "padding:0 !important;" +
+            "border:" + P[0] + "px " + P[1] + "px " + P[2] + "px " + P[3] + "px solid transparent !important;" +
+            "border-image:url(" + u + ") " + P[0] + " " + P[1] + " " + P[2] + " " + P[3] +
+            " fill / " + P[0] + "px " + P[1] + "px " + P[2] + "px " + P[3] + "px / 0 stretch !important;" +
             "background:transparent !important;border-radius:0 !important;box-shadow:none !important;" +
             "width:fit-content !important;max-width:min(74vw,286px) !important;" +
-            "box-sizing:border-box !important;height:auto !important;overflow:visible !important;";
+            "box-sizing:border-box !important;height:auto !important;min-height:0 !important;overflow:visible !important;" +
+            "color:var(--mxg-bub-fg,#141414) !important;";
         }
         var css = ".message-bubble.received{" + blk(L) + "}\n.message-bubble.sent{" + blk(R) + "}\n";
         var MARK = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\/\n?/g;
