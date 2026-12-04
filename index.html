@@ -10115,6 +10115,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     <div id="custom-css-tools">
                         <button type="button" id="copy-original-bubble-css-btn">复制聊天气泡 CSS</button>
                         <button type="button" id="reset-custom-bubble-css-btn">恢复默认</button>
+                        <button type="button" id="bskin-import-btn">导入气泡图 · 自动切九宫</button>
+                        <input type="file" id="bskin-file" accept="image/*" style="display:none">
+                        <div id="bskin-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin:2px 0 6px;">选一张气泡图（PNG/WebP/GIF），自动裁切、生成左右两套、切片交给 border-image。</div>
                     </div>
                     <div id="private-bubble-css-preview" class="bubble-css-preview" style="background: #ffffff; border: 1px solid #eee; border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px;"></div>
                     <textarea id="setting-custom-bubble-css" rows="6" placeholder="在此输入CSS代码...&#10;例如：&#10;.message-bubble.sent { background-color: #A5D6A7; }&#10;.message-bubble.received { background-color: #E1E1E1; }" disabled></textarea>
@@ -13543,7 +13546,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.26";
+  const APP_VERSION = "v6.6.27";
   let db = {
     characters: [],
     groups: [],
@@ -15789,7 +15792,66 @@ function parsePipes(txt, tree) {
 
     window.__vfErr = function (m) { try { var d = document.getElementById("v2dtx"); var st = document.getElementById("vf2stage"); if (d && st && st.style.display !== "none") d.textContent = "运行出错：" + m } catch (e) {} };
       window.addEventListener("error", function (ev) { window.__vfErr(ev && ev.message ? ev.message : "unknown") });
-      window.vfDebug = {
+      (function () {
+      function $b(id) { return document.getElementById(id) }
+      function bootBskin() {
+        var btn = $b("bskin-import-btn"), inp = $b("bskin-file");
+        if (!btn || !inp) { setTimeout(bootBskin, 900); return }
+        if (btn.__bsk) return; btn.__bsk = 1;
+        btn.addEventListener("click", function () { inp.value = ""; inp.click() });
+        inp.addEventListener("change", function () {
+          var f = inp.files && inp.files[0]; if (f) bskinMake(f);
+        });
+      }
+      function bskinMake(file) {
+        var tip = $b("bskin-tip");
+        function say(t) { if (tip) tip.textContent = t }
+        say("处理中…（大图可能要几秒）");
+        var u = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+          var sc = Math.min(1, 340 / Math.max(W, H));
+          var w = Math.max(32, Math.round(W * sc)), h = Math.max(24, Math.round(H * sc));
+          function draw(flip) {
+            var c = document.createElement("canvas"); c.width = w; c.height = h;
+            var x = c.getContext("2d");
+            if (flip) { x.translate(w, 0); x.scale(-1, 1) }
+            x.drawImage(img, 0, 0, w, h);
+            try { var d = c.toDataURL("image/webp", 0.92); if (d.indexOf("data:image/webp") === 0) return d } catch (e) {}
+            return c.toDataURL("image/png");
+          }
+          var L = draw(false), R = draw(true);
+          var slice = Math.max(14, Math.min(64, Math.round(Math.min(w, h) * 0.26)));
+          var pad = Math.max(4, Math.round(Math.min(w, h) * 0.09));
+          var ani = /gif|apng/i.test(file.type || "") || /\.gif$/i.test(file.name || "");
+          var css;
+          if (ani) {
+            css = ".message-bubble{background:transparent url(" + L + ") center / 100% 100% no-repeat !important;" +
+              "border:0 !important;box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:" + pad + "px 16px !important;}\n";
+          } else {
+            var base = "border:" + slice + "px solid transparent !important;border-image:url(%U) " + slice + " fill / " + slice + "px / 0 stretch !important;" +
+              "background:transparent !important;box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:" + pad + "px 16px !important;";
+            css = ".message-bubble.received{" + base.replace("%U", L) + "}\n" +
+                  ".message-bubble.sent{" + base.replace("%U", R) + "}\n";
+          }
+          var ta = $b("setting-custom-bubble-css"), ck = $b("setting-use-custom-css");
+          if (!ta || !ck) { say("没找到自定义气泡输入框"); return }
+          var MARK = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\/\n?/g;
+          ta.value = String(ta.value || "").replace(MARK, "").replace(/^\s+|\s+$/g, "") + "\n/*bskin*/\n" + css + "/*endbskin*/\n";
+          ta.disabled = false; ck.checked = true;
+          ck.dispatchEvent(new Event("change", { bubbles: true }));
+          ta.dispatchEvent(new Event("input", { bubbles: true }));
+          say("已套用：尺寸 " + w + "×" + h + "，九宫切片 " + slice + "px，" + (ani ? "动图整图模式" : "左右各一套") + "。不满意点“恢复默认”。");
+          try { URL.revokeObjectURL(u) } catch (e) {}
+        };
+        img.onerror = function () { say("这张图读不了，换一张试试"); try { URL.revokeObjectURL(u) } catch (e) {} };
+        img.src = u;
+      }
+      bootBskin();
+      window.bskinMake = bskinMake;
+    })();
+    window.vfDebug = {
       kit: function (st) { VF.draft = st; renderKit(); },
       play: function (st, nid) { VF.story = st; VF.node = st.nodes[nid || st.cur]; renderPlay(); },
       end: function (st, title, text) { VF.story = st; st.ended = true; st.ending = { title: title || "冷宫", text: text || "", kind: "曲折" }; renderEnding(); },
