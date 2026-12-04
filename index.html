@@ -16080,16 +16080,19 @@ function parsePipes(txt, tree) {
           ".np9-tabs button{flex:1;border:0;background:none;padding:11px 0 10px;font-size:11px;letter-spacing:.08em;color:#8a8f98;position:relative;font-weight:600}",
           ".np9-tabs button.on{color:#111}",
           ".np9-tabs button.on::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:2px;background:#ff4d84}",
-          ".np-bar{position:absolute;border-radius:2px;touch-action:none;pointer-events:auto;background:linear-gradient(90deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
-          ".np-t{top:-13px;height:9px}",
-          ".np-b{bottom:-13px;height:9px;opacity:.35;pointer-events:none}",
-          ".np-l{opacity:1}",
-          ".np-r{opacity:.35;pointer-events:none}",
-          ".np-l{left:-13px;width:9px;background:linear-gradient(180deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
-          ".np-r{right:-13px;width:9px;background:linear-gradient(180deg,#ff6bb5,#7aa8ff,#4ee3a1,#ffe066,#ff9a3c,#b98cff)}",
-          ".np-bar b{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:1px solid #bbb;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translate(-50%,-50%)}",
-          "#np9-box{position:absolute;border:1px dashed #ff4d84;background:rgba(255,77,132,.12);pointer-events:auto;touch-action:none;box-sizing:border-box}",
-          "#np9-box b{position:absolute;width:13px;height:13px;border-radius:2px;background:#fff;border:1px solid #ff4d84;transform:translate(-50%,-50%)}",
+          ".np-line{position:absolute;pointer-events:auto;touch-action:none}",
+          ".np-line::before{content:'';position:absolute}",
+          ".np-line.v{top:0;bottom:0;width:13px;margin-left:-6px}",
+          ".np-line.v::before{left:50%;top:0;bottom:0;width:1.5px;transform:translateX(-50%);background:linear-gradient(180deg,#ff6bb5,#ffb26b,#ffe066,#4ee3a1,#7aa8ff,#b98cff)}",
+          ".np-line.h{left:0;right:0;height:13px;margin-top:-6px}",
+          ".np-line.h::before{top:50%;left:0;right:0;height:1.5px;transform:translateY(-50%);background:linear-gradient(90deg,#ff6bb5,#ffb26b,#ffe066,#4ee3a1,#7aa8ff,#b98cff)}",
+          ".np-line b{position:absolute;width:9px;height:13px;border-radius:50%;background:#ff5a6e;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}",
+          ".v b:nth-child(1){top:-3px;left:50%;transform:translateX(-50%)}",
+          ".v b:nth-child(2){bottom:-3px;left:50%;transform:translateX(-50%)}",
+          ".h b:nth-child(1){left:-3px;top:50%;transform:translateY(-50%)}",
+          ".h b:nth-child(2){right:-3px;top:50%;transform:translateY(-50%)}",
+          "#np9-box{position:absolute;border:1.5px dashed #ff4d84;background:rgba(255,77,132,.10);pointer-events:auto;touch-action:none;box-sizing:border-box}",
+          "#np9-box b{position:absolute;width:13px;height:13px;border-radius:3px;background:#fff;border:1.5px solid #ff4d84;transform:translate(-50%,-50%)}",
           "#np9-box b:nth-child(1){left:0;top:0}#np9-box b:nth-child(2){left:100%;top:0}#np9-box b:nth-child(3){left:0;top:100%}#np9-box b:nth-child(4){left:100%;top:100%}",
           ".np-nums{margin-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}",
           ".np-nums label{display:flex;align-items:center;gap:3px;font-size:9px;color:#8a8f98}",
@@ -16328,7 +16331,7 @@ function parsePipes(txt, tree) {
         NP.zoom = Math.max(1, Math.min(4, Math.round(base * 4) / 4));
       }
       function syncNums() {
-        ["t", "b", "l", "r"].forEach(function (k) {
+        ["t", "l"].forEach(function (k) {
           for (var n = 0; n < 2; n++) {
             var el = document.getElementById("np-" + k + n);
             if (el && document.activeElement !== el) el.value = Math.round(NP[k][n]);
@@ -16372,28 +16375,19 @@ function parsePipes(txt, tree) {
         var dw = Math.round(NP.w * NP.zoom);
         cv.style.width = dw + "px";
         cv.style.height = Math.round(NP.h * dw / NP.w) + "px";
-        ["t", "b", "l", "r"].forEach(function (k) {
-          var bar = document.querySelector('.np-bar[data-np="' + k + '"]');
-          if (!bar) return;
-          var sp = npSpan(k) || 1;
-          var v0 = NP[k][0] / sp * 100, v1 = NP[k][1] / sp * 100;
-          var horiz = (k === "t" || k === "b");
-          if (horiz) { bar.style.left = v0 + "%"; bar.style.width = Math.max(0.4, v1 - v0) + "%"; bar.style.top = ""; }
-          else { bar.style.top = v0 + "%"; bar.style.height = Math.max(0.4, v1 - v0) + "%"; bar.style.left = ""; }
-          var hs = bar.querySelectorAll("b");
-          if (hs.length === 2) {
-            if (horiz) { hs[0].style.left = "0%"; hs[0].style.top = "50%"; hs[1].style.left = "100%"; hs[1].style.top = "50%"; }
-            else { hs[0].style.top = "0%"; hs[0].style.left = "50%"; hs[1].style.top = "100%"; hs[1].style.left = "50%"; }
-          }
+        var barsMap = { x0: NP.t[0], x1: NP.t[1], y0: NP.l[0], y1: NP.l[1] };
+        [["v","x0","x"],["v","x1","x"],["h","y0","y"],["h","y1","y"]].forEach(function (it) {
+          var el = document.querySelector('.np-line[data-bar="' + it[1] + '"]');
+          if (!el) return;
+          var v = it[2] === "x" ? (barsMap[it[1]] / NP.w * 100) : (barsMap[it[1]] / NP.h * 100);
+          if (it[2] === "x") el.style.left = v + "%"; else el.style.top = v + "%";
         });
         var bx = document.getElementById("np9-box");
         if (bx) {
-          var pw = Math.max(1, NP.w - NP.pad.l - NP.pad.r);
-          var ph = Math.max(1, NP.h - NP.pad.t - NP.pad.b);
           bx.style.left = (NP.pad.l / NP.w * 100) + "%";
           bx.style.top = (NP.pad.t / NP.h * 100) + "%";
-          bx.style.width = (pw / NP.w * 100) + "%";
-          bx.style.height = (ph / NP.h * 100) + "%";
+          bx.style.width = ((NP.w - NP.pad.l - NP.pad.r) / NP.w * 100) + "%";
+          bx.style.height = ((NP.h - NP.pad.t - NP.pad.b) / NP.h * 100) + "%";
         }
         var bars = document.getElementById("np9-bars"), cross = document.getElementById("np9-cross");
         var pn = document.getElementById("np9-padnums");
@@ -16558,41 +16552,33 @@ function parsePipes(txt, tree) {
           if (rd) rd.textContent = "已导出 bubble.9.png（" + (w + 2) + "×" + (h + 2) + "）";
         }, "image/png");
       }
-      function bindBar(bar, side) {
-        bar.addEventListener("pointerdown", function (ev) {
-          ev.preventDefault();
-          try { bar.setPointerCapture(ev.pointerId) } catch (e) {}
-          var rect = (document.getElementById("mxg-np-stage") || bar).getBoundingClientRect();
-          var sp = npSpan(side);
-          var horiz = (side === "t" || side === "b");
-          var plen = (horiz ? rect.width : rect.height) || 1;
-          var p = npPos(ev, rect, side) * sp;
-          var d0 = Math.abs(p - NP[side][0]) / sp * plen;
-          var d1 = Math.abs(p - NP[side][1]) / sp * plen;
-          var md = (Math.min(d0, d1) < 26) ? (d0 <= d1 ? "a" : "b") : "move";
-          var grab = p - (md === "a" ? NP[side][0] : md === "b" ? NP[side][1] : (NP[side][0] + NP[side][1]) / 2);
-          function move(e2) {
-            var q = npPos(e2, rect, side) * sp;
-            var mn = Math.max(3, sp * 0.02);
-            if (md === "move") {
-              var len = NP[side][1] - NP[side][0];
-              var n0 = Math.max(0, Math.min(sp - len, q - grab));
-              NP[side] = [n0, n0 + len];
-            } else if (md === "a") {
-              NP[side][0] = Math.max(0, Math.min(NP[side][1] - mn, q));
-            } else {
-              NP[side][1] = Math.min(sp, Math.max(NP[side][0] + mn, q));
+      function bindBars() {
+        var stage = document.getElementById("mxg-np-stage");
+        if (!stage) return;
+        ["x0", "x1", "y0", "y1"].forEach(function (key) {
+          var el = document.querySelector('.np-line[data-bar="' + key + '"]');
+          if (!el || el.__b) return;
+          el.__b = 1;
+          el.addEventListener("pointerdown", function (ev) {
+            ev.preventDefault();
+            try { el.setPointerCapture(ev.pointerId) } catch (e) {}
+            var r = stage.getBoundingClientRect();
+            function mv(e2) {
+              var cx = (e2.clientX - r.left) / r.width * NP.w;
+              var cy = (e2.clientY - r.top) / r.height * NP.h;
+              var mn = Math.max(3, NP.w * 0.02);
+              if (key === "x0") NP.t[0] = Math.max(0, Math.min(NP.t[1] - mn, cx));
+              if (key === "x1") NP.t[1] = Math.min(NP.w, Math.max(NP.t[0] + mn, cx));
+              if (key === "y0") NP.l[0] = Math.max(0, Math.min(NP.l[1] - mn, cy));
+              if (key === "y1") NP.l[1] = Math.min(NP.h, Math.max(NP.l[0] + mn, cy));
+              NP.b = NP.t.slice(); NP.r = NP.l.slice();
+              npDraw(); npPreview();
             }
-            npDraw(); npPreview();
-          }
-          function up() {
-            bar.removeEventListener("pointermove", move);
-            bar.removeEventListener("pointerup", up);
-            bar.removeEventListener("pointercancel", up);
-          }
-          bar.addEventListener("pointermove", move);
-          bar.addEventListener("pointerup", up);
-          bar.addEventListener("pointercancel", up);
+            function up() { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); }
+            el.addEventListener("pointermove", mv);
+            el.addEventListener("pointerup", up);
+            el.addEventListener("pointercancel", up);
+          });
         });
       }
       function bindBox() {
@@ -16632,7 +16618,7 @@ function parsePipes(txt, tree) {
             }
             npDraw();
           }
-          function up() { box.removeEventListener("pointermove", mv); box.removeEventListener("pointerup", up); box.removeEventListener("pointercancel", up) }
+          function up() { box.removeEventListener("pointermove", mv); box.removeEventListener("pointerup", up); box.removeEventListener("pointercancel", up); }
           box.addEventListener("pointermove", mv);
           box.addEventListener("pointerup", up);
           box.addEventListener("pointercancel", up);
@@ -16651,18 +16637,16 @@ function parsePipes(txt, tree) {
           '<div id="mxg-np-wrap"><div id="mxg-np-stage">' +
           '<canvas id="mxg-np-cv"></canvas>' +
           '<div id="np9-bars">' +
-          '<div class="np-bar np-t" data-np="t"><b></b><b></b></div>' +
-          '<div class="np-bar np-b" data-np="b"><b></b><b></b></div>' +
-          '<div class="np-bar np-l" data-np="l"><b></b><b></b></div>' +
-          '<div class="np-bar np-r" data-np="r"><b></b><b></b></div>' +
+          '<div class="np-line v" data-bar="x0"><b></b><b></b></div>' +
+          '<div class="np-line v" data-bar="x1"><b></b><b></b></div>' +
+          '<div class="np-line h" data-bar="y0"><b></b><b></b></div>' +
+          '<div class="np-line h" data-bar="y1"><b></b><b></b></div>' +
           '</div>' +
           '<div id="np9-cross"><div id="np9-box"><b></b><b></b><b></b><b></b></div></div>' +
           '</div></div>' +
           '<div class="np-nums">' +
-          '<label>上 <input type="number" inputmode="numeric" id="np-t0"><em>–</em><input type="number" inputmode="numeric" id="np-t1"></label>' +
-          '<label>下 <input type="number" inputmode="numeric" id="np-b0"><em>–</em><input type="number" inputmode="numeric" id="np-b1"></label>' +
-          '<label>左 <input type="number" inputmode="numeric" id="np-l0"><em>–</em><input type="number" inputmode="numeric" id="np-l1"></label>' +
-          '<label>右 <input type="number" inputmode="numeric" id="np-r0"><em>–</em><input type="number" inputmode="numeric" id="np-r1"></label>' +
+          '<label>水平 <input type="number" inputmode="numeric" id="np-t0"><em>–</em><input type="number" inputmode="numeric" id="np-t1"></label>' +
+          '<label>垂直 <input type="number" inputmode="numeric" id="np-l0"><em>–</em><input type="number" inputmode="numeric" id="np-l1"></label>' +
           '</div>' +
           '<div class="np-nums" id="np9-padnums" style="display:none">' +
           '<label>左 <input type="number" inputmode="numeric" id="np-p0"></label>' +
@@ -16679,10 +16663,7 @@ function parsePipes(txt, tree) {
           '<button type="button" id="mxg-st-apply">写回气泡</button></div>' +
           '<div class="mxg-st-note">按在彩条上：抓两端是改长度，抓中间是整段挪。切到「内容区域」是拉那个框——框住的范围内放文字，框外的部分留给圆角。<em id="mxg-st-state"> </em></div>';
         tools.appendChild(d);
-        ["t", "b", "l", "r"].forEach(function (k) {
-          var bar = d.querySelector('.np-bar[data-np="' + k + '"]');
-          if (bar) bindBar(bar, k);
-        });
+        bindBars();
         bindBox();
         [].slice.call(d.querySelectorAll("[data-np-tab]")).forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -16693,7 +16674,7 @@ function parsePipes(txt, tree) {
             npDraw();
           });
         });
-        ["t", "b", "l", "r"].forEach(function (k) {
+        ["t", "l"].forEach(function (k) {
           for (var n = 0; n < 2; n++) {
             var el = document.getElementById("np-" + k + n);
             if (!el) continue;
