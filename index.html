@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.34";
+  const APP_VERSION = "v6.6.35";
   let db = {
     characters: [],
     groups: [],
@@ -16071,7 +16071,16 @@ function parsePipes(txt, tree) {
           ".mxg-st-btns{display:flex;gap:8px;margin-top:11px}",
           ".mxg-st-btns button{flex:1;min-height:32px;border-radius:999px;border:1px solid #111;background:#fff;color:#111;font-size:9px;letter-spacing:.1em;font-weight:600;cursor:pointer}",
           ".mxg-st-btns button:last-child{background:#111;color:#fff}",
-          ".mxg-st-note{font-size:9px;color:#9a9aa1;line-height:1.6;margin-top:7px}"
+          ".mxg-st-note{font-size:9px;color:#9a9aa1;line-height:1.6;margin-top:7px}",
+          "#mxg-np-wrap{margin-top:10px;padding:16px;background:#f7f6f3;border-radius:10px;display:flex;justify-content:center;overflow:hidden}",
+          "#mxg-np-stage{position:relative;display:inline-block}",
+          "#mxg-np-cv{display:block;background:transparent}",
+          ".np-bar{position:absolute;background:#e2e0da;border-radius:3px;touch-action:none;cursor:pointer}",
+          ".np-t{left:0;right:0;height:10px;top:-13px}",
+          ".np-b{left:0;right:0;height:10px;bottom:-13px}",
+          ".np-l{top:0;bottom:0;width:10px;left:-13px}",
+          ".np-r{top:0;bottom:0;width:10px;right:-13px}",
+          ".np-bar i{position:absolute;background:#111;border-radius:2px}"
         ].join("\n");
         document.head.appendChild(st);
       }
@@ -16237,25 +16246,62 @@ function parsePipes(txt, tree) {
         });
         return arr;
       }
-      function sv(id) { var e = document.getElementById(id); return e ? Math.max(0, Math.min(120, parseInt(e.value, 10) || 0)) : 0 }
-      function vals() { return [sv("mxg-t-top"), sv("mxg-t-right"), sv("mxg-t-bottom"), sv("mxg-t-left")] }
-      function applyBox(el, url, v) {
-        if (!el || !url) return;
-        var t = v[0], r = v[1], b = v[2], l = v[3];
-        el.style.border = t + "px " + r + "px " + b + "px " + l + "px solid transparent";
-        el.style.borderImage = "url(\"" + url + "\") " + t + " " + r + " " + b + " " + l +
-          " fill / " + t + "px " + r + "px " + b + "px " + l + "px / 0 stretch";
-        el.style.background = "transparent";
+      /* ---- v6.6.35 点九画线：四条边各拖一段黑线，导出标准 .9.png ---- */
+      var NP = { w: 0, h: 0, img: null, src: "", t: [0, 0], l: [0, 0], b: [0, 0], r: [0, 0] };
+
+      function npSpan(side) { return (side === "t" || side === "b") ? NP.w : NP.h }
+      function npReset() {
+        NP.t = [Math.round(NP.w * 0.16), Math.round(NP.w * 0.84)];
+        NP.b = [Math.round(NP.w * 0.16), Math.round(NP.w * 0.84)];
+        NP.l = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
+        NP.r = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
       }
-      var _pvSig = "";
-      function preview(force) {
-        var imgs = readImgs(), a = document.getElementById("mxg-st-a"), b = document.getElementById("mxg-st-b");
-        var sig = (imgs[0] || "").slice(-40) + (imgs[1] || "").slice(-20) + vals().join(",") + (a ? "1" : "0");
-        if (!force && sig === _pvSig) { ["top","right","bottom","left"].forEach(function(k){var o=document.getElementById("mxg-v-"+k);if(o)o.textContent=sv("mxg-t-"+k)}); return; }
-        _pvSig = sig;
+      function npSlices() {
+        return [Math.round(NP.l[0]), Math.round(NP.w - NP.t[1]),
+                Math.round(NP.h - NP.l[1]), Math.round(NP.t[0])];
+      }
+      function npPos(ev, rect, side) {
+        var v = (side === "t" || side === "b") ? (ev.clientX - rect.left) / Math.max(1, rect.width)
+                                               : (ev.clientY - rect.top) / Math.max(1, rect.height);
+        return Math.max(0, Math.min(1, v));
+      }
+
+      function npDraw() {
+        var cv = document.getElementById("mxg-np-cv");
+        if (!cv || !NP.img) return;
+        cv.width = NP.w; cv.height = NP.h;
+        var x = cv.getContext("2d");
+        x.clearRect(0, 0, NP.w, NP.h);
+        x.drawImage(NP.img, 0, 0);
+        var dw = Math.min(NP.w, 276);
+        cv.style.width = dw + "px";
+        cv.style.height = Math.round(NP.h * dw / NP.w) + "px";
+        ["t", "b", "l", "r"].forEach(function (k) {
+          var bar = document.querySelector('.np-bar[data-np="' + k + '"]');
+          if (!bar) return;
+          var i = bar.querySelector("i"), sp = npSpan(k) || 1;
+          var v0 = NP[k][0] / sp * 100, v1 = NP[k][1] / sp * 100;
+          if (k === "t" || k === "b") {
+            i.style.left = v0 + "%"; i.style.width = Math.max(0.8, v1 - v0) + "%";
+            i.style.top = "2px"; i.style.bottom = "2px"; i.style.height = "";
+          } else {
+            i.style.top = v0 + "%"; i.style.height = Math.max(0.8, v1 - v0) + "%";
+            i.style.left = "2px"; i.style.right = "2px"; i.style.width = "";
+          }
+        });
+        var rd = document.getElementById("mxg-np-read");
+        if (rd) rd.textContent = "上 " + Math.round(NP.t[0]) + "–" + Math.round(NP.t[1]) +
+          " 左 " + Math.round(NP.l[0]) + "–" + Math.round(NP.l[1]) +
+          " 下 " + Math.round(NP.b[0]) + "–" + Math.round(NP.b[1]) +
+          " 右 " + Math.round(NP.r[0]) + "–" + Math.round(NP.r[1]) +
+          " ｜ " + NP.w + "×" + NP.h;
+      }
+
+      function npPreview() {
+        var a = document.getElementById("mxg-st-a"), b = document.getElementById("mxg-st-b");
         var empty = document.getElementById("mxg-st-empty");
         if (!a || !b) return;
-        if (!imgs.length) {
+        if (!NP.img) {
           a.style.display = "none"; b.style.display = "none";
           if (empty) empty.style.display = "block";
           return;
@@ -16265,19 +16311,38 @@ function parsePipes(txt, tree) {
         var wvn = parseInt((document.getElementById("mxg-t-wide") || {}).value, 10) || 220;
         a.style.width = wvn + "px"; b.style.width = wvn + "px";
         var wvo = document.getElementById("mxg-v-wide"); if (wvo) wvo.textContent = wvn;
-        var v = vals();
-        applyBox(a, imgs[0], v);
-        applyBox(b, imgs[1] || imgs[0], v);
-        ["top", "right", "bottom", "left"].forEach(function (k) {
-          var out = document.getElementById("mxg-v-" + k); if (out) out.textContent = sv("mxg-t-" + k);
-        });
+        var v = npSlices();
+        applyBox(a, NP.src, v);
+        applyBox(b, NP.src, v);
       }
+      function preview() { npSync() }
+
+      function npSync() {
+        if (!document.getElementById("mxg-np-cv")) return;
+        var imgs = readImgs();
+        if (!imgs.length) {
+          NP.img = null; NP.src = "";
+          var em = document.getElementById("mxg-st-empty"); if (em) em.style.display = "block";
+          npPreview(); return;
+        }
+        var u = imgs[0];
+        if (u === NP.src && NP.img) { npDraw(); npPreview(); return }
+        NP.src = u;
+        var gi = new Image();
+        gi.onload = function () {
+          NP.img = gi; NP.w = gi.naturalWidth; NP.h = gi.naturalHeight;
+          npReset(); npDraw(); npPreview();
+        };
+        gi.onerror = function () { NP.img = null; npPreview() };
+        gi.src = u;
+      }
+
       function writeBack() {
         var imgs = readImgs();
-        if (!imgs.length) { alert("先导入一张气泡图再微调"); return }
+        if (!imgs.length) { alert("先在 04 里传一张气泡图"); return }
         var ta = document.getElementById("setting-custom-bubble-css"), ck = document.getElementById("setting-use-custom-css");
         if (!ta) return;
-        var v = vals(), L = imgs[0], R = imgs[1] || imgs[0];
+        var v = npSlices(), L = imgs[0], R = imgs[1] || imgs[0];
         function blk(u) {
           return "border:" + v[0] + "px " + v[1] + "px " + v[2] + "px " + v[3] + "px solid transparent !important;" +
             "border-image:url(" + u + ") " + v[0] + " " + v[1] + " " + v[2] + " " + v[3] +
@@ -16294,19 +16359,58 @@ function parsePipes(txt, tree) {
         var st = document.getElementById("mxg-st-state");
         if (st) st.textContent = "已写回 " + v.join("/") + "px";
       }
+
       function autoSlice() {
-        var imgs = readImgs();
-        if (!imgs.length) { alert("先导入一张气泡图"); return }
-        var img = new Image();
-        img.onload = function () {
-          var s = Math.round(Math.min(img.naturalWidth, img.naturalHeight) * 0.3);
-          s = Math.max(8, Math.min(72, s));
-          ["top", "right", "bottom", "left"].forEach(function (k) {
-            var e = document.getElementById("mxg-t-" + k); if (e) e.value = s;
-          });
-          preview();
-        };
-        img.src = imgs[0];
+        if (!NP.img) { alert("先在 04 里传一张气泡图"); return }
+        npReset(); npDraw(); npPreview();
+      }
+
+      function npExport() {
+        if (!NP.img) { alert("先在 04 里传一张气泡图"); return }
+        var w = NP.w, h = NP.h, c = document.createElement("canvas");
+        c.width = w + 2; c.height = h + 2;
+        var x = c.getContext("2d");
+        x.drawImage(NP.img, 1, 1);
+        x.fillStyle = "#000";
+        function seg(px, py, pw, ph) { if (pw > 0 && ph > 0) x.fillRect(px, py, pw, ph) }
+        seg(1 + Math.round(NP.t[0]), 0, Math.round(NP.t[1] - NP.t[0]), 1);
+        seg(1 + Math.round(NP.b[0]), h + 1, Math.round(NP.b[1] - NP.b[0]), 1);
+        seg(0, 1 + Math.round(NP.l[0]), 1, Math.round(NP.l[1] - NP.l[0]));
+        seg(w + 1, 1 + Math.round(NP.r[0]), 1, Math.round(NP.r[1] - NP.r[0]));
+        c.toBlob(function (bl) {
+          var u = URL.createObjectURL(bl), a = document.createElement("a");
+          a.href = u; a.download = "bubble.9.png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(u) } catch (e) {} }, 4000);
+          var rd = document.getElementById("mxg-np-read");
+          if (rd) rd.textContent = "已导出 bubble.9.png（" + (w + 2) + "×" + (h + 2) + "）";
+        }, "image/png");
+      }
+
+      function bindBar(bar, side) {
+        bar.addEventListener("pointerdown", function (ev) {
+          ev.preventDefault();
+          try { bar.setPointerCapture(ev.pointerId) } catch (e) {}
+          var rect = bar.getBoundingClientRect();
+          var st = npPos(ev, rect, side), sp = npSpan(side);
+          function move(e2) {
+            var p = npPos(e2, rect, side);
+            var a0 = Math.min(st, p) * sp, b0 = Math.max(st, p) * sp;
+            var mn = Math.max(4, sp * 0.02);
+            if (b0 - a0 < mn) b0 = a0 + mn;
+            if (b0 > sp) { b0 = sp; a0 = Math.max(0, b0 - mn) }
+            NP[side] = [a0, b0];
+            npDraw(); npPreview();
+          }
+          function up() {
+            bar.removeEventListener("pointermove", move);
+            bar.removeEventListener("pointerup", up);
+            bar.removeEventListener("pointercancel", up);
+          }
+          bar.addEventListener("pointermove", move);
+          bar.addEventListener("pointerup", up);
+          bar.addEventListener("pointercancel", up);
+        });
       }
 
       function mountTune() {
@@ -16314,28 +16418,31 @@ function parsePipes(txt, tree) {
         if (!tools || document.getElementById("mxg-slice-tune")) return;
         var d = document.createElement("div");
         d.id = "mxg-slice-tune";
-        d.innerHTML = '<div class="mxg-st-ttl">SLICE TUNE / 微调拉伸 <em id="mxg-st-state">拖滑块看效果</em></div>' +
+        d.innerHTML = '<div class="mxg-st-ttl">NINE PATCH / 点九画线 <em id="mxg-np-read">先在 04 传一张气泡图</em></div>' +
+          '<div id="mxg-np-wrap"><div id="mxg-np-stage">' +
+          '<canvas id="mxg-np-cv"></canvas>' +
+          '<div class="np-bar np-t" data-np="t"><i></i></div>' +
+          '<div class="np-bar np-b" data-np="b"><i></i></div>' +
+          '<div class="np-bar np-l" data-np="l"><i></i></div>' +
+          '<div class="np-bar np-r" data-np="r"><i></i></div>' +
+          '</div></div>' +
           '<div class="mxg-st-prev"><span id="mxg-st-empty">还没有气泡图，先点上面「导入气泡图」</span>' +
           '<div id="mxg-st-a" class="mxg-st-b">短</div>' +
           '<div id="mxg-st-b" class="mxg-st-b">这是一条长一点的消息，用来看中间有没有被拉花、圆角有没有变方。</div></div>' +
-          '<div class="mxg-st-grid">' +
-          '<label><span>上</span><input type="range" id="mxg-t-top" min="0" max="120" value="26"><b id="mxg-v-top">26</b></label>' +
-          '<label><span>右</span><input type="range" id="mxg-t-right" min="0" max="120" value="26"><b id="mxg-v-right">26</b></label>' +
-          '<label><span>下</span><input type="range" id="mxg-t-bottom" min="0" max="120" value="26"><b id="mxg-v-bottom">26</b></label>' +
-          '<label><span>左</span><input type="range" id="mxg-t-left" min="0" max="120" value="26"><b id="mxg-v-left">26</b></label>' +
-          '</div>' +
-          '<div class="mxg-st-btns"><button type="button" id="mxg-st-auto">按比例估</button>' +
-          '<button type="button" id="mxg-st-apply">写回气泡</button></div>' +
           '<div class="mxg-st-grid" style="grid-template-columns:1fr"><label><span>宽</span><input type="range" id="mxg-t-wide" min="120" max="300" value="220"><b id="mxg-v-wide">220</b></label></div>' +
-          '<div class="mxg-st-note">四边分开调：哪个角变形就加大那一边；中间被拉糊就减小。上面那条「宽」是预览宽度，拖一下就知道真实聊天里窄消息和长消息各是什么样。</div>';
+          '<div class="mxg-st-btns"><button type="button" id="mxg-st-auto">按比例估</button>' +
+          '<button type="button" id="mxg-np-exp">导出 .9.png</button>' +
+          '<button type="button" id="mxg-st-apply">写回气泡</button></div>' +
+          '<div class="mxg-st-note">灰条上按住拖一段就是黑线：上=横向拉伸、左=纵向拉伸、下右=内容区。图在外面那圈灰条里画，随时看下面预览。<em id="mxg-st-state"> </em></div>';
         tools.appendChild(d);
-        ["top", "right", "bottom", "left", "wide"].forEach(function (k) {
-          var e = document.getElementById("mxg-t-" + k);
-          if (e) e.addEventListener("input", function () { preview(true) });
-        });
-        var au = document.getElementById("mxg-st-auto"), ap = document.getElementById("mxg-st-apply");
+        ["t", "b", "l", "r"].forEach(function (k) { var b = d.querySelector('.np-bar[data-np="' + k + '"]'); if (b) bindBar(b, k) });
+        var wid = document.getElementById("mxg-t-wide");
+        if (wid) wid.addEventListener("input", npPreview);
+        var au = document.getElementById("mxg-st-auto"), ap = document.getElementById("mxg-st-apply"), ex = document.getElementById("mxg-np-exp");
         if (au) au.addEventListener("click", autoSlice);
         if (ap) ap.addEventListener("click", writeBack);
+        if (ex) ex.addEventListener("click", npExport);
+        npSync();
       }
 
       function mount() {
