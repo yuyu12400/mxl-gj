@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.32";
+  const APP_VERSION = "v6.6.33";
   let db = {
     characters: [],
     groups: [],
@@ -16024,7 +16024,7 @@ function parsePipes(txt, tree) {
       window.bskinMake = bskinMake;
       window.bskaApply = bskaApply;
     })();
-    /* ===== v6.6.32 · 聊天外观素材库（主页设置里存 / 聊天设置里选） ===== */
+    /* ===== v6.6.33 · 聊天外观素材库（主页设置里存 / 聊天设置里选） ===== */
     (function () {
       var KEY = "mxg_skin_lib", MAX = 12;
       var CSSID = "mxg-skin-lib-css";
@@ -16056,7 +16056,22 @@ function parsePipes(txt, tree) {
           ".mxg-pick img{width:100%;height:44px;object-fit:contain;display:block}",
           ".mxg-pick span{display:block;font-size:8px;color:#666;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
           ".mxg-pick-empty{font-size:9px;color:#9a9aa1;line-height:1.7}",
-          "#mxg-skin-tip{font-size:9px;color:#8a8f98;line-height:1.6;margin-top:8px}"
+          "#mxg-skin-tip{font-size:9px;color:#8a8f98;line-height:1.6;margin-top:8px}",
+          "#mxg-slice-tune{flex:0 0 100%;width:100%;margin:10px 0 2px;border-top:1px solid #f0f0f0;padding-top:10px}",
+          ".mxg-st-ttl{font-size:9px;font-weight:700;letter-spacing:.14em;color:#111;display:flex;justify-content:space-between;align-items:baseline}",
+          ".mxg-st-ttl em{font-style:normal;font-weight:400;letter-spacing:.04em;color:#9a9aa1}",
+          ".mxg-st-prev{margin-top:9px;padding:12px;border-radius:10px;background:#f3f2ee;display:flex;flex-direction:column;gap:8px;align-items:flex-start}",
+          ".mxg-st-prev #mxg-st-empty{font-size:9px;color:#9a9aa1}",
+          ".mxg-st-b{width:220px;max-width:100%;padding:8px 12px;font-size:11.5px;line-height:1.5;color:#fff;border-radius:14px;background:#e5322d;box-sizing:border-box}",
+          ".mxg-st-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:11px}",
+          ".mxg-st-grid label{display:flex;align-items:center;gap:6px;font-size:9px;color:#8a8f98}",
+          ".mxg-st-grid label span{width:12px;flex:none}",
+          ".mxg-st-grid input{flex:1;min-width:0;padding:0;accent-color:#17171b}",
+          ".mxg-st-grid label b{width:20px;text-align:right;font-size:9px;font-weight:600;color:#111}",
+          ".mxg-st-btns{display:flex;gap:8px;margin-top:11px}",
+          ".mxg-st-btns button{flex:1;min-height:32px;border-radius:999px;border:1px solid #111;background:#fff;color:#111;font-size:9px;letter-spacing:.1em;font-weight:600;cursor:pointer}",
+          ".mxg-st-btns button:last-child{background:#111;color:#fff}",
+          ".mxg-st-note{font-size:9px;color:#9a9aa1;line-height:1.6;margin-top:7px}"
         ].join("\n");
         document.head.appendChild(st);
       }
@@ -16180,6 +16195,115 @@ function parsePipes(txt, tree) {
         }
       }
 
+      /* --- 微调面板：四边切片 + 实时预览 --- */
+      function readImgs() {
+        var ta = document.getElementById("setting-custom-bubble-css");
+        if (!ta) return [];
+        var m = String(ta.value || "").match(/url\(\s*["']?(data:image\/[^)"']+)["']?\s*\)/g) || [];
+        var arr = [];
+        m.forEach(function (x) {
+          var u = x.replace(/^url\(\s*["']?/, "").replace(/["']?\s*\)$/, "");
+          if (arr.indexOf(u) < 0) arr.push(u);
+        });
+        return arr;
+      }
+      function sv(id) { var e = document.getElementById(id); return e ? Math.max(0, Math.min(120, parseInt(e.value, 10) || 0)) : 0 }
+      function vals() { return [sv("mxg-t-top"), sv("mxg-t-right"), sv("mxg-t-bottom"), sv("mxg-t-left")] }
+      function applyBox(el, url, v) {
+        if (!el || !url) return;
+        var t = v[0], r = v[1], b = v[2], l = v[3];
+        el.style.border = t + "px " + r + "px " + b + "px " + l + "px solid transparent";
+        el.style.borderImage = "url(\"" + url + "\") " + t + " " + r + " " + b + " " + l +
+          " fill / " + t + "px " + r + "px " + b + "px " + l + "px / 0 stretch";
+        el.style.background = "transparent";
+      }
+      var _pvSig = "";
+      function preview(force) {
+        var imgs = readImgs(), a = document.getElementById("mxg-st-a"), b = document.getElementById("mxg-st-b");
+        var sig = (imgs[0] || "").slice(-40) + (imgs[1] || "").slice(-20) + vals().join(",") + (a ? "1" : "0");
+        if (!force && sig === _pvSig) { ["top","right","bottom","left"].forEach(function(k){var o=document.getElementById("mxg-v-"+k);if(o)o.textContent=sv("mxg-t-"+k)}); return; }
+        _pvSig = sig;
+        var empty = document.getElementById("mxg-st-empty");
+        if (!a || !b) return;
+        if (!imgs.length) {
+          a.style.display = "none"; b.style.display = "none";
+          if (empty) empty.style.display = "block";
+          return;
+        }
+        if (empty) empty.style.display = "none";
+        a.style.display = ""; b.style.display = "";
+        var v = vals();
+        applyBox(a, imgs[0], v);
+        applyBox(b, imgs[1] || imgs[0], v);
+        ["top", "right", "bottom", "left"].forEach(function (k) {
+          var out = document.getElementById("mxg-v-" + k); if (out) out.textContent = sv("mxg-t-" + k);
+        });
+      }
+      function writeBack() {
+        var imgs = readImgs();
+        if (!imgs.length) { alert("先导入一张气泡图再微调"); return }
+        var ta = document.getElementById("setting-custom-bubble-css"), ck = document.getElementById("setting-use-custom-css");
+        if (!ta) return;
+        var v = vals(), L = imgs[0], R = imgs[1] || imgs[0];
+        function blk(u) {
+          return "border:" + v[0] + "px " + v[1] + "px " + v[2] + "px " + v[3] + "px solid transparent !important;" +
+            "border-image:url(" + u + ") " + v[0] + " " + v[1] + " " + v[2] + " " + v[3] +
+            " fill / " + v[0] + "px " + v[1] + "px " + v[2] + "px " + v[3] + "px / 0 stretch !important;" +
+            "background:transparent !important;border-radius:0 !important;box-shadow:none !important;";
+        }
+        var css = ".message-bubble.received{" + blk(L) + "}\n.message-bubble.sent{" + blk(R) + "}\n";
+        var MARK = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\/\n?/g;
+        ta.value = String(ta.value || "").replace(MARK, "").replace(/^\s+|\s+$/g, "") + "\n/*bskin*/\n" + css + "/*endbskin*/\n";
+        ta.disabled = false;
+        if (ck) ck.checked = true;
+        if (ck) ck.dispatchEvent(new Event("change", { bubbles: true }));
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        var st = document.getElementById("mxg-st-state");
+        if (st) st.textContent = "已写回 " + v.join("/") + "px";
+      }
+      function autoSlice() {
+        var imgs = readImgs();
+        if (!imgs.length) { alert("先导入一张气泡图"); return }
+        var img = new Image();
+        img.onload = function () {
+          var s = Math.round(Math.min(img.naturalWidth, img.naturalHeight) * 0.3);
+          s = Math.max(8, Math.min(72, s));
+          ["top", "right", "bottom", "left"].forEach(function (k) {
+            var e = document.getElementById("mxg-t-" + k); if (e) e.value = s;
+          });
+          preview();
+        };
+        img.src = imgs[0];
+      }
+
+      function mountTune() {
+        var tools = document.getElementById("custom-css-tools");
+        if (!tools || document.getElementById("mxg-slice-tune")) return;
+        var d = document.createElement("div");
+        d.id = "mxg-slice-tune";
+        d.innerHTML = '<div class="mxg-st-ttl">SLICE TUNE / 微调拉伸 <em id="mxg-st-state">拖滑块看效果</em></div>' +
+          '<div class="mxg-st-prev"><span id="mxg-st-empty">还没有气泡图，先点上面「导入气泡图」</span>' +
+          '<div id="mxg-st-a" class="mxg-st-b">短</div>' +
+          '<div id="mxg-st-b" class="mxg-st-b">这是一条长一点的消息，用来看中间有没有被拉花、圆角有没有变方。</div></div>' +
+          '<div class="mxg-st-grid">' +
+          '<label><span>上</span><input type="range" id="mxg-t-top" min="0" max="120" value="26"><b id="mxg-v-top">26</b></label>' +
+          '<label><span>右</span><input type="range" id="mxg-t-right" min="0" max="120" value="26"><b id="mxg-v-right">26</b></label>' +
+          '<label><span>下</span><input type="range" id="mxg-t-bottom" min="0" max="120" value="26"><b id="mxg-v-bottom">26</b></label>' +
+          '<label><span>左</span><input type="range" id="mxg-t-left" min="0" max="120" value="26"><b id="mxg-v-left">26</b></label>' +
+          '</div>' +
+          '<div class="mxg-st-btns"><button type="button" id="mxg-st-auto">按比例估</button>' +
+          '<button type="button" id="mxg-st-apply">写回气泡</button></div>' +
+          '<div class="mxg-st-note">四边分开调：哪个角变形就加大那一边；中间被拉糊就减小。</div>';
+        tools.appendChild(d);
+        ["top", "right", "bottom", "left"].forEach(function (k) {
+          var e = document.getElementById("mxg-t-" + k);
+          if (e) e.addEventListener("input", preview);
+        });
+        var au = document.getElementById("mxg-st-auto"), ap = document.getElementById("mxg-st-apply");
+        if (au) au.addEventListener("click", autoSlice);
+        if (ap) ap.addEventListener("click", writeBack);
+      }
+
       function mount() {
         injectCss();
         var fb = document.getElementById("mxg-skin-bubble-file");
@@ -16197,6 +16321,8 @@ function parsePipes(txt, tree) {
           var pk = document.createElement("div"); pk.id = "mxg-skin-picker";
           tools.appendChild(pk);
         }
+        mountTune();
+        if (tools) preview(true);
         if (document.getElementById("mxg-skin-lib-list") || tools) render();
       }
 
