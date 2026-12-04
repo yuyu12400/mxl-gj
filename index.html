@@ -13576,7 +13576,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.29";
+  const APP_VERSION = "v6.6.30";
   let db = {
     characters: [],
     groups: [],
@@ -15876,11 +15876,37 @@ function parsePipes(txt, tree) {
           var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
           var sc = Math.min(1, 340 / Math.max(W, H));
           var w = Math.max(32, Math.round(W * sc)), h = Math.max(24, Math.round(H * sc));
+          function cutBG(x, cw, ch) {
+            try {
+              var dd = x.getImageData(0, 0, cw, ch), px = dd.data;
+              var c0 = [(0), ((cw - 1) * 4), ((ch - 1) * cw * 4), (((ch - 1) * cw + cw - 1) * 4)];
+              var alphaCorner = 0;
+              for (var q = 0; q < 4; q++) if (px[c0[q] + 3] < 20) alphaCorner++;
+              if (alphaCorner >= 3) return dd;                      /* 本来就是透明底，不动 */
+              var ref = [px[c0[0]], px[c0[0] + 1], px[c0[0] + 2]];
+              var tol = 26, vis = new Uint8Array(cw * ch), st = [];
+              for (var q2 = 0; q2 < 4; q2++) st.push([c0[q2] / 4 % cw, Math.floor((c0[q2] / 4) / cw)]);
+              while (st.length) {
+                var pt = st.pop(), xx = pt[0], yy = pt[1];
+                if (xx < 0 || yy < 0 || xx >= cw || yy >= ch) continue;
+                var p4 = (yy * cw + xx);
+                if (vis[p4]) continue; vis[p4] = 1;
+                var o = p4 * 4;
+                if (px[o + 3] < 8) continue;
+                if (Math.abs(px[o] - ref[0]) > tol || Math.abs(px[o + 1] - ref[1]) > tol || Math.abs(px[o + 2] - ref[2]) > tol) continue;
+                px[o + 3] = 0;
+                st.push([xx + 1, yy], [xx - 1, yy], [xx, yy + 1], [xx, yy - 1]);
+              }
+              x.putImageData(dd, 0, 0);
+            } catch (e) {}
+            return null;
+          }
           function draw(flip) {
             var c = document.createElement("canvas"); c.width = w; c.height = h;
             var x = c.getContext("2d");
             if (flip) { x.translate(w, 0); x.scale(-1, 1) }
             x.drawImage(img, 0, 0, w, h);
+            cutBG(x, w, h);
             try { var d = c.toDataURL("image/webp", 0.92); if (d.indexOf("data:image/webp") === 0) return d } catch (e) {}
             return c.toDataURL("image/png");
           }
