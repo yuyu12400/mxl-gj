@@ -13594,7 +13594,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.8.0";
+  const APP_VERSION = "v6.8.1";
   let db = {
     characters: [],
     groups: [],
@@ -16099,8 +16099,14 @@ function parsePipes(txt, tree) {
         AFS_MEM = o; AFS_TS = Date.now();
         return o;
       }
-      function afPersist(o) { try { localStorage.setItem(AFS_KEY, JSON.stringify(o)) } catch (e) {} }
-      function afSave(o) { AFS_MEM = o; AFS_TS = Date.now(); afPersist(o); }
+      function afPersist(o) {
+        var str = JSON.stringify(o);
+        try { localStorage.setItem(AFS_KEY, str); return true } catch (e) {}
+        /* 空间紧张时，先把旧版（v6.7）的头像框键腾出来再写一次 */
+        try { localStorage.removeItem(AFS_OLD); localStorage.setItem(AFS_KEY, str); return true } catch (e) {}
+        return false;
+      }
+      function afSave(o) { AFS_MEM = o; AFS_TS = Date.now(); return afPersist(o) }
       /* 旧版（全局单框 + 顶层叠加层）数据迁移，不丢用户已存的框 */
       function afMigrate(o) {
         o.v = 2;
@@ -16717,8 +16723,14 @@ function parsePipes(txt, tree) {
               url: u, format: r.format || "png", animated: !!r.animated, createdAt: Date.now()
             };
             oo.list.push(it); oo.def.on = true; oo.def.fid = it.id;
-            if (!afSave(oo)) { stageInfo.textContent = "本地空间不足"; return }
+            var saved = afSave(oo);
             afQueue(0);
+            if (!saved) {
+              /* 写不进 localStorage 时，本次先用着（内存里已生效），只是关掉页面会丢 */
+              stageInfo.textContent = "浏览器本地存储满了：这次先用着，关掉重开可能丢。去「设置」里清掉一些旧数据（比如旧聊天记录备份）后再加一次就稳了。";
+              afModal("__def");
+              return;
+            }
             afModal("__def");
           });
         });
