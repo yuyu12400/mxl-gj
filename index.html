@@ -13596,7 +13596,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.47";
+  const APP_VERSION = "v6.6.49";
   let db = {
     characters: [],
     groups: [],
@@ -15885,8 +15885,12 @@ function parsePipes(txt, tree) {
         function say(t) { if (tip) tip.textContent = t }
         say("处理中…（大图可能要几秒）");
         var u = URL.createObjectURL(file);
+        var nine = null;
+        var readNine = (file.arrayBuffer ? file.arrayBuffer() : Promise.resolve(null))
+          .then(function (ab) { if (ab) nine = parseNineChunk(ab); }).catch(function () {});
         var img = new Image();
         img.onload = function () {
+          readNine.then(function () {
           var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
           var sc = Math.min(1, 340 / Math.max(W, H));
           var w = Math.max(32, Math.round(W * sc)), h = Math.max(24, Math.round(H * sc));
@@ -15932,6 +15936,24 @@ function parsePipes(txt, tree) {
           if (ani) {
             css = ".message-bubble{background:transparent url(" + L + ") center / 100% 100% no-repeat !important;" +
               "border:0 !important;box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:" + pad + "px 16px !important;}\n";
+          } else if (nine) {
+            var sx9 = w && nine.w ? w / nine.w : 1, sy9 = h && nine.h ? h / nine.h : 1;
+            NP.fromNine = true; NP.w = w; NP.h = h;
+            NP.t = [Math.round(nine.t[0] * sx9), Math.round(nine.t[1] * sx9)];
+            NP.l = [Math.round(nine.l[0] * sy9), Math.round(nine.l[1] * sy9)];
+            NP.b = NP.t.slice(); NP.r = NP.l.slice();
+            NP.pad = { l: Math.round(nine.pad.l * sx9), r: Math.round(nine.pad.r * sx9), t: Math.round(nine.pad.t * sy9), b: Math.round(nine.pad.b * sy9) };
+            var b9 = nBox(12), S9 = b9.S, pd9 = nPad(S9, b9.P);
+            var base9 = "border-width:" + S9[0] + "px " + S9[1] + "px " + S9[2] + "px " + S9[3] + "px !important;border-style:solid !important;border-color:transparent !important;" +
+              "padding:" + pd9[0] + "px " + pd9[1] + "px " + pd9[2] + "px " + pd9[3] + "px !important;" +
+              "border-image:url(%U) " + S9[0] + " " + S9[1] + " " + S9[2] + " " + S9[3] +
+              " fill / " + S9[0] + "px " + S9[1] + "px " + S9[2] + "px " + S9[3] + "px / 0 stretch !important;" +
+              "background:transparent !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
+              "width:fit-content !important;max-width:min(74vw,286px) !important;box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
+              "min-width:" + nMin()[0] + "px !important;min-height:" + nMin()[1] + "px !important;" +
+              "color:var(--mxg-bub-fg,#141414) !important;";
+            css = ".message-bubble.received{" + base9.replace("%U", L) + "}\n" +
+                  ".message-bubble.sent{" + base9.replace("%U", R) + "}\n";
           } else {
             var base = "border-width:" + slice + "px !important;border-style:solid !important;border-color:transparent !important;border-image:url(%U) " + slice + " fill / " + slice + "px / 0 stretch !important;" +
               "background:transparent !important;box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:" + pad + "px 16px !important;";
@@ -15945,8 +15967,9 @@ function parsePipes(txt, tree) {
           ta.disabled = false; ck.checked = true;
           ck.dispatchEvent(new Event("change", { bubbles: true }));
           ta.dispatchEvent(new Event("input", { bubbles: true }));
-          say("已套用：尺寸 " + w + "×" + h + "，九宫切片 " + slice + "px，" + (ani ? "动图整图模式" : "左右各一套") + "。不满意点“恢复默认”。");
+          say("已套用：尺寸 " + w + "×" + h + "，" + (nine ? "识别到 .9 切片" : "九宫切片 " + slice + "px，" + (ani ? "动图整图模式" : "左右各一套")) + "。不满意点“恢复默认”。");
           try { URL.revokeObjectURL(u) } catch (e) {}
+          });
         };
         img.onerror = function () { say("这张图读不了，换一张试试"); try { URL.revokeObjectURL(u) } catch (e) {} };
         img.src = u;
@@ -16006,7 +16029,12 @@ function parsePipes(txt, tree) {
         card.appendChild(title);
 
         var stage = document.createElement("div");
-        stage.style.cssText = "position:relative;width:120px;height:120px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9eaee,#c9ccd4);";
+        stage.style.cssText = "position:relative;width:120px;height:120px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9eaee,#c9ccd4);overflow:hidden;";
+        var av = document.createElement("img");
+        av.alt = ""; av.draggable = false;
+        av.src = "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
+        av.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:1;background:#d9dce2;";
+        stage.appendChild(av);
         var pv = document.createElement("img");
         pv.alt = ""; pv.draggable = false;
         pv.style.cssText = "position:absolute;left:50%;top:50%;z-index:2;cursor:grab;object-fit:contain;";
@@ -16074,6 +16102,17 @@ function parsePipes(txt, tree) {
       function frameMake(file) {
         var tip = $b("bskin-frame-tip");
         function say(t) { if (tip) tip.textContent = t }
+        var ani = /gif|apng/i.test(file.type || "") || /\.(gif|apng)$/i.test(file.name || "");
+        if (ani) {
+          var fr = new FileReader();
+          fr.onload = function () {
+            frameOpenEditor(fr.result);
+            if (tip) tip.textContent = "动图已导入，在弹窗里调好头像框的大小和位置后保存。";
+          };
+          fr.onerror = function () { say("这张图读不了"); };
+          fr.readAsDataURL(file);
+          return;
+        }
         say("处理中…");
         var u = URL.createObjectURL(file), img = new Image();
         img.onload = function () {
@@ -16081,10 +16120,10 @@ function parsePipes(txt, tree) {
           var sc = Math.min(1, 240 / Math.max(W, H));
           var w = Math.max(32, Math.round(W * sc)), h = Math.max(32, Math.round(H * sc));
           var c = document.createElement("canvas"); c.width = w; c.height = h;
-          c.getContext("2d").drawImage(img, 0, 0, w, h);
-          var d = "";
-          try { d = c.toDataURL("image/webp", 0.92); if (d.indexOf("data:image/webp") !== 0) d = "" } catch (e) {}
-          if (!d) d = c.toDataURL("image/png");
+          var x = c.getContext("2d");
+          x.clearRect(0, 0, w, h);
+          x.drawImage(img, 0, 0, w, h);
+          var d = c.toDataURL("image/png");
           frameOpenEditor(d);
           if (tip) tip.textContent = "在弹窗里调好头像框的大小和位置后保存。";
           try { URL.revokeObjectURL(u) } catch (e) {}
@@ -16262,25 +16301,25 @@ function parsePipes(txt, tree) {
         var readBytes = (file.arrayBuffer ? file.arrayBuffer() : Promise.resolve(null))
           .then(function (ab) { if (ab) nine = parseNineChunk(ab); }).catch(function () {});
         readBytes.then(function () {
-          var src = URL.createObjectURL(file), img = new Image();
-          img.onload = function () {
-            var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
-            var box = type === "bubble" ? trimRect(img, W, H) : null;
-            var sx = 0, sy = 0, sw = W, sh = H, cut = 0;
-            if (box) { sx = box[0]; sy = box[1]; sw = box[2]; sh = box[3]; cut = 1 }
-            var cap = type === "frame" ? 240 : 340;
-            var sc = Math.min(1, cap / Math.max(sw, sh));
-            var w = Math.max(32, Math.round(sw * sc)), h = Math.max(32, Math.round(sh * sc));
-            var A = bake(img, w, h, false, type === "bubble", sx, sy, sw, sh);
-            var B = type === "bubble" ? bake(img, w, h, true, true, sx, sy, sw, sh) : "";
-            var s = type === "frame"
-              ? Math.max(10, Math.min(48, Math.round(Math.min(w, h) * 0.22)))
-              : Math.max(14, Math.min(64, Math.round(Math.min(w, h) * 0.26)));
-            try { URL.revokeObjectURL(src) } catch (e) {}
-            done({ u: A, u2: B, s: s, w: w, h: h, cut: cut, ow: W, oh: H, nine: nine });
-          };
-          img.onerror = function () { try { URL.revokeObjectURL(src) } catch (e) {} ; done(null) };
-          img.src = src;
+        var src = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+          var box = type === "bubble" ? trimRect(img, W, H) : null;
+          var sx = 0, sy = 0, sw = W, sh = H, cut = 0;
+          if (box) { sx = box[0]; sy = box[1]; sw = box[2]; sh = box[3]; cut = 1 }
+          var cap = type === "frame" ? 240 : 340;
+          var sc = Math.min(1, cap / Math.max(sw, sh));
+          var w = Math.max(32, Math.round(sw * sc)), h = Math.max(32, Math.round(sh * sc));
+          var A = bake(img, w, h, false, type === "bubble", sx, sy, sw, sh);
+          var B = type === "bubble" ? bake(img, w, h, true, true, sx, sy, sw, sh) : "";
+          var s = type === "frame"
+            ? Math.max(10, Math.min(48, Math.round(Math.min(w, h) * 0.22)))
+            : Math.max(14, Math.min(64, Math.round(Math.min(w, h) * 0.26)));
+          try { URL.revokeObjectURL(src) } catch (e) {}
+          done({ u: A, u2: B, s: s, w: w, h: h, cut: cut, ow: W, oh: H, nine: nine });
+        };
+        img.onerror = function () { try { URL.revokeObjectURL(src) } catch (e) {} ; done(null) };
+        img.src = src;
         });
       }
 
