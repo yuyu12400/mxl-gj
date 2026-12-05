@@ -13594,7 +13594,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.1";
+  const APP_VERSION = "v6.9.2";
   let db = {
     characters: [],
     groups: [],
@@ -15883,15 +15883,16 @@ function parsePipes(txt, tree) {
       function bskinStore(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
       function bskinScale() { var v = parseFloat(bskinStore("mxg_bub_scale")); return (v > 0.05 && v < 3) ? v : 0.42 }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
+      function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -6 }
       /* 统一出 CSS：slice 用原图坐标，显示的 border 宽度 = slice × 整体缩放。
          缩放先于拉伸，四个角/边一起缩，不是把整张图拉大。 */
       function bskinCssBody(L, R, meta) {
-        var sc = meta.scale, S = meta.S, SR = meta.SR, P = meta.P;
+        var sc = meta.scale, S = meta.S, SR = meta.SR, P = meta.P, padAdj = bskinPad();
         function blk(U, Sl) {
           var BW = [], PD = [];
           for (var i = 0; i < 4; i++) {
             BW.push(Math.max(3, Math.round(Sl[i] * sc)));
-            PD.push(Math.max(3, Math.round(P[i] * sc)));
+            PD.push(Math.max(2, Math.round(P[i] * sc) + padAdj));
           }
           return "border-width:" + BW.join("px ") + "px !important;" +
             "border-style:solid !important;border-color:transparent !important;" +
@@ -15942,8 +15943,13 @@ function parsePipes(txt, tree) {
         box.innerHTML =
           '<div style="display:flex;align-items:center;gap:9px;">' +
             '<span style="font-size:9px;letter-spacing:.06em;color:#6b6f76;flex:0 0 auto;">整体缩放</span>' +
-            '<input type="range" id="bskin-scz" min="0.2" max="1.6" step="0.02" value="' + sc + '" style="flex:1;min-width:0;accent-color:#111;">' +
+            '<input type="range" id="bskin-scz" min="0.2" max="2" step="0.02" value="' + sc + '" style="flex:1;min-width:0;accent-color:#111;">' +
             '<b id="bskin-scv" style="font-size:10px;color:#111;width:40px;text-align:right;">' + Math.round(sc * 100) + '%</b>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:9px;margin-top:7px;">' +
+            '<span style="font-size:9px;letter-spacing:.06em;color:#6b6f76;flex:0 0 auto;white-space:nowrap;">内边距<i style="font-style:normal;color:#b0b0b6;">(负=更紧)</i></span>' +
+            '<input type="range" id="bskin-pdz" min="-16" max="20" step="1" value="' + bskinPad() + '" style="flex:1;min-width:0;accent-color:#111;">' +
+            '<b id="bskin-pdv" style="font-size:10px;color:#111;width:40px;text-align:right;">' + (bskinPad() > 0 ? "+" : "") + bskinPad() + 'px</b>' +
           '</div>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">' +
             '<label style="display:flex;align-items:center;gap:6px;font-size:9px;color:#6b6f76;flex:0 0 auto;"><input type="checkbox" id="bskin-mir"' + (mir ? " checked" : "") + '> 对方气泡用镜像</label>' +
@@ -15951,7 +15957,8 @@ function parsePipes(txt, tree) {
           '</div>';
         host.appendChild(box);
         var rz = document.getElementById("bskin-scz"), rv = document.getElementById("bskin-scv"),
-            rm = document.getElementById("bskin-mir"), tp = document.getElementById("bskin-tune-tip");
+            rm = document.getElementById("bskin-mir"), tp = document.getElementById("bskin-tune-tip"),
+            pz = document.getElementById("bskin-pdz"), pv = document.getElementById("bskin-pdv");
         var tmr = null;
         function touch() {
           if (tmr) clearTimeout(tmr);
@@ -15963,6 +15970,12 @@ function parsePipes(txt, tree) {
         rz.addEventListener("input", function () {
           rv.textContent = Math.round(parseFloat(rz.value) * 100) + "%";
           try { localStorage.setItem("mxg_bub_scale", String(parseFloat(rz.value))) } catch (e) {}
+          touch();
+        });
+        if (pz) pz.addEventListener("input", function () {
+          var n = parseFloat(pz.value);
+          pv.textContent = (n > 0 ? "+" : "") + n + "px";
+          try { localStorage.setItem("mxg_bub_pad", String(n)) } catch (e) {}
           touch();
         });
         rm.addEventListener("change", function () {
