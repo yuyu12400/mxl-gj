@@ -13594,7 +13594,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.8.1";
+  const APP_VERSION = "v6.8.2";
   let db = {
     characters: [],
     groups: [],
@@ -16460,6 +16460,102 @@ function parsePipes(txt, tree) {
         who.appendChild(wl); who.appendChild(sel);
         card.appendChild(who);
 
+        /* --- 实时预览（不用去消息里翻，改一下这里立刻能看到） --- */
+        var pvList = [], pvIdx = 0, pvs = [];
+        spots.forEach(function (sp) { try { var u = afSrc(sp.img); if (u && pvList.indexOf(u) < 0) pvList.push(u) } catch (e) {} });
+        try {
+          var mine = null;
+          for (var si = 0; si < spots.length; si++) if (spots[si].key === editKey) { mine = spots[si]; break }
+          var mu = mine ? afSrc(mine.img) : "";
+          if (!mu && editKey.indexOf("c:") === 0) {
+            var cid = editKey.slice(2), cc = (db.characters || []).filter(function (x) { return x.id === cid })[0];
+            if (cc) mu = cc.avatar || cc.avatarUrl || cc.headImage || "";
+          }
+          if (mu) { var ix = pvList.indexOf(mu); if (ix >= 0) pvIdx = ix; else pvList.unshift(mu) }
+        } catch (e) {}
+        if (!pvList.length) { try { var sp0 = (document.getElementById("setting-my-avatar-preview") || {}).src; if (sp0) pvList.push(sp0) } catch (e) {} }
+        if (!pvList.length) pvList.push("");
+
+        var stage = document.createElement("div");
+        stage.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px 10px 16px;margin:2px 0 10px;border:1px solid #f0f0f2;border-radius:12px;" +
+          "background:#fff repeating-conic-gradient(#fcfcfd 0% 25%,#f2f2f5 0% 50%) 50%/13px 13px;overflow:hidden;";
+        var stageRow1 = document.createElement("div");
+        stageRow1.style.cssText = "display:flex;align-items:center;justify-content:center;gap:20px;";
+        var stageRow2 = document.createElement("div");
+        stageRow2.style.cssText = "display:flex;align-items:center;justify-content:center;gap:26px;margin-top:2px;";
+        stage.appendChild(stageRow1); stage.appendChild(stageRow2);
+
+        function buildPv(size, cap, parent) {
+          var cell = document.createElement("div");
+          cell.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto;";
+          var holder = document.createElement("div");
+          holder.className = "mxg-avc";
+          holder.style.cssText = "position:relative;display:flex;align-items:center;justify-content:center;width:" + size + "px;height:" + size + "px;overflow:visible;";
+          var av = document.createElement("img");
+          av.className = "mxg-afpv";
+          av.alt = "";
+          av.style.cssText = "width:" + size + "px;height:" + size + "px;border-radius:50%;object-fit:cover;display:block;background:linear-gradient(135deg,#eceef2,#d9dbe3);box-shadow:0 2px 8px rgba(0,0,0,.10);";
+          var fr = document.createElement("img");
+          fr.className = "mxg-avframe";
+          fr.alt = ""; fr.setAttribute("aria-hidden", "true");
+          holder.appendChild(av); holder.appendChild(fr);
+          var c = document.createElement("div");
+          c.textContent = cap;
+          c.style.cssText = "font-size:9px;color:#9a9aa2;letter-spacing:.02em;margin-top:" + Math.round(size * 0.16 + 6) + "px;";
+          cell.appendChild(holder); cell.appendChild(c);
+          (parent || stage).appendChild(cell);
+          pvs.push({ av: av, fr: fr });
+          return holder;
+        }
+        buildPv(116, "大图细看", stageRow1);
+        buildPv(44, "44px", stageRow2);
+        buildPv(30, "消息里 28px", stageRow2);
+
+        var pvNote = document.createElement("div");
+        pvNote.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;";
+        var pvTxt = document.createElement("div");
+        pvTxt.style.cssText = "font-size:10px;color:#9a9aa2;line-height:1.5;";
+        pvTxt.textContent = "拖动滑块，上面这张脸会立刻变。满不满意不用去消息里翻。";
+        var pvSwitch = document.createElement("button");
+        pvSwitch.type = "button";
+        pvSwitch.textContent = "换个头像看";
+        pvSwitch.style.cssText = "border:1px solid #e6e6e8;background:#fff;color:#555;border-radius:999px;padding:5px 10px;font-size:10px;cursor:pointer;flex:0 0 auto;";
+        pvSwitch.addEventListener("click", function () {
+          if (pvList.length < 2) return;
+          pvIdx = (pvIdx + 1) % pvList.length;
+          renderPv();
+        });
+        if (pvList.length < 2) pvSwitch.style.opacity = ".45";
+        pvNote.appendChild(pvTxt); pvNote.appendChild(pvSwitch);
+
+        card.appendChild(stage);
+        card.appendChild(pvNote);
+
+        function renderPv() {
+          var oo = afLoad();
+          var c = editKey === "__def" ? oo.def : (oo.roles[editKey] || oo.def);
+          var it = null;
+          for (var j = 0; j < oo.list.length; j++) if (oo.list[j].id === c.fid) { it = oo.list[j]; break }
+          var u = pvList[pvIdx] || "";
+          for (var k = 0; k < pvs.length; k++) {
+            var p = pvs[k];
+            if ((p.av.getAttribute("data-u") || "") !== u) {
+              if (u) { p.av.src = u; p.av.setAttribute("data-u", u) }
+              else { p.av.removeAttribute("src"); p.av.setAttribute("data-u", "") }
+            }
+            if (!c.on || !it || !it.url) { p.fr.style.display = "none"; continue }
+            p.fr.style.display = "";
+            if (p.fr.getAttribute("data-src") !== it.url) { p.fr.src = it.url; p.fr.setAttribute("data-src", it.url) }
+            p.fr.style.setProperty("--fs", String(c.scale || 1.3));
+            p.fr.style.setProperty("--ox", (c.ox || 0) + "%");
+            p.fr.style.setProperty("--oy", (c.oy || 0) + "%");
+            p.fr.style.setProperty("--fo", String(c.op == null ? 1 : c.op));
+            if (c.w > 0) p.fr.style.setProperty("--fw", c.w + "px"); else p.fr.style.removeProperty("--fw");
+            if (c.h > 0) p.fr.style.setProperty("--fh", c.h + "px"); else p.fr.style.removeProperty("--fh");
+          }
+        }
+        renderPv();
+
         var box = document.createElement("div");
         box.style.cssText = "border:1px solid #f0f0f2;border-radius:12px;padding:12px 12px 8px;background:#fbfbfc;";
         card.appendChild(box);
@@ -16475,7 +16571,7 @@ function parsePipes(txt, tree) {
           }
           return oo.roles[key];
         }
-        function flush() { afSave(afLoad()); afQueue(0) }
+        function flush() { afSave(afLoad()); afQueue(0); try { renderPv() } catch (e) {} }
 
         function row(label, build) {
           var w = document.createElement("div");
@@ -16488,16 +16584,16 @@ function parsePipes(txt, tree) {
           box.appendChild(w);
           return w;
         }
-        function slider(min, max, step, val, onChange, suffix) {
+        function slider(min, max, step, val, onChange, suffix, fmt) {
           var r = document.createElement("input");
           r.type = "range"; r.min = min; r.max = max; r.step = step; r.value = val;
           r.style.cssText = "flex:1;min-width:0;accent-color:#141414;";
           var v = document.createElement("div");
           v.style.cssText = "font-size:11px;color:#141414;flex:0 0 48px;text-align:right;";
-          v.textContent = val + (suffix || "");
+          v.textContent = fmt ? fmt(val) : (val + (suffix || ""));
           r.addEventListener("input", function () {
             onChange(parseFloat(r.value));
-            v.textContent = r.value + (suffix || "");
+            v.textContent = fmt ? fmt(parseFloat(r.value)) : (r.value + (suffix || ""));
           });
           return { r: r, v: v };
         }
@@ -16534,7 +16630,7 @@ function parsePipes(txt, tree) {
         });
 
         row("缩放", function (w) {
-          var s = slider(0.6, 2.4, 0.02, cur.scale || 1.3, function (v) { cfgOf(editKey).scale = v; flush() }, "%");
+          var s = slider(0.6, 2.4, 0.02, cur.scale || 1.3, function (v) { cfgOf(editKey).scale = v; flush() }, "%", function (v) { return Math.round(v * 100) + "%" });
           w.appendChild(s.r); w.appendChild(s.v);
           s.v.textContent = Math.round((cur.scale || 1.3) * 100) + "%";
         });
@@ -16561,7 +16657,7 @@ function parsePipes(txt, tree) {
           s.r.oninput = function () { s.v.textContent = parseFloat(s.r.value) > 0 ? Math.round(s.r.value) + "px" : "自动" };
         });
         row("透明", function (w) {
-          var s = slider(50, 100, 1, Math.round((cur.op == null ? 1 : cur.op) * 100), function (v) { cfgOf(editKey).op = v / 100; flush() }, "%");
+          var s = slider(50, 100, 1, Math.round((cur.op == null ? 1 : cur.op) * 100), function (v) { cfgOf(editKey).op = v / 100; flush() }, "%", function (v) { return Math.round(v) + "%" });
           w.appendChild(s.r); w.appendChild(s.v);
         });
 
