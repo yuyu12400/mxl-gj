@@ -13634,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.13";
+  const APP_VERSION = "v6.9.14";
   let db = {
     characters: [],
     groups: [],
@@ -16006,9 +16006,11 @@ function parsePipes(txt, tree) {
             BW.push(Math.max(4, Math.round(Sl[i] * sc)));
             /* 文字安全区：素材自带 pad 就用它，否则按角厚度的 0.8 让字刚好进到角之间，
                同样乘固定密度系数，所以不随字号、不随消息长度变。 */
-            var tv = (T && T[i] > 0) ? T[i] : Math.round(Sl[i] * 0.35);
-            var pv = (P[i] > 1) ? Math.round(P[i] * sc) : Math.round(tv * sc);
-            PD.push(Math.max(2, pv + padAdj + 3));
+            /* 内边距直接给最小值：字就贴在花边内侧。
+               实心卡片素材没有可用的「安全区」，算出来的线厚等于角块尺寸，
+               一用就把字推回中间，所以这里不再按线厚走，固定 5px + 用户微调。 */
+            var pv = (P[i] > 1) ? Math.round(P[i] * sc) : (P[i] === 0 ? 5 : 5);
+            PD.push(Math.max(1, pv + padAdj));
           }
           return "border-width:" + BW.join("px ") + "px !important;" +
             "border-style:solid !important;border-color:transparent !important;" +
@@ -16052,8 +16054,8 @@ function parsePipes(txt, tree) {
             "border-image:url(\"" + U + "\") " + Sl.join(" ") + " fill / " + BW.join("px ") + "px / 0 stretch !important;" +
             "background:transparent !important;border-radius:0 !important;}\n";
         }
-        return bskinSkin("received", meta.mirror ? R : L, meta.mirror ? SR : S, meta.T, meta.P) +
-          bskinSkin("sent", L, S, meta.T, meta.P) +
+        return ".message-bubble.received{" + blk(meta.mirror ? R : L, meta.mirror ? SR : S, meta.T) + "}\n" +
+          ".message-bubble.sent{" + blk(L, S, meta.T) + "}\n" +
           "/*bskinmeta " + JSON.stringify(meta) + "*/\n" +
           ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
           ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
