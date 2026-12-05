@@ -10132,7 +10132,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                         <button type="button" id="copy-original-bubble-css-btn">复制聊天气泡 CSS</button>
                         <button type="button" id="reset-custom-bubble-css-btn">恢复默认</button>
                         <button type="button" id="bskin-frame-btn">头像框管理</button>
-                        <div id="bskin-frame-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin:2px 0 6px;">头像统一为圆形。点「头像框管理」用图片直链添加，静态 PNG、GIF、动态 WebP 都能用，全局头像同步。</div>
+                        <div id="bskin-frame-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin:2px 0 6px;">头像统一为圆形。点「头像框管理」用图片直链添加，静态 PNG、GIF、动态 WebP 都能用；可以全局统一，也可以给某个角色单独配一套。</div>
                         <div id="mxg-skin-picker"></div>
                         <div id="bskin-grab">
                             <div class="grab-ttl">FROM LINK / 从链接提取</div>
@@ -13594,7 +13594,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.7.0";
+  const APP_VERSION = "v6.8.0";
   let db = {
     characters: [],
     groups: [],
@@ -16063,27 +16063,251 @@ function parsePipes(txt, tree) {
       /* ===== 头像框系统 =====
          URL 添加 → 识别真实格式（png/gif/webp，webp 再看是否动图）→ 预览 → 收藏 → 切换 → 全局头像统一渲染。
          渲染方式：头像上面单独叠一张 img（object-fit:contain 保比例），GIF / 动态 WebP 由浏览器原生播放。 */
-      var AF_KEY = "mxg_frames";
-      var AF_OLDKEY = "mxg_aframe";
-      var AF_CACHE = {};
-      var AVSEL = 'img[class*="avatar"],img[class*="ava"],[class*="avatar"]>img,[class*="ava"]>img,' +
-        '#offline-chat-screen .oc-av img,.mp-face img,#setting-my-avatar-preview,.o404-mask-chip img,.cf-mask-chip img,.memory-char-card img';
+      /* ===== 头像框系统 v6.8.0 =====
+         头像框直接挂在「头像自己的容器」里（position:absolute，父级 relative），
+         头像随聊天列表滚动时由浏览器布局一起带走，不再单独追踪坐标、不再有延迟。
+         每个角色 / 每个头像位各存一份配置，互不覆盖。 */
+      var AFS_KEY = "mxg_frames_v2";
+      var AFS_OLD = "mxg_frames";
+      var AF_CACHE = {}, AFS_MEM = null, AFS_TS = 0, AF_TIMER = 0;
+      var AVSEL = 'img[class*="avatar"],img[class*="ava"],img.message-avatar,#offline-chat-screen .oc-av img,' +
+        '.mp-face img,.o404-mask-chip img,.cf-mask-chip img,.memory-char-card img';
+
+      function afNewCfg(fid) { return { on: !!fid, fid: fid || "", scale: 1.3, ox: 0, oy: 0, w: 0, h: 0, op: 1 } }
+      function afUid() { return "f" + Date.now().toString(36) + Math.floor(Math.random() * 90) }
+      function afSrc(img) {
+        var s = String(img.currentSrc || img.src || "");
+        if (!s || s === location.href || /^about:|^data:,$/i.test(s)) return "";
+        return s;
+      }
+      function afHash(s) {
+        var h = 5381;
+        for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) & 0x7fffffff;
+        return "h" + h;
+      }
+
+      /* ---------- 数据（按角色 key 分开存） ---------- */
       function afLoad() {
+        if (AFS_MEM && Date.now() - AFS_TS < 400) return AFS_MEM;
         var o = null;
-        try { o = JSON.parse(localStorage.getItem(AF_KEY) || "null") } catch (e) {}
-        if (!o || typeof o !== "object") o = {};
+        try { o = JSON.parse(localStorage.getItem(AFS_KEY) || "null") } catch (e) {}
+        if (!o || typeof o !== "object") o = { v: 2, list: [], def: afNewCfg(""), roles: {} };
         if (!Array.isArray(o.list)) o.list = [];
-        if (typeof o.active !== "string") o.active = "";
-        if (!(o.size >= 1 && o.size <= 2.2)) o.size = 1.28;
+        if (!o.def || typeof o.def !== "object") o.def = afNewCfg("");
+        if (!o.roles || typeof o.roles !== "object") o.roles = {};
+        if (o.v !== 2) afMigrate(o);
+        AFS_MEM = o; AFS_TS = Date.now();
         return o;
       }
-      function afSave(o) { try { localStorage.setItem(AF_KEY, JSON.stringify(o)); return true } catch (e) { return false } }
-      function afUid() { return "f" + Date.now().toString(36) + Math.floor(Math.random() * 90) }
-      function afActive() {
-        var o = afLoad();
-        for (var i = 0; i < o.list.length; i++) if (o.list[i].id === o.active) return o.list[i];
+      function afPersist(o) { try { localStorage.setItem(AFS_KEY, JSON.stringify(o)) } catch (e) {} }
+      function afSave(o) { AFS_MEM = o; AFS_TS = Date.now(); afPersist(o); }
+      /* 旧版（全局单框 + 顶层叠加层）数据迁移，不丢用户已存的框 */
+      function afMigrate(o) {
+        o.v = 2;
+        try {
+          var old = JSON.parse(localStorage.getItem(AFS_OLD) || "null");
+          if (old && typeof old === "object") {
+            if (Array.isArray(old.list)) old.list.forEach(function (it) {
+              if (!it || !it.url) return;
+              if (o.list.some(function (x) { return x.url === it.url })) return;
+              o.list.push({ id: it.id || afUid(), name: it.name || "旧头像框", url: it.url, format: it.format || "", animated: !!it.animated, createdAt: it.createdAt || Date.now() });
+            });
+            if (old.active) {
+              o.def.on = true; o.def.fid = old.active;
+              if (old.size >= 1 && old.size <= 2.2) o.def.scale = old.size;
+            }
+            if (old.off) { o.def.ox = old.off.x || 0; o.def.oy = old.off.y || 0 }
+            if (old.pins) Object.keys(old.pins).forEach(function (k) {
+              var key = "a:" + String(k).replace(/^k/, "h");
+              if (!o.roles[key]) o.roles[key] = afNewCfg(old.pins[k]);
+            });
+          }
+        } catch (e) {}
+        afPersist(o);
+        return o;
+      }
+
+      /* ---------- 角色身份 ---------- */
+      /* 头像位不在「消息」里（设置页预览、我的头像等）时，用头像图地址当身份，同一个头像到哪都是同一把钥匙 */
+      function afKeyOf(img) {
+        var w = null;
+        try { w = img.closest(".message-wrapper") } catch (e) {}
+        if (w) {
+          var sid = w.getAttribute("data-sender") || (w.dataset && w.dataset.sender) || "";
+          if (sid && sid !== "user_me" && sid !== "ta") return "c:" + sid;
+        }
+        var src = afSrc(img);
+        return src ? "a:" + afHash(src) : "";
+      }
+      /* 聊天页右上角那张大图、设置页顶部头像属于页头装饰，不是头像位，不挂框 */
+      function afExcluded(img) {
+        if (img.closest && img.closest("#chat-hero-avatar,.chat-hero-avatar")) return true;
+        if (img.id === "settings-header-avatar") return true;
+        if (img.closest && img.closest(".settings-app-header")) return true;
+        if (img.classList && img.classList.contains("mxg-avframe")) return true;
+        return false;
+      }
+      function afLabel(img, key) {
+        if (key.indexOf("c:") === 0) {
+          var id = key.slice(2);
+          try {
+            var c = (db.characters || []).find(function (x) { return x.id === id });
+            if (c) return (c.remarkName || c.realName || c.name || "角色") + " · 角色";
+            var gs = db.groups || [];
+            for (var i = 0; i < gs.length; i++) {
+              var m = (gs[i].members || []).find(function (x) { return x.id === id });
+              if (m) return (m.groupNickname || m.realName || "群成员") + " · 群成员";
+            }
+          } catch (e) {}
+          return "角色 " + String(id).slice(-4);
+        }
+        var alt = String(img.getAttribute("alt") || "").trim();
+        if (alt) return alt;
+        try {
+          if (img.id === "setting-char-avatar-preview") return "角色头像";
+          if (img.id === "setting-my-avatar-preview") return "我的头像";
+        } catch (e) {}
+        return "头像位 " + String(key).slice(-4);
+      }
+
+      /* ---------- 容器内挂载 ---------- */
+      function afHost(img) {
+        var p = img.parentNode;
+        if (p && p.nodeType === 1 && p.classList && p.classList.contains("mxg-avc")) return p;
         return null;
       }
+      function afWrap(img, key) {
+        var host = afHost(img);
+        if (host) return host;
+        var w0 = img.offsetWidth, h0 = img.offsetHeight;
+        host = document.createElement("span");
+        host.className = "mxg-avc";
+        if (key) host.setAttribute("data-avkey", key);
+        img.parentNode.insertBefore(host, img);
+        host.appendChild(img);
+        /* 聊天页的消息头像是 absolute 定位（left/top/28px，靠气泡排版），
+           包一层后把定位参数搬到容器上，头像本体改为填满容器，位置不变 */
+        var ci = {};
+        try { ci = getComputedStyle(img) } catch (e) {}
+        if (ci.position === "absolute" || ci.position === "fixed") {
+          host.style.setProperty("position", "absolute", "important");
+          ["left", "right", "top", "bottom"].forEach(function (k) {
+            if (ci[k] && ci[k] !== "auto") host.style.setProperty(k, ci[k], "important");
+          });
+          if (w0 > 4) host.style.setProperty("width", w0 + "px", "important");
+          if (h0 > 4) host.style.setProperty("height", h0 + "px", "important");
+          if (ci.zIndex && ci.zIndex !== "auto") host.style.setProperty("z-index", ci.zIndex);
+          try {
+            img.style.setProperty("position", "static", "important");
+            img.style.setProperty("inset", "auto", "important");
+            img.style.setProperty("margin", "0", "important");
+            img.style.setProperty("box-sizing", "border-box", "important");
+          } catch (e) {}
+        }
+        /* 头像统一圆形 + 透明底：项目全局给 img 设了灰底，叠加时会露出来 */
+        try {
+          img.style.setProperty("border-radius", "50%", "important");
+          img.style.setProperty("background", "transparent", "important");
+          img.style.setProperty("object-fit", "cover", "important");
+          img.style.setProperty("box-shadow", "none", "important");
+        } catch (e) {}
+        var w1 = img.offsetWidth, h1 = img.offsetHeight;
+        if (w0 > 4 && h0 > 4 && (!w1 || Math.abs(w1 - w0) > 3 || Math.abs(h1 - h0) > 3)) {
+          host.style.width = w0 + "px"; host.style.height = h0 + "px";
+          img.style.width = "100%"; img.style.height = "100%";
+        }
+        /* 父级原本为了裁圆而 overflow:hidden，会把超出头像的框切掉 */
+        var pc = host.parentNode;
+        if (pc && pc.nodeType === 1) {
+          var ov = "";
+          try { ov = getComputedStyle(pc).overflow } catch (e) {}
+          if (ov === "hidden" || ov === "clip") {
+            if (pc.__afOv == null) pc.__afOv = pc.style.overflow;
+            pc.style.overflow = "visible";
+          }
+        }
+        return host;
+      }
+      function afFrameImg(host) {
+        var f = host.querySelector("img.mxg-avframe");
+        if (!f) {
+          f = new Image();
+          f.className = "mxg-avframe";
+          f.alt = "";
+          f.setAttribute("aria-hidden", "true");
+          host.appendChild(f);
+        }
+        return f;
+      }
+      function afDropFrame(host) {
+        if (!host) return;
+        var f = host.querySelector("img.mxg-avframe");
+        if (f) { f.remove(); return }
+        /* 被单独关掉的头像位，容器也一起还回去（不留下多余的空壳） */
+        if (host.classList && host.classList.contains("mxg-avc") && !host.querySelector("img.mxg-avframe") && host.parentNode) {
+          var im = host.querySelector("img");
+          if (im) { host.parentNode.insertBefore(im, host); host.remove() }
+        }
+      }
+
+      function afCss() {
+        return ".mxg-avc{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;line-height:0;vertical-align:middle;}" +
+          ".mxg-avc>img.mxg-avframe{position:absolute;left:50%;top:50%;width:var(--fw,calc(100% * var(--fs,1.3)))!important;height:var(--fh,calc(100% * var(--fs,1.3)))!important;max-width:none!important;max-height:none!important;object-fit:contain;pointer-events:none;z-index:2;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;filter:none!important;opacity:var(--fo,1);transform:translate(calc(-50% + var(--ox,0%)),calc(-50% + var(--oy,0%)));}" +
+          "img[class*=avatar],img[class*=ava],img.message-avatar,.oc-av img{border-radius:50%!important;object-fit:cover!important;}";
+      }
+
+      function afApply() {
+        var st = document.getElementById("mxg-afcss2");
+        if (!st) { st = document.createElement("style"); st.id = "mxg-afcss2"; document.head.appendChild(st) }
+        if (st.__v !== 2) { st.textContent = afCss(); st.__v = 2 }
+        var o = afLoad();
+        var nodes = [];
+        try { nodes = [].slice.call(document.querySelectorAll(AVSEL)) } catch (e) {}
+        for (var i = 0; i < nodes.length; i++) {
+          var img = nodes[i];
+          if (!img.isConnected) continue;
+          var host = afHost(img);
+          if (afExcluded(img)) { afDropFrame(host); continue }
+          if (!(img.offsetWidth >= 6 && img.offsetHeight >= 6)) { afDropFrame(host); continue }
+          var src = afSrc(img);
+          if (!src) { afDropFrame(host); continue }
+          var key = afKeyOf(img);
+          if (!key) { afDropFrame(host); continue }
+          var c = o.roles[key] || o.def;
+          var it = null;
+          for (var j = 0; j < o.list.length; j++) if (o.list[j].id === c.fid) { it = o.list[j]; break }
+          if (!c.on || !it || !it.url) { afDropFrame(host); continue }
+          host = afWrap(img, key);
+          if (host.getAttribute("data-avkey") !== key) host.setAttribute("data-avkey", key);
+          var f = afFrameImg(host);
+          if (f.getAttribute("data-src") !== it.url) { f.src = it.url; f.setAttribute("data-src", it.url) }
+          f.style.setProperty("--fs", String(c.scale || 1.3));
+          f.style.setProperty("--ox", (c.ox || 0) + "%");
+          f.style.setProperty("--oy", (c.oy || 0) + "%");
+          f.style.setProperty("--fo", String(c.op == null ? 1 : c.op));
+          if (c.w > 0) f.style.setProperty("--fw", c.w + "px"); else f.style.removeProperty("--fw");
+          if (c.h > 0) f.style.setProperty("--fh", c.h + "px"); else f.style.removeProperty("--fh");
+        }
+      }
+      function afQueue(ms) {
+        clearTimeout(AF_TIMER);
+        AF_TIMER = setTimeout(function () { try { afApply() } catch (e) {} }, ms || 50);
+      }
+      /* 只在结构变化时同步一次；不监听滚动、不做逐帧追踪 */
+      (function () {
+        if (window.__afBound) return; window.__afBound = 1;
+        window.addEventListener("resize", function () { afQueue(80) });
+        try {
+          new MutationObserver(function (recs) {
+            for (var i = 0; i < recs.length; i++) {
+              var t = recs[i].target;
+              if (t && t.classList && (t.classList.contains("mxg-avc") || (t.parentElement && t.parentElement.classList && t.parentElement.classList.contains("mxg-avc")))) continue;
+              afQueue(50); return;
+            }
+          }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class", "alt"] });
+        } catch (e) {}
+      })();
+
       function afImg(u) {
         if (!u) return null;
         var it = AF_CACHE[u];
@@ -16160,334 +16384,379 @@ function parsePipes(txt, tree) {
       }
 
       /* ---------- 全局渲染 ---------- */
-      function avCircleCss() {
-        return 'img[class*="avatar"],img[class*="ava"],[class*="avatar"]>img,[class*="ava"]>img,.mp-face img,#setting-my-avatar-preview' +
-          "{border-radius:50% !important;overflow:hidden !important;object-fit:cover !important;}";
-      }
-      function afCss() {
-        return avCircleCss() +
-          "#mxg-fr-layer{position:fixed;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:9990;}" +
-          "#mxg-fr-layer>img{position:fixed;pointer-events:none;display:block;object-fit:contain;background:transparent !important;background-color:transparent !important;border:0;max-width:none !important;max-height:none !important;}";
-      }
-      var AF_LAYER = null;
-      function afLayer() {
-        if (!AF_LAYER || !AF_LAYER.parentNode) {
-          var d = document.createElement("div"); d.id = "mxg-fr-layer";
-          document.body.appendChild(d); AF_LAYER = d;
-        }
-        return AF_LAYER;
-      }
-      function afPlace(img, deco, f, size) {
-        if (!f || !f.url || !img.isConnected) { deco.style.display = "none"; return }
-        if (img.checkVisibility && !img.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) {
-          deco.style.display = "none"; return
-        }
-        var r = img.getBoundingClientRect();
-        if (r.width < 6 || r.height < 6) { deco.style.display = "none"; return }
-        if (r.bottom < -40 || r.top > (window.innerHeight || 0) + 40 || r.right < -40 || r.left > (window.innerWidth || 0) + 40) {
-          deco.style.display = "none"; return
-        }
-        if (deco.getAttribute("data-fsrc") !== f.url) { deco.src = f.url; deco.setAttribute("data-fsrc", f.url) }
-        var S = Math.max(12, Math.round(Math.min(r.width, r.height) * (size || 1.28)));
-        var st = S + "px|" + Math.round(r.left + r.width / 2) + "|" + Math.round(r.top + r.height / 2);
-        if (deco.__afKey === st && deco.style.display === "block") return;
-        deco.__afKey = st;
-        deco.style.width = S + "px"; deco.style.height = S + "px";
-        deco.style.display = "block";
-        deco.style.left = Math.round(r.left + r.width / 2 - S / 2) + "px";
-        deco.style.top = Math.round(r.top + r.height / 2 - S / 2) + "px";
-      }
-      var AF_DECO = new WeakMap();
-      function afApply() {
-        var st = document.getElementById("mxg-afcss");
-        if (!st) { st = document.createElement("style"); st.id = "mxg-afcss"; document.head.appendChild(st) }
-        if (st.__afCss !== 1) { st.textContent = afCss(); st.__afCss = 1 }
-        var f = afActive(), o = afLoad();
-        var layer = afLayer(), used = [];
-        document.querySelectorAll(AVSEL).forEach(function (img) {
-          var deco = AF_DECO.get(img);
-          if (!f) { if (deco) { deco.style.display = "none"; deco.__afKey = "" } return }
-          if (!deco) {
-            deco = document.createElement("img"); deco.alt = "";
-            deco.addEventListener("error", function () { deco.style.display = "none"; deco.__afErr = 1 });
-            layer.appendChild(deco); AF_DECO.set(img, deco);
-          }
-          used.push(deco);
-          if (deco.__afErr) { deco.style.display = "none"; return }
-          afPlace(img, deco, f, o.size);
-        });
-        /* 头像元素被页面重建时，把用不到的旧图层直接回收，避免残留错位 */
-        if (layer.children.length > used.length) {
-          [].slice.call(layer.children).forEach(function (d) { if (used.indexOf(d) < 0) d.remove() });
-        }
-      }
-      (function () {
-        if (window.__afTick) return; window.__afTick = 1;
-        var pend = false;
-        function kick() { if (pend) return; pend = true; setTimeout(function () { pend = false; try { afApply() } catch (e) {} }, 100) }
-        window.addEventListener("scroll", kick, true);
-        window.addEventListener("resize", kick);
-        document.addEventListener("transitionend", kick, true);
-        setInterval(kick, 800);
-        try {
-          new MutationObserver(kick).observe(document.body, { childList: true, subtree: true });
-        } catch (e) {}
-      })();
 
-      /* ---------- 管理界面 ---------- */
-      var AF_FONT = "font-family:inherit;";
-      function afDemoBg() {
-        return "radial-gradient(circle at 42% 47%,#2b2626 0 5.6%,rgba(0,0,0,0) 6.2%)," +
-          "radial-gradient(circle at 58% 47%,#2b2626 0 5.6%,rgba(0,0,0,0) 6.2%)," +
-          "radial-gradient(circle at 50% 49%,#f8d3bb 0 38%,rgba(0,0,0,0) 39%)," +
-          "radial-gradient(circle at 50% 34%,#3b3236 0 54%,rgba(0,0,0,0) 55%),linear-gradient(160deg,#fdeee4,#d9bdb6)";
+
+      /* ---------- 管理面板 ---------- */
+      function afSpots() {
+        var out = [], seen = {}, nodes = [];
+        try { nodes = [].slice.call(document.querySelectorAll(AVSEL)) } catch (e) {}
+        for (var i = 0; i < nodes.length; i++) {
+          var img = nodes[i];
+          if (!img.isConnected || afExcluded(img)) continue;
+          if (!(img.offsetWidth >= 6 && img.offsetHeight >= 6)) continue;
+          if (!afSrc(img)) continue;
+          var key = afKeyOf(img);
+          if (!key || seen[key]) continue;
+          seen[key] = 1;
+          out.push({ key: key, img: img, label: afLabel(img, key) });
+        }
+        return out;
       }
-      function afRealAvatar() {
-        try {
-          var p = $b("setting-my-avatar-preview");
-          if (p && p.src && !/^data:,$/.test(p.src)) return p.src;
-        } catch (e) {}
-        return "";
-      }
-      function afPreviewBox(size) {
-        var box = document.createElement("div");
-        box.style.cssText = "position:relative;width:" + size + "px;height:" + size + "px;flex:0 0 " + size + "px;border-radius:50%;overflow:hidden;background:#efe9e5;";
-        var real = afRealAvatar();
-        var av = document.createElement("div");
-        av.style.cssText = "position:absolute;inset:0;border-radius:50%;background:" + (real ? "url('" + real + "') center/cover no-repeat" : afDemoBg()) + ";";
-        box.appendChild(av);
-        var fv = document.createElement("img");
-        fv.alt = "";
-        fv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;";
-        box.appendChild(fv);
-        box.__fv = fv;
-        return box;
-      }
-      function afModal() {
-        var old = document.getElementById("mxg-af-mgr"); if (old) old.remove();
+
+      function afModal(editKey) {
+        var old = document.getElementById("mxg-af-mgr2");
+        if (old) { try { old.remove() } catch (e) {} }
+        var o = afLoad();
+        if (!o.list.length && !o.def.fid) { /* 空状态也照常打开 */ }
+        var spots = afSpots();
+        if (!editKey) editKey = "__def";
+
         var mask = document.createElement("div");
-        mask.id = "mxg-af-mgr";
-        mask.style.cssText = "position:fixed;inset:0;z-index:99998;background:rgba(20,20,20,.42);display:flex;align-items:flex-end;justify-content:center;padding:0;";
+        mask.id = "mxg-af-mgr2";
+        mask.style.cssText = "position:fixed;inset:0;z-index:99990;background:rgba(18,18,20,.46);display:flex;align-items:flex-end;justify-content:center;";
         var card = document.createElement("div");
-        card.style.cssText = AF_FONT + "width:100%;max-width:440px;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px 22px;box-shadow:0 -8px 30px rgba(0,0,0,.2);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;";
-        mask.appendChild(card);
-        function close() { mask.remove() }
-        mask.addEventListener("click", function (e) { if (e.target === mask) close() });
+        card.style.cssText = "width:min(100%,560px);max-height:88vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px 22px;box-sizing:border-box;font-family:inherit;";
 
         var head = document.createElement("div");
-        head.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;";
-        var h1 = document.createElement("div");
-        h1.textContent = "头像框";
-        h1.style.cssText = "font-size:15px;font-weight:800;letter-spacing:.06em;color:#141414;";
-        var x = document.createElement("button");
-        x.type = "button"; x.textContent = "关闭";
-        x.style.cssText = "border:0;background:none;color:#8a8f98;font-size:12px;cursor:pointer;" + AF_FONT;
-        x.addEventListener("click", close);
-        head.appendChild(h1); head.appendChild(x); card.appendChild(head);
-        var sub = document.createElement("div");
-        sub.textContent = "粘图片直链就能加，静态 / GIF / 动态 WebP 都行；全局所有头像同步。";
-        sub.style.cssText = "font-size:10px;color:#9aa0a6;line-height:1.6;margin:2px 0 12px;";
-        card.appendChild(sub);
+        head.style.cssText = "display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px;";
+        var ttl = document.createElement("div");
+        ttl.innerHTML = '<div style="font-size:16px;font-weight:800;color:#141414;letter-spacing:-.01em;">头像框</div>' +
+          '<div style="font-size:10.5px;color:#8b8b93;line-height:1.6;margin-top:3px;">框是挂在头像内部的，跟着头像一起滚；每个角色可以各用各的框、各调各的位置。</div>';
+        var closeBtn = document.createElement("button");
+        closeBtn.type = "button"; closeBtn.textContent = "关闭";
+        closeBtn.style.cssText = "border:0;background:transparent;color:#8b8b93;font-size:11px;padding:4px;cursor:pointer;flex:0 0 auto;";
+        closeBtn.addEventListener("click", function () { mask.remove() });
+        head.appendChild(ttl); head.appendChild(closeBtn);
+        card.appendChild(head);
 
-        /* 尺寸 */
-        var sizeRow = document.createElement("div");
-        sizeRow.style.cssText = "display:flex;align-items:center;gap:8px;margin:0 0 14px;";
-        var sl = document.createElement("span"); sl.textContent = "框大小";
-        sl.style.cssText = "font-size:11px;color:#555;width:44px;flex:0 0 44px;";
-        var sr = document.createElement("input"); sr.type = "range"; sr.min = 1; sr.max = 2.2; sr.step = 0.02;
-        sr.value = afLoad().size;
-        sr.style.cssText = "flex:1;min-width:0;";
-        var sv = document.createElement("span");
-        sv.style.cssText = "font-size:11px;color:#141414;width:46px;text-align:right;";
-        sv.textContent = Math.round(sr.value * 100) + "%";
-        sr.addEventListener("input", function () {
-          var o = afLoad(); o.size = parseFloat(sr.value); afSave(o);
-          sv.textContent = Math.round(o.size * 100) + "%";
-          afApply();
+        /* --- 编辑对象 --- */
+        var who = document.createElement("div");
+        who.style.cssText = "display:flex;align-items:center;gap:8px;margin:12px 0 10px;";
+        var wl = document.createElement("div");
+        wl.textContent = "调整对象";
+        wl.style.cssText = "font-size:11px;color:#555;flex:0 0 auto;";
+        var sel = document.createElement("select");
+        sel.style.cssText = "flex:1;min-width:0;font-size:11.5px;padding:7px 8px;border:1px solid #e6e6e8;border-radius:8px;background:#fff;color:#141414;";
+        var optDef = document.createElement("option");
+        optDef.value = "__def"; optDef.textContent = "全部头像（默认）";
+        sel.appendChild(optDef);
+        spots.forEach(function (sp) {
+          var op = document.createElement("option");
+          op.value = sp.key; op.textContent = sp.label + (o.roles[sp.key] ? " · 已单独设置" : "");
+          sel.appendChild(op);
         });
-        sizeRow.appendChild(sl); sizeRow.appendChild(sr); sizeRow.appendChild(sv);
-        card.appendChild(sizeRow);
+        if (editKey !== "__def" && !spots.some(function (s) { return s.key === editKey; })) {
+          var op2 = document.createElement("option");
+          op2.value = editKey; op2.textContent = "这个头像位";
+          sel.appendChild(op2);
+        }
+        sel.value = editKey;
+        who.appendChild(wl); who.appendChild(sel);
+        card.appendChild(who);
 
-        /* 列表 */
+        var box = document.createElement("div");
+        box.style.cssText = "border:1px solid #f0f0f2;border-radius:12px;padding:12px 12px 8px;background:#fbfbfc;";
+        card.appendChild(box);
+
+        function cfgOf(key) {
+          var oo = afLoad();
+          if (key === "__def") return oo.def;
+          if (!oo.roles[key]) {
+            /* 第一次点开某个头像位时，先把默认配置复制过来，避免"只是看一眼"就把框关掉 */
+            var base = oo.def, cp = { on: base.on, fid: base.fid, scale: base.scale, ox: base.ox, oy: base.oy, w: base.w, h: base.h, op: base.op };
+            oo.roles[key] = cp;
+            return cp;
+          }
+          return oo.roles[key];
+        }
+        function flush() { afSave(afLoad()); afQueue(0) }
+
+        function row(label, build) {
+          var w = document.createElement("div");
+          w.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:9px;";
+          var l = document.createElement("div");
+          l.textContent = label;
+          l.style.cssText = "font-size:11px;color:#555;flex:0 0 56px;";
+          w.appendChild(l);
+          build(w);
+          box.appendChild(w);
+          return w;
+        }
+        function slider(min, max, step, val, onChange, suffix) {
+          var r = document.createElement("input");
+          r.type = "range"; r.min = min; r.max = max; r.step = step; r.value = val;
+          r.style.cssText = "flex:1;min-width:0;accent-color:#141414;";
+          var v = document.createElement("div");
+          v.style.cssText = "font-size:11px;color:#141414;flex:0 0 48px;text-align:right;";
+          v.textContent = val + (suffix || "");
+          r.addEventListener("input", function () {
+            onChange(parseFloat(r.value));
+            v.textContent = r.value + (suffix || "");
+          });
+          return { r: r, v: v };
+        }
+
+        var cur = cfgOf(editKey);
+
+        /* 用哪个框 */
+        var frameSel = document.createElement("select");
+        frameSel.style.cssText = "flex:1;min-width:0;font-size:11.5px;padding:6px 8px;border:1px solid #e6e6e8;border-radius:8px;background:#fff;";
+        var noneOpt = document.createElement("option");
+        noneOpt.value = "__none"; noneOpt.textContent = "不使用头像框";
+        frameSel.appendChild(noneOpt);
+        o.list.forEach(function (it) {
+          var op = document.createElement("option");
+          op.value = it.id; op.textContent = (it.name || "未命名") + " · " + String(it.format || "?").toUpperCase() + (it.animated ? " 动图" : "");
+          frameSel.appendChild(op);
+        });
+        frameSel.value = cur.on && cur.fid ? cur.fid : "__none";
+        frameSel.addEventListener("change", function () {
+          var c2 = cfgOf(editKey);
+          if (frameSel.value === "__none") { c2.on = false; c2.fid = "" }
+          else { c2.on = true; c2.fid = frameSel.value }
+          flush();
+        });
+        row("头像框", function (w) {
+          if (!o.list.length) {
+            var t = document.createElement("div");
+            t.textContent = "还没有素材，先在下面添加一个";
+            t.style.cssText = "font-size:10.5px;color:#b0b0b8;";
+            w.appendChild(t);
+            return;
+          }
+          w.appendChild(frameSel);
+        });
+
+        row("缩放", function (w) {
+          var s = slider(0.6, 2.4, 0.02, cur.scale || 1.3, function (v) { cfgOf(editKey).scale = v; flush() }, "%");
+          w.appendChild(s.r); w.appendChild(s.v);
+          s.v.textContent = Math.round((cur.scale || 1.3) * 100) + "%";
+        });
+        row("左右", function (w) {
+          var s = slider(-40, 40, 1, cur.ox || 0, function (v) { cfgOf(editKey).ox = v; flush() }, "%");
+          w.appendChild(s.r); w.appendChild(s.v);
+        });
+        row("上下", function (w) {
+          var s = slider(-40, 40, 1, cur.oy || 0, function (v) { cfgOf(editKey).oy = v; flush() }, "%");
+          w.appendChild(s.r); w.appendChild(s.v);
+        });
+        row("宽", function (w) {
+          var s = slider(0, 240, 2, cur.w || 0, function (v) { cfgOf(editKey).w = v; flush() }, "px");
+          w.appendChild(s.r); w.appendChild(s.v);
+          s.v.textContent = (cur.w || 0) ? cur.w + "px" : "自动";
+          s.r.addEventListener("input", function () { s.v.textContent = r0(s.r.value) });
+          function r0(x) { return parseFloat(x) > 0 ? Math.round(x) + "px" : "自动" }
+          s.r.oninput = function () { s.v.textContent = r0(s.r.value) };
+        });
+        row("高", function (w) {
+          var s = slider(0, 240, 2, cur.h || 0, function (v) { cfgOf(editKey).h = v; flush() }, "px");
+          w.appendChild(s.r); w.appendChild(s.v);
+          s.v.textContent = (cur.h || 0) ? cur.h + "px" : "自动";
+          s.r.oninput = function () { s.v.textContent = parseFloat(s.r.value) > 0 ? Math.round(s.r.value) + "px" : "自动" };
+        });
+        row("透明", function (w) {
+          var s = slider(50, 100, 1, Math.round((cur.op == null ? 1 : cur.op) * 100), function (v) { cfgOf(editKey).op = v / 100; flush() }, "%");
+          w.appendChild(s.r); w.appendChild(s.v);
+        });
+
+        /* 单独设置 / 恢复默认 */
+        var acts = document.createElement("div");
+        acts.style.cssText = "display:flex;gap:8px;margin:4px 0 2px;flex-wrap:wrap;";
+        if (editKey !== "__def") {
+          var bClear = document.createElement("button");
+          bClear.type = "button"; bClear.textContent = "这个头像位恢复默认";
+          bClear.style.cssText = "border:1px solid #e6e6e8;background:#fff;color:#555;border-radius:999px;padding:6px 12px;font-size:10.5px;cursor:pointer;";
+          bClear.addEventListener("click", function () {
+            var oo = afLoad(); delete oo.roles[editKey]; afSave(oo); afQueue(0); afModal(editKey);
+          });
+          acts.appendChild(bClear);
+        }
+        var hint = document.createElement("div");
+        hint.style.cssText = "font-size:10px;color:#9a9aa2;line-height:1.6;";
+        hint.textContent = editKey === "__def"
+          ? "默认设置对所有没单独设置过的头像生效。想只改某一个角色，在上面「调整对象」里选它。"
+          : "这里只改这一个头像位，其他头像不受影响。";
+        acts.appendChild(hint);
+        box.appendChild(acts);
+
+        sel.addEventListener("change", function () { afModal(sel.value) });
+
+        /* --- 素材库 --- */
+        var sec = document.createElement("div");
+        sec.style.cssText = "font-size:11px;font-weight:700;color:#141414;margin:16px 0 8px;";
+        sec.textContent = "素材库（" + o.list.length + "）";
+        card.appendChild(sec);
+
         var listBox = document.createElement("div");
         card.appendChild(listBox);
         function renderList() {
           listBox.innerHTML = "";
-          var o = afLoad();
-          var noneRow = document.createElement("div");
-          noneRow.style.cssText = "display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f1f2;";
-          var nd = document.createElement("div");
-          nd.style.cssText = "width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px dashed #cfd3d8;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9aa0a6;";
-          nd.textContent = "无";
-          noneRow.appendChild(nd);
-          var nt = document.createElement("div");
-          nt.style.cssText = "flex:1;min-width:0;";
-          nt.innerHTML = '<div style="font-size:12px;font-weight:700;color:#141414;">不使用头像框</div><div style="font-size:9px;color:#9aa0a6;">只留原头像，保持圆形</div>';
-          noneRow.appendChild(nt);
-          var nb = document.createElement("button");
-          nb.type = "button"; nb.textContent = o.active ? "应用" : "当前";
-          nb.style.cssText = "border:1px solid " + (o.active ? "#141414" : "#e6e6e8") + ";background:#fff;color:" + (o.active ? "#141414" : "#b7bbc1") + ";border-radius:999px;padding:5px 12px;font-size:11px;cursor:pointer;" + AF_FONT;
-          if (o.active) nb.addEventListener("click", function () { o.active = ""; afSave(o); afApply(); renderList() });
-          noneRow.appendChild(nb);
-          listBox.appendChild(noneRow);
-
-          if (!o.list.length) {
-            var empty = document.createElement("div");
-            empty.textContent = "还没有收藏的头像框，下面加一个。";
-            empty.style.cssText = "padding:14px 0;font-size:11px;color:#b7bbc1;";
-            listBox.appendChild(empty);
+          var oo = afLoad();
+          if (!oo.list.length) {
+            var e = document.createElement("div");
+            e.textContent = "还没有头像框素材，用下面的输入框加一个图片直链（PNG / GIF / WebP 都行）。";
+            e.style.cssText = "font-size:10.5px;color:#b0b0b8;line-height:1.7;padding:4px 0 8px;";
+            listBox.appendChild(e);
+            return;
           }
-          o.list.slice().reverse().forEach(function (it) {
-            var row = document.createElement("div");
-            row.style.cssText = "display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f1f2;";
-            var pb = afPreviewBox(44);
-            pb.__fv.src = it.url || "";
-            row.appendChild(pb);
-            var info = document.createElement("div");
-            info.style.cssText = "flex:1;min-width:0;";
-            var on = it.id === o.active;
+          oo.list.forEach(function (it) {
+            var r = document.createElement("div");
+            r.style.cssText = "display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f4f4f6;";
+            var th = document.createElement("div");
+            th.style.cssText = "width:34px;height:34px;border-radius:8px;background:#f4f4f6;flex:0 0 34px;display:flex;align-items:center;justify-content:center;overflow:hidden;";
+            var ti = document.createElement("img");
+            ti.src = it.url; ti.alt = ""; ti.referrerPolicy = "no-referrer";
+            ti.style.cssText = "width:30px;height:30px;object-fit:contain;background:transparent;";
+            th.appendChild(ti);
+            var meta = document.createElement("div");
+            meta.style.cssText = "flex:1;min-width:0;";
             var nm = document.createElement("div");
             nm.textContent = it.name || "未命名";
-            nm.style.cssText = "font-size:12px;font-weight:700;color:#141414;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
-            var meta = document.createElement("div");
-            meta.textContent = (it.format || "?").toUpperCase() + (it.animated ? " · 动图" : " · 静态") + (on ? " · 使用中" : "");
-            meta.style.cssText = "font-size:9px;color:" + (on ? "#141414" : "#9aa0a6") + ";letter-spacing:.04em;margin-top:2px;";
-            info.appendChild(nm); info.appendChild(meta);
-            row.appendChild(info);
-
-            var btnWrap = document.createElement("div");
-            btnWrap.style.cssText = "display:flex;gap:6px;flex:0 0 auto;";
+            nm.style.cssText = "font-size:12px;color:#141414;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+            var sub = document.createElement("div");
+            var usedBy = ["__def"].filter(function () { return oo.def.fid === it.id });
+            var roleUse = Object.keys(oo.roles || {}).filter(function (k) { return oo.roles[k] && oo.roles[k].fid === it.id && oo.roles[k].on });
+            sub.textContent = String(it.format || "?").toUpperCase() + (it.animated ? " · 动图" : " · 静态") +
+              (usedBy.length ? " · 默认在用" : "") + (roleUse.length ? " · " + roleUse.length + " 处单独在用" : "");
+            sub.style.cssText = "font-size:10px;color:#8b8b93;margin-top:2px;";
+            meta.appendChild(nm); meta.appendChild(sub);
+            var btns = document.createElement("div");
+            btns.style.cssText = "display:flex;gap:6px;flex:0 0 auto;";
             function mk(txt, fn, strong) {
               var b = document.createElement("button");
               b.type = "button"; b.textContent = txt;
-              b.style.cssText = "border:1px solid " + (strong ? "#141414" : "#e6e6e8") + ";background:" + (strong ? "#141414" : "#fff") + ";color:" + (strong ? "#fff" : "#555") + ";border-radius:999px;padding:5px 10px;font-size:10.5px;cursor:pointer;" + AF_FONT;
+              b.style.cssText = "border:1px solid " + (strong ? "#141414" : "#e6e6e8") + ";background:" + (strong ? "#141414" : "#fff") + ";color:" + (strong ? "#fff" : "#555") + ";border-radius:999px;padding:5px 10px;font-size:10.5px;cursor:pointer;";
               b.addEventListener("click", fn);
-              btnWrap.appendChild(b);
-              return b;
+              btns.appendChild(b);
             }
-            if (on) {
-              mk("停用", function () { o.active = ""; afSave(o); afApply(); renderList() }, false);
-            } else {
-              mk("使用", function () { o.active = it.id; afSave(o); afApply(); renderList() }, true);
-            }
+            mk("用作默认", function () {
+              var o2 = afLoad(); o2.def.on = true; o2.def.fid = it.id; afSave(o2); afQueue(0); afModal("__def");
+            }, true);
             mk("改名", function () {
               var v = prompt("给这个头像框改个名字", it.name || "");
               if (v == null) return;
               it.name = String(v).slice(0, 20) || it.name;
-              afSave(o); renderList();
+              afSave(afLoad()); renderList();
             }, false);
             mk("删除", function () {
               if (!confirm("删除「" + (it.name || "未命名") + "」？")) return;
-              o.list = o.list.filter(function (s) { return s.id !== it.id });
-              if (o.active === it.id) o.active = "";
-              afSave(o); afApply(); renderList();
+              var o2 = afLoad();
+              o2.list = o2.list.filter(function (x) { return x.id !== it.id });
+              if (o2.def.fid === it.id) { o2.def.fid = ""; o2.def.on = false }
+              Object.keys(o2.roles || {}).forEach(function (k) {
+                if (o2.roles[k] && o2.roles[k].fid === it.id) { o2.roles[k].fid = ""; o2.roles[k].on = false }
+              });
+              afSave(o2); afQueue(0); afModal(editKey);
             }, false);
-            row.appendChild(btnWrap);
-            listBox.appendChild(row);
+            r.appendChild(th); r.appendChild(meta); r.appendChild(btns);
+            listBox.appendChild(r);
           });
         }
         renderList();
 
-        /* 添加 */
-        var addHead = document.createElement("div");
-        addHead.textContent = "添加头像框";
-        addHead.style.cssText = "font-size:11px;font-weight:800;letter-spacing:.1em;color:#141414;margin:18px 0 8px;";
-        card.appendChild(addHead);
+        /* --- 添加 --- */
+        var addSec = document.createElement("div");
+        addSec.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid #f0f0f2;";
         var urlIn = document.createElement("input");
-        urlIn.type = "text"; urlIn.placeholder = "粘贴图片直链（png / gif / webp 都行）";
-        urlIn.style.cssText = "width:100%;box-sizing:border-box;border:1px solid #e6e6e8;border-radius:10px;padding:10px 12px;font-size:11px;color:#141414;outline:none;" + AF_FONT;
-        card.appendChild(urlIn);
+        urlIn.type = "url"; urlIn.placeholder = "粘贴头像框图片直链（png / gif / webp）";
+        urlIn.style.cssText = "width:100%;box-sizing:border-box;font-size:11.5px;padding:9px 10px;border:1px solid #e6e6e8;border-radius:8px;margin-bottom:8px;";
         var nameIn = document.createElement("input");
-        nameIn.type = "text"; nameIn.placeholder = "名称（可留空，自动命名）"; nameIn.maxLength = 20;
-        nameIn.style.cssText = "width:100%;box-sizing:border-box;border:1px solid #e6e6e8;border-radius:10px;padding:10px 12px;font-size:11px;color:#141414;outline:none;margin-top:8px;" + AF_FONT;
-        card.appendChild(nameIn);
-
-        var actRow = document.createElement("div");
-        actRow.style.cssText = "display:flex;gap:8px;margin-top:10px;";
-        var pvBtn = document.createElement("button");
-        pvBtn.type = "button"; pvBtn.textContent = "预览";
-        pvBtn.style.cssText = "flex:1;padding:10px 0;border-radius:10px;border:1px solid #141414;background:#fff;color:#141414;font-size:12px;font-weight:700;cursor:pointer;" + AF_FONT;
-        var saveBtn = document.createElement("button");
-        saveBtn.type = "button"; saveBtn.textContent = "保存并使用";
-        saveBtn.style.cssText = "flex:1.4;padding:10px 0;border-radius:10px;border:1px solid #141414;background:#141414;color:#fff;font-size:12px;font-weight:700;cursor:pointer;" + AF_FONT;
-        actRow.appendChild(pvBtn); actRow.appendChild(saveBtn);
-        card.appendChild(actRow);
-
-        var stageWrap = document.createElement("div");
-        stageWrap.style.cssText = "display:none;align-items:center;gap:12px;margin-top:12px;padding:12px;background:#f7f7f8;border-radius:12px;";
-        var stage = afPreviewBox(96);
-        stageWrap.appendChild(stage);
+        nameIn.type = "text"; nameIn.placeholder = "名字（可留空，自动命名）";
+        nameIn.style.cssText = "width:100%;box-sizing:border-box;font-size:11.5px;padding:9px 10px;border:1px solid #e6e6e8;border-radius:8px;margin-bottom:8px;";
+        var prev = document.createElement("div");
+        prev.style.cssText = "display:none;align-items:center;gap:10px;margin-bottom:8px;";
+        var prevImg = document.createElement("img");
+        prevImg.style.cssText = "width:44px;height:44px;object-fit:contain;background:transparent;border:1px solid #f0f0f2;border-radius:8px;";
+        var prevInfo = document.createElement("div");
+        prevInfo.style.cssText = "font-size:10.5px;color:#6b6b73;line-height:1.6;";
+        prev.appendChild(prevImg); prev.appendChild(prevInfo);
+        var addBtn = document.createElement("button");
+        addBtn.type = "button"; addBtn.textContent = "添加并用作默认";
+        addBtn.style.cssText = "width:100%;border:0;background:#141414;color:#fff;border-radius:10px;padding:11px;font-size:12px;font-weight:700;cursor:pointer;";
         var stageInfo = document.createElement("div");
-        stageInfo.style.cssText = "flex:1;min-width:0;font-size:10px;color:#8a8f98;line-height:1.6;";
-        stageWrap.appendChild(stageInfo);
-        card.appendChild(stageWrap);
-
-        var pendItem = null, pendWhy = "";
-        pvBtn.addEventListener("click", function () {
-          var u = String(urlIn.value || "").trim();
-          if (!u) { stageWrap.style.display = "flex"; stageInfo.textContent = "先粘一个图片链接"; return }
-          if (!/^https?:\/\//i.test(u) && !/^data:image\//i.test(u) && !/^blob:/i.test(u)) {
-            stageWrap.style.display = "flex"; stageInfo.textContent = "链接要是 http(s) 开头的图片地址"; return
-          }
-          stageWrap.style.display = "flex";
-          stageInfo.textContent = "读取中…";
-          stage.__fv.removeAttribute("src");
-          afResolve(u, function (r) {
-            if (!r.ok) { pendItem = null; stageInfo.textContent = "✕ " + (r.why || "加载失败"); return }
-            pendItem = { id: afUid(), name: String(nameIn.value || "").trim() || ("头像框 " + (afLoad().list.length + 1)), url: u, format: r.format, animated: !!r.animated, createdAt: Date.now() };
-            stage.__fv.src = u;
-            stageInfo.innerHTML = "✓ 可以显示 · " + r.w + "×" + r.h + "<br>格式：" + (r.format || "未知").toUpperCase() + (r.animated ? "（动图）" : "（静态）") + (r.note ? "<br><span style='color:#b7bbc1'>" + r.note + "</span>" : "");
-          });
-        });
-        saveBtn.addEventListener("click", function () {
-          if (!pendItem) { stageInfo.textContent = "先点「预览」，确认图片能显示再保存"; stageWrap.style.display = "flex"; return }
-          var o = afLoad();
-          o.list.push(pendItem); o.active = pendItem.id;
-          if (!afSave(o)) { stageInfo.textContent = "本地空间不足，先删几个旧的"; return }
-          afApply(); renderList();
-          stageInfo.textContent = "已保存并启用：" + pendItem.name;
-          pendItem = null; urlIn.value = ""; nameIn.value = "";
-          stage.__fv.removeAttribute("src");
-        });
+        stageInfo.style.cssText = "font-size:10px;color:#9a9aa2;margin-top:8px;line-height:1.6;";
+        addSec.appendChild(urlIn); addSec.appendChild(nameIn); addSec.appendChild(prev);
+        addSec.appendChild(addBtn); addSec.appendChild(stageInfo);
+        card.appendChild(addSec);
 
         var tip = document.createElement("div");
-        tip.style.cssText = "font-size:9px;color:#b7bbc1;line-height:1.7;margin-top:12px;";
-        tip.textContent = "头像框是独立一层，不合并到头像图上；透明处露头像，动图原速播放。删掉正在用的会自动回到无框状态。";
+        tip.style.cssText = "font-size:9.5px;color:#b0b0b8;line-height:1.7;margin-top:12px;";
+        tip.textContent = "头像框是挂在头像容器里的透明叠图，不合成到头像图上；动图按浏览器原速播放，滚动或重绘都不会重头播。";
         card.appendChild(tip);
 
+        mask.appendChild(card);
+        mask.addEventListener("click", function (e) { if (e.target === mask) mask.remove() });
         document.body.appendChild(mask);
+
+        /* 预览：输入即验，能看到就能用 */
+        var pvTimer = 0;
+        urlIn.addEventListener("input", function () {
+          clearTimeout(pvTimer);
+          var u = String(urlIn.value || "").trim();
+          if (!u) { prev.style.display = "none"; return }
+          pvTimer = setTimeout(function () {
+            prev.style.display = "flex";
+            prevImg.src = u;
+            prevInfo.textContent = "正在检查…";
+            afResolve(u, function (r) {
+              if (!r.ok) { prevInfo.textContent = "✕ " + (r.why || "加载失败"); prevImg.removeAttribute("src"); return }
+              prevInfo.textContent = "✓ 可以显示 · " + r.w + "×" + r.h + " / 格式：" + String(r.format || "?").toUpperCase() + (r.animated ? "（动图）" : "（静态）");
+            });
+          }, 260);
+        });
+
+        addBtn.addEventListener("click", function () {
+          var u = String(urlIn.value || "").trim();
+          if (!u) { stageInfo.textContent = "先粘贴图片直链"; return }
+          stageInfo.textContent = "正在识别…";
+          afResolve(u, function (r) {
+            if (!r.ok) { stageInfo.textContent = "这个链接用不了：" + (r.why || "加载失败"); return }
+            var oo = afLoad();
+            var it = {
+              id: afUid(), name: (String(nameIn.value || "").trim() || ("头像框 " + (oo.list.length + 1))).slice(0, 20),
+              url: u, format: r.format || "png", animated: !!r.animated, createdAt: Date.now()
+            };
+            oo.list.push(it); oo.def.on = true; oo.def.fid = it.id;
+            if (!afSave(oo)) { stageInfo.textContent = "本地空间不足"; return }
+            afQueue(0);
+            afModal("__def");
+          });
+        });
       }
       window.MXGFrame = {
-        open: afModal,
+        open: function () { afModal("__def") },
         apply: afApply,
         list: function () { return afLoad().list },
-        active: afActive,
-        use: function (id) { var o = afLoad(); o.active = id || ""; afSave(o); afApply() },
-        /* 素材库/其它入口用：直接按 URL 添加并启用 */
+        active: function () { var o = afLoad(); for (var i = 0; i < o.list.length; i++) if (o.list[i].id === o.def.fid) return o.list[i]; return null },
+        use: function (id) { var o = afLoad(); o.def.on = !!id; o.def.fid = id || ""; afSave(o); afQueue(0) },
         useUrl: function (u, name) {
           u = String(u || "").trim(); if (!u) return;
           afResolve(u, function (r) {
             if (!r.ok) { alert("这个链接用不了：" + (r.why || "加载失败")); return }
             var o = afLoad();
-            var it = { id: afUid(), name: name || ("头像框 " + (o.list.length + 1)), url: u, format: r.format, animated: !!r.animated, createdAt: Date.now() };
-            o.list.push(it); o.active = it.id; afSave(o); afApply();
+            var it = { id: afUid(), name: (name || ("头像框 " + (o.list.length + 1))).slice(0, 20), url: u, format: r.format || "png", animated: !!r.animated, createdAt: Date.now() };
+            o.list.push(it); o.def.on = true; o.def.fid = it.id; afSave(o); afQueue(0);
             try { var t = document.getElementById("bskin-frame-tip"); if (t) t.textContent = "已套用：" + it.name; } catch (e) {}
           });
         },
-        reset: function () { try { localStorage.removeItem(AF_KEY) } catch (e) {} try { localStorage.removeItem(AF_OLDKEY) } catch (e) {} afApply() }
+        reset: function () {
+          var o = afLoad();
+          o.def = afNewCfg(""); o.roles = {};
+          afSave(o); afQueue(0);
+        }
       };
-      /* 清掉旧版残留数据，避免两套头像框一起抢层 */
-      try { localStorage.removeItem(AF_OLDKEY) } catch (e) {}
-      var oldLayer = document.getElementById("mxg-fr-layer"); if (oldLayer) oldLayer.innerHTML = "";
+      /* 清掉旧版残留：顶层叠加层、旧样式、旧数据键的只读副本 */
+      try { var oldLayer = document.getElementById("mxg-fr-layer"); if (oldLayer) oldLayer.remove() } catch (e) {}
       try { var stale = document.getElementById("bskavcss"); if (stale) stale.remove() } catch (e) {}
       function bootAF() {
         var b = $b("bskin-frame-btn");
         if (!b) { setTimeout(bootAF, 900); return }
-        if (b.__af) return; b.__af = 1;
-        b.addEventListener("click", function () { afModal() });
+        if (b.__af2) return; b.__af2 = 1;
+        b.addEventListener("click", function () { afModal("__def") });
         afApply();
       }
-      try { bootAF(); setTimeout(afApply, 1200) } catch (e) {}
+      try { bootAF(); setTimeout(afApply, 1000) } catch (e) {}
+
       } catch (__e) {}
     })();
     /* ===== v6.6.33 · 聊天外观素材库（主页设置里存 / 聊天设置里选） ===== */
