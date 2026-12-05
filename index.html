@@ -13634,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.9";
+  const APP_VERSION = "v6.10.2";
   let db = {
     characters: [],
     groups: [],
@@ -15921,6 +15921,11 @@ function parsePipes(txt, tree) {
         if (gf) gf.addEventListener("click", function () { grab("frame") });
       }
       function bskinStore(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+      function hash32(str) {
+        var h = 0; str = String(str || "");
+        for (var i = 0; i < str.length; i++) { h = ((h << 5) - h + str.charCodeAt(i)) | 0 }
+        return h;
+      }
       function bskinScale() {
         /* v6.9.8：默认恢复为 1.0（原切片真实尺寸）。旧版默认 0.42/0.55 属历史默认值，迁移一次；
            用户自己调过的其他值保留，不清空任何设置。 */
@@ -15939,12 +15944,85 @@ function parsePipes(txt, tree) {
         var v = parseFloat(raw);
         return (v > 0.05 && v < 3) ? v : 1;
       }
+      /* 素材多是 2 倍图（128×112 量级），按 1.0 铺出来四角会比正文大一圈。
+         用「四角上下高 ≈ 2.3 倍正文行高」反推一个先天合适的比例，
+         这样新导入的素材一进来就是它本身该有的尺寸，不用手拖滑块去凑。 */
+      function bskinBaseFs() {
+        var v = 1;
+        try { v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-fs")) || 1 } catch (e) {}
+        return 14 * v;
+      }
+      function bskinAutoScale(S) {
+        if (!S || S.length < 4) return 1;
+        var ch = Math.max(S[0] || 0, S[2] || 0);
+        if (ch < 6) return 1;
+        var raw = (2.3 * bskinBaseFs()) / ch;
+        return Math.max(0.3, Math.min(1.1, Math.round(raw * 100) / 100));
+      }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
       function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -2 }
       /* 统一出 CSS：slice 用原图坐标，显示的 border 宽度 = slice × 整体缩放。
          缩放先于拉伸，四个角/边一起缩，不是把整张图拉大。 */
       function bskinCssBody(L, R, meta) {
-        var sc = meta.scale, S = meta.S, SR = meta.SR, P = meta.P, padAdj = bskinPad();
+        /* meta.scale 是「相对真尺寸的倍率」：1.0 = 这张素材本来就该有的样子。
+           真尺寸由素材自己算（角高 ≈ 2.3 倍正文行高），不再拿 1.0 硬套所有图。
+           这样滑块 100% 就是真大小，拖到 52% 才是真的缩了一半。 */
+        var S = meta.S, SR = meta.SR, P = meta.P, padAdj = bskinPad();
+        var sc = (meta.scale || 1) * bskinAutoScale(S);
+        function splitBlk(c9p, Sl, iR, safe) {
+          /* 九宫格分片真渲染：9 块背景共用同一个 scale，中间只平铺不拉伸。
+             安全区优先用素材自带 pad(P)；素材没给 pad（P 全 0，常见于无 npOl 的 .9）
+             就按该方向的角尺寸推算，否则文字会压到角上、或被角撑出一大截留白。 */
+          var k = sc, PD = [], sz = [], img = [], rep = [], pos = [];
+          for (var i = 0; i < 4; i++) {
+            /* 角尺寸里包含装饰 + 透明留白，整段当 padding 会把一行字撑出巨大空框；
+               取 0.7 让文字刚好进到角的透明内圈、又不压装饰，剩余差异交给「内边距」滑块。 */
+            /* 安全区：素材自带 pad(P) > 四角装饰包围盒(safe) > 角尺寸打折兜底 */
+            var base;
+            if (P[i] > 1) base = P[i];
+            else if (safe && safe[i] > 1) base = safe[i];
+            else base = Math.round(Sl[i] * (i === 0 || i === 2 ? 0.65 : 0.85));
+            PD.push(Math.max(0, Math.round(base * sc) + padAdj));
+          }
+          var ov = 1;                                              /* 1px 重叠：角层排在前面会盖住，消掉亚像素接缝 */
+          var cx = Math.max(0, Math.round(Sl[3] * k) - ov),
+              cy = Math.max(0, Math.round(Sl[0] * k) - ov),
+              bw = Math.max(0, Math.round(Sl[1] * k) - ov),
+              bh = Math.max(0, Math.round(Sl[2] * k) - ov);
+          var list = [["tl", "left top", "no-repeat"], ["tr", "right top", "no-repeat"],
+                      ["bl", "left bottom", "no-repeat"], ["br", "right bottom", "no-repeat"],
+                      ["t", cx + "px 0", "repeat-x"],
+                      ["b", cx + "px 100%", "repeat-x"],
+                      ["l", "0 " + cy + "px", "repeat-y"],
+                      ["r", "100% " + cy + "px", "repeat-y"],
+                      ["c", cx + "px " + cy + "px", "repeat"]];
+          list.forEach(function (it, idx) {
+            var o = c9p[it[0]];
+            if (!o) { img.push("none"); sz.push("0 0"); rep.push("no-repeat"); pos.push("0 0"); return }
+            var w = Math.max(1, Math.round(o.w * k)), h = Math.max(1, Math.round(o.h * k));
+            if (idx === 4 || idx === 5) { w += 2 * ov; h += 2 * ov }      /* 上下边：横向量加宽、纵向盖住角 */
+            if (idx === 6 || idx === 7) { h += 2 * ov; w += 2 * ov }      /* 左右边：纵向量加高、横向盖住角 */
+            if (idx === 8) { w += 2 * ov; h += 2 * ov }                   /* 中心：四周各让 1px 给边 */
+            img.push('url("' + o.u + '")');
+            sz.push(w + "px " + h + "px");
+            rep.push(it[2]); pos.push(it[1]);
+          });
+          return ".message-bubble." + iR + "{" +
+              "border:0 !important;border-style:none !important;border-image:none !important;" +
+              "padding:" + PD.join("px ") + "px !important;background:transparent !important;" +
+              "box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
+              "width:fit-content !important;max-width:min(74vw,286px) !important;box-sizing:border-box !important;" +
+              /* 聊天页里气泡是 flex 子项，不锁住 flex 与 align-self 会被外层拉满，
+                 皮肤四角就飘到框外。预览台没这问题，所以只在接入时暴露。 */
+              "flex:0 0 auto !important;align-self:flex-start !important;-webkit-flex:0 0 auto !important;" +
+              "height:auto !important;overflow:visible !important;position:relative !important;z-index:0 !important;" +
+              "min-width:" + Math.round((Sl[1] + Sl[3]) * k) + "px !important;min-height:" + Math.round((Sl[0] + Sl[2]) * k) + "px !important;" +
+              "color:var(--mxg-bub-fg,#141414) !important;}" +
+            ".message-bubble." + iR + "::before{content:\"\";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;" +
+              "background-image:" + img.join(",") + ";background-repeat:" + rep.join(",") + ";" +
+              "background-size:" + sz.join(",") + ";background-position:" + pos.join(",") + ";" +
+              "background-color:transparent;}\n";
+        }
         function blk(U, Sl) {
           var BW = [], PD = [];
           for (var i = 0; i < 4; i++) {
@@ -15961,6 +16039,14 @@ function parsePipes(txt, tree) {
             "min-width:" + (BW[1] + BW[3]) + "px !important;min-height:" + (BW[0] + BW[2]) + "px !important;" +
             "color:var(--mxg-bub-fg,#141414) !important;";
         }
+        if (meta.c9 && meta.c9.l && meta.c9.r) {
+          var sf = meta.safe || {};
+          return splitBlk(meta.mirror ? meta.c9.r : meta.c9.l, meta.mirror ? SR : S, "received", meta.mirror ? sf.r : sf.l) +
+            splitBlk(meta.c9.l, S, "sent", sf.l) +
+            "/*bskinmeta " + JSON.stringify(meta) + "*//*bskin9*/\n" +
+            ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
+            ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
+        }
         return ".message-bubble.received{" + blk(meta.mirror ? R : L, meta.mirror ? SR : S) + "}\n" +
           ".message-bubble.sent{" + blk(L, S) + "}\n" +
           "/*bskinmeta " + JSON.stringify(meta) + "*/\n" +
@@ -15972,9 +16058,9 @@ function parsePipes(txt, tree) {
         if (!ta) return false;
         var v = String(ta.value || "");
         var seg = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\//.exec(v);
-        var mm = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(v);
+        var mm = /\/\*bskinmeta\s*([\s\S]*?)\s*\*\//.exec(v);
         if (!seg || !mm) return false;
-        var meta; try { meta = JSON.parse(mm[1]) } catch (e) { return false }
+        var meta; try { meta = JSON.parse(String(mm[1]).trim()) } catch (e) { return false }
         var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(seg[0]);
         var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(seg[0]);
         if (!Lu || !Ru) {
@@ -15991,6 +16077,98 @@ function parsePipes(txt, tree) {
         ta.dispatchEvent(new Event("input", { bubbles: true }));
         return true;
       }
+      /* 从设置页 textarea 里抓出当前素材：url / 切片 / meta。预览台和 apply 共用同一套解析。 */
+      function bskinGrabTa() {
+        var ta = $b("setting-custom-bubble-css");
+        if (!ta) return null;
+        var v = String(ta.value || "");
+        var seg = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\//.exec(v);
+        var mm = /\/\*bskinmeta\s*([\s\S]*?)\s*\*\//.exec(v);
+        if (!seg || !mm) return null;
+        var meta; try { meta = JSON.parse(String(mm[1]).trim()) } catch (e) { return null }
+        var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(seg[0]);
+        var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(seg[0]);
+        if (!Lu) return null;
+        return { ta: ta, seg: seg, meta: meta, L: Lu[1], R: (Ru && Ru[1]) || Lu[1] };
+      }
+      /* 九宫格预览台：用的就是真引擎（bskinCssBody），只把选择器收进 #nspv 里，
+         所以预览看到什么，聊天页就是什么，不是另写一套假效果。 */
+      var bskinPrevRows = [
+        ["received", "嗯。"],
+        ["received", "测过了发数字给我。"],
+        ["received", "从备胎2号聊到恶魔诅咒，再到豪宅背景和家庭厨师。"],
+        ["received", "御神乐同学一上午的剧本储备量，快把整个戏剧社一年的编剧指标都透支干净了，你还想再加一场？"],
+        ["sent", "哪里在满嘴跑火车"]
+      ];
+      function bskinPrevDraw(sc) {
+        var g = bskinGrabTa(); if (!g) return false;
+        var wrap = document.getElementById("nspv"); if (!wrap) return false;
+        /* sc 为空 = 跟真身走（textarea 里那张素材自己的比例），
+           只有点 80/100/120 试看按钮时才临时盖一个值。 */
+        var real = parseFloat(g.meta && g.meta.scale);
+        if (!(sc > 0.05)) sc = (real > 0.05 ? real : 1);
+        var m = JSON.parse(JSON.stringify(g.meta)); m.scale = sc;
+        var css = bskinCssBody(g.L, g.R, m);
+        css = css.replace(/\.message-bubble\./g, "#nspv .message-bubble.");
+        var st = document.getElementById("nspv-style");
+        if (!st) { st = document.createElement("style"); st.id = "nspv-style"; document.head.appendChild(st) }
+        st.textContent = css;
+        var cv = document.getElementById("nspv-sv"); if (cv) cv.textContent = Math.round(sc * 100) + "%";
+        return true;
+      }
+      function bskinPreview(host) {
+        if (document.getElementById("nspv")) { var ds = document.getElementById("nspv").getAttribute("data-sc"); bskinPrevDraw(ds ? parseFloat(ds) : null); return }
+        var box = document.createElement("div");
+        box.id = "nspv";
+        box.style.cssText = "margin-top:10px;padding:11px 11px 12px;border:1px solid #ececee;border-radius:10px;background:#fff;";
+        box.innerHTML =
+          '<div style="display:flex;align-items:center;gap:7px;margin-bottom:9px;">' +
+            '<span style="font-size:9px;letter-spacing:.08em;color:#6b6f76;">九宫格预览台</span>' +
+            '<b id="nspv-sv" style="font-size:10px;color:#111;margin-left:auto;">100%</b>' +
+          '</div>' +
+          '<div id="nspv-stage" style="display:flex;flex-direction:column;gap:9px;align-items:flex-start;background:#f7f7f9;border-radius:8px;padding:10px 9px;"></div>' +
+          '<div id="nspv-btns" style="display:flex;gap:6px;margin-top:9px;"></div>' +
+          '<div id="nspv-tip" style="font-size:9px;color:#9a9aa2;margin-top:7px;line-height:1.5;"></div>';
+        host.appendChild(box);
+        var stage = document.getElementById("nspv-stage");
+        bskinPrevRows.forEach(function (r) {
+          var line = document.createElement("div");
+          line.style.cssText = "width:100%;display:flex;" + (r[0] === "sent" ? "justify-content:flex-end;" : "");
+          var b = document.createElement("div");
+          b.className = "message-bubble " + r[0];
+          b.textContent = r[1];
+          if (r[0] === "sent") b.style.maxWidth = "74%";
+          line.appendChild(b); stage.appendChild(line);
+        });
+        var btns = document.getElementById("nspv-btns");
+        [0.8, 1, 1.2].forEach(function (v) {
+          var bt = document.createElement("button");
+          bt.type = "button";
+          bt.textContent = Math.round(v * 100) + "%";
+          bt.style.cssText = "font-size:10px;padding:4px 10px;border:1px solid #ddd;border-radius:7px;background:#fff;color:#111;";
+          bt.addEventListener("click", function () {
+            box.setAttribute("data-sc", String(v));
+            var ok = bskinPrevDraw(v);
+            var tp = document.getElementById("nspv-tip");
+            if (tp) tp.textContent = ok ? "" : "先在上面粘一张 .9.png，预览台才有东西可画。";
+            [].forEach.call(btns.children, function (c) { c.style.background = "#fff"; c.style.color = "#111"; c.style.borderColor = "#ddd" });
+            bt.style.background = "#111"; bt.style.color = "#fff"; bt.style.borderColor = "#111";
+          });
+          btns.appendChild(bt);
+        });
+        bskinPrevDraw(null);
+        btns.children[1].style.background = "#111"; btns.children[1].style.color = "#fff"; btns.children[1].style.borderColor = "#111";
+        var tp = document.getElementById("nspv-tip");
+        if (tp) tp.textContent = "同一张素材按 80 / 100 / 120 各看一次：四角、四边、中间纹理、留白都要一起变。这里的按钮只试看，真正生效以「整体缩放」滑块为准。";
+        /* 预览台常比 textarea 先建出来，导入/改参数后要跟着重画 */
+        var taPrev = $b("setting-custom-bubble-css");
+        if (taPrev) taPrev.addEventListener("input", function () {
+          /* 滑块改了真实参数，预览台必须跟着走，否则会出现「滑块 120%、预览还是 100%」 */
+          box.removeAttribute("data-sc");
+          setTimeout(function () { bskinPrevDraw(null) }, 60);
+        });
+        setTimeout(function () { bskinPrevDraw(null) }, 400);
+      }
       function bskinUI() {
         if (document.getElementById("bskin-tune2")) return;
         var host = $b("bskin-grab"); if (!host) return;
@@ -15999,8 +16177,8 @@ function parsePipes(txt, tree) {
         box.style.cssText = "margin-top:10px;padding:10px 11px 9px;border:1px solid #ececee;border-radius:10px;background:#fbfbfc;";
         var ta0 = $b("setting-custom-bubble-css"), meta0 = null;
         try {
-          var m0 = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(String((ta0 && ta0.value) || ""));
-          if (m0) meta0 = JSON.parse(m0[1]);
+          var m0 = /\/\*bskinmeta\s*([\s\S]*?)\s*\*\//.exec(String((ta0 && ta0.value) || ""));
+          if (m0) meta0 = JSON.parse(String(m0[1]).trim());
         } catch (e) { meta0 = null }
         var sc = (meta0 && meta0.scale > 0.05 && meta0.scale < 3) ? meta0.scale : bskinScale();
         var mir = meta0 ? !!meta0.mirror : bskinMirror();
@@ -16017,9 +16195,11 @@ function parsePipes(txt, tree) {
           '</div>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">' +
             '<label style="display:flex;align-items:center;gap:6px;font-size:9px;color:#6b6f76;flex:0 0 auto;"><input type="checkbox" id="bskin-mir"' + (mir ? " checked" : "") + '> 对方气泡用镜像</label>' +
+            '<button type="button" id="bskin-restore" style="display:none;font-size:9px;padding:3px 8px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111;flex:0 0 auto;">切回纯 CSS</button>' +
             '<span id="bskin-tune-tip" style="font-size:9px;color:#9a9aa2;text-align:right;"></span>' +
           '</div>';
         host.appendChild(box);
+        bskinPreview(host);
         var rz = document.getElementById("bskin-scz"), rv = document.getElementById("bskin-scv"),
             rm = document.getElementById("bskin-mir"), tp = document.getElementById("bskin-tune-tip"),
             pz = document.getElementById("bskin-pdz"), pv = document.getElementById("bskin-pdv");
@@ -16046,13 +16226,60 @@ function parsePipes(txt, tree) {
           try { localStorage.setItem("mxg_bub_mirror", rm.checked ? "1" : "0") } catch (e) {}
           touch();
         });
+        /* 九宫格和纯 CSS 互斥：切回纯 CSS 就把备份块原样还原，九宫格段整段撤掉 */
+        var rb = document.getElementById("bskin-restore");
+        function syncRestoreBtn() {
+          var ta2 = $b("setting-custom-bubble-css");
+          var has = ta2 && /\/\*cssbackup\*\/[\s\S]*?\/\*endcssbackup\*\//.test(String(ta2.value || ""));
+          if (rb) rb.style.display = has ? "" : "none";
+        }
+        if (rb) {
+          rb.addEventListener("click", function () {
+            var ta2 = $b("setting-custom-bubble-css"); if (!ta2) return;
+            var bak = /\/\*cssbackup\*\/([\s\S]*?)\/\*endcssbackup\*\//.exec(String(ta2.value || ""));
+            if (!bak) return;
+            ta2.value = String(bak[1]).replace(/^\s+|\s+$/g, "") + "\n";
+            ta2.dispatchEvent(new Event("input", { bubbles: true }));
+            var box2 = document.getElementById("nspv");
+            var st2 = document.getElementById("nspv-style"); if (st2) st2.textContent = "";
+            if (box2) box2.setAttribute("data-sc", "1");
+            if (tp) tp.textContent = "已切回纯 CSS，九宫格段已撤掉（素材还留在“恢复”前的备份里，重新导入即可再切回来）";
+            syncRestoreBtn();
+          });
+        }
+        syncRestoreBtn();
+        var taWatch = $b("setting-custom-bubble-css");
+        if (taWatch) taWatch.addEventListener("input", function () { setTimeout(syncRestoreBtn, 30) });
+        /* 角色切换 / 刷新恢复时，textarea 是被直接赋值的（不会触发 input 事件），
+           滑块会停在上一个数。这里盯住文本变化，把滑块、预览台、按钮显隐一起拉回真实值。 */
+        var lastTaTxt = "";
+        setInterval(function () {
+          var ta2 = $b("setting-custom-bubble-css"); if (!ta2) return;
+          var v2 = String(ta2.value || "");
+          if (v2 === lastTaTxt) return;
+          lastTaTxt = v2;
+          var sc2 = null;
+          var mm2 = /\/\*bskinmeta\s*([\s\S]*?)\s*\*\//.exec(v2);
+          if (mm2) { try { sc2 = parseFloat(JSON.parse(String(mm2[1]).trim()).scale) } catch (e) { sc2 = null } }
+          if (sc2 && sc2 > 0.05 && sc2 < 3) {
+            if (Math.abs(parseFloat(rz.value) - sc2) > 0.005) {
+              rz.value = String(sc2);
+              rv.textContent = Math.round(sc2 * 100) + "%";
+            }
+            box.setAttribute("data-sc", String(sc2));
+            bskinPrevDraw(sc2);
+          } else {
+            var stX = document.getElementById("nspv-style"); if (stX) stX.textContent = "";
+          }
+          syncRestoreBtn();
+        }, 500);
         /* 旧配置迁移：已保存的 bskin CSS 里若还是 0.42 / 0.55 的旧默认缩放，
            就用原图 URL、切片、padding、镜像重新生成一次 CSS 并写回。
            只执行一次；用户自己设过的其它比例不动。 */
         /* 启动即迁移：直接扫 db 里所有带 /*bskinmeta 的 customBubbleCss，
            旧默认 0.42/0.55 -> 1.0，用原图与切片重新生成后写回并重新注入样式。 */
         function bskinMigrateDb() {
-          var mig = "mxg_bub_scale_mig2";
+          var mig = "mxg_bub_scale_mig4";
           try { if (localStorage.getItem(mig)) return "done" } catch (e) {}
           var seen = 0, changed = 0;
           try {
@@ -16063,12 +16290,12 @@ function parsePipes(txt, tree) {
                 arr.forEach(function (it) {
                   if (!it || typeof it.customBubbleCss !== "string") return;
                   if (it.customBubbleCss.indexOf("/*bskinmeta") < 0) return;
-                  var mm = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(it.customBubbleCss);
+                  var mm = /\/\*bskinmeta\s*([\s\S]*?)\s*\*\//.exec(it.customBubbleCss);
                   if (!mm) return;
-                  var mt; try { mt = JSON.parse(mm[1]) } catch (e) { return }
+                  var mt; try { mt = JSON.parse(String(mm[1]).trim()) } catch (e) { return }
                   seen++;
-                  var osc = parseFloat(mt.scale);
-                  if (!(Math.abs(osc - 0.42) < 0.03 || Math.abs(osc - 0.55) < 0.03)) return;
+                  /* 老配置里的 scale 是「像素倍率」（例如手调到 0.52 才顺眼）；
+                     新口径 1.0 就是同一份真尺寸，所以一律归 1，不再重算别的数。 */
                   var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
                   var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
                   if (!Lu && /\/\*bskin\*\//.test(it.customBubbleCss)) {
@@ -16088,7 +16315,6 @@ function parsePipes(txt, tree) {
           } catch (e) {}
           if (changed) {
             try { window.__mxgSaveLocal && window.__mxgSaveLocal(); } catch (e) {}
-            try { localStorage.setItem("mxg_bub_scale", "1"); } catch (e) {}
           }
           if (seen || changed) { try { localStorage.setItem(mig, "1"); } catch (e) {} }
           return seen ? "done" : "wait";
@@ -16284,7 +16510,7 @@ function parsePipes(txt, tree) {
             var g = c.getContext("2d");
             if (flip) { g.translate(Math.max(4, ww), 0); g.scale(-1, 1) }
             g.drawImage(img, ox, oy, ww, hh, 0, 0, ww, hh);
-            return { u: c.toDataURL("image/png"), w: Math.max(4, ww), h: Math.max(4, hh), ox: ox, oy: oy };
+            return { u: c.toDataURL("image/png"), w: Math.max(4, ww), h: Math.max(4, hh), ox: ox, oy: oy, c: c };
           }
           /* 没有 npTc 时，回头扫外围黑线（未编译的原始 .9.png 走这条） */
           if (!nine) { var en = edgeNine(); if (en) { nine = en; if (gt) gt.textContent = "没找到 npTc，改读外围黑线：" + en.sx.length + "/" + en.sy.length + " 段" } }
@@ -16317,7 +16543,87 @@ function parsePipes(txt, tree) {
               NP.fromNine = true; NP.w = tw; NP.h = th;
               NP.t = sxA[0]; NP.l = syA[0]; NP.b = sxA[0].slice(); NP.r = syA[0].slice(); NP.pad = pdAll;
             } catch (e) {}
-            var bmeta = { S: S9, SR: S9R, P: pd9, scale: bskinScale(), mirror: bskinMirror(), w: tw, h: th, src: nine.src, seg: [nine.sx.length, nine.sy.length] };
+            /* 每张素材用自己的天生比例：新导入一律按素材尺寸算（不受上一张调过的全局值影响），
+               调过的比例只留在这张素材自己的 CSS 里，换了素材不会串味。 */
+            var bmeta = { S: S9, SR: S9R, P: pd9, scale: 1, mirror: bskinMirror(), w: tw, h: th, src: nine.src, seg: [nine.sx.length, nine.sy.length] };
+            /* 真九宫格分片（A 方案）：把整图按 S9 切成 4 角 + 4 边 + 中心九块，
+               全部从同一个 scale 派生尺寸，中间和边纹理都跟着缩放。小图才启用，避免配置体积失控。 */
+            try {
+              if (tw * th <= 400000) {
+                function part(cv, x, y, w0, h0, isCorner) {
+                  w0 = Math.max(1, Math.round(w0)); h0 = Math.max(1, Math.round(h0));
+                  if (x < 0 || y < 0 || x + w0 > cv.width || y + h0 > cv.height) return null;
+                  var cc = document.createElement("canvas"); cc.width = w0; cc.height = h0;
+                  var cx2 = cc.getContext("2d", { willReadFrequently: true });
+                  cx2.drawImage(cv, x, y, w0, h0, 0, 0, w0, h0);
+                  /* 四角扫 alpha，算出装饰的真实包围盒 —— 文字安全区按它来，换素材自适应。 */
+                  var bb = null;
+                  if (isCorner) {
+                    try {
+                      var px = cx2.getImageData(0, 0, w0, h0).data;
+                      var mnX = w0, mnY = h0, mxX = -1, mxY = -1;
+                      for (var yy = 0; yy < h0; yy++) for (var xx = 0; xx < w0; xx++) {
+                        if (px[(yy * w0 + xx) * 4 + 3] > 10) {
+                          if (xx < mnX) mnX = xx; if (xx > mxX) mxX = xx;
+                          if (yy < mnY) mnY = yy; if (yy > mxY) mxY = yy;
+                        }
+                      }
+                      if (mxX >= 0) bb = { l: mnX, t: mnY, r: w0 - 1 - mxX, b: h0 - 1 - mxY, mx: mxX + 1, my: mxY + 1 };
+                    } catch (eA) { bb = null }
+                  }
+                  /* 分片要整段随 CSS 存进配置里，体积必须压住：webp 优先，取更小的那个 */
+                  var up = "", uw = "";
+                  try { uw = cc.toDataURL("image/webp", 0.92) } catch (e) {}
+                  try { up = cc.toDataURL("image/png") } catch (e) {}
+                  if (uw && uw.indexOf("data:image/webp") > 0 && uw.length < (up ? up.length : 1e9)) up = uw;
+                  return { u: up || uw, w: w0, h: h0, b: bb };
+                }
+                function nineParts(cv, Sl) {
+                  var lw = Sl[3], rw = Sl[1], th0 = Sl[0], bh = Sl[2];
+                  var mw = Math.max(1, tw - lw - rw), mh = Math.max(1, th - th0 - bh);
+                  return {
+                    tl: part(cv, 0, 0, lw, th0, 1), tr: part(cv, tw - rw, 0, rw, th0, 1),
+                    bl: part(cv, 0, th - bh, lw, bh, 1), br: part(cv, tw - rw, th - bh, rw, bh, 1),
+                    t: part(cv, lw, 0, mw, th0), b: part(cv, lw, th - bh, mw, bh),
+                    l: part(cv, 0, th0, lw, mh), r: part(cv, tw - rw, th0, rw, mh),
+                    c: part(cv, lw, th0, mw, mh)
+                  };
+                }
+                var c9t = { l: nineParts(ex.c, S9), r: nineParts(exr.c, S9R) };
+                var tot = 0;
+                ["l", "r"].forEach(function (w2) {
+                  Object.keys(c9t[w2]).forEach(function (kk) { var o = c9t[w2][kk]; if (o) tot += o.u.length });
+                });
+                if (tot < 900000) {
+                  bmeta.c9 = c9t;
+                  bmeta.c9v = "ns2";
+                  /* 文字安全区：四角装饰包围盒推出来，t/r/b/l 四方向，跟素材走 */
+                  function safeOf(pp, Sll) {
+                    function pk(a, b) { return Math.max(a || 0, b || 0) }
+                    var tl = pp.tl && pp.tl.b, tr = pp.tr && pp.tr.b, bl = pp.bl && pp.bl.b, br = pp.br && pp.br.b;
+                    /* 左右两侧要按「从边缘往里量」算：右上角装饰占 [minX, 右缘]，
+                       所以右侧安全区 = 块宽 - minX，不能直接拿 minX。 */
+                    var rr = 0;
+                    if (tr && pp.tr) rr = Math.max(rr, pp.tr.w - tr.l);
+                    if (br && pp.br) rr = Math.max(rr, pp.br.w - br.l);
+                    var tt = pk(tl && tl.my, tr && tr.my),
+                        bb2 = pk(bl && bl.my, br && br.my), ll = pk(tl && tl.mx, bl && bl.mx);
+                    return [Math.min(Sll[0], Math.max(6, tt)), Math.min(Sll[1], Math.max(6, rr)),
+                            Math.min(Sll[2], Math.max(6, bb2)), Math.min(Sll[3], Math.max(6, ll))];
+                  }
+                  bmeta.safe = { l: safeOf(c9t.l, S9), r: safeOf(c9t.r, S9R) };                                  /* 分片算法版本，缓存判废用 */
+                  /* 分片同步留一份到 IndexedDB：换缩放只重算尺寸，不重新切图；
+                     读失败也不影响渲染，CSS 里已经内联了。 */
+                  try {
+                    var sk = "mxg_slice_" + Math.abs(hash32(nine.src + "|" + tw + "x" + th + "|" + S9.join(","))) + "_ns2";
+                    if (typeof dataStorage !== "undefined" && dataStorage && dataStorage.saveData) {
+                      dataStorage.saveData(sk, { ver: "ns2", w: tw, h: th, S: S9, SR: S9R, P: pd9,
+                        src: nine.src, l: c9t.l, r: c9t.r, ts: Date.now() });
+                    }
+                  } catch (eC) {}
+                }
+              }
+            } catch (e9) { /* 分片失败就退回 border-image */ }
             css = bskinCssBody(L, R, bmeta);
             var multiX = nine.sx.length > 1, multiY = nine.sy.length > 1;
             applied = "读到你图里的 .9（" + (nine.src === "npTc" ? "npTc 元数据" : "外围黑线") + "）：横拉 " +
@@ -16336,7 +16642,16 @@ function parsePipes(txt, tree) {
           var ta = $b("setting-custom-bubble-css"), ck = $b("setting-use-custom-css");
           if (!ta || !ck) { say("没找到自定义气泡输入框"); return }
           var MARK = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\/\n?/g;
-          ta.value = String(ta.value || "").replace(MARK, "").replace(/^\s+|\s+$/g, "") + "\n/*bskin*/\n" + css + "/*endbskin*/\n";
+          var BAK = /\/\*cssbackup\*\/[\s\S]*?\/\*endcssbackup\*\/\n?/g;
+          var prevTxt = String(ta.value || "");
+          var bakNow = /\/\*cssbackup\*\/([\s\S]*?)\/\*endcssbackup\*\//.exec(prevTxt);
+          var rest = prevTxt.replace(MARK, "").replace(BAK, "").replace(/^\s+|\s+$/g, "");
+          /* 原有的纯 CSS 不能跟九宫格同时生效（会互相覆盖 background/padding），
+             收进注释块存着，随时能一键切回。 */
+          var bakBlock = "";
+          if (bakNow && bakNow[1].trim()) bakBlock = "/*cssbackup*/\n" + bakNow[1].replace(/^\s+|\s+$/g, "") + "\n/*endcssbackup*/\n";
+          if (rest) bakBlock = "/*cssbackup*/\n" + rest + "\n/*endcssbackup*/\n";
+          ta.value = bakBlock + "/*bskin*/\n" + css + "/*endbskin*/\n";
           ta.disabled = false; ck.checked = true;
           ck.dispatchEvent(new Event("change", { bubbles: true }));
           ta.dispatchEvent(new Event("input", { bubbles: true }));
