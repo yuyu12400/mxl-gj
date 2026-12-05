@@ -8592,6 +8592,86 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       #chat-room-screen .message-wrapper.received .message-bubble:active { box-shadow: 0 3px 8px -5px rgba(0,0,0,.18); }
       #chat-room-screen .message-wrapper { margin-bottom: 6px; }
       #chat-room-screen .message-wrapper { position: relative; width: 100%; box-sizing: border-box; }
+      /* ==== 头像与气泡并排 / 名字在头像上方 / 时间贴气泡底部 ==== */
+      #chat-room-screen .message-bubble-row {
+        display: flex !important;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 8px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      #chat-room-screen .message-wrapper.sent .message-bubble-row { flex-direction: row-reverse; }
+      #chat-room-screen .message-info {
+        display: flex !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        flex: 0 0 auto;
+        width: auto;
+        max-width: 100px;
+        padding: 0;
+        margin: 0;
+        overflow: visible;
+      }
+      #chat-room-screen .message-wrapper.sent .message-info { align-items: flex-end; }
+      #chat-room-screen .message-speaker { display: block; max-width: 100px; order: 0; }
+      #chat-room-screen .message-avatar,
+      #chat-room-screen.bubble-avatar-all .message-avatar,
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-avatar {
+        display: block !important;
+        position: static !important;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: auto !important;
+        width: 46px !important;
+        height: 46px !important;
+        min-width: 46px;
+        order: 2;
+        margin: 0 !important;
+        border-radius: 10px;
+        border: 0 !important;
+        background: none !important;
+        object-fit: cover;
+        filter: none !important;
+        box-shadow: 0 2px 6px -4px rgba(0,0,0,.35);
+      }
+      #chat-room-screen.bubble-avatar-all .message-wrapper.received .message-bubble-row > :not(.message-info),
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.received .message-bubble-row > :not(.message-info),
+      #chat-room-screen.bubble-avatar-all .message-wrapper.sent .message-bubble-row > :not(.message-info),
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-bubble-row > :not(.message-info),
+      #chat-room-screen.bubble-avatar-first .message-wrapper.received:not(.first-avatar) .message-bubble,
+      #chat-room-screen.bubble-avatar-first .message-wrapper.sent:not(.first-avatar) .message-bubble {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      #chat-room-screen .message-bubble {
+        flex: 0 1 auto;
+        position: relative;
+        z-index: 1;
+        max-width: min(62vw, 258px);
+      }
+      #chat-room-screen .message-wrapper.sent .message-bubble { margin-left: auto; }
+      #chat-room-screen .message-wrapper.received .message-bubble { margin-right: auto; }
+      #chat-room-screen .message-wrapper .message-time.msg-time-out {
+        position: absolute;
+        top: auto;
+        bottom: auto;
+        left: 0;
+        right: auto;
+        z-index: 0;
+        display: block;
+        margin: 0;
+        padding: 0;
+        font-size: calc(var(--app-fs, 1) * 7px);
+        letter-spacing: .08em;
+        line-height: 1;
+        color: #a2a2a2;
+        opacity: 1;
+        white-space: nowrap;
+        pointer-events: none;
+      }
       /* 表情包缩小：图片气泡只在表情包里生效，普通图片泡泡仍是 230 */
       #chat-room-screen .sticker-block { max-width: 132px; }
       #chat-room-screen .sticker-block .image-bubble { width: 132px; max-width: 132px; }
@@ -13594,7 +13674,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.5";
+  const APP_VERSION = "v6.9.6";
   let db = {
     characters: [],
     groups: [],
@@ -22317,12 +22397,12 @@ function parsePipes(txt, tree) {
         if (nk) nk.style.display = first ? "" : "none";
         const info = w.querySelector(".message-info");
         if (info) info.style.display = first ? "" : "none";
-        /* 时间戳移到气泡后面（气泡下方那行小字）；组内续条只留时间，不留空行 */
-        const tm = w.querySelector(".message-time");
-        if (tm) {
-          tm.classList.add("msg-time-out");
-          if (tm.parentNode !== w) w.appendChild(tm);
-        }
+      }
+      /* 时间戳统一移到气泡后面（贴气泡底边外侧），私聊/群聊一致 */
+      const tm = w.querySelector(".message-time");
+      if (tm) {
+        tm.classList.add("msg-time-out");
+        if (tm.parentNode !== w) w.appendChild(tm);
       }
       pv = sk;
     });
