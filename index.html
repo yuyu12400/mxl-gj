@@ -13634,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.7";
+  const APP_VERSION = "v6.9.8";
   let db = {
     characters: [],
     groups: [],
@@ -15921,9 +15921,26 @@ function parsePipes(txt, tree) {
         if (gf) gf.addEventListener("click", function () { grab("frame") });
       }
       function bskinStore(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
-      function bskinScale() { var v = parseFloat(bskinStore("mxg_bub_scale")); return (v > 0.05 && v < 3) ? v : 0.55 }
+      function bskinScale() {
+        /* v6.9.8：默认恢复为 1.0（原切片真实尺寸）。旧版默认 0.42/0.55 属历史默认值，迁移一次；
+           用户自己调过的其他值保留，不清空任何设置。 */
+        var mig = bskinStore("mxg_bub_scale_mig");
+        var raw = bskinStore("mxg_bub_scale");
+        if (!mig) {
+          try { localStorage.setItem("mxg_bub_scale_mig", "1") } catch (e) {}
+          if (raw !== null) {
+            var ov = parseFloat(raw);
+            if (!(ov > 0.05) || Math.abs(ov - 0.42) < 0.02 || Math.abs(ov - 0.55) < 0.02) {
+              try { localStorage.removeItem("mxg_bub_scale") } catch (e) {}
+              raw = null;
+            }
+          }
+        }
+        var v = parseFloat(raw);
+        return (v > 0.05 && v < 3) ? v : 1;
+      }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
-      function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -6 }
+      function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -2 }
       /* 统一出 CSS：slice 用原图坐标，显示的 border 宽度 = slice × 整体缩放。
          缩放先于拉伸，四个角/边一起缩，不是把整张图拉大。 */
       function bskinCssBody(L, R, meta) {
@@ -15932,8 +15949,8 @@ function parsePipes(txt, tree) {
           var BW = [], PD = [];
           for (var i = 0; i < 4; i++) {
             BW.push(Math.max(4, Math.round(Sl[i] * sc)));
-            var pv = (P[i] > 2) ? Math.round(P[i] * sc) : 0;
-            PD.push(Math.max(3, Math.max(pv, Math.round(Sl[i] * sc) - 2) + padAdj));
+            var pv = (P[i] > 1) ? Math.round(P[i] * sc) : Math.round(8 * sc);
+            PD.push(Math.max(0, pv + padAdj));
           }
           return "border-width:" + BW.join("px ") + "px !important;" +
             "border-style:solid !important;border-color:transparent !important;" +
@@ -17609,7 +17626,7 @@ function parsePipes(txt, tree) {
             "background:transparent !important;border-radius:0 !important;box-shadow:none !important;" +
             "width:fit-content !important;max-width:min(74vw,286px) !important;" +
             "box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
-            "min-width:" + nMin()[0] + "px !important;min-height:" + nMin()[1] + "px !important;" +
+            "min-width:" + (S[1] + S[3]) + "px !important;min-height:" + (S[0] + S[2]) + "px !important;" +
             "color:var(--mxg-bub-fg,#141414) !important;";
         }
         var css = ".message-bubble.received{" + blk(L) + "}\n.message-bubble.sent{" + blk(R) + "}\n";
