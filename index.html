@@ -13601,7 +13601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.45";
+  const APP_VERSION = "v6.6.46";
   let db = {
     characters: [],
     groups: [],
@@ -16164,25 +16164,30 @@ function parsePipes(txt, tree) {
       }
 
       function process(file, type, done) {
-        var src = URL.createObjectURL(file), img = new Image();
-        img.onload = function () {
-          var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
-          var box = type === "bubble" ? trimRect(img, W, H) : null;
-          var sx = 0, sy = 0, sw = W, sh = H, cut = 0;
-          if (box) { sx = box[0]; sy = box[1]; sw = box[2]; sh = box[3]; cut = 1 }
-          var cap = type === "frame" ? 240 : 340;
-          var sc = Math.min(1, cap / Math.max(sw, sh));
-          var w = Math.max(32, Math.round(sw * sc)), h = Math.max(32, Math.round(sh * sc));
-          var A = bake(img, w, h, false, type === "bubble", sx, sy, sw, sh);
-          var B = type === "bubble" ? bake(img, w, h, true, true, sx, sy, sw, sh) : "";
-          var s = type === "frame"
-            ? Math.max(10, Math.min(48, Math.round(Math.min(w, h) * 0.22)))
-            : Math.max(14, Math.min(64, Math.round(Math.min(w, h) * 0.26)));
-          try { URL.revokeObjectURL(src) } catch (e) {}
-          done({ u: A, u2: B, s: s, w: w, h: h, cut: cut, ow: W, oh: H });
-        };
-        img.onerror = function () { try { URL.revokeObjectURL(src) } catch (e) {} ; done(null) };
-        img.src = src;
+        var nine = null;
+        var readBytes = (file.arrayBuffer ? file.arrayBuffer() : Promise.resolve(null))
+          .then(function (ab) { if (ab) nine = parseNineChunk(ab); }).catch(function () {});
+        readBytes.then(function () {
+          var src = URL.createObjectURL(file), img = new Image();
+          img.onload = function () {
+            var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+            var box = type === "bubble" ? trimRect(img, W, H) : null;
+            var sx = 0, sy = 0, sw = W, sh = H, cut = 0;
+            if (box) { sx = box[0]; sy = box[1]; sw = box[2]; sh = box[3]; cut = 1 }
+            var cap = type === "frame" ? 240 : 340;
+            var sc = Math.min(1, cap / Math.max(sw, sh));
+            var w = Math.max(32, Math.round(sw * sc)), h = Math.max(32, Math.round(sh * sc));
+            var A = bake(img, w, h, false, type === "bubble", sx, sy, sw, sh);
+            var B = type === "bubble" ? bake(img, w, h, true, true, sx, sy, sw, sh) : "";
+            var s = type === "frame"
+              ? Math.max(10, Math.min(48, Math.round(Math.min(w, h) * 0.22)))
+              : Math.max(14, Math.min(64, Math.round(Math.min(w, h) * 0.26)));
+            try { URL.revokeObjectURL(src) } catch (e) {}
+            done({ u: A, u2: B, s: s, w: w, h: h, cut: cut, ow: W, oh: H, nine: nine });
+          };
+          img.onerror = function () { try { URL.revokeObjectURL(src) } catch (e) {} ; done(null) };
+          img.src = src;
+        });
       }
 
       function add(file, type) {
@@ -16191,9 +16196,10 @@ function parsePipes(txt, tree) {
         tx(tip, "处理中…（大图要两三秒）");
         process(file, type, function (r) {
           if (!r) { tx(tip, "这张图读不了，换一张"); return }
-          a.push({ id: uid(), name: (file.name || type).replace(/\.[^.]+$/, "").slice(0, 18), type: type, u: r.u, u2: r.u2, s: r.s, ts: Date.now() });
+          a.push({ id: uid(), name: (file.name || type).replace(/\.[^.]+$/, "").slice(0, 18), type: type, u: r.u, u2: r.u2, s: r.s, w: r.w, h: r.h, nine: r.nine || null, ts: Date.now() });
           if (!stash(a)) return;
-          tx(tip, "已存入（" + r.w + "×" + r.h + "，切片 " + r.s + "px" +
+          var nineTip = r.nine ? "，识别到 .9：横拉 " + r.nine.t[0] + "–" + r.nine.t[1] + " · 纵拉 " + r.nine.l[0] + "–" + r.nine.l[1] : "";
+          tx(tip, "已存入（" + r.w + "×" + r.h + "，切片 " + r.s + "px" + nineTip +
             (r.cut ? "，已裁掉四周留白 " + r.ow + "×" + r.oh + " → " + r.w + "×" + r.h : "，没找到多余留白") +
             "）。去聊天设置里选它。");
           render(true);
@@ -16204,6 +16210,17 @@ function parsePipes(txt, tree) {
         var ta = document.getElementById("setting-custom-bubble-css");
         var ck = document.getElementById("setting-use-custom-css");
         if (!ta || !ck) { alert("先打开一个聊天的设置页再选"); return }
+        NP.fromNine = !!(it && it.nine);
+        if (it && it.nine) {
+          var sx = it.w && it.nine.w ? it.w / it.nine.w : 1;
+          var sy = it.h && it.nine.h ? it.h / it.nine.h : 1;
+          NP.w = it.w || it.nine.w; NP.h = it.h || it.nine.h;
+          NP.t = [Math.round(it.nine.t[0] * sx), Math.round(it.nine.t[1] * sx)];
+          NP.l = [Math.round(it.nine.l[0] * sy), Math.round(it.nine.l[1] * sy)];
+          NP.b = NP.t.slice(); NP.r = NP.l.slice();
+          NP.pad = { l: Math.round(it.nine.pad.l * sx), r: Math.round(it.nine.pad.r * sx), t: Math.round(it.nine.pad.t * sy), b: Math.round(it.nine.pad.b * sy) };
+          NP.clean = it.u;
+        }
         var s = it.s;
         var b = nBox(it.s), S = b.S, pd = nPad(S, b.P);
         var srcU = (NP.clean && NP.w) ? NP.clean : it.u;
@@ -16277,7 +16294,7 @@ function parsePipes(txt, tree) {
         return arr;
       }
       /* ---- v6.6.35 点九画线：四条边各拖一段黑线，导出标准 .9.png ---- */
-      var NP = { w: 0, h: 0, img: null, src: "", t: [0, 0], l: [0, 0], b: [0, 0], r: [0, 0], pad: { l: 0, t: 0, r: 0, b: 0 } };
+      var NP = { w: 0, h: 0, img: null, src: "", t: [0, 0], l: [0, 0], b: [0, 0], r: [0, 0], pad: { l: 0, t: 0, r: 0, b: 0 }, fromNine: false };
 
       function npSpan(side) { return (side === "t" || side === "b") ? NP.w : NP.h }
       function npReset() {
@@ -16289,10 +16306,13 @@ function parsePipes(txt, tree) {
           l: Math.round(NP.w * 0.14), r: Math.round(NP.w * 0.14),
           t: Math.round(NP.h * 0.14), b: Math.round(NP.h * 0.14)
         };
+        NP.fromNine = 0;
         NP.zoom = 0; npZoom();
       }
       function npSlices() {
-        var w = NP.w, h = NP.h, capW = Math.round(w * 0.45), capH = Math.round(h * 0.45);
+        var w = NP.w, h = NP.h;
+        var capW = NP.fromNine ? w : Math.round(w * 0.45);
+        var capH = NP.fromNine ? h : Math.round(h * 0.45);
         var L = Math.min(Math.round(NP.t[0]), capW);
         var R = Math.min(Math.max(0, Math.round(w - NP.t[1])), capW);
         var T = Math.min(Math.round(NP.l[0]), capH);
@@ -16306,7 +16326,7 @@ function parsePipes(txt, tree) {
         var S = npSlices();
         var p = NP.pad || {};
         var P = [Math.round(p.t || 0), Math.round(p.r || 0), Math.round(p.b || 0), Math.round(p.l || 0)];
-        for (var i = 0; i < 4; i++) if (P[i] < S[i]) P[i] = S[i];
+        if (!NP.fromNine) for (var i = 0; i < 4; i++) if (P[i] < S[i]) P[i] = S[i];
         return { S: S, P: P };
       }
 
@@ -16423,6 +16443,48 @@ function parsePipes(txt, tree) {
         applyBox(b, NP.src, v);
       }
       function preview() { npSync() }
+      /* 解析 Android .9.png 内嵌的 npTc 拉伸块（编译后外围黑线已抹掉、信息存在块里） */
+      function parseNineChunk(bytes) {
+        try {
+          var b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+          if (b.length < 32) return null;
+          var sig = [137, 80, 78, 71, 13, 10, 26, 10];
+          for (var k = 0; k < 8; k++) if (b[k] !== sig[k]) return null;
+          var w = 0, h = 0, tc = null, p = 8;
+          while (p + 8 <= b.length) {
+            var len = (b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3];
+            var tag = String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]);
+            var data = b.subarray(p + 8, p + 8 + len);
+            if (tag === 'IHDR') {
+              w = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+              h = (data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7];
+            } else if (tag === 'npTc') { tc = data }
+            p += 12 + len;
+          }
+          if (!tc || tc.length < 32) return null;
+          var nx = tc[1], ny = tc[2];
+          var le32 = function (o) { return (tc[o] | (tc[o + 1] << 8) | (tc[o + 2] << 16) | (tc[o + 3] << 24)) >>> 0; };
+          var be32 = function (o) { return ((tc[o] << 24) | (tc[o + 1] << 16) | (tc[o + 2] << 8) | tc[o + 3]) >>> 0; };
+          var xOff = le32(4), yOff = le32(8);
+          var pad = { l: be32(12), r: be32(16), t: be32(20), b: be32(24) };
+          var xDiv = [be32(xOff), be32(xOff + 4)];
+          var yDiv = [be32(yOff), be32(yOff + 4)];
+          xDiv[0] = Math.max(0, Math.min(w, xDiv[0]));
+          xDiv[1] = Math.max(xDiv[0], Math.min(w, xDiv[1]));
+          yDiv[0] = Math.max(0, Math.min(h, yDiv[0]));
+          yDiv[1] = Math.max(yDiv[0], Math.min(h, yDiv[1]));
+          return { w: w, h: h, t: xDiv, l: yDiv, pad: pad, nx: nx, ny: ny };
+        } catch (e) { return null }
+      }
+      function nineBytesFromSrc(u) {
+        try {
+          var m = /^data:image\/(png|webp|jpeg|jpg);base64,(.*)$/i.exec(u || "");
+          if (!m) return null;
+          var bin = atob(m[2]), arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return arr;
+        } catch (e) { return null }
+      }
       function parseNine(img) {
         try {
           var w = img.naturalWidth, h = img.naturalHeight;
@@ -16477,8 +16539,15 @@ function parsePipes(txt, tree) {
         NP.src = u;
         var gi = new Image();
         gi.onload = function () {
-          var nine = parseNine(gi);
+          var nine = null, fromChunk = false;
+          var bytes = nineBytesFromSrc(u);
+          if (bytes) {
+            var c = parseNineChunk(bytes);
+            if (c) { nine = { img: gi, w: c.w, h: c.h, t: c.t, l: c.l, pad: c.pad }; fromChunk = true; }
+          }
+          if (!nine) nine = parseNine(gi);
           if (nine) {
+            NP.fromNine = fromChunk ? 1 : 0;
             NP.img = nine.img; NP.w = nine.w; NP.h = nine.h;
             try { NP.clean = nine.img.toDataURL("image/png") } catch (e) { NP.clean = u }
             NP.t = nine.t; NP.l = nine.l;
