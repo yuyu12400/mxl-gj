@@ -20,7 +20,7 @@
     /* ===== Service Worker 注册（PWA 离线缓存）：页面加载后注册，新版经 skipWaiting/clients.claim 自动接管 ===== */
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").then(function(){
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function(){
           try { navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({type:'noop'}); } catch(e){}
         }).catch(function (err) {
           console.warn("Service Worker 注册失败：", err);
@@ -13634,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.8";
+  const APP_VERSION = "v6.9.9";
   let db = {
     characters: [],
     groups: [],
@@ -15997,7 +15997,13 @@ function parsePipes(txt, tree) {
         var box = document.createElement("div");
         box.id = "bskin-tune2";
         box.style.cssText = "margin-top:10px;padding:10px 11px 9px;border:1px solid #ececee;border-radius:10px;background:#fbfbfc;";
-        var sc = bskinScale(), mir = bskinMirror();
+        var ta0 = $b("setting-custom-bubble-css"), meta0 = null;
+        try {
+          var m0 = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(String((ta0 && ta0.value) || ""));
+          if (m0) meta0 = JSON.parse(m0[1]);
+        } catch (e) { meta0 = null }
+        var sc = (meta0 && meta0.scale > 0.05 && meta0.scale < 3) ? meta0.scale : bskinScale();
+        var mir = meta0 ? !!meta0.mirror : bskinMirror();
         box.innerHTML =
           '<div style="display:flex;align-items:center;gap:9px;">' +
             '<span style="font-size:9px;letter-spacing:.06em;color:#6b6f76;flex:0 0 auto;">整体缩放</span>' +
@@ -16040,7 +16046,92 @@ function parsePipes(txt, tree) {
           try { localStorage.setItem("mxg_bub_mirror", rm.checked ? "1" : "0") } catch (e) {}
           touch();
         });
+        /* 旧配置迁移：已保存的 bskin CSS 里若还是 0.42 / 0.55 的旧默认缩放，
+           就用原图 URL、切片、padding、镜像重新生成一次 CSS 并写回。
+           只执行一次；用户自己设过的其它比例不动。 */
+        /* 启动即迁移：直接扫 db 里所有带 /*bskinmeta 的 customBubbleCss，
+           旧默认 0.42/0.55 -> 1.0，用原图与切片重新生成后写回并重新注入样式。 */
+        function bskinMigrateDb() {
+          var mig = "mxg_bub_scale_mig2";
+          try { if (localStorage.getItem(mig)) return "done" } catch (e) {}
+          var seen = 0, changed = 0;
+          try {
+            if (typeof db !== "undefined" && db) {
+              Object.keys(db).forEach(function (k) {
+                var arr = db[k];
+                if (!Array.isArray(arr)) return;
+                arr.forEach(function (it) {
+                  if (!it || typeof it.customBubbleCss !== "string") return;
+                  if (it.customBubbleCss.indexOf("/*bskinmeta") < 0) return;
+                  var mm = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(it.customBubbleCss);
+                  if (!mm) return;
+                  var mt; try { mt = JSON.parse(mm[1]) } catch (e) { return }
+                  seen++;
+                  var osc = parseFloat(mt.scale);
+                  if (!(Math.abs(osc - 0.42) < 0.03 || Math.abs(osc - 0.55) < 0.03)) return;
+                  var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                  var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                  if (!Lu && /\/\*bskin\*\//.test(it.customBubbleCss)) {
+                    var oR = /\.message-bubble\.received\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                    var oL = /\.message-bubble\.sent\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                    if (oR) Lu = oR; if (oL && !Ru) Ru = oL;
+                  }
+                  if (!Lu) return;
+                  mt.scale = 1;
+                  var nc = bskinCssBody(Lu[1], (Ru && Ru[1]) || Lu[1], mt);
+                  it.customBubbleCss = nc;
+                  try { updateCustomBubbleStyle(it.id, nc, it.useCustomBubbleCss); } catch (e) {}
+                  changed++;
+                });
+              });
+            }
+          } catch (e) {}
+          if (changed) {
+            try { window.__mxgSaveLocal && window.__mxgSaveLocal(); } catch (e) {}
+            try { localStorage.setItem("mxg_bub_scale", "1"); } catch (e) {}
+          }
+          if (seen || changed) { try { localStorage.setItem(mig, "1"); } catch (e) {} }
+          return seen ? "done" : "wait";
+        }
+        function bskinMigrateOldScale() {
+          var mig = "mxg_bub_scale_mig2";
+          try { if (localStorage.getItem(mig)) return "done" } catch (e) { return "done" }
+          var ta = $b("setting-custom-bubble-css");
+          if (!ta) return "wait";
+          var v = String(ta.value || "");
+          var mm = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(v);
+          if (!mm) return "wait";
+          var mt; try { mt = JSON.parse(mm[1]) } catch (e) { return "wait" }
+          try { localStorage.setItem(mig, "1") } catch (e) {}
+          var oldScale = parseFloat(mt.scale);
+          if (Math.abs(oldScale - 0.42) < 0.03 || Math.abs(oldScale - 0.55) < 0.03) {
+            /* 旧默认缩放 -> 1.0：用原图 URL / 切片 / padding / 镜像重新生成并写回 */
+            try { localStorage.setItem("mxg_bub_scale", "1") } catch (e) {}
+            rz.value = "1";
+            rv.textContent = "100%";
+            var ok = bskinApply(1, !!mt.mirror);
+            if (tp) tp.textContent = ok ? "旧缩放已迁移到 100%" : "迁移失败：没有可用的原图地址";
+            return ok ? "migrated" : "wait";
+          }
+          /* 不是旧值：让滑块与已保存 CSS 保持一致 */
+          rz.value = String(Math.round(oldScale * 100) / 100);
+          rv.textContent = Math.round(oldScale * 100) + "%";
+          try { localStorage.setItem("mxg_bub_scale", String(oldScale)) } catch (e) {}
+          return "done";
+        }
         if (tp) tp.textContent = "拖了就改，不用重新导入";
+        /* 设置页的 textarea 可能晚一点才填好，短轮询把迁移补上（最多 8 次） */
+        var migTries = 0;
+        function migRun() {
+          var a = bskinMigrateDb();
+          var b = bskinMigrateOldScale();
+          return (a === "wait" && b === "wait") ? "wait" : "done";
+        }
+        if (migRun() === "wait") {
+          var migIv = setInterval(function () {
+            if (migRun() !== "wait" || ++migTries > 8) clearInterval(migIv);
+          }, 700);
+        }
       }
       function bskinMake(file) {
         var tip = $b("bskin-tip");

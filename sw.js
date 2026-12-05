@@ -1,10 +1,10 @@
 /* 麻辣香锅鸡 Service Worker
-   页面（index.html）改为「缓存优先 + 后台刷新」：
-   - 有缓存：立刻返回，不等 3.9MB 下载（打开即秒进），同时在后台悄悄换最新版
-   - 无缓存：等网络，成功后写入缓存
+   页面（index.html）改为「网络优先 + 3 秒超时回退缓存」：
+   - 联网时直接拿最新版并写入缓存，保证新版能立刻生效
+   - 网络慢/离线（超过 3 秒）回退上一份缓存，保证不白屏
    其他静态资源：缓存优先 + 后台更新
    远端慢、刷新转圈时，这套策略能保证第二次打开不再受网络拖累 */
-const CACHE_NAME = 'mxl-gj-shell-v66';
+const CACHE_NAME = 'mxl-gj-shell-v67';
 const APP_SHELL = ['./manifest.json', './icon.png', './icon-192.png', './icon-maskable.png', './assets/VFSong.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -36,12 +36,12 @@ self.addEventListener('fetch', (e) => {
                 if (res && res.status === 200) cache.put('./index.html', res.clone()).catch(() => {});
                 return res;
             }).catch(() => null);
-            if (hit) {
-                e.waitUntil(net);
-                return hit;
-            }
-            const res = await net;
+            const timer = new Promise((r) => setTimeout(() => r(null), 3000));
+            const res = await Promise.race([net, timer]);
             if (res) return res;
+            if (hit) { e.waitUntil(net); return hit; }
+            const late = await net;
+            if (late) return late;
             return (await caches.match('./index.html')) ||
                 new Response('离线：请先联网打开一次。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
         })());
