@@ -13634,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.14";
+  const APP_VERSION = "v6.9.15";
   let db = {
     characters: [],
     groups: [],
@@ -16144,7 +16144,7 @@ function parsePipes(txt, tree) {
         Array.prototype.forEach.call(box.querySelectorAll(".bskin-dens"), function (btn) {
           btn.addEventListener("click", function () {
             try { localStorage.setItem("mxg_bub_dens", btn.getAttribute("data-d")) } catch (e) {}
-            var n = bskinRepaintAll();
+            var n = bskinRepaintAll(true);
             bskinApply(1, rm.checked);
             if (tp) tp.textContent = n === "done" ? "已按新档位重排" : "先导入一张 .9 图，这里才调得动";
             Array.prototype.forEach.call(box.querySelectorAll(".bskin-dens"), function (x) {
@@ -16248,7 +16248,7 @@ function parsePipes(txt, tree) {
       }
       /* 一次性迁移：旧配置（含九宫格分片、含旧倍率）按新口径重画一遍 ——
          固定厚度 border-image，scale 归 1。只跑一次，用户没碰过的素材自动变对。 */
-      function bskinRepaintAll() {
+      function bskinRepaintAll(force) {
         var changed = 0, seen = 0;
         try {
           if (typeof db !== "undefined" && db) {
@@ -16262,8 +16262,10 @@ function parsePipes(txt, tree) {
                 if (!mm) return;
                 var mt; try { mt = JSON.parse(String(mm[1]).trim()) } catch (e) { return }
                 seen++;
+                /* 已经是新版生成的（meta.v=2）就不用再动，除非强制（切档位） */
+                if (!force && mt.v === 2) return;
                 delete mt.c9; delete mt.c9v;
-                mt.scale = 1;
+                mt.scale = 1; mt.v = 2;
                 var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
                 var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
                 if (!Lu) {
@@ -16283,11 +16285,7 @@ function parsePipes(txt, tree) {
         return seen ? "done" : "wait";
       }
       function bskinMigrateBlk() {
-        var mig = "mxg_bub_blk_mig";
-        try { if (localStorage.getItem(mig)) return "done" } catch (e) {}
-        var r = bskinRepaintAll();
-        if (r === "done") { try { localStorage.setItem(mig, "1") } catch (e) {} }
-        return r;
+        return bskinRepaintAll();
       }
       function bskinMake(file) {
         var tip = $b("bskin-tip");
@@ -16500,7 +16498,7 @@ function parsePipes(txt, tree) {
               }
               T4 = [lineDepth(0), lineDepth(1), lineDepth(2), lineDepth(3)];
             } catch (e) { T4 = [0, 0, 0, 0]; }
-            var bmeta = { S: S9, SR: S9R, P: pd9, T: T4, scale: 1, mirror: bskinMirror(), w: tw, h: th, src: nine.src, seg: [nine.sx.length, nine.sy.length] };
+            var bmeta = { v: 2, S: S9, SR: S9R, P: pd9, T: T4, scale: 1, mirror: bskinMirror(), w: tw, h: th, src: nine.src, seg: [nine.sx.length, nine.sy.length] };
             /* 真九宫格分片（A 方案）：把整图按 S9 切成 4 角 + 4 边 + 中心九块，
                全部从同一个 scale 派生尺寸，中间和边纹理都跟着缩放。小图才启用，避免配置体积失控。 */
             try {
