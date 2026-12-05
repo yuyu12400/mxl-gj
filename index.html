@@ -13634,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.10";
+  const APP_VERSION = "v6.9.11";
   let db = {
     characters: [],
     groups: [],
@@ -15943,14 +15943,20 @@ function parsePipes(txt, tree) {
          128×112 这种 .9 是 2 倍图，四角 49~61px 直接按 1x 铺会厚一倍；
          按「角高 ≈ 2.3 倍正文行高」折算出它真正的显示厚度，之后这个厚度就钉死：
          字号变大、消息变长，只动中间的内容区，角和边一律不缩不胀。 */
+      /* 密度档位：只换「素材被当成几倍图」，不引入连续倍率。
+         大=2 倍图 / 中=2.5 / 小=3，档位内厚度依旧恒定。 */
+      function bskinDens() {
+        var v = bskinStore("mxg_bub_dens");
+        var n = parseFloat(v); return (n >= 1.8 && n <= 4) ? n : 3.5;
+      }
       function bskinAutoScale(S) {
         if (!S || S.length < 4) return 1;
         var ch = Math.max(S[0] || 0, S[2] || 0);
         if (ch < 6) return 1;
         var fs = 14;
         try { fs = 14 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-fs")) || 1) } catch (e) {}
-        var raw = (2.3 * fs) / ch;
-        return Math.max(0.3, Math.min(1.1, Math.round(raw * 100) / 100));
+        var raw = (2.3 * fs) / ch * (2 / bskinDens());
+        return Math.max(0.2, Math.min(1.1, Math.round(raw * 100) / 100));
       }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
       function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -2 }
@@ -16000,7 +16006,7 @@ function parsePipes(txt, tree) {
             BW.push(Math.max(4, Math.round(Sl[i] * sc)));
             /* 文字安全区：素材自带 pad 就用它，否则按角厚度的 0.8 让字刚好进到角之间，
                同样乘固定密度系数，所以不随字号、不随消息长度变。 */
-            var pv = (P[i] > 1) ? Math.round(P[i] * sc) : Math.round(Sl[i] * 0.8 * sc);
+            var pv = (P[i] > 1) ? Math.round(P[i] * sc) : Math.round(Sl[i] * 0.7 * sc);
             PD.push(Math.max(0, pv + padAdj));
           }
           return "border-width:" + BW.join("px ") + "px !important;" +
@@ -16067,8 +16073,12 @@ function parsePipes(txt, tree) {
         box.innerHTML =
           /* 整体缩放滑块撤掉：气泡装饰是固定厚度，跟字号和消息长度无关。
              留一个隐藏的 input 只为让下游代码不用改。 */
-          '<div style="font-size:9px;line-height:1.6;color:#6b6f76;letter-spacing:.02em;">' +
-            '装饰厚度已按素材密度换算并固定 · 字号变大或消息变长，只动中间内容区，角和边不变' +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<span style="font-size:9px;letter-spacing:.06em;color:#6b6f76;flex:0 0 auto;white-space:nowrap;">气泡大小</span>' +
+            '<span style="font-size:9px;color:#b0b0b6;flex:1;">厚度固定，只换档位</span>' +
+            '<button type="button" class="bskin-dens" data-d="2.5" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 2.5 ? '#111' : '#fff') + ';color:' + (bskinDens() === 2.5 ? '#fff' : '#666') + ';">大</button>' +
+            '<button type="button" class="bskin-dens" data-d="3" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 3 ? '#111' : '#fff') + ';color:' + (bskinDens() === 3 ? '#fff' : '#666') + ';">中</button>' +
+            '<button type="button" class="bskin-dens" data-d="3.5" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 3.5 ? '#111' : '#fff') + ';color:' + (bskinDens() === 3.5 ? '#fff' : '#666') + ';">小</button>' +
           '</div>' +
           '<input type="range" id="bskin-scz" min="1" max="1" step="1" value="1" style="display:none;">' +
           '<b id="bskin-scv" style="display:none;">100%</b>' +
@@ -16103,6 +16113,19 @@ function parsePipes(txt, tree) {
           pv.textContent = (n > 0 ? "+" : "") + n + "px";
           try { localStorage.setItem("mxg_bub_pad", String(n)) } catch (e) {}
           touch();
+        });
+        Array.prototype.forEach.call(box.querySelectorAll(".bskin-dens"), function (btn) {
+          btn.addEventListener("click", function () {
+            try { localStorage.setItem("mxg_bub_dens", btn.getAttribute("data-d")) } catch (e) {}
+            var n = bskinRepaintAll();
+            bskinApply(1, rm.checked);
+            if (tp) tp.textContent = n === "done" ? "已按新档位重排" : "先导入一张 .9 图，这里才调得动";
+            Array.prototype.forEach.call(box.querySelectorAll(".bskin-dens"), function (x) {
+              var on = x.getAttribute("data-d") === btn.getAttribute("data-d");
+              x.style.background = on ? "#111" : "#fff";
+              x.style.color = on ? "#fff" : "#666";
+            });
+          });
         });
         rm.addEventListener("change", function () {
           try { localStorage.setItem("mxg_bub_mirror", rm.checked ? "1" : "0") } catch (e) {}
@@ -16198,9 +16221,7 @@ function parsePipes(txt, tree) {
       }
       /* 一次性迁移：旧配置（含九宫格分片、含旧倍率）按新口径重画一遍 ——
          固定厚度 border-image，scale 归 1。只跑一次，用户没碰过的素材自动变对。 */
-      function bskinMigrateBlk() {
-        var mig = "mxg_bub_blk_mig";
-        try { if (localStorage.getItem(mig)) return "done" } catch (e) {}
+      function bskinRepaintAll() {
         var changed = 0, seen = 0;
         try {
           if (typeof db !== "undefined" && db) {
@@ -16232,8 +16253,14 @@ function parsePipes(txt, tree) {
             });
           }
         } catch (e) {}
-        if (seen || changed) { try { localStorage.setItem(mig, "1") } catch (e) {} }
         return seen ? "done" : "wait";
+      }
+      function bskinMigrateBlk() {
+        var mig = "mxg_bub_blk_mig";
+        try { if (localStorage.getItem(mig)) return "done" } catch (e) {}
+        var r = bskinRepaintAll();
+        if (r === "done") { try { localStorage.setItem(mig, "1") } catch (e) {} }
+        return r;
       }
       function bskinMake(file) {
         var tip = $b("bskin-tip");
