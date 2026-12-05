@@ -8827,14 +8827,14 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         letter-spacing: .06em;
       }
 
-      /* ---------- 聊天气泡头像：与气泡并排，名字在头像上方，时间贴气泡底部外 ---------- */
+      /* ---------- 气泡头像：头像居首与气泡并排，名字在头像上方，时间贴气泡尾部底部 ---------- */
       #chat-room-screen.bubble-avatar-all .message-bubble-row,
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-bubble-row {
         position: relative;
         flex-direction: row;
-        align-items: flex-end;
+        align-items: flex-start;
         gap: 0;
-        padding-top: 17px;
+        padding-top: 16px;
         width: 100%;
         box-sizing: border-box;
       }
@@ -8842,21 +8842,51 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-bubble-row {
         flex-direction: row-reverse;
       }
+      #chat-room-screen.bubble-avatar-all .message-info,
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-info {
+        display: contents;
+        position: static;
+        margin: 0;
+        padding: 0;
+      }
       #chat-room-screen.bubble-avatar-all .message-avatar,
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-avatar {
         display: block !important;
         position: static;
         order: 0;
-        flex: 0 0 44px;
-        width: 44px;
-        height: 44px;
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
         object-fit: cover;
+        border: 0 !important;
         border-radius: 0;
-        border: 1px solid #0a0a0a;
-        background: linear-gradient(135deg, #f0d1bd 0%, #dbe7f2 100%);
+        outline: 0;
+        box-shadow: none !important;
+        background: none;
         filter: none !important;
-        align-self: flex-end;
+        align-self: flex-start;
         margin: 0;
+      }
+      #chat-room-screen.bubble-avatar-all .message-speaker,
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-speaker {
+        position: absolute;
+        top: 0;
+        left: 0;
+        max-width: 96px;
+        line-height: 1;
+        padding: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #chat-room-screen.bubble-avatar-all .message-wrapper.sent .message-speaker,
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-speaker {
+        left: auto;
+        right: 0;
+      }
+      #chat-room-screen.bubble-avatar-all .group-nickname,
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .group-nickname {
+        display: none;
       }
       #chat-room-screen.bubble-avatar-all .message-bubble-row > .message-bubble,
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-bubble-row > .message-bubble {
@@ -8867,41 +8897,18 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-bubble-row > .message-bubble {
         margin: 0 9px 0 0;
       }
-      #chat-room-screen.bubble-avatar-all .message-info,
-      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-info {
-        position: static;
-        order: 2;
-        display: block;
-        width: auto;
-        flex: 0 0 auto;
-        margin: 0;
-        padding: 0 0 1px 6px;
-        background: none;
-      }
-      #chat-room-screen.bubble-avatar-all .message-wrapper.sent .message-info,
-      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-info {
-        padding: 0 6px 1px 0;
-        text-align: right;
-      }
-      #chat-room-screen.bubble-avatar-all .message-speaker,
-      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-speaker {
-        position: absolute;
-        top: 0;
-        left: 0;
-        max-width: 130px;
-        line-height: 1;
-        padding: 0;
-      }
-      #chat-room-screen.bubble-avatar-all .message-wrapper.sent .message-speaker,
-      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-speaker {
-        left: auto;
-        right: 0;
-      }
       #chat-room-screen.bubble-avatar-all .message-time,
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-time {
+        order: 2;
+        align-self: flex-end;
         display: inline-block;
-        margin: 0;
+        margin: 0 0 1px 7px;
+        padding: 0;
         white-space: nowrap;
+      }
+      #chat-room-screen.bubble-avatar-all .message-wrapper.sent .message-time,
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-time {
+        margin: 0 7px 1px 0;
       }
       #chat-room-screen .message-avatar[data-side-note] {
         pointer-events: auto !important;
@@ -13627,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.6";
+  const APP_VERSION = "v6.9.7";
   let db = {
     characters: [],
     groups: [],
@@ -15914,7 +15921,7 @@ function parsePipes(txt, tree) {
         if (gf) gf.addEventListener("click", function () { grab("frame") });
       }
       function bskinStore(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
-      function bskinScale() { var v = parseFloat(bskinStore("mxg_bub_scale")); return (v > 0.05 && v < 3) ? v : 0.42 }
+      function bskinScale() { var v = parseFloat(bskinStore("mxg_bub_scale")); return (v > 0.05 && v < 3) ? v : 0.55 }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
       function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -6 }
       /* 统一出 CSS：slice 用原图坐标，显示的 border 宽度 = slice × 整体缩放。
@@ -15924,8 +15931,9 @@ function parsePipes(txt, tree) {
         function blk(U, Sl) {
           var BW = [], PD = [];
           for (var i = 0; i < 4; i++) {
-            BW.push(Math.max(3, Math.round(Sl[i] * sc)));
-            PD.push(Math.max(2, Math.round(P[i] * sc) + padAdj));
+            BW.push(Math.max(4, Math.round(Sl[i] * sc)));
+            var pv = (P[i] > 2) ? Math.round(P[i] * sc) : 0;
+            PD.push(Math.max(3, Math.max(pv, Math.round(Sl[i] * sc) - 2) + padAdj));
           }
           return "border-width:" + BW.join("px ") + "px !important;" +
             "border-style:solid !important;border-color:transparent !important;" +
