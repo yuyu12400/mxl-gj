@@ -13634,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.10.4";
+  const APP_VERSION = "v6.10.5";
   let db = {
     characters: [],
     groups: [],
@@ -16211,7 +16211,19 @@ function parsePipes(txt, tree) {
         var rz = document.getElementById("bskin-scz"), rv = document.getElementById("bskin-scv"),
             rm = document.getElementById("bskin-mir"), tp = document.getElementById("bskin-tune-tip"),
             pz = document.getElementById("bskin-pdz"), pv = document.getElementById("bskin-pdv");
-        var tmr = null;
+        var tmr = null, lastUserDrag = 0;
+        /* 拖滑块时先把 meta.scale 原地改掉：这样即使后面重排 CSS 失败、或者
+           textarea 被别的地方重赋值，解释器读到的也已经是新值，滑块不会被拉回去。 */
+        function patchMetaScale(val) {
+          var ta3 = $b("setting-custom-bubble-css"); if (!ta3) return;
+          var mm3 = /\/\*bskinmeta\s*([\s\S]*?)\s*\*\//.exec(String(ta3.value || ""));
+          if (!mm3) return;
+          try {
+            var o3 = JSON.parse(String(mm3[1]).trim());
+            o3.scale = parseFloat(val);
+            ta3.value = ta3.value.replace(mm3[0], "/*bskinmeta " + JSON.stringify(o3) + "*/");
+          } catch (e) {}
+        }
         function touch() {
           if (tmr) clearTimeout(tmr);
           tmr = setTimeout(function () {
@@ -16220,8 +16232,10 @@ function parsePipes(txt, tree) {
           }, 120);
         }
         rz.addEventListener("input", function () {
+          lastUserDrag = Date.now();
           rv.textContent = Math.round(parseFloat(rz.value) * 100) + "%";
           try { localStorage.setItem("mxg_bub_scale", String(parseFloat(rz.value))) } catch (e) {}
+          patchMetaScale(rz.value);
           touch();
         });
         if (pz) pz.addEventListener("input", function () {
@@ -16266,6 +16280,9 @@ function parsePipes(txt, tree) {
           var v2 = String(ta2.value || "");
           if (v2 === lastTaTxt) return;
           lastTaTxt = v2;
+          /* 手还没离开滑块（或刚松手）时，绝对不许把滑块拉走，
+             否则就是「滑到哪都弹回 100%」。 */
+          if (Date.now() - lastUserDrag < 1600) return;
           var sc2 = null;
           var mm2 = /\/\*bskinmeta\s*([\s\S]*?)\s*\*\//.exec(v2);
           if (mm2) { try { sc2 = parseFloat(JSON.parse(String(mm2[1]).trim()).scale) } catch (e) { sc2 = null } }
