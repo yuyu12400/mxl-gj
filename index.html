@@ -7183,7 +7183,6 @@
   display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px;
 }
 #chat-settings-screen #custom-css-tools { flex-wrap:wrap !important; justify-content:flex-start !important; align-items:flex-end !important; }
-#chat-settings-screen #bskin-import-btn,
 #chat-settings-screen #bskin-frame-btn,
 #chat-settings-screen #bskin-frame-clear,
 #chat-settings-screen #bskin-parse-btn,
@@ -7195,7 +7194,6 @@
   font-size:9px !important; font-weight:700 !important; letter-spacing:.06em;
   white-space:nowrap !important; line-height:1.4 !important; flex:none !important;
 }
-#chat-settings-screen #bskin-tip,
 #chat-settings-screen #bskin-frame-tip { flex-basis:100% !important; font-size:9px !important; color:#8a8f98 !important; line-height:1.7 !important; margin:6px 0 0 !important; }
 #chat-settings-screen #bskin-grab { flex-basis:100% !important; margin-top:14px !important; padding-top:12px !important; border-top:1px solid #f0f0f0 !important; }
 #chat-settings-screen #bskin-grab .grab-ttl { font-size:9px !important; font-weight:700 !important; letter-spacing:.08em !important; color:#0a0a0a !important; margin-bottom:7px !important; }
@@ -10133,9 +10131,6 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     <div id="custom-css-tools">
                         <button type="button" id="copy-original-bubble-css-btn">复制聊天气泡 CSS</button>
                         <button type="button" id="reset-custom-bubble-css-btn">恢复默认</button>
-                        <button type="button" id="bskin-import-btn">导入气泡图 · 自动切九宫</button>
-                        <input type="file" id="bskin-file" accept="image/*" style="display:none">
-                        <div id="bskin-tip" style="font-size:9px;color:#8a8f98;line-height:1.6;margin:2px 0 6px;">选一张气泡图（PNG/WebP/GIF），自动裁切、生成左右两套、切片交给 border-image。</div>
                         <button type="button" id="bskin-frame-btn">导入头像框</button>
                         <button type="button" id="bskin-frame-clear">去掉头像框</button>
                         <input type="file" id="bskin-frame-file" accept="image/*" style="display:none">
@@ -12492,7 +12487,7 @@ function getRandomValue(str) {
   }
   return str;
 }
-document.addEventListener("DOMContentLoaded", () => {
+function __mxgMain() {
   async function compressImage(file, options = {}) {
     const {
       quality = 0.8,
@@ -13601,7 +13596,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.6.46";
+  const APP_VERSION = "v6.6.47";
   let db = {
     characters: [],
     groups: [],
@@ -15848,15 +15843,9 @@ function parsePipes(txt, tree) {
     window.__vfErr = function (m) { try { var d = document.getElementById("v2dtx"); var st = document.getElementById("vf2stage"); if (d && st && st.style.display !== "none") d.textContent = "运行出错：" + m } catch (e) {} };
       window.addEventListener("error", function (ev) { window.__vfErr(ev && ev.message ? ev.message : "unknown") });
       (function () {
+      try {
       function $b(id) { return document.getElementById(id) }
       function bootBskin() {
-        var btn = $b("bskin-import-btn"), inp = $b("bskin-file");
-        if (!btn || !inp) { setTimeout(bootBskin, 900); return }
-        if (btn.__bsk) return; btn.__bsk = 1;
-        btn.addEventListener("click", function () { inp.value = ""; inp.click() });
-        inp.addEventListener("change", function () {
-          var f = inp.files && inp.files[0]; if (f) bskinMake(f);
-        });
         var pbtn = $b("bskin-parse-btn"), gb = $b("bskin-get-bubble"), gf = $b("bskin-get-frame"), link = $b("bskin-link");
         function gsay(t) { var e = $b("bskin-grab-tip"); if (e) e.textContent = t }
         function parseOne() {
@@ -15963,27 +15952,124 @@ function parsePipes(txt, tree) {
         img.src = u;
       }
       bootBskin();
-      var IMGSEL = "#offline-chat-screen .oc-av img,.message-avatar img,.avatar img,.chat-avatar img";
-      var BOXSEL = "#offline-chat-screen .oc-av,.message-avatar,.avatar,.chat-avatar";
+      var FRAME_KEY = "mxg_aframe";
+      var AVSEL = "#offline-chat-screen .oc-av img, img.message-avatar, img.chat-avatar";
+      function frameGet() { try { return JSON.parse(localStorage.getItem(FRAME_KEY) || "null") } catch (e) { return null } }
+      function frameSet(o) { try { localStorage.setItem(FRAME_KEY, JSON.stringify(o)) } catch (e) {} }
       function bskc() {
         var el = document.getElementById("bskavcss");
         if (!el) { el = document.createElement("style"); el.id = "bskavcss"; document.head.appendChild(el) }
         return el;
       }
-      function bskaApply(url, slice) {
-        var css = "";
-        BOXSEL.split(",").forEach(function (x) { css += x + "{border-radius:50% !important;overflow:hidden !important;}\n" });
-        IMGSEL.split(",").forEach(function (x) {
-          css += x + "{border-radius:50% !important;object-fit:cover !important;}\n";
-          if (url) css += x + "{border-width:" + slice + "px !important;border-style:solid !important;border-color:transparent !important;border-image:url('" + url + "') " + slice + " / " + slice + "px / 0 stretch !important;border-radius:0 !important;box-sizing:border-box !important;}\n";
-        });
-        bskc().textContent = css;
+      function frameBaseCss() {
+        return ".mxg-avwrap{position:relative;display:inline-block;line-height:0;vertical-align:middle;}" +
+          ".mxg-avwrap>img{position:relative;z-index:1;}" +
+          ".mxg-avframe{position:absolute;left:50%;top:50%;z-index:2;pointer-events:none;width:calc(100% * var(--af-scale,1.15));height:calc(100% * var(--af-scale,1.15));transform:translate(-50%,-50%) translate(var(--af-dx,0px),var(--af-dy,0px));object-fit:contain;}";
       }
-      function bskaLoadLocal() {
-        try {
-          var j = JSON.parse(localStorage.getItem("mxg_aframe") || "null");
-          if (j && j.u) bskaApply(j.u, j.s || 14); else bskaApply(null, 0);
-        } catch (e) { bskaApply(null, 0) }
+      function frameWrap(img) {
+        if (img.__frWrap) return img.__frWrap;
+        var wrap = document.createElement("span"); wrap.className = "mxg-avwrap";
+        img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+        var deco = document.createElement("img"); deco.className = "mxg-avframe"; deco.alt = ""; wrap.appendChild(deco);
+        img.__frWrap = wrap; return wrap;
+      }
+      function frameApply() {
+        var f = frameGet();
+        bskc().textContent = frameBaseCss();
+        document.querySelectorAll(AVSEL).forEach(function (img) {
+          var wrap = frameWrap(img), deco = wrap.querySelector(".mxg-avframe");
+          if (!f || !f.u) { deco.style.display = "none"; return }
+          deco.style.display = "";
+          if (deco.getAttribute("src") !== f.u) deco.src = f.u;
+          deco.style.setProperty("--af-scale", f.scale || 1.15);
+          deco.style.setProperty("--af-dx", (f.dx || 0) + "px");
+          deco.style.setProperty("--af-dy", (f.dy || 0) + "px");
+        });
+      }
+      function bskaApply() { frameApply(); }
+      function bskaLoadLocal() { frameApply(); }
+      window.bskaApply = bskaApply;
+      window.bskinMake = bskinMake;
+      function frameOpenEditor(u) {
+        var cur = frameGet() || {};
+        var draft = { u: u, scale: cur.scale || 1.15, dx: cur.dx || 0, dy: cur.dy || 0 };
+        var old = document.getElementById("mxg-af-modal"); if (old) old.remove();
+
+        var mask = document.createElement("div");
+        mask.id = "mxg-af-modal";
+        mask.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;";
+        var card = document.createElement("div");
+        card.style.cssText = "background:#fff;border-radius:16px;width:300px;max-width:100%;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.25);";
+        var title = document.createElement("div");
+        title.textContent = "头像框 · 调整大小和位置";
+        title.style.cssText = "font-size:13px;font-weight:700;margin-bottom:12px;text-align:center;color:#141414;";
+        card.appendChild(title);
+
+        var stage = document.createElement("div");
+        stage.style.cssText = "position:relative;width:120px;height:120px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9eaee,#c9ccd4);";
+        var pv = document.createElement("img");
+        pv.alt = ""; pv.draggable = false;
+        pv.style.cssText = "position:absolute;left:50%;top:50%;z-index:2;cursor:grab;object-fit:contain;";
+        stage.appendChild(pv);
+        card.appendChild(stage);
+
+        var sizeVal, xVal, yVal;
+        function renderPV() {
+          pv.src = draft.u;
+          pv.style.width = "calc(100% * " + draft.scale + ")";
+          pv.style.height = "calc(100% * " + draft.scale + ")";
+          pv.style.transform = "translate(-50%,-50%) translate(" + draft.dx + "px," + draft.dy + "px)";
+          if (sizeVal) sizeVal.textContent = Math.round(draft.scale * 100) + "%";
+          if (xVal) xVal.textContent = Math.round(draft.dx);
+          if (yVal) yVal.textContent = Math.round(draft.dy);
+        }
+        function row(label, min, max, step, get, set) {
+          var wrap = document.createElement("div");
+          wrap.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0;";
+          var lb = document.createElement("span"); lb.textContent = label; lb.style.cssText = "font-size:11px;color:#555;width:34px;";
+          var rng = document.createElement("input"); rng.type = "range"; rng.min = min; rng.max = max; rng.step = step; rng.value = get();
+          rng.style.cssText = "flex:1;";
+          var vv = document.createElement("span"); vv.style.cssText = "font-size:11px;color:#141414;width:38px;text-align:right;";
+          rng.addEventListener("input", function () { set(parseFloat(rng.value)); renderPV(); });
+          wrap.appendChild(lb); wrap.appendChild(rng); wrap.appendChild(vv);
+          card.appendChild(wrap); return vv;
+        }
+        sizeVal = row("大小", 0.6, 1.8, 0.01, function () { return draft.scale }, function (v) { draft.scale = v; });
+        xVal = row("左右", -50, 50, 1, function () { return draft.dx }, function (v) { draft.dx = v; });
+        yVal = row("上下", -50, 50, 1, function () { return draft.dy }, function (v) { draft.dy = v; });
+
+        var dragging = false, sx = 0, sy = 0, odx = 0, ody = 0;
+        pv.addEventListener("pointerdown", function (e) {
+          dragging = true; sx = e.clientX; sy = e.clientY; odx = draft.dx; ody = draft.dy;
+          try { pv.setPointerCapture(e.pointerId) } catch (er) {}
+          pv.style.cursor = "grabbing"; e.preventDefault();
+        });
+        pv.addEventListener("pointermove", function (e) {
+          if (!dragging) return;
+          draft.dx = Math.max(-50, Math.min(50, odx + (e.clientX - sx)));
+          draft.dy = Math.max(-50, Math.min(50, ody + (e.clientY - sy)));
+          renderPV();
+        });
+        function endDrag() { dragging = false; pv.style.cursor = "grab"; }
+        pv.addEventListener("pointerup", endDrag);
+        pv.addEventListener("pointercancel", endDrag);
+
+        var btns = document.createElement("div");
+        btns.style.cssText = "display:flex;gap:8px;margin-top:14px;";
+        function btn(txt, style, fn) {
+          var b = document.createElement("button"); b.type = "button"; b.textContent = txt;
+          b.style.cssText = "flex:1;padding:9px 0;border-radius:10px;border:0;font-size:12px;font-weight:700;cursor:pointer;" + style;
+          b.addEventListener("click", fn); btns.appendChild(b);
+        }
+        function close() { mask.remove(); }
+        btn("去除", "background:#f2f3f5;color:#555", function () { localStorage.removeItem(FRAME_KEY); frameApply(); close(); });
+        btn("取消", "background:#f2f3f5;color:#555", close);
+        btn("保存", "background:#141414;color:#fff", function () { frameSet(draft); frameApply(); close(); });
+        card.appendChild(btns);
+
+        mask.appendChild(card);
+        document.body.appendChild(mask);
+        renderPV();
       }
       function frameMake(file) {
         var tip = $b("bskin-frame-tip");
@@ -15999,10 +16085,8 @@ function parsePipes(txt, tree) {
           var d = "";
           try { d = c.toDataURL("image/webp", 0.92); if (d.indexOf("data:image/webp") !== 0) d = "" } catch (e) {}
           if (!d) d = c.toDataURL("image/png");
-          var slice = Math.max(10, Math.min(48, Math.round(Math.min(w, h) * 0.22)));
-          localStorage.setItem("mxg_aframe", JSON.stringify({ u: d, s: slice }));
-          bskaApply(d, slice);
-          say("头像框已套上（" + w + "×" + h + "，切片 " + slice + "px）。中间的框要是挡了脸，换一张中间留白的。");
+          frameOpenEditor(d);
+          if (tip) tip.textContent = "在弹窗里调好头像框的大小和位置后保存。";
           try { URL.revokeObjectURL(u) } catch (e) {}
         };
         img.onerror = function () { say("这张图读不了"); try { URL.revokeObjectURL(u) } catch (e) {} };
@@ -16015,14 +16099,24 @@ function parsePipes(txt, tree) {
         btn.addEventListener("click", function () { inp.value = ""; inp.click() });
         inp.addEventListener("change", function () { var f = inp.files && inp.files[0]; if (f) frameMake(f) });
         if (clr) clr.addEventListener("click", function () {
-          localStorage.removeItem("mxg_aframe"); bskaApply(null, 0);
+          localStorage.removeItem(FRAME_KEY); frameApply();
           var t = $b("bskin-frame-tip"); if (t) t.textContent = "已去掉头像框，头像保持圆形。";
         });
         bskaLoadLocal();
       }
+      try {
+        if (!window.__frObs) {
+          var frObs = new MutationObserver(function () {
+            if (document.body.__frBusy) return;
+            document.body.__frBusy = true;
+            setTimeout(function () { document.body.__frBusy = false; frameApply(); }, 250);
+          });
+          frObs.observe(document.body, { childList: true, subtree: true });
+          window.__frObs = 1;
+        }
+      } catch (eFr) {}
       try { bootFrame(); setTimeout(bskaLoadLocal, 1500) } catch (e) {}
-      window.bskinMake = bskinMake;
-      window.bskaApply = bskaApply;
+      } catch (__e) {}
     })();
     /* ===== v6.6.33 · 聊天外观素材库（主页设置里存 / 聊天设置里选） ===== */
     (function () {
@@ -16246,8 +16340,8 @@ function parsePipes(txt, tree) {
       }
 
       function applyFrame(it) {
-        localStorage.setItem("mxg_aframe", JSON.stringify({ u: it.u, s: it.s }));
-        if (window.bskaApply) window.bskaApply(it.u, it.s);
+        try { localStorage.setItem("mxg_aframe", JSON.stringify({ u: it.u, scale: 1.15, dx: 0, dy: 0 })); } catch (e) {}
+        if (window.bskaApply) window.bskaApply();
       }
 
       var lastSig = "";
@@ -47494,8 +47588,8 @@ window.bsToggleChrome = bsToggleChrome;
 window.bsCharSelect = bsCharSelect;
 window.bsDetailInvite = bsDetailInvite;
 window.bsRoomAI = bsRoomAI;
-
-});
+}
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', __mxgMain); } else { __mxgMain(); }
 
 
 </script>>>>>>>
