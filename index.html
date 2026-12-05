@@ -13634,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.10.2";
+  const APP_VERSION = "v6.10.3";
   let db = {
     characters: [],
     groups: [],
@@ -15968,7 +15968,11 @@ function parsePipes(txt, tree) {
            真尺寸由素材自己算（角高 ≈ 2.3 倍正文行高），不再拿 1.0 硬套所有图。
            这样滑块 100% 就是真大小，拖到 52% 才是真的缩了一半。 */
         var S = meta.S, SR = meta.SR, P = meta.P, padAdj = bskinPad();
-        var sc = (meta.scale || 1) * bskinAutoScale(S);
+        /* 整体缩放 = 整块等比（像把一张图整体 scale）：四角、四边、内边距、字号、最大宽度
+           全部乘同一个倍率，比例恒定，不会出现「只有角在变、框和字不变」。
+           usc 是用户倍率（1.0 = 这张素材的真尺寸），k 是落到像素上的实际倍率。 */
+        var usc = (meta.scale || 1);
+        var sc = usc * bskinAutoScale(S);
         function splitBlk(c9p, Sl, iR, safe) {
           /* 九宫格分片真渲染：9 块背景共用同一个 scale，中间只平铺不拉伸。
              安全区优先用素材自带 pad(P)；素材没给 pad（P 全 0，常见于无 npOl 的 .9）
@@ -15982,7 +15986,7 @@ function parsePipes(txt, tree) {
             if (P[i] > 1) base = P[i];
             else if (safe && safe[i] > 1) base = safe[i];
             else base = Math.round(Sl[i] * (i === 0 || i === 2 ? 0.65 : 0.85));
-            PD.push(Math.max(0, Math.round(base * sc) + padAdj));
+            PD.push(Math.max(0, Math.round(base * sc) + Math.round(padAdj * usc)));
           }
           var ov = 1;                                              /* 1px 重叠：角层排在前面会盖住，消掉亚像素接缝 */
           var cx = Math.max(0, Math.round(Sl[3] * k) - ov),
@@ -16011,12 +16015,15 @@ function parsePipes(txt, tree) {
               "border:0 !important;border-style:none !important;border-image:none !important;" +
               "padding:" + PD.join("px ") + "px !important;background:transparent !important;" +
               "box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
-              "width:fit-content !important;max-width:min(74vw,286px) !important;box-sizing:border-box !important;" +
+              "width:fit-content !important;max-width:calc(min(74vw,286px) * " + usc + ") !important;box-sizing:border-box !important;" +
               /* 聊天页里气泡是 flex 子项，不锁住 flex 与 align-self 会被外层拉满，
                  皮肤四角就飘到框外。预览台没这问题，所以只在接入时暴露。 */
               "flex:0 0 auto !important;align-self:flex-start !important;-webkit-flex:0 0 auto !important;" +
               "height:auto !important;overflow:visible !important;position:relative !important;z-index:0 !important;" +
               "min-width:" + Math.round((Sl[1] + Sl[3]) * k) + "px !important;min-height:" + Math.round((Sl[0] + Sl[2]) * k) + "px !important;" +
+              /* 字号走同一个倍率：100% 时保持正文大小，120% 放大、80% 缩小，
+                 整块一起变，比例始终和素材一致。 */
+              "font-size:calc(1em * " + usc + ") !important;line-height:1.62 !important;" +
               "color:var(--mxg-bub-fg,#141414) !important;}" +
             ".message-bubble." + iR + "::before{content:\"\";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;" +
               "background-image:" + img.join(",") + ";background-repeat:" + rep.join(",") + ";" +
