@@ -13594,7 +13594,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.2";
+  const APP_VERSION = "v6.9.3";
   let db = {
     characters: [],
     groups: [],
@@ -15884,27 +15884,53 @@ function parsePipes(txt, tree) {
       function bskinScale() { var v = parseFloat(bskinStore("mxg_bub_scale")); return (v > 0.05 && v < 3) ? v : 0.42 }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
       function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -6 }
+      function bskinCorner() { var v = bskinStore("mxg_bub_corner"); return v === "1" }
       /* 统一出 CSS：slice 用原图坐标，显示的 border 宽度 = slice × 整体缩放。
          缩放先于拉伸，四个角/边一起缩，不是把整张图拉大。 */
       function bskinCssBody(L, R, meta) {
         var sc = meta.scale, S = meta.S, SR = meta.SR, P = meta.P, padAdj = bskinPad();
-        function blk(U, Sl) {
+        var thin = 0;
+        if (meta.cor && meta.cor.l) thin = Math.max(4, Math.min(12, Math.round(Math.min(S[0], S[1], S[2], S[3]) * sc)));
+        function cornerDecl(cor, Sl, BW) {
+          var cw = [Math.max(6, Math.round(Sl[3] * sc)), Math.max(6, Math.round(Sl[1] * sc)),
+                    Math.max(6, Math.round(Sl[3] * sc)), Math.max(6, Math.round(Sl[1] * sc))];
+          var ch = [Math.max(6, Math.round(Sl[0] * sc)), Math.max(6, Math.round(Sl[0] * sc)),
+                    Math.max(6, Math.round(Sl[2] * sc)), Math.max(6, Math.round(Sl[2] * sc))];
+          return "content:\"\";position:absolute;pointer-events:none;z-index:2;" +
+            "left:-" + BW[3] + "px;top:-" + BW[0] + "px;" +
+            "width:calc(100% + " + (BW[3] + BW[1]) + "px);height:calc(100% + " + (BW[0] + BW[2]) + "px);" +
+            "background-image:url(\"" + cor[0] + "\"),url(\"" + cor[1] + "\"),url(\"" + cor[2] + "\"),url(\"" + cor[3] + "\");" +
+            "background-repeat:no-repeat;" +
+            "background-size:" + cw[0] + "px " + ch[0] + "px," + cw[1] + "px " + ch[1] + "px," + cw[2] + "px " + ch[2] + "px," + cw[3] + "px " + ch[3] + "px;" +
+            "background-position:left top,right top,left bottom,right bottom;";
+        }
+        function band(U, Sl) {
           var BW = [], PD = [];
           for (var i = 0; i < 4; i++) {
-            BW.push(Math.max(3, Math.round(Sl[i] * sc)));
-            PD.push(Math.max(2, Math.round(P[i] * sc) + padAdj));
+            var w = Math.max(3, Math.round(Sl[i] * sc));
+            if (thin) w = Math.min(w, thin);
+            BW.push(w);
+            PD.push(Math.max(thin ? 5 : 2, Math.round(P[i] * sc) + padAdj));
           }
-          return "border-width:" + BW.join("px ") + "px !important;" +
+          var css = "border-width:" + BW.join("px ") + "px !important;" +
             "border-style:solid !important;border-color:transparent !important;" +
             "padding:" + PD.join("px ") + "px !important;" +
             "border-image:url(\"" + U + "\") " + Sl.join(" ") + " fill / " + BW.join("px ") + "px / 0 stretch !important;" +
             "background:transparent !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
-            "width:fit-content !important;max-width:min(74vw,286px) !important;box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
+            "width:fit-content !important;max-width:min(74vw,286px) !important;box-sizing:border-box !important;height:auto !important;overflow:visible !important;position:relative !important;" +
             "min-width:" + (BW[1] + BW[3]) + "px !important;min-height:" + (BW[0] + BW[2]) + "px !important;" +
             "color:var(--mxg-bub-fg,#141414) !important;";
+          return { css: css, BW: BW };
         }
-        return ".message-bubble.received{" + blk(meta.mirror ? R : L, meta.mirror ? SR : S) + "}\n" +
-          ".message-bubble.sent{" + blk(L, S) + "}\n" +
+        function rule(cls, U, Sl, cor) {
+          var r = band(U, Sl);
+          var out = "." + cls + "{" + r.css + "}";
+          if (cor && cor.length === 4) out += "\n." + cls + "::before{" + cornerDecl(cor, Sl, r.BW) + "}";
+          return out;
+        }
+        var corL = meta.cor && meta.cor.l, corR = meta.cor && meta.cor.r;
+        return rule("message-bubble.received", meta.mirror ? R : L, meta.mirror ? SR : S, meta.mirror ? corR : corL) + "\n" +
+          rule("message-bubble.sent", L, S, corL) + "\n" +
           "/*bskinmeta " + JSON.stringify(meta) + "*/\n" +
           ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
           ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
@@ -15951,6 +15977,10 @@ function parsePipes(txt, tree) {
             '<input type="range" id="bskin-pdz" min="-16" max="20" step="1" value="' + bskinPad() + '" style="flex:1;min-width:0;accent-color:#111;">' +
             '<b id="bskin-pdv" style="font-size:10px;color:#111;width:40px;text-align:right;">' + (bskinPad() > 0 ? "+" : "") + bskinPad() + 'px</b>' +
           '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;">' +
+            '<label style="display:flex;align-items:center;gap:6px;font-size:9px;color:#6b6f76;flex:0 0 auto;"><input type="checkbox" id="bskin-cor"' + (bskinCorner() ? " checked" : "") + '> 四角不缩边（QQ 风格）</label>' +
+            '<span id="bskin-cor-tip" style="font-size:9px;color:#9a9aa2;text-align:right;"></span>' +
+          '</div>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">' +
             '<label style="display:flex;align-items:center;gap:6px;font-size:9px;color:#6b6f76;flex:0 0 auto;"><input type="checkbox" id="bskin-mir"' + (mir ? " checked" : "") + '> 对方气泡用镜像</label>' +
             '<span id="bskin-tune-tip" style="font-size:9px;color:#9a9aa2;text-align:right;"></span>' +
@@ -15958,7 +15988,8 @@ function parsePipes(txt, tree) {
         host.appendChild(box);
         var rz = document.getElementById("bskin-scz"), rv = document.getElementById("bskin-scv"),
             rm = document.getElementById("bskin-mir"), tp = document.getElementById("bskin-tune-tip"),
-            pz = document.getElementById("bskin-pdz"), pv = document.getElementById("bskin-pdv");
+            pz = document.getElementById("bskin-pdz"), pv = document.getElementById("bskin-pdv"),
+            rc = document.getElementById("bskin-cor"), ct = document.getElementById("bskin-cor-tip");
         var tmr = null;
         function touch() {
           if (tmr) clearTimeout(tmr);
@@ -15977,6 +16008,13 @@ function parsePipes(txt, tree) {
           pv.textContent = (n > 0 ? "+" : "") + n + "px";
           try { localStorage.setItem("mxg_bub_pad", String(n)) } catch (e) {}
           touch();
+        });
+        if (rc) rc.addEventListener("change", function () {
+          try { localStorage.setItem("mxg_bub_corner", rc.checked ? "1" : "0") } catch (e) {}
+          if (ct) ct.textContent = rc.checked ? "要重新导入一次图才会生成四角" : "关掉后回到贴边";
+          var ta0 = $b("setting-custom-bubble-css"), ok0 = false;
+          if (ta0) { var v0 = String(ta0.value || ""); ok0 = /\/\*bskinmeta/.test(v0) }
+          if (!ok0 && ct) ct.textContent = "先导入一张图";
         });
         rm.addEventListener("change", function () {
           try { localStorage.setItem("mxg_bub_mirror", rm.checked ? "1" : "0") } catch (e) {}
@@ -16135,7 +16173,7 @@ function parsePipes(txt, tree) {
             var g = c.getContext("2d");
             if (flip) { g.translate(Math.max(4, ww), 0); g.scale(-1, 1) }
             g.drawImage(img, ox, oy, ww, hh, 0, 0, ww, hh);
-            return { u: c.toDataURL("image/png"), w: Math.max(4, ww), h: Math.max(4, hh), ox: ox, oy: oy };
+            return { u: c.toDataURL("image/png"), w: Math.max(4, ww), h: Math.max(4, hh), ox: ox, oy: oy, c: c };
           }
           /* 没有 npTc 时，回头扫外围黑线（未编译的原始 .9.png 走这条） */
           if (!nine) { var en = edgeNine(); if (en) { nine = en; if (gt) gt.textContent = "没找到 npTc，改读外围黑线：" + en.sx.length + "/" + en.sy.length + " 段" } }
@@ -16168,7 +16206,26 @@ function parsePipes(txt, tree) {
               NP.fromNine = true; NP.w = tw; NP.h = th;
               NP.t = sxA[0]; NP.l = syA[0]; NP.b = sxA[0].slice(); NP.r = syA[0].slice(); NP.pad = pdAll;
             } catch (e) {}
-            var bmeta = { S: S9, SR: S9R, P: pd9, scale: bskinScale(), mirror: bskinMirror(), w: tw, h: th, src: nine.src, seg: [nine.sx.length, nine.sy.length] };
+            var corPack = null;
+            if (bskinCorner()) {
+              try {
+                function cropC(cv, x, y, cw0, ch0) {
+                  var sc0 = bskinScale(), dw = Math.max(6, Math.round(cw0 * sc0)), dh = Math.max(6, Math.round(ch0 * sc0));
+                  var cc = document.createElement("canvas");
+                  cc.width = dw; cc.height = dh;
+                  cc.getContext("2d").drawImage(cv, x, y, cw0, ch0, 0, 0, dw, dh);
+                  return cc.toDataURL("image/png");
+                }
+                function pack(cv, SS) {
+                  return [cropC(cv, 0, 0, SS[3], SS[0]),
+                          cropC(cv, tw - SS[1], 0, SS[1], SS[0]),
+                          cropC(cv, 0, th - SS[2], SS[3], SS[2]),
+                          cropC(cv, tw - SS[1], th - SS[2], SS[1], SS[2])];
+                }
+                corPack = { l: pack(ex.c, S9), r: pack(exr.c, S9R) };
+              } catch (ec) { corPack = null }
+            }
+            var bmeta = { S: S9, SR: S9R, P: pd9, scale: bskinScale(), mirror: bskinMirror(), w: tw, h: th, src: nine.src, seg: [nine.sx.length, nine.sy.length], cor: corPack };
             css = bskinCssBody(L, R, bmeta);
             var multiX = nine.sx.length > 1, multiY = nine.sy.length > 1;
             applied = "读到你图里的 .9（" + (nine.src === "npTc" ? "npTc 元数据" : "外围黑线") + "）：横拉 " +
