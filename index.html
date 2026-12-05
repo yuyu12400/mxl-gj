@@ -13634,7 +13634,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.10.3";
+  const APP_VERSION = "v6.10.4";
   let db = {
     characters: [],
     groups: [],
@@ -16015,15 +16015,16 @@ function parsePipes(txt, tree) {
               "border:0 !important;border-style:none !important;border-image:none !important;" +
               "padding:" + PD.join("px ") + "px !important;background:transparent !important;" +
               "box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
-              "width:fit-content !important;max-width:calc(min(74vw,286px) * " + usc + ") !important;box-sizing:border-box !important;" +
+              /* 宽度上限不跟缩放走：气泡能占多宽由文字决定，
+                 缩放只动皮肤厚度，否则缩小后字被挤成一列。 */
+              "width:fit-content !important;max-width:min(74vw,286px) !important;box-sizing:border-box !important;" +
               /* 聊天页里气泡是 flex 子项，不锁住 flex 与 align-self 会被外层拉满，
                  皮肤四角就飘到框外。预览台没这问题，所以只在接入时暴露。 */
               "flex:0 0 auto !important;align-self:flex-start !important;-webkit-flex:0 0 auto !important;" +
               "height:auto !important;overflow:visible !important;position:relative !important;z-index:0 !important;" +
               "min-width:" + Math.round((Sl[1] + Sl[3]) * k) + "px !important;min-height:" + Math.round((Sl[0] + Sl[2]) * k) + "px !important;" +
-              /* 字号走同一个倍率：100% 时保持正文大小，120% 放大、80% 缩小，
-                 整块一起变，比例始终和素材一致。 */
-              "font-size:calc(1em * " + usc + ") !important;line-height:1.62 !important;" +
+              /* 字号不参与缩放：只缩皮肤（角、边、内边距、最大宽度），文字始终是正文大小，
+                 这样 80% 时是「边框变薄、气泡更贴字」，不会把字一起糊小。 */
               "color:var(--mxg-bub-fg,#141414) !important;}" +
             ".message-bubble." + iR + "::before{content:\"\";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;" +
               "background-image:" + img.join(",") + ";background-repeat:" + rep.join(",") + ";" +
