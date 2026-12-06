@@ -8910,15 +8910,42 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-time {
         margin: 0 7px 1px 0;
       }
-      /* 头像只在每段首条显示时：后面的消息头部不占头像位，气泡会往左顶 39px（头像 30 + 间距 9）。
-         这里给后续气泡行补同样的左内侧留白，让它们和首条气泡的左边缘对齐（我方补右侧）。 */
-      #chat-room-screen.bubble-avatar-first .message-wrapper:not(.first-avatar) .message-bubble-row {
-        padding-left: 39px;
-        box-sizing: border-box;
+      /* 头像只显示首条时：头像挪到气泡上方（单独占首行），气泡全部在头像下方自上而下排列，
+         不再和头像并排。首条与后续气泡左缘同一起点，天然对齐，不用再补留白。
+         「每条都显示」仍是并排，下面这些只覆盖 first-avatar。 */
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-bubble-row {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-top: 0;
       }
-      #chat-room-screen.bubble-avatar-first .message-wrapper:not(.first-avatar).sent .message-bubble-row {
-        padding-left: 0;
-        padding-right: 39px;
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-bubble-row {
+        flex-direction: column;
+        align-items: flex-end;
+      }
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-info {
+        display: flex;
+        position: static;
+        margin: 0;
+        padding: 0 2px 3px;
+      }
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-bubble-row > .message-bubble {
+        order: 0;
+        margin: 0;
+      }
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-time {
+        margin: 0;
+      }
+      /* 头像在首行最左，昵称跟在它右边 */
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-info .message-avatar {
+        order: -1;
+      }
+      /* 头像改到上方后，昵称不再绝对定位飘着，改成跟在头像同一行右侧 */
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-speaker {
+        position: static;
+        left: auto;
+        right: auto;
+        top: auto;
+        max-width: 120px;
       }
       #chat-room-screen .message-avatar[data-side-note] {
         pointer-events: auto !important;
@@ -13649,7 +13676,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.36";
+  const APP_VERSION = "v6.9.37";
   let db = {
     characters: [],
     groups: [],
@@ -54911,7 +54938,10 @@ function wb2DeleteEntry() {
       if (!bh || !bw) continue;
       var sent = w.classList.contains("sent");
       var tw = tm.offsetWidth || 22, th = tm.offsetHeight || 8;
-      var bx = bub.offsetLeft, bTop = bub.offsetTop, maxW = w.clientWidth;
+      /* 气泡的 offsetParent 可能是行容器（带头像时那行是 position:relative），
+         offsetTop 会变成 0，时间就会被顶到气泡上方。这里统一按 wrapper 的矩形算。 */
+      var wr = w.getBoundingClientRect(), br = bub.getBoundingClientRect();
+      var bx = br.left - wr.left, bTop = br.top - wr.top, maxW = w.clientWidth;
       /* 气泡的四角是挂在盒子外面的（最多 8px），时间只离 5px 就会压到花瓣上。
          这里让出 14px，保证整朵角都在时间左边（或右边）。 */
       var gap = 14;
