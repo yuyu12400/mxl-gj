@@ -13639,7 +13639,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.31";
+  const APP_VERSION = "v6.9.32";
   let db = {
     characters: [],
     groups: [],
@@ -16136,7 +16136,9 @@ function parsePipes(txt, tree) {
              这里按最大的外挂量补出上下的间距。 */
           /* 间距只留「外扩 + 2」：角挂出去多少，就补多少，不再多留。
              两只角在最窄处碰到一起也没关系，素材的角是稀疏花枝，不糊。 */
-          var MGAP = Math.max(8, Math.max.apply(null, EX) + 2);
+          /* 每条消息自己还带一行「昵称 + 时间」，那行本来就撑开了一段距离，
+             皮肤这层再留 10 就叠成了很空。这里只补角尖需要的那一点。 */
+          var MGAP = 4;
           return ".message-bubble." + sel + "{border:0 !important;padding:" + CX.join("px ") + "px !important;" +
             "background:transparent !important;box-sizing:border-box !important;position:relative !important;z-index:0 !important;" +
             /* 用 inline-block 收缩包裹：宽度由最长一行决定、超过 max-width 才换行，
@@ -16160,6 +16162,9 @@ function parsePipes(txt, tree) {
            所以「边框看着薄、角一点没缩」。isolation 保证 -1 层不被父容器背景盖掉。 */
         return bskinSkin("received", meta.mirror ? R : L, meta.mirror ? SR : S, meta.T, meta.P) +
           bskinSkin("sent", L, S, meta.T, meta.P) +
+          /* 每条消息的外层默认还有 12~18px 下边距，皮肤这层已经补过角的位置了，
+             再叠一层就是浪费，压到 2px。 */
+          ".message-wrapper{margin-bottom:2px !important;}\n" +
           "/*bskinmeta " + JSON.stringify(meta) + "*/\n" +
           ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
           ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
