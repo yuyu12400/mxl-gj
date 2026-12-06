@@ -13639,7 +13639,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.23";
+  const APP_VERSION = "v6.9.24";
   let db = {
     characters: [],
     groups: [],
@@ -15962,7 +15962,7 @@ function parsePipes(txt, tree) {
         try { fs = 14 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-fs")) || 1) } catch (e) {}
         /* 厚度按 QQ 的量级定：边框约 1.2 倍字号，而不是 2.3 倍。
            角图仍是整块等比缩放（不裁、不散），只是显示尺寸更小，气泡整体就薄下来了。 */
-        var raw = (1.2 * fs) / ch * (2 / bskinDens());
+        var raw = (2.0 * fs) / ch * (2 / bskinDens());
         return Math.max(0.2, Math.min(1.1, Math.round(raw * 100) / 100));
       }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
@@ -16119,27 +16119,32 @@ function parsePipes(txt, tree) {
            所以装饰永远是原尺寸、比例不变，而气泡整体高度只由文字决定。
            这就是 QQ 那种「字贴着花边、花边一点都不缩」的观感。 */
         function bskinSkin(sel, U, Sl, T, P) {
-          var BW = [], PX = [];
+          var BW = [], PX = [], EX = [];
           for (var i = 0; i < 4; i++) {
             BW.push(Math.max(4, Math.round(Sl[i] * sc)));
-            var tv = (T && T[i] > 0) ? T[i] : Math.round(Sl[i] * 0.35);
-            var pv = (P[i] > 1) ? Math.round(P[i] * sc) : Math.round(tv * sc);
-            PX.push(Math.max(1, pv + padAdj + 3));
+            /* 角的一半探到盒子外面、一半吃掉内边距：这样角是大的，但整块气泡的外轮廓只比字大一点 */
+            var ex = Math.max(4, Math.round(BW[i] * 0.36));
+            EX.push(ex);
+            PX.push(Math.max(2, ex + 4 + padAdj));
           }
-          var CX = [Math.max(2, 8 + padAdj), Math.max(2, 12 + padAdj), Math.max(2, 8 + padAdj), Math.max(2, 12 + padAdj)];
+          var CX = PX;
           return ".message-bubble." + sel + "{border:0 !important;padding:" + CX.join("px ") + "px !important;" +
             "background:transparent !important;box-sizing:border-box !important;position:relative !important;z-index:0 !important;" +
             "width:fit-content !important;max-width:min(74vw,300px) !important;min-width:34px !important;height:auto !important;overflow:visible !important;" +
             "border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
             "color:var(--mxg-bub-fg,#141414) !important;}\n" +
             ".message-bubble." + sel + "::before{content:\"\";position:absolute;z-index:-1;pointer-events:none;" +
-            "left:-" + BW[3] + "px;top:-" + BW[0] + "px;right:-" + BW[1] + "px;bottom:-" + BW[2] + "px;" +
+            "left:-" + EX[3] + "px;top:-" + EX[0] + "px;right:-" + EX[1] + "px;bottom:-" + EX[2] + "px;" +
             "border-style:solid !important;border-color:transparent !important;border-width:" + BW.join("px ") + "px !important;" +
             "border-image:url(\"" + U + "\") " + Sl.join(" ") + " fill / " + BW.join("px ") + "px / 0 stretch !important;" +
-            "background:transparent !important;border-radius:0 !important;}\n";
+            "background:transparent !important;border-radius:0 !important;}\n" +
+            ".message-bubble." + sel + "{isolation:isolate !important;}\n";
         }
-        return ".message-bubble.received{" + blk(meta.mirror ? R : L, meta.mirror ? SR : S, meta.T) + "}\n" +
-          ".message-bubble.sent{" + blk(L, S, meta.T) + "}\n" +
+        /* 皮肤层（角+边）画在 ::before 上、整体向外扩出角厚：
+           盒子只负责装字（留白很小），四个角按原素材尺寸挂在盒子外面，
+           所以「边框看着薄、角一点没缩」。isolation 保证 -1 层不被父容器背景盖掉。 */
+        return bskinSkin("received", meta.mirror ? R : L, meta.mirror ? SR : S, meta.T, meta.P) +
+          bskinSkin("sent", L, S, meta.T, meta.P) +
           "/*bskinmeta " + JSON.stringify(meta) + "*/\n" +
           ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
           ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
