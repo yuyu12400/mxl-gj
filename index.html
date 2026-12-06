@@ -13639,7 +13639,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.24";
+  const APP_VERSION = "v6.9.25";
   let db = {
     characters: [],
     groups: [],
@@ -15952,7 +15952,7 @@ function parsePipes(txt, tree) {
          大=2 倍图 / 中=2.5 / 小=3，档位内厚度依旧恒定。 */
       function bskinDens() {
         var v = bskinStore("mxg_bub_dens");
-        var n = parseFloat(v); return (n >= 1.8 && n <= 4) ? n : 2;
+        var n = parseFloat(v); return (n >= 1.8 && n <= 4.2) ? n : 3;
       }
       function bskinAutoScale(S) {
         if (!S || S.length < 4) return 1;
@@ -15962,7 +15962,7 @@ function parsePipes(txt, tree) {
         try { fs = 14 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-fs")) || 1) } catch (e) {}
         /* 厚度按 QQ 的量级定：边框约 1.2 倍字号，而不是 2.3 倍。
            角图仍是整块等比缩放（不裁、不散），只是显示尺寸更小，气泡整体就薄下来了。 */
-        var raw = (2.0 * fs) / ch * (2 / bskinDens());
+        var raw = (3.0 * fs) / ch * (2 / bskinDens());
         return Math.max(0.2, Math.min(1.1, Math.round(raw * 100) / 100));
       }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
@@ -16153,25 +16153,28 @@ function parsePipes(txt, tree) {
         var ta = $b("setting-custom-bubble-css");
         if (!ta) return false;
         var v = String(ta.value || "");
-        var seg = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\//.exec(v);
+        /* 新版 CSS 拆成 /*bskin:r*\/ 与 /*bskin:s*\/ 两段，不再有整段标记，
+           这里两种标记都认，否则「大/中/小」点下去会被判成「没导入素材」。 */
+        var seg = /\/\*bskin(?::[rs])?\*\/[\s\S]*?\/\*endbskin(?::[rs])?\*\//.exec(v);
         var mm = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(v);
         if (!seg || !mm) return false;
         var meta; try { meta = JSON.parse(mm[1]) } catch (e) { return false }
-        var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(seg[0]);
-        var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(seg[0]);
+        var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(v);
+        var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(v);
         if (!Lu || !Ru) {
-          var oR = /\.message-bubble\.received\{[\s\S]*?url\("([^"]+)"\)/.exec(seg[0]);
-          var oM = /\.mxgbk-mirror-src\{[\s\S]*?url\("([^"]+)"\)/.exec(seg[0]);
+          var oR = /\.message-bubble\.received\{[\s\S]*?url\("([^"]+)"\)/.exec(v);
+          var oM = /\.mxgbk-mirror-src\{[\s\S]*?url\("([^"]+)"\)/.exec(v);
           if (oR && oM) { Lu = oR; Ru = oM }
         }
         if (!Lu) return false;
         meta.scale = (sc > 0.05 && sc < 3) ? sc : meta.scale;
         meta.mirror = !!mir;
         var css = bskinCssBody(Lu[1], (Ru && Ru[1]) || Lu[1], meta);
-        var next = "/*bskin*/\n" + css + "/*endbskin*/\n";
-        ta.value = v.replace(seg[0], next);
-        ta.dispatchEvent(new Event("input", { bubbles: true }));
-        return true;
+        /* v6.9.25：CSS 现在拆成 /*bskin:r*\/ 与 /*bskin:s*\/ 两段，
+           旧的整段 /*bskin*\/ 标记已经不存在，所以这里不能再自己拼整段写回去——
+           改走统一的写入函数（它会重排两段、刷新实时样式、顺手落库），
+           否则「大 / 中 / 小」切完只是写了个没人读的变量，气泡不会变。 */
+        return mxgBubWrite(css, "both");
       }
       function bskinUI() {
         if (document.getElementById("bskin-tune2")) return;
@@ -16192,9 +16195,9 @@ function parsePipes(txt, tree) {
           '<div style="display:flex;align-items:center;gap:6px;">' +
             '<span style="font-size:9px;letter-spacing:.06em;color:#6b6f76;flex:0 0 auto;white-space:nowrap;">气泡大小</span>' +
             '<span style="font-size:9px;color:#b0b0b6;flex:1;">厚度固定，只换档位</span>' +
-            '<button type="button" class="bskin-dens" data-d="2.5" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 2.5 ? '#111' : '#fff') + ';color:' + (bskinDens() === 2.5 ? '#fff' : '#666') + ';">大</button>' +
+            '<button type="button" class="bskin-dens" data-d="2.4" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 2.4 ? '#111' : '#fff') + ';color:' + (bskinDens() === 2.2 ? '#fff' : '#666') + ';">大</button>' +
             '<button type="button" class="bskin-dens" data-d="3" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 3 ? '#111' : '#fff') + ';color:' + (bskinDens() === 3 ? '#fff' : '#666') + ';">中</button>' +
-            '<button type="button" class="bskin-dens" data-d="3.5" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 3.5 ? '#111' : '#fff') + ';color:' + (bskinDens() === 3.5 ? '#fff' : '#666') + ';">小</button>' +
+            '<button type="button" class="bskin-dens" data-d="4" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 4 ? '#111' : '#fff') + ';color:' + (bskinDens() === 4 ? '#fff' : '#666') + ';">小</button>' +
           '</div>' +
           '<input type="range" id="bskin-scz" min="1" max="1" step="1" value="1" style="display:none;">' +
           '<b id="bskin-scv" style="display:none;">100%</b>' +
@@ -16233,9 +16236,12 @@ function parsePipes(txt, tree) {
         Array.prototype.forEach.call(box.querySelectorAll(".bskin-dens"), function (btn) {
           btn.addEventListener("click", function () {
             try { localStorage.setItem("mxg_bub_dens", btn.getAttribute("data-d")) } catch (e) {}
-            var n = bskinRepaintAll(true);
-            bskinApply(1, rm.checked);
-            if (tp) tp.textContent = n === "done" ? "已按新档位重排" : "先导入一张 .9 图，这里才调得动";
+            bskinRepaintAll(true);
+            var ok2 = bskinApply(1, rm.checked);
+            if (tp) {
+              var hasMeta = /\/\*bskinmeta/.test(String((document.querySelector("#setting-custom-bubble-css") || {}).value || ""));
+              tp.textContent = (ok2 || hasMeta) ? "已按新档位重排" : "先导入一张 .9 图，这里才调得动";
+            }
             Array.prototype.forEach.call(box.querySelectorAll(".bskin-dens"), function (x) {
               var on = x.getAttribute("data-d") === btn.getAttribute("data-d");
               x.style.background = on ? "#111" : "#fff";
