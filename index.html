@@ -10179,6 +10179,11 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                             <input id="bskin-link" placeholder="粘贴分享链接，或素材图直链">
                             <button type="button" id="bskin-parse-btn">识别</button>
                             <button type="button" id="bskin-get-bubble">取为气泡</button>
+                            <select id="bskin-side" style="margin-top:6px;width:100%;font-size:10px;padding:4px 6px;">
+                                <option value="both">双方都用这张</option>
+                                <option value="r">只当「对方」的气泡</option>
+                                <option value="s">只当「我」的气泡</option>
+                            </select>
                             <button type="button" id="bskin-get-frame">取为头像框</button>
                             <div id="bskin-grab-tip" style="font-size:9px;color:#8a8f98;line-height:1.7;margin-top:7px;">直链图可直接取；商品链接只能解析出 ID，素材本身要在平台域名上取。</div>
                         </div>
@@ -13634,7 +13639,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.15";
+  const APP_VERSION = "v6.9.19";
   let db = {
     characters: [],
     groups: [],
@@ -15962,6 +15967,63 @@ function parsePipes(txt, tree) {
       function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -2 }
       /* 统一出 CSS：slice 用原图坐标，显示的 border 宽度 = slice × 整体缩放。
          缩放先于拉伸，四个角/边一起缩，不是把整张图拉大。 */
+      /* 把生成的 CSS 写进「自定义气泡 CSS」输入框。
+         side：both 双方 / r 对方(收到) / s 我(发出)。
+         只替换目标那一侧的段，另一侧原样保留 → 双方可以用不同的气泡。
+         排布永远是「点九段在前，手写 CSS 在后」→ 同优先级下后者生效，也就是 CSS 优先。 */
+      function mxgBubWrite(cssAll, side) {
+        var ta = document.getElementById("setting-custom-bubble-css");
+        var ck = document.getElementById("setting-use-custom-css");
+        if (!ta || !ck) return false;
+        var sp = String(cssAll || "").split(/(?=\.message-bubble\.(?:received|sent)\{)/);
+        var pick = { r: "", s: "" };
+        sp.forEach(function (p) {
+          if (/^\.message-bubble\.received\{/.test(p)) pick.r += p;
+          else if (/^\.message-bubble\.sent\{/.test(p)) pick.s += p;
+        });
+        if (!pick.r && !pick.s) pick.r = pick.s = String(cssAll || "");
+        var v = String(ta.value || "");
+        /* 旧版一整块标记，拆成左右两段 */
+        v = v.replace(/\/\*bskin\*\/([\s\S]*?)\/\*endbskin\*\/\n?/g, function (m, body) {
+          var q = String(body).split(/(?=\.message-bubble\.(?:received|sent)\{)/);
+          var rr = "", ss = "";
+          q.forEach(function (p) {
+            if (/^\.message-bubble\.received\{/.test(p)) rr += p;
+            else if (/^\.message-bubble\.sent\{/.test(p)) ss += p;
+          });
+          if (!rr && !ss) rr = ss = String(body);
+          return (rr ? "/*bskin:r*/\n" + rr + "/*endbskin:r*/\n" : "") +
+                 (ss ? "/*bskin:s*/\n" + ss + "/*endbskin:s*/\n" : "");
+        });
+        function put(tag) {
+          if (!pick[tag]) return;
+          var head = "/*bskin:" + tag + "*/", tail = "/*endbskin:" + tag + "*/";
+          var blk = head + "\n" + pick[tag] + tail + "\n";
+          var a = v.indexOf(head), b = a >= 0 ? v.indexOf(tail, a) : -1;
+          if (a >= 0 && b > a) {
+            var after = b + tail.length;
+            if (v.charAt(after) === "\n") after += 1;
+            v = v.slice(0, a) + blk + v.slice(after);
+          } else {
+            v = "\n" + blk + v;
+          }
+        }
+        if (side === "both" || side === "r") put("r");
+        if (side === "both" || side === "s") put("s");
+        /* 收尾：点九两段搬到最前，手写 CSS 留在后面 */
+        var blocks = [];
+        v = v.replace(/\/\*bskin:(r|s)\*\/[\s\S]*?\/\*endbskin:\1\*\/\n?/g, function (m) {
+          blocks.push(m.replace(/\n+$/, "") + "\n"); return "";
+        });
+        v = v.replace(/^\s+|\s+$/g, "");
+        ta.value = blocks.join("") + (v ? "\n" + v : "");
+        ta.disabled = false; ck.checked = true;
+        ck.dispatchEvent(new Event("change", { bubbles: true }));
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        return true;
+      }
+      window.__mxgBubWrite = mxgBubWrite;
+
       function bskinCssBody(L, R, meta) {
         var S = meta.S, SR = meta.SR, P = meta.P, padAdj = bskinPad();
         /* meta.scale 不再是用户倍率，恒为 1；真正落到像素上的 sc 只由素材密度决定，
@@ -16549,12 +16611,52 @@ function parsePipes(txt, tree) {
           }
           var ta = $b("setting-custom-bubble-css"), ck = $b("setting-use-custom-css");
           if (!ta || !ck) { say("没找到自定义气泡输入框"); return }
-          var MARK = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\/\n?/g;
-          ta.value = String(ta.value || "").replace(MARK, "").replace(/^\s+|\s+$/g, "") + "\n/*bskin*/\n" + css + "/*endbskin*/\n";
-          ta.disabled = false; ck.checked = true;
-          ck.dispatchEvent(new Event("change", { bubbles: true }));
-          ta.dispatchEvent(new Event("input", { bubbles: true }));
-          say("已写入气泡并启用。" + applied + "。不满意点“恢复默认”。");
+          var sideSel = $b("bskin-side");
+          var side = sideSel ? String(sideSel.value || "both") : "both";
+          mxgBubWrite(css, side);
+
+          /* 存进气泡素材库：以后直接在库里点，不用再贴一次链接。
+             库里存的是成品 CSS（图片已内嵌 dataURL），原链接哪天下架样式也还在。 */
+          try {
+            var lk = String(($b("bskin-link") && $b("bskin-link").value) || "").trim();
+            var lib = [];
+            try { lib = JSON.parse(localStorage.getItem("mxg_skin_lib") || "[]") || [] } catch (e2) { lib = [] }
+            if (!Array.isArray(lib)) lib = [];
+            var hit = null;
+            for (var li = 0; li < lib.length; li++) if (lib[li] && lib[li].type === "bubble" && lib[li].u === lk && lib[li].side === side) hit = lib[li];
+            var nm = (hit && hit.name) || ("点九气泡 " + (lib.length + 1) + (side === "r" ? "（对方）" : side === "s" ? "（我）" : ""));
+            var rec = {
+              id: hit ? hit.id : ("sk" + Date.now() + Math.floor(Math.random() * 90)),
+              name: nm, type: "bubble", side: side, u: lk, u2: lk,
+              s: S9[3], w: tw, h: th,
+              nine: { w: tw, h: th, t: [S9[3], S9[3] + 2], l: [S9[0], S9[0] + 2], pad: { l: S9[3], r: S9[1], t: S9[0], b: S9[2] } },
+              bcss: css, bcssSide: side, ts: Date.now()
+            };
+            if (hit) lib[lib.indexOf(hit)] = rec;
+            else if (lib.length < 12) lib.push(rec);
+            try { localStorage.setItem("mxg_skin_lib", JSON.stringify(lib)) } catch (e3) { alert("本地存满了，先在素材库里删几个旧的") }
+            try { document.dispatchEvent(new CustomEvent("mxg-skin-lib-changed")) } catch (e4) {}
+          } catch (e) {}
+          /* 存进气泡素材库：以后直接在库里点，不用再贴一次链接。
+             库里存的是成品 CSS（含图片），所以就算原链接哪天 404，样式也还在。 */
+          try {
+            var lk = String(($b("bskin-link") && $b("bskin-link").value) || "").trim();
+            var lib = load();
+            var hit = null;
+            for (var li = 0; li < lib.length; li++) if (lib[li] && lib[li].type === "bubble" && lib[li].u === lk) hit = lib[li];
+            var rec = {
+              id: hit ? hit.id : uid(),
+              name: (hit && hit.name) || ("点九气泡 " + (lib.length + 1)),
+              type: "bubble", u: lk, u2: lk,
+              s: S9[3], w: tw, h: th,
+              nine: { w: tw, h: th, t: [S9[3], S9[3] + 2], l: [S9[0], S9[0] + 2], pad: { l: S9[3], r: S9[1], t: S9[0], b: S9[2] } },
+              bcss: css, ts: Date.now()
+            };
+            if (hit) lib[lib.indexOf(hit)] = rec;
+            else if (lib.length < MAX) lib.push(rec);
+            if (stash(lib)) render(true);
+          } catch (e) {}
+          say("已写入气泡并启用（" + (side === "r" ? "只给对方" : side === "s" ? "只给我" : "双方") + "）。" + applied + "。已存入素材库，以后直接在库里点。");
           if (gt) gt.textContent = "已写入气泡并启用 · " + applied;
           try { URL.revokeObjectURL(u) } catch (e) {}
           } catch (q) { var gq = $b("bskin-grab-tip"); if (gq) gq.textContent = "err: " + (q && q.message || q); }
@@ -17559,6 +17661,10 @@ function parsePipes(txt, tree) {
         var ta = document.getElementById("setting-custom-bubble-css");
         var ck = document.getElementById("setting-use-custom-css");
         if (!ta || !ck) { alert("先打开一个聊天的设置页再选"); return }
+        /* 库里存了成品 CSS 的（点九导入的），原样写回 —— 只写它原来那一侧，另一侧不动 */
+        if (it && it.bcss && window.__mxgBubWrite) {
+          if (window.__mxgBubWrite(it.bcss, it.bcssSide || it.side || "both")) return;
+        }
         NP.fromNine = !!(it && it.nine);
         if (it && it.nine) {
           var sx = it.w && it.nine.w ? it.w / it.nine.w : 1;
@@ -18169,6 +18275,8 @@ function parsePipes(txt, tree) {
         if (tools) preview(true);
         if (document.getElementById("mxg-skin-lib-list") || tools) render();
       }
+
+      document.addEventListener("mxg-skin-lib-changed", function () { try { render(true) } catch (e) {} });
 
       document.addEventListener("click", function (e) {
         var del = e.target.closest && e.target.closest("[data-skin-del]");
