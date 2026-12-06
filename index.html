@@ -14131,7 +14131,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.10.9";
+  const APP_VERSION = "v6.10.10";
   let db = {
     characters: [],
     groups: [],
@@ -33375,7 +33375,7 @@ function parsePipes(txt, tree) {
   desk.style.padding = "0";
   desk.style.background = "#fff";
   desk.style.borderRadius = "0";
-  desk.style.overflow = "hidden";
+  desk.style.overflow = "visible";
   if (!char) {
     desk.style.display = "block";
     detail.style.display = "none";
@@ -33825,11 +33825,10 @@ function initPhoneDesk(root){
   const file = root.querySelector("#pdFile");
   function fit(){
     const w = desk.clientWidth || 380;
-    const h = desk.clientHeight || 742;
-    const kh = h / (root.offsetHeight || 742);
-    const k = Math.max(0.6, Math.min(1.25, Math.min(w / 380, kh)));
+    const k = Math.max(0.5, w / 380);
     root.style.transform = "scale(" + k + ")";
-    root.style.marginLeft = Math.max(0, (w - 380 * k) / 2) + "px";
+    root.style.marginLeft = "0";
+    root.style.width = "380px";
     if (view) view.style.height = (root.offsetHeight * k) + "px";
   }
   fit();
