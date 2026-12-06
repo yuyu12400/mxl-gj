@@ -7888,6 +7888,45 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 #phone-app-body .pf-map svg{position:absolute;inset:0;width:100%;height:100%;}
 #phone-app-body .pf-city{display:flex;align-items:center;gap:5px;font-size:8px;font-weight:700;letter-spacing:.12em;
   text-transform:uppercase;color:var(--soft);margin-bottom:9px;}
+#phone-app-body .pf-tap{cursor:pointer;}
+#phone-app-body .pf-place{padding:10px 0;border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-place:last-of-type{border-bottom:0;}
+#phone-app-body .pf-place .ph{display:flex;align-items:baseline;gap:6px;}
+#phone-app-body .pf-place .ph .n{font-size:7px;font-weight:800;letter-spacing:.1em;color:var(--mute);}
+#phone-app-body .pf-place .ph .t{font-size:11.5px;font-weight:800;letter-spacing:-.01em;}
+#phone-app-body .pf-place .ph .meta{margin-left:auto;font-size:7px;color:var(--mute);letter-spacing:.04em;text-align:right;}
+#phone-app-body .pf-place .pl{display:flex;gap:6px;margin-top:4px;font-size:8.5px;line-height:1.62;color:#3a3a40;word-break:break-word;}
+#phone-app-body .pf-place .pl b{flex:none;font-size:7px;letter-spacing:.08em;color:var(--mute);font-weight:700;padding-top:2px;}
+#phone-app-body .pf-wr{margin-top:10px;padding:8px 9px;background:rgba(255,255,255,.62);border:1px solid rgba(17,17,20,.12);}
+#phone-app-body .pf-wr .lb{font-size:6.5px;letter-spacing:.12em;color:var(--mute);font-weight:700;}
+#phone-app-body .pf-wr .tx{margin-top:3px;font-size:9px;line-height:1.65;font-weight:600;color:#2a2a30;}
+#phone-app-body .pf-day2{border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-day2:last-of-type{border-bottom:0;}
+#phone-app-body .pf-day2 .pf-day{border-bottom:0;padding:9px 0 4px;}
+#phone-app-body .pf-day2 .dnote{padding:0 0 8px 39px;font-size:8px;line-height:1.5;color:var(--mute);}
+#phone-app-body .pf-hcause{margin-top:3px;font-size:7.5px;color:var(--mute);line-height:1.5;}
+#phone-app-body .pf-gcard{padding:9px 0;border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-gcard:last-of-type{border-bottom:0;}
+#phone-app-body .pf-stat{margin-top:5px;font-size:8px;letter-spacing:.02em;color:#3a3a40;padding:4px 6px;border-left:2px solid rgba(17,17,20,.4);background:rgba(255,255,255,.5);}
+#phone-app-body .pf-snip{margin-top:3px;font-size:8px;line-height:1.55;color:var(--mute);}
+#phone-app-body .pf-more{margin-top:5px;font-size:7px;letter-spacing:.1em;color:var(--mute);}
+#phone-app-body .pf-tx2{font-size:9px;}
+#phone-app-body .pf-mailhead{padding-bottom:9px;border-bottom:1px solid rgba(17,17,20,.16);}
+#phone-app-body .pf-mailhead .pf-h{font-size:13px;font-weight:800;line-height:1.3;}
+#phone-app-body .pf-mailbody{margin-top:9px;font-size:9.5px;line-height:1.9;color:#2a2a30;white-space:pre-wrap;word-break:break-word;}
+#phone-app-body .pf-sec0{margin-top:14px;padding-top:8px;border-top:1px dashed rgba(17,17,20,.2);font-size:7px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:700;}
+#phone-app-body .pf-reply{margin-top:7px;padding:9px;background:rgba(255,255,255,.7);border:1px solid rgba(17,17,20,.14);}
+#phone-app-body .pf-reply .rh{display:flex;justify-content:space-between;font-size:9px;font-weight:800;}
+#phone-app-body .pf-reply .rh span{font-weight:500;color:var(--mute);font-size:7.5px;}
+#phone-app-body .pf-web{padding-bottom:8px;border-bottom:1px solid rgba(17,17,20,.16);}
+#phone-app-body .pf-web .pf-h{font-size:12px;font-weight:800;line-height:1.3;}
+#phone-app-body .pf-url{margin-top:3px;font-size:7.5px;color:#2a6a6a;word-break:break-all;}
+#phone-app-body .pf-webtx{margin-top:9px;font-size:9px;line-height:1.8;color:#2a2a30;white-space:pre-wrap;}
+#phone-app-body .pf-q{margin-top:11px;font-size:8.5px;line-height:1.7;color:#3a3a40;}
+#phone-app-body .pf-q b{display:block;font-size:6.5px;letter-spacing:.12em;color:var(--mute);margin-bottom:2px;}
+#phone-app-body .pf-dhead{padding-bottom:8px;border-bottom:1px solid rgba(17,17,20,.16);}
+#phone-app-body .pf-dhead .pf-h{font-size:12.5px;font-weight:800;}
+#phone-app-body .pf-dbody{margin-top:9px;font-size:9.5px;line-height:1.95;color:#2a2a30;white-space:pre-wrap;}
 #phone-app-body .pf-wBig{display:flex;align-items:flex-end;gap:8px;}
 #phone-app-body .pf-wBig .tp{font-size:46px;font-weight:800;letter-spacing:-.07em;line-height:.9;}
 #phone-app-body .pf-wBig .tp b{font-size:18px;font-weight:700;}
@@ -14131,7 +14170,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.10.10";
+  const APP_VERSION = "v6.10.11";
   let db = {
     characters: [],
     groups: [],
@@ -33250,14 +33289,14 @@ function parsePipes(txt, tree) {
     music: '{"headline":"一句歌单说明","chatName":"和Ta聊歌的人","chatAvatarColor":"#十六进制","time":"聊天时间","chat":[{"name":"说话人","role":"me或other","msg":"关于歌/生活的聊天，至少4条真实消息"}],"items":[{"song":"歌名","artist":"歌手","time":"3:24","thought":"角色为什么听这首歌的想法"}]}',
     wallet: '{"cards":[{"bank":"银行名","type":"卡类型","number":"尾号4位","balance":"余额"}],"flows":[{"name":"收支项目","amount":"金额","time":"时间","type":"收入或支出"}]}',
     food: '{"city":"所在城市","items":[{"shop":"店铺名","items":"点了什么菜","time":"时间","thought":"为什么点这单（和谁/什么心情）","rating":"4.5","sales":"1234","delivery":"30分钟","tags":["满30减8","招牌菜"]}]}',
-    map: '{"items":[{"name":"地点名","type":"类型（家/公司/常去/喜欢）","last":"最近去过","dist":"距离如2.3km"}]}',
-    weather: '{"city":"城市","temp":"24","cond":"天气状况","humidity":"湿度如63%","wind":"风速如3.1级","uv":"紫外线强度","days":[{"day":"周几","temp":"温度","cond":"天气"}]}',
-    mail: '{"items":[{"from":"发件人","subject":"主题","time":"时间","content":"正文预览","unread":true}]}',
+    map: '{"items":[{"name":"地点名","type":"类型（家/公司/常去/喜欢）","last":"最近去过","dist":"距离如2.3km","what":"去那里具体干了什么（一件事，带细节）","why":"为什么去（起因、被谁叫去、当时的理由或心情）"}]}',
+    weather: '{"city":"城市","temp":"24","cond":"天气状况","humidity":"湿度如63%","wind":"风速如3.1级","uv":"紫外线强度","reaction":"看到今天这个天气时Ta的反应和心里想的话（30-60字，符合人设）","days":[{"day":"周几","temp":"温度","cond":"天气","note":"看到这天的天气时Ta随口的一句想法"}]}',
+    mail: '{"items":[{"from":"发件人","subject":"主题","time":"时间","content":"正文预览（20字内）","body":"邮件正文全文（2-4段，段与段之间用空行隔开）","unread":true,"reply":{"from":"回信人（通常是角色自己）","time":"回信时间","content":"回信全文（2-3段）"}}]}',
     calendar: '{"items":[{"date":"9月26日","events":["日程1","日程2"],"loc":"地点"}]}',
-    health: '{"items":[{"metric":"数值（如睡眠7.5小时/心率72次）","label":"指标名"}]}',
-    game: '{"items":[{"name":"游戏名","time":"最近玩的时间","genre":"类型","rating":"8.8"}]}',
-    browser: '{"items":[{"title":"浏览内容标题","url":"网址","time":"浏览时间"}]}',
-    diary: '{"items":[{"date":"9月24日","text":"日记正文（几十字，真实细腻）","thought":"写日记时的心情"}]}',
+    health: '{"items":[{"metric":"数值（如睡眠7.5小时/心率72次）","label":"指标名","cause":"这个数据是怎么来的（Ta具体做了什么/熬到几点/走了多少步）","thought":"看到这个数据时Ta心里的想法"}]}',
+    game: '{"items":[{"name":"游戏名","time":"最近玩的时间","genre":"类型","rating":"8.8","desc":"这是个什么游戏（一句话说玩法或风格）","stats":"游戏内数据（段位/胜率/时长/等级等2-3项）","partner":"喜欢跟谁玩（具体人名，或「自己一个人」）","thought":"对自己这组游戏数据的想法"}]}',
+    browser: '{"items":[{"title":"浏览内容标题","url":"网址","time":"浏览时间","snippet":"点开后看到的正文或帖子内容摘要（40-80字，具体到数字、名字、结论）","why":"为什么搜这个（起因、当时在干什么）","thought":"看到这些内容时Ta心里的想法"}]}',
+    diary: '{"items":[{"date":"9月24日","title":"这一篇的标题","text":"日记正文（2-4段，几十字，真实细腻）","thought":"写日记时的心情"}]}',
   };
   const phoneReq = {
     social: "生成「社交APP」（聊天+朋友圈一体）内容：1）chats至少5个联系人（朋友/家人/同事，按人设设定），其中必须包含与用户的聊天；每条对话至少4条消息，真实自然；2）feeds至少3条朋友圈动态，可以是角色自己发的或朋友的，每条带0-3张图片画面描述（imgs数组，可为空[]）、点赞数likes和点赞人名likers、评论comments（对象数组：评论人name+内容text，可带replies楼中楼：回复人name回复to被回复人内容text）、thought（角色当时心里的想法）。",
@@ -33267,14 +33306,14 @@ function parsePipes(txt, tree) {
     music: "生成「音乐APP」内容：headline一句歌单说明；chatName+time+chat：Ta和某人的音乐聊天记录（至少4条真实自然的对话，围绕歌、心情、和用户相关的话题，每句20-60字）；items至少6首歌（符合角色性格），每首要有thought（为什么听这首歌/和谁有关）。",
     wallet: "生成黑金卡：至少2张银行卡（每张给银行名、卡类型、尾号、余额），加至少6条收支流水（收入绿色+、支出红色-），符合角色消费习惯。",
     food: "生成「外卖APP」内容：city角色所在城市；items至少5个点餐记录（店铺、点的菜、时间、为什么点这单thought、评分rating、月售sales、配送时间delivery、标签tags），贴近角色口味。",
-    map: "生成「地图APP」内容：items至少6个地点（家/公司/常去/喜欢，最近去过时间、距离dist），围绕角色真实生活，其中至少一个是和用户相关的地方。",
-    weather: "生成角色所在城市的天气：city、temp温度、cond天气状况、humidity湿度、wind风速、uv紫外线强度、days未来7天（每天day/temp/cond），数据合理。",
-    mail: "生成「邮箱APP」内容：items至少5封邮件（发件人、主题、时间、正文预览、是否未读unread），围绕角色收到的真实邮件。",
+    map: "生成「地图APP」内容：items至少6个地点（家/公司/常去/喜欢，最近去过时间、距离dist），围绕角色真实生活，其中至少一个是和用户相关的地方。每个地点必须写 what（去那里具体干了什么，一件带细节的事）和 why（为什么去：起因、被谁叫去、当时的理由或心情），不能只写地名。  注意：thought/why 一类内容要写出角色自己的心境，不要空泛。",
+    weather: "生成角色所在城市的天气：city、temp温度、cond天气状况、humidity湿度、wind风速、uv紫外线强度、days未来7天（每天day/temp/cond）。必须写 reaction：角色看到今天这个天气时的反应和心里想的话（30-60字，符合人设，具体到Ta在做什么、想去哪）；days 每天带 note：看到这天的天气时Ta随口的一句想法。",
+    mail: "生成「邮箱APP」内容：items至少5封邮件（发件人、主题、时间、content正文预览、body正文全文2-4段、是否未读unread），围绕角色收到的真实邮件。至少 2 封必须有 reply 回信对象（from回信人通常是角色自己、time回信时间、content回信全文2-3段，语气符合人设）；其余邮件不要 reply 字段。",
     calendar: "生成「日历APP」内容：items至少4天日程（date日期、events日程列表至少1-2个、loc具体地点），贴近角色生活。",
-    health: "生成至少4项健康数据（睡眠/步数/心率/体重等，metric数值+label指标名），数值合理。",
-    game: "生成「游戏APP」内容：items至少4款游戏（名称、最近玩的时间、类型genre、评分rating），符合角色喜好。",
-    browser: "生成「浏览器APP」内容：items至少5条浏览历史（标题、网址、浏览时间time），围绕角色最近搜的东西。",
-    diary: "生成「日记APP」内容：items至少4篇日记（日期、正文几十字、写日记时的心情thought），细腻真实符合人设。",
+    health: "生成至少4项健康数据（睡眠/步数/心率/体重等，metric数值+label指标名），数值合理。每一项必须写 cause：这个数据是怎么来的（Ta具体做了什么、熬到几点、走了多少步、吃了什么），以及 thought：看到这个数字时Ta心里的想法（可能自责、可能满意、可能无所谓）。",
+    game: "生成「游戏APP」内容：items至少4款游戏（名称、最近玩的时间、类型genre、评分rating）。每款必须有 desc（这是个什么游戏，一句话玩法/风格）、stats（游戏内数据：段位、胜率、总时长、等级等2-3项，写具体数值）、partner（喜欢跟谁玩：具体人名，或「自己一个人」）、thought（Ta对自己这组数据的想法，可能得意或摆烂）。",
+    browser: "生成「浏览器APP」内容：items至少5条浏览历史（标题、网址、浏览时间time），围绕角色最近搜的东西。每条必须有 snippet（点开后看到的正文/帖子内容摘要，40-80字，具体到数字、名字或结论）、why（为什么搜这个：起因、当时在干什么）、thought（看到这些内容时Ta心里的想法）。",
+    diary: "生成「日记APP」内容：items至少4篇日记（日期date、这一篇的标题title、正文text 2-4段几十字、写日记时的心情thought），细腻真实符合人设。",
   };
   for (const k in phoneReq) phoneReq[k] = phoneReq[k].replace("{my}", "{my}");
   function buildPhoneContext(char) {
@@ -33342,6 +33381,57 @@ function parsePipes(txt, tree) {
     }
     showToast("\u5168\u90E8APP\u5185\u5BB9\u5DF2\u751F\u6210");
     renderPhoneDesktop();
+  }
+  function renderPhoneMailDetail(idx){
+    const char = db.characters.find(function(c){ return c.id === phoneCharId; });
+    if (!char || !db.phoneData || !db.phoneData[phoneCharId] || !db.phoneData[phoneCharId]["mail"]) return;
+    const m = (db.phoneData[phoneCharId]["mail"].items || [])[idx];
+    if (!m) return;
+    const reply = m.reply || null;
+    const body = '<div class="pf-mailhead"><div class="pf-h">' + pfEsc(m.subject || '\u65E0\u4E3B\u9898') + '</div>' +
+      '<div class="pf-meta">' + pfEsc(m.from || "") + (m.time ? ' \u00B7 ' + pfEsc(m.time) : '') + '</div></div>' +
+      '<div class="pf-mailbody">' + pfEsc(m.body || m.content || "") + '</div>' +
+      (reply ? '<div class="pf-sec0">\u56DE\u4FE1</div>' +
+        '<div class="pf-reply"><div class="rh">' + pfEsc(reply.from || char.realName || "") +
+        (reply.time ? '<span>' + pfEsc(reply.time) + '</span>' : '') + '</div>' +
+        '<div class="pf-mailbody" style="margin-top:6px;">' + pfEsc(reply.content || "") + '</div></div>' : '');
+    document.getElementById("phone-app-body").innerHTML = pfFrame({
+      label: "MAIL / LETTER", title: "\u90AE\u4EF6", bar: "\u6B63\u6587", num: pfPad(idx + 1),
+      sub: pfEsc(m.from || "") + ' \u00B7 ' + (reply ? '\u6709\u56DE\u4FE1' : '\u672A\u56DE\u590D'),
+      vt: "MAIL / 10", foot: "10 / MAIL", c1: "#E9F0FB", c2: "#F4F8FD",
+      back: "data-phone-backlist", backLabel: "\u90AE\u7BB1", nogen: true, body: body
+    });
+  }
+  function renderPhoneBrowserDetail(idx){
+    const char = db.characters.find(function(c){ return c.id === phoneCharId; });
+    if (!char || !db.phoneData || !db.phoneData[phoneCharId] || !db.phoneData[phoneCharId]["browser"]) return;
+    const b = (db.phoneData[phoneCharId]["browser"].items || [])[idx];
+    if (!b) return;
+    const body = '<div class="pf-web"><div class="pf-h">' + pfEsc(b.title || "") + '</div>' +
+      '<div class="pf-url">' + pfEsc(b.url || "") + '</div>' +
+      '<div class="pf-meta" style="margin-top:3px;">' + pfEsc(b.time || "") + '</div></div>' +
+      (b.snippet ? '<div class="pf-webtx">' + pfEsc(b.snippet) + '</div>' : '') +
+      (b.why ? '<div class="pf-q"><b>\u4E3A\u4EC0\u4E48\u641C</b>' + pfEsc(b.why) + '</div>' : '') +
+      pfTh(b.thought);
+    document.getElementById("phone-app-body").innerHTML = pfFrame({
+      label: "BROWSER / PAGE", title: "\u7F51\u9875", bar: "\u641C\u4E86\u4EC0\u4E48", num: pfPad(idx + 1),
+      sub: pfEsc(b.title || ""), vt: "BROWSER / 14", foot: "14 / BROWSER", c1: "#E5F2F2", c2: "#F2F9F9",
+      back: "data-phone-backlist", backLabel: "\u6D4F\u89C8\u5668", nogen: true, body: body
+    });
+  }
+  function renderPhoneDiaryDetail(idx){
+    const char = db.characters.find(function(c){ return c.id === phoneCharId; });
+    if (!char || !db.phoneData || !db.phoneData[phoneCharId] || !db.phoneData[phoneCharId]["diary"]) return;
+    const d = (db.phoneData[phoneCharId]["diary"].items || [])[idx];
+    if (!d) return;
+    const body = '<div class="pf-dhead"><div class="pf-h">' + pfEsc(d.title || d.date || "\u65E5\u8BB0") + '</div>' +
+      '<div class="pf-meta">' + pfEsc(d.date || "") + '</div></div>' +
+      '<div class="pf-dbody">' + pfEsc(d.text || "") + '</div>' + pfTh(d.thought);
+    document.getElementById("phone-app-body").innerHTML = pfFrame({
+      label: "DIARY / PAGE", title: "\u65E5\u8BB0", bar: "\u5168\u6587", num: pfPad(idx + 1),
+      sub: pfEsc(d.date || ""), vt: "DIARY / 15", foot: "15 / DIARY", c1: "#F7F1E6", c2: "#FBF7F0",
+      back: "data-phone-backlist", backLabel: "\u65E5\u8BB0", nogen: true, body: body
+    });
   }
   function openPhoneApp(appKey) {
     const char = db.characters.find((c) => c.id === phoneCharId);
@@ -33781,7 +33871,7 @@ function pfFrame(o){
       '<div class="pf-dotg">' + dots + '</div>' +
     '</div>' +
     '<div class="pf-bar"><span ' + (o.back || "data-phone-back") + '><b>\u2039 ' + pfEsc(o.backLabel || "桌面") + '</b></span>' +
-      '<span class="pb-rt"><b>' + pfEsc(o.bar || o.title) + '</b>\u3000<span data-phone-gen="' + pfEsc(app) + '">重新生成 \u21BB</span></span></div>' +
+      '<span class="pb-rt"><b>' + pfEsc(o.bar || o.title) + '</b>\u3000' + (o.nogen ? '' : '<span data-phone-gen="' + pfEsc(app) + '">重新生成 \u21BB</span>') + '</span></div>' +
     '<div class="pf-pdot"></div><div class="pf-hlines"></div>' +
     '<div class="pf-crop"><b></b><b></b><b></b><b></b></div>' +
     '<div class="pf-bind"></div><div class="pf-tick">' + ticks + '</div>' +
@@ -34171,8 +34261,12 @@ function renderPhoneAppBody(appKey, data, char){
       '<path d="M6 56 C24 40 34 34 52 26 S78 16 96 10" stroke="rgba(17,17,20,.4)" stroke-width="1.2" fill="none" stroke-dasharray="3 3"/>' +
       '</svg>' + pins;
     const rows = items.map(function(m, i){
-      return '<div class="pf-c pf-row"><div class="pf-tc">' + pfEsc(i + 1) + '</div><div class="pf-mid"><div class="pf-h">' + pfEsc(m.name || "") + '</div>' +
-        '<div class="pf-meta">' + pfEsc(m.type || "") + ' · 最近 ' + pfEsc(m.last || "") + (m.dist ? " · " + pfEsc(m.dist) : "") + '</div></div></div>';
+      return '<div class="pf-place">' +
+        '<div class="ph"><span class="n">' + pfPad(i + 1) + '</span><span class="t">' + pfEsc(m.name || "") + '</span>' +
+        '<span class="meta">' + pfEsc(m.type || "") + (m.last ? ' \u00B7 \u6700\u8FD1 ' + pfEsc(m.last) : '') + (m.dist ? ' \u00B7 ' + pfEsc(m.dist) : '') + '</span></div>' +
+        (m.what ? '<div class="pl"><b>\u53BB\u5E72\u5417</b>' + pfEsc(m.what) + '</div>' : '') +
+        (m.why ? '<div class="pl"><b>\u4E3A\u4EC0\u4E48\u53BB</b>' + pfEsc(m.why) + '</div>' : '') +
+        '</div>';
     }).join("");
     return pfFrame({
       label: "MAP / PLACES", title: "地图", num: pfPad(items.length),
@@ -34185,14 +34279,17 @@ function renderPhoneAppBody(appKey, data, char){
     const days = data.days || [];
     const rows = days.slice(0, 7).map(function(d, i){
       const w = 30 + (i * 7) % 45;
-      return '<div class="pf-day"><div class="dn">' + pfEsc(d.day || "") + '</div><div class="dt">' + pfEsc(d.cond || "") + '</div>' +
-        '<div class="bar" style="width:' + w + '%;"></div><div class="tv">' + pfEsc(d.temp || "") + '°</div></div>';
+      return '<div class="pf-day2">' +
+        '<div class="pf-day"><div class="dn">' + pfEsc(d.day || "") + '</div><div class="dt">' + pfEsc(d.cond || "") + '</div>' +
+        '<div class="bar" style="width:' + w + '%;"></div><div class="tv">' + pfEsc(d.temp || "") + '°</div></div>' +
+        (d.note ? '<div class="dnote">' + pfEsc(d.note) + '</div>' : '') + '</div>';
     }).join("");
     return pfFrame({
       label: "WEATHER / SKY", title: "天气", num: pfEsc(data.temp || ""),
       sub: pfEsc(data.city || "") + " · " + pfEsc(data.cond || ""), vt: "WEATHER / 09", foot: "09 / WEATHER",
       c1: "#E6F3F8", c2: "#F3FAFC",
       body: '<div class="pf-wBig"><div class="tp">' + pfEsc(data.temp || "") + '<b>°</b></div><div class="cd">' + pfEsc(data.cond || "") + '</div></div>' +
+        (data.reaction ? '<div class="pf-wr"><div class="lb">\u770B\u5230\u8FD9\u4E2A\u5929\u6C14</div><div class="tx">' + pfEsc(data.reaction) + '</div></div>' : '') +
         '<div class="pf-w3"><div><div class="v">' + pfEsc(data.humidity || "58%") + '</div><div class="l">湿度</div></div>' +
         '<div><div class="v">' + pfEsc(data.wind || "2.8级") + '</div><div class="l">风速</div></div>' +
         '<div><div class="v">' + pfEsc(data.uv || "中等") + '</div><div class="l">紫外线</div></div></div>' +
@@ -34202,7 +34299,7 @@ function renderPhoneAppBody(appKey, data, char){
   if (appKey === "mail"){
     const rows = (data.items || []).map(function(m, i){
       const fresh = m.unread === true || (m.unread === undefined && i < 2);
-      return '<div class="pf-mrow"><div class="pf-mava">' + pfEsc((m.from || "?")[0]) + '</div>' +
+      return '<div class="pf-mrow pf-tap" data-mail="' + i + '"><div class="pf-mava">' + pfEsc((m.from || "?")[0]) + '</div>' +
         '<div class="pf-mid"><div class="pf-h">' + pfEsc(m.from || "") + (fresh ? '<span class="pf-dot"></span>' : "") + '</div>' +
         '<div class="pf-tx" style="margin-top:3px;font-weight:600;">' + pfEsc(m.subject || "") + '</div>' +
         '<div class="pf-meta" style="margin-top:3px;">' + pfEsc(m.content || "") + '</div></div>' +
@@ -34244,8 +34341,10 @@ function renderPhoneAppBody(appKey, data, char){
     }).join("");
     const rows = items.map(function(h){
       const sp = String(h.metric || "").split(/[\s\/]/);
-      return '<div class="pf-hrow"><div class="pf-mid"><div class="pf-h">' + pfEsc(h.label || "") + '</div></div>' +
-        '<div class="hv">' + pfEsc((sp[0] || "").slice(0, 6)) + '<small>' + pfEsc(sp[1] || "") + '</small></div></div>';
+      return '<div class="pf-hrow"><div class="pf-mid"><div class="pf-h">' + pfEsc(h.label || "") + '</div>' +
+        (h.cause ? '<div class="pf-hcause">' + pfEsc(h.cause) + '</div>' : '') +
+        (h.thought ? '<div class="pf-th">' + pfEsc(h.thought) + '</div>' : '') +
+        '</div><div class="hv">' + pfEsc((sp[0] || "").slice(0, 6)) + '<small>' + pfEsc(sp[1] || "") + '</small></div></div>';
     }).join("");
     return pfFrame({
       label: "HEALTH / BODY", title: "健康", num: pfPad(items.length),
@@ -34256,10 +34355,15 @@ function renderPhoneAppBody(appKey, data, char){
   }
   if (appKey === "game"){
     const rows = (data.items || []).map(function(g){
-      return '<div class="pf-grow"><div class="pf-gic">' + pfEsc((g.name || "?")[0]) + '</div>' +
+      return '<div class="pf-gcard">' +
+        '<div class="pf-grow"><div class="pf-gic">' + pfEsc((g.name || "?")[0]) + '</div>' +
         '<div class="pf-mid"><div class="pf-h">' + pfEsc(g.name || "") + '</div>' +
-        '<div class="pf-meta">' + pfEsc(g.genre || "休闲") + ' · 最近 ' + pfEsc(g.time || "") + '</div></div>' +
-        '<div class="pf-rate">★ ' + pfEsc(g.rating || "8.6") + '</div></div>';
+        '<div class="pf-meta">' + pfEsc(g.genre || "休闲") + (g.time ? ' \u00B7 \u6700\u8FD1 ' + pfEsc(g.time) : '') + '</div></div>' +
+        '<div class="pf-rate">\u2605 ' + pfEsc(g.rating || "8.6") + '</div></div>' +
+        (g.desc ? '<div class="pf-meta" style="margin-top:5px;">' + pfEsc(g.desc) + '</div>' : '') +
+        (g.stats ? '<div class="pf-stat">' + pfEsc(g.stats) + '</div>' : '') +
+        (g.partner ? '<div class="pf-meta" style="margin-top:4px;">\u4E00\u8D77\u73A9 \u00B7 ' + pfEsc(g.partner) + '</div>' : '') +
+        pfTh(g.thought) + '</div>';
     }).join("");
     return pfFrame({
       label: "GAME / PLAY", title: "游戏", num: pfPad((data.items || []).length),
@@ -34273,9 +34377,11 @@ function renderPhoneAppBody(appKey, data, char){
       return '<div><b>' + pfEsc(n[0]) + '</b><span>' + pfEsc(n) + '</span></div>';
     }).join("");
     const rows = (data.items || []).map(function(b, i){
-      return '<div class="pf-mrow"><div class="pf-mava">' + pfEsc((b.title || "?")[0]) + '</div>' +
-        '<div class="pf-mid"><div class="pf-h">' + pfEsc(b.title || "") + '</div><div class="pf-meta">' + pfEsc(b.url || "") + '</div></div>' +
-        '<div class="pf-time" style="flex:none;">' + pfEsc(b.time || (i < 2 ? "刚刚" : "昨天")) + '</div></div>';
+      return '<div class="pf-mrow pf-tap" data-browse="' + i + '"><div class="pf-mava">' + pfEsc((b.title || "?")[0]) + '</div>' +
+        '<div class="pf-mid"><div class="pf-h">' + pfEsc(b.title || "") + '</div>' +
+        '<div class="pf-meta">' + pfEsc(b.url || "") + '</div>' +
+        (b.snippet ? '<div class="pf-snip">' + pfEsc(b.snippet) + '</div>' : '') + '</div>' +
+        '<div class="pf-time" style="flex:none;">' + pfEsc(b.time || (i < 2 ? "\u521A\u521A" : "\u6628\u5929")) + '</div></div>';
     }).join("");
     return pfFrame({
       label: "BROWSER / WEB", title: "浏览器", num: pfPad((data.items || []).length),
@@ -34286,10 +34392,13 @@ function renderPhoneAppBody(appKey, data, char){
     });
   }
   if (appKey === "diary"){
-    const items = (data.items || []).map(function(d){
-      const p = String(d.date || "").split("月");
-      return '<div class="pf-diary"><div class="d"><b>' + pfEsc((p[1] || "").replace(/[^0-9]/g, "") || "—") + '</b><i>' + pfEsc((p[0] || "") + "月") + '</i></div>' +
-        '<div class="pf-mid"><div class="pf-tx">' + pfEsc(d.text || "") + '</div>' + pfTh(d.thought) + '</div></div>';
+    const items = (data.items || []).map(function(d, idx){
+      const p = String(d.date || "").split("\u6708");
+      const txt = String(d.text || "");
+      return '<div class="pf-diary pf-tap" data-diary="' + idx + '"><div class="d"><b>' + pfEsc((p[1] || "").replace(/[^0-9]/g, "") || "\u2014") + '</b><i>' + pfEsc((p[0] || "") + "\u6708") + '</i></div>' +
+        '<div class="pf-mid">' + (d.title ? '<div class="pf-h">' + pfEsc(d.title) + '</div>' : '') +
+        '<div class="pf-tx' + (d.title ? ' pf-tx2' : '') + '">' + pfEsc(txt.length > 52 ? txt.slice(0, 52) + "\u2026" : txt) + '</div>' +
+        '<div class="pf-more">\u70B9\u5F00\u770B\u5168\u6587 \u203A</div></div></div>';
     }).join("");
     return pfFrame({
       label: "DIARY / OWN", title: "日记", num: pfPad((data.items || []).length),
@@ -34463,6 +34572,21 @@ function setupPhoneSystem() {
       if (gn) {
         const char = db.characters.find((c) => c.id === phoneCharId);
         if (char) generatePhoneApp(char, gn.dataset.phoneGen);
+        return;
+      }
+      const ml = e.target.closest("[data-mail]");
+      if (ml) {
+        renderPhoneMailDetail(parseInt(ml.dataset.mail, 10) || 0);
+        return;
+      }
+      const bw = e.target.closest("[data-browse]");
+      if (bw) {
+        renderPhoneBrowserDetail(parseInt(bw.dataset.browse, 10) || 0);
+        return;
+      }
+      const dy = e.target.closest("[data-diary]");
+      if (dy) {
+        renderPhoneDiaryDetail(parseInt(dy.dataset.diary, 10) || 0);
         return;
       }
       const it = e.target.closest("[data-open-chat]");
