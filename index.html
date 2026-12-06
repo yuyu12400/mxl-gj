@@ -13639,7 +13639,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.32";
+  const APP_VERSION = "v6.9.34";
   let db = {
     characters: [],
     groups: [],
@@ -22786,29 +22786,38 @@ function parsePipes(txt, tree) {
     if (!box) return;
     let pv = null;
     const isGroup = currentChatType === "group";
+    /* 头像怎么显示完全听聊天设置（none / all / first），这里只处理昵称与时间：
+       同一角色连着发，昵称只在第一条出现，后面的只留贴气泡底边的小时间。 */
+    const avMode = chatRoomScreen.classList.contains("bubble-avatar-all") ? "all"
+                 : chatRoomScreen.classList.contains("bubble-avatar-first") ? "first"
+                 : "none";
     box.querySelectorAll(".message-wrapper.sent, .message-wrapper.received").forEach(function (w) {
       const sk = w.dataset.sender || (w.classList.contains("sent") ? "user_me" : "ta");
       const first = pv !== sk;
       w.classList.toggle("first-avatar", first);
-      if (isGroup) {
-        const sp = w.querySelector(".message-speaker");
-        if (sp) sp.style.display = first ? "" : "none";
-        const nk = w.querySelector(".group-nickname");
-        if (nk) nk.style.display = first ? "" : "none";
-        const info = w.querySelector(".message-info");
-        if (info) info.style.display = first ? "" : "none";
-        /* 时间戳移到气泡后面（气泡下方那行小字）；组内续条只留时间，不留空行 */
-        const tm = w.querySelector(".message-time");
-        if (tm) {
-          tm.classList.add("msg-time-out");
-          if (tm.parentNode !== w) w.appendChild(tm);
-        }
+      const sp = w.querySelector(".message-speaker");
+      if (sp) sp.style.display = first ? "" : "none";
+      const nk = w.querySelector(".group-nickname");
+      if (nk) nk.style.display = first ? "" : "none";
+      const info = w.querySelector(".message-info");
+      const tm = w.querySelector(".message-time");
+      if (tm) {
+        tm.classList.add("msg-time-out");
+        if (tm.parentNode !== w) w.appendChild(tm);
+      }
+      if (info) {
+        /* 这一行里只剩头像（昵称和时间都拿走了）：
+           只有「每条都显示」才每条都留着，「首条显示」按 first 留，
+           「完全不显示」直接不留，免得留出一行空白把气泡顶开。 */
+        const want = isGroup ? first : (avMode === "all" ? true : (avMode === "first" ? first : false));
+        info.style.display = want ? "" : "none";
       }
       pv = sk;
     });
     try { mxgPlaceTimes(box); } catch (ePT) {}
     try { requestAnimationFrame(function () { try { mxgPlaceTimes(box); } catch (e2) {} }); } catch (e3) {}
   }
+  window.__mxgApplyStreakFirst = mxgApplyStreakFirst;
   /* 时间戳定位：与气泡底边平齐，贴在气泡尾部外侧（对方在右、我方在左） */
   function mxgPlaceTimes(box) {
     if (!box) return;
@@ -54873,6 +54882,86 @@ function wb2DeleteEntry() {
   }catch(e){}
 })();
 
+</script>
+<script>
+/* 昵称只在每段连续发言的第一条显示；时间挪到气泡底部外侧的小字。
+   独立实现，不依赖内部闭包：直接盯 #message-area 的节点变化。
+   头像怎么显示完全由聊天设置（bubble-avatar-none / all / first）决定，这里不碰头像。 */
+(function () {
+  if (window.__mxgStreakReady) return;
+  window.__mxgStreakReady = 1;
+  function placeTimes(box) {
+    var list = box.querySelectorAll(".message-wrapper .msg-time-out");
+    for (var i = 0; i < list.length; i++) {
+      var tm = list[i], w = tm.parentNode;
+      if (!w || !w.classList) continue;
+      var bub = w.querySelector(".message-bubble") || w.querySelector(".sticker-block") || w.querySelector(".image-bubble");
+      if (!bub) continue;
+      var bh = bub.offsetHeight, bw = bub.offsetWidth;
+      if (!bh || !bw) continue;
+      var sent = w.classList.contains("sent");
+      var tw = tm.offsetWidth || 22, th = tm.offsetHeight || 8;
+      var bx = bub.offsetLeft, bTop = bub.offsetTop, maxW = w.clientWidth;
+      var left = sent ? (bx - tw - 5) : (bx + bw + 5);
+      if (left < 0) left = sent ? Math.max(0, bx - 2 - tw) : (bx + bw + 2);
+      if (left + tw > maxW) left = Math.max(0, maxW - tw);
+      tm.style.left = Math.round(left) + "px";
+      tm.style.top = Math.round(bTop + bh - th) + "px";
+    }
+  }
+  function apply(box) {
+    if (!box) return;
+    var room = document.getElementById("chat-room-screen");
+    var avMode = room && room.classList.contains("bubble-avatar-all") ? "all"
+               : room && room.classList.contains("bubble-avatar-first") ? "first" : "none";
+    var isGroup = room && room.classList.contains("group-chat");
+    var pv = null;
+    var ws = box.querySelectorAll(".message-wrapper.sent, .message-wrapper.received");
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i];
+      var sk = w.dataset.sender || (w.classList.contains("sent") ? "user_me" : "ta");
+      var first = pv !== sk;
+      var sp = w.querySelector(".message-speaker");
+      if (sp) sp.style.display = first ? "" : "none";
+      var nk = w.querySelector(".group-nickname");
+      if (nk) nk.style.display = first ? "" : "none";
+      var tm = w.querySelector(".message-time");
+      if (tm) {
+        tm.classList.add("msg-time-out");
+        if (tm.parentNode !== w) w.appendChild(tm);
+      }
+      var info = w.querySelector(".message-info");
+      if (info) {
+        /* 这一行要显示，只要满足其一：本段第一条（要放昵称）、或设置为每条都显示头像 */
+        var want = first || (avMode === "all");
+        info.style.display = want ? "" : "none";
+      }
+      pv = sk;
+    }
+    placeTimes(box);
+  }
+  window.__mxgStreak = function () {
+    var a = document.getElementById("message-area");
+    if (!a) return 0;
+    apply(a);
+    return a.querySelectorAll(".message-wrapper").length;
+  };
+  function boot() {
+    var a = document.getElementById("message-area");
+    if (!a) return;
+    if (window.__mxgStreakObs) return;
+    window.__mxgStreakObs = new MutationObserver(function () {
+      if (window.__mxgStreakT) clearTimeout(window.__mxgStreakT);
+      window.__mxgStreakT = setTimeout(window.__mxgStreak, 50);
+    });
+    window.__mxgStreakObs.observe(a, { childList: true });
+    if (a.children.length) window.__mxgStreak();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  window.addEventListener("load", boot);
+  setTimeout(boot, 1200);
+})();
 </script>
 </body>
 
