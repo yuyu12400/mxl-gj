@@ -7614,6 +7614,461 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .dta-card .stg-track{height:2px;background:#f1f1f4;border-radius:2px;margin-top:7px;overflow:hidden;}
 .dta-card .stg-track i{display:block;height:100%;border-radius:2px;}
 </style>
+<style id="pfSkin">
+/* ============ PHONE SKIN · v6.9.38 ============ */
+#phone-screen{
+  --ink:#0b0b0c;--soft:#3c3c42;--mute:#9a9aa0;--hair:rgba(17,17,20,.13);
+  --sans:-apple-system,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+}
+/* ===== 桌面 · 拼贴（A＋ 装饰） ===== */
+#phone-screen .pd-view{position:relative;background:#fff;overflow:hidden;}
+#phone-screen .pd{position:relative;width:380px;background:#fff;color:#0b0b0c;overflow:hidden;
+  transform-origin:top left;font-family:var(--sans);}
+#phone-screen .pd *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+#phone-screen .pd-bg{position:absolute;inset:0;background-size:cover;background-position:center;display:none;z-index:0;}
+#phone-screen .pd-bg.on{display:block;}
+#phone-screen .pd-pdot{position:absolute;left:0;right:0;top:244px;bottom:0;z-index:0;
+  background-image:radial-gradient(rgba(17,17,20,.075) 1px,transparent 1px);background-size:22px 22px;background-position:14px 14px;}
+#phone-screen .pd-vline{position:absolute;left:190px;top:244px;bottom:0;width:1px;background:rgba(17,17,20,.055);z-index:0;}
+#phone-screen .pd-crop{position:absolute;left:12px;right:12px;top:256px;bottom:40px;pointer-events:none;z-index:0;}
+#phone-screen .pd-crop b{position:absolute;width:9px;height:9px;}
+#phone-screen .pd-crop b::before,#phone-screen .pd-crop b::after{content:'';position:absolute;background:rgba(17,17,20,.16);}
+#phone-screen .pd-crop b::before{width:9px;height:1px;left:0;top:4px;}
+#phone-screen .pd-crop b::after{width:1px;height:9px;left:4px;top:0;}
+#phone-screen .pd-crop b:nth-child(1){left:0;top:0;}
+#phone-screen .pd-crop b:nth-child(2){right:0;top:0;}
+#phone-screen .pd-crop b:nth-child(3){left:0;bottom:0;}
+#phone-screen .pd-crop b:nth-child(4){right:0;bottom:0;}
+#phone-screen .pd-plus{position:absolute;width:9px;height:9px;z-index:1;}
+#phone-screen .pd-plus::before,#phone-screen .pd-plus::after{content:'';position:absolute;background:rgba(17,17,20,.22);}
+#phone-screen .pd-plus::before{width:9px;height:1px;left:0;top:4px;}
+#phone-screen .pd-plus::after{width:1px;height:9px;left:4px;top:0;}
+
+#phone-screen .pd-field{position:relative;height:244px;overflow:hidden;padding:38px 18px 0 20px;
+  background:linear-gradient(178deg,#E7EDF3 0%,#EEF2F6 38%,#F9FBFC 74%,#fff 100%);
+  border-bottom:1px solid #0b0b0c;}
+#phone-screen .pd-field .pd-giant{position:absolute;right:-10px;bottom:-52px;font-size:164px;font-weight:800;
+  letter-spacing:-.07em;line-height:.78;color:rgba(11,11,12,.055);z-index:0;pointer-events:none;}
+#phone-screen .pd-halo{position:absolute;right:-150px;top:-100px;width:470px;height:470px;border-radius:50%;
+  background:radial-gradient(circle,rgba(17,17,20,.055),rgba(17,17,20,0) 66%);z-index:0;}
+#phone-screen .pd-dotgrid{position:absolute;left:24px;bottom:14px;display:grid;grid-template-columns:repeat(5,3px);gap:7px;z-index:2;}
+#phone-screen .pd-dotgrid i{width:3px;height:3px;background:rgba(17,17,20,.18);}
+#phone-screen .pd-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2;}
+#phone-screen .pd-k{font-size:9px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#9a9aa0;}
+#phone-screen .pd-k::before{content:"";display:inline-block;width:5px;height:5px;background:#0b0b0c;vertical-align:1px;margin-right:6px;}
+#phone-screen .pd-r{text-align:right;font-size:8px;font-weight:700;letter-spacing:.14em;line-height:2;color:#9a9aa0;text-transform:uppercase;}
+#phone-screen .pd-ttl{margin-top:24px;position:relative;z-index:2;font-size:50px;font-weight:800;letter-spacing:-.045em;line-height:.92;}
+#phone-screen .pd-ttl em{font-style:normal;font-size:19px;font-weight:700;letter-spacing:-.02em;margin-left:4px;}
+#phone-screen .pd-sub{margin-top:11px;position:relative;z-index:2;font-size:8.5px;font-weight:700;letter-spacing:.16em;color:#7c7c84;text-transform:uppercase;}
+#phone-screen .pd-v{position:absolute;right:12px;top:120px;z-index:2;writing-mode:vertical-rl;font-size:7px;font-weight:700;letter-spacing:.2em;color:#8c8c93;}
+#phone-screen .pd-bgbtn{position:absolute;right:12px;bottom:14px;z-index:3;width:24px;height:24px;border:1px solid rgba(17,17,20,.18);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,.6);}
+#phone-screen .pd-bgbtn svg{width:11px;height:11px;stroke:rgba(17,17,20,.55);fill:none;stroke-width:1.5;}
+#phone-screen .pd-bgbtn:active{opacity:.55;}
+#phone-screen .pd-bgbtn.on{background:#15151a;border-color:#15151a;}
+#phone-screen .pd-bgbtn.on svg{stroke:#fff;}
+
+#phone-screen .pd-colA{display:flex;gap:7px;padding:16px 20px 0;position:relative;z-index:2;}
+#phone-screen .pd-cl{width:178px;display:flex;flex-direction:column;gap:7px;}
+#phone-screen .pd-cr{width:162px;display:flex;flex-direction:column;gap:7px;padding-top:18px;}
+#phone-screen .pd-card{position:relative;border:1px solid rgba(17,17,17,.13);padding:12px 13px;background:#fff;
+  cursor:pointer;display:flex;flex-direction:column;}
+#phone-screen .pd-card:active{background:#F6F6F4;}
+#phone-screen .pd-card.s1{height:160px;}
+#phone-screen .pd-card.s2{height:118px;}
+#phone-screen .pd-card.s3{height:100px;}
+#phone-screen .pd-mk{position:absolute;left:-1px;top:-1px;width:4px;height:4px;background:#15151a;z-index:1;}
+#phone-screen .pd-no{position:absolute;right:9px;top:9px;font-size:7px;font-weight:700;letter-spacing:.14em;color:#b3b3ba;}
+#phone-screen .pd-card svg,#phone-screen .pd-mini svg{stroke:#15151a;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;}
+#phone-screen .pd-nm{margin-top:9px;font-size:17px;font-weight:800;letter-spacing:-.05em;line-height:1;}
+#phone-screen .pd-card.s2 .pd-nm,#phone-screen .pd-card.s3 .pd-nm,#phone-screen .pd-wcard .pd-nm{font-size:13px;}
+#phone-screen .pd-en{margin-top:5px;font-size:7px;font-weight:700;letter-spacing:.16em;color:#a6a6ae;}
+#phone-screen .pd-um{position:absolute;right:12px;top:44px;display:flex;gap:3px;}
+#phone-screen .pd-um i{display:block;width:7px;height:7px;background:#15151a;}
+#phone-screen .pd-rr{margin-top:auto;display:flex;flex-direction:column;gap:4px;padding-top:8px;}
+#phone-screen .pd-rr .r{display:flex;gap:6px;align-items:baseline;}
+#phone-screen .pd-rr .r b{font-size:9px;font-weight:700;}
+#phone-screen .pd-rr .r i{font-style:normal;font-size:7.5px;color:#a5a5ac;margin-left:auto;letter-spacing:.1em;}
+#phone-screen .pd-rr .q{font-size:8.5px;color:#4c4c52;letter-spacing:-.01em;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#phone-screen .pd-th3{margin-top:8px;display:flex;gap:4px;}
+#phone-screen .pd-th3 i{display:block;height:26px;flex:1;}
+#phone-screen .pd-wv{margin-top:8px;display:flex;align-items:flex-end;gap:2px;height:12px;padding-right:46px;}
+#phone-screen .pd-wv i{display:block;width:2px;background:#c2bcd6;}
+#phone-screen .pd-mring{position:absolute;right:10px;bottom:14px;z-index:1;}
+#phone-screen .pd-mring circle{fill:none;stroke:rgba(17,17,20,.14);}
+
+#phone-screen .pd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+#phone-screen .pd-mini{border:1px solid rgba(17,17,17,.13);height:72px;padding:9px;position:relative;
+  display:flex;flex-direction:column;justify-content:space-between;background:#fff;cursor:pointer;}
+#phone-screen .pd-mini:active{background:#F6F6F4;}
+#phone-screen .pd-mini .pd-nm{font-size:11.5px;font-weight:700;letter-spacing:-.02em;margin-top:0;}
+#phone-screen .pd-mini .pd-en,.pd-wcard .pd-en{position:absolute;right:8px;top:8px;margin:0;font-size:6px;color:#b3b3ba;}
+#phone-screen .pd-wcard{height:84px;padding:12px 13px;position:relative;display:flex;flex-direction:column;justify-content:space-between;
+  border:1px solid rgba(17,17,17,.13);background:#fff;cursor:pointer;}
+#phone-screen .pd-wcard:active{background:#F6F6F4;}
+#phone-screen .pd-wcard .pd-tmp{font-size:20px;font-weight:800;letter-spacing:-.06em;line-height:1;}
+#phone-screen .pd-wcard .pd-tmp em{font-size:9px;font-style:normal;font-weight:700;color:#9b9b9e;margin-left:3px;letter-spacing:0;}
+#phone-screen .pd-wpc{height:66px;padding:12px 13px;border:1px solid rgba(17,17,17,.13);background:#fff;
+  display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;}
+#phone-screen .pd-wpc .pd-bar{height:10px;background:linear-gradient(90deg,#DCE6EE,#EEF2F5);}
+
+#phone-screen .pd-ruler{margin:11px 20px 0;display:flex;justify-content:space-between;align-items:flex-end;height:7px;position:relative;z-index:2;}
+#phone-screen .pd-ruler i{width:1px;background:#b0b0b8;}
+#phone-screen .pd-row6{margin:10px 20px 0;border-top:1px solid #15151a;border-bottom:1px solid rgba(17,17,17,.14);
+  display:flex;position:relative;z-index:2;}
+#phone-screen .pd-row6 .c{flex:1;padding:10px 0 9px;text-align:center;border-right:1px solid rgba(17,17,17,.09);cursor:pointer;}
+#phone-screen .pd-row6 .c:last-child{border-right:0;}
+#phone-screen .pd-row6 .c:active{background:#F4F4F2;}
+#phone-screen .pd-row6 svg{stroke:#15151a;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;}
+#phone-screen .pd-row6 .t{margin-top:5px;font-size:8.5px;font-weight:700;letter-spacing:-.01em;}
+#phone-screen .pd-ft{margin:10px 20px 12px;display:flex;justify-content:space-between;padding-top:9px;
+  border-top:1px solid #0b0b0c;position:relative;z-index:2;}
+#phone-screen .pd-ft span{font-size:8.5px;font-weight:700;letter-spacing:.13em;color:#9a9aa0;}
+#phone-screen .pd-ft .pd-gen{color:#0b0b0c;cursor:pointer;border-bottom:1px solid #0b0b0c;padding-bottom:2px;}
+
+
+#phone-screen .pd-card .pd-ic{display:block;}
+#phone-screen .pd-card .pd-ic svg{width:24px;height:24px;}
+#phone-screen .pd-wcard .pd-ic{margin-bottom:4px;}
+#phone-screen .pd-wcard .pd-nm{margin-top:5px;}
+#phone-screen .pd-wcard .pd-tmp{margin-top:3px;}
+#phone-screen .pd-card.s2 .pd-ic svg,#phone-screen .pd-card.s3 .pd-ic svg{width:18px;height:18px;}
+#phone-screen .pd-mini svg{width:17px;height:17px;}
+#phone-screen .pd-wcard .pd-ic svg{width:17px;height:17px;}
+#phone-screen .pd-row6 svg{width:13px;height:13px;}
+#phone-screen .pd-picks{padding:12px 20px 0;}
+#phone-screen .pd-pick{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px dashed rgba(17,17,20,.16);cursor:pointer;}
+#phone-screen .pd-pick:last-child{border-bottom:0;}
+#phone-screen .pd-pick:active{opacity:.6;}
+#phone-screen .pd-pick .n{font-size:8px;font-weight:700;letter-spacing:.14em;color:#b3b3ba;width:18px;}
+#phone-screen .pd-pick .t{font-size:16px;font-weight:800;letter-spacing:-.03em;}
+#phone-screen .pd-pick .e{margin-left:auto;font-size:7px;font-weight:700;letter-spacing:.16em;color:#a6a6ae;text-transform:uppercase;}
+
+/* ============ 内页 ============ */
+#phone-app-detail{font-family:var(--sans);color:var(--ink);}
+#phone-screen #phone-app-body{padding:0 !important;background:#FBFAF7;}
+#phone-app-body{display:flex;flex-direction:column;}
+#phone-app-body .pf-scr{position:relative;display:flex;flex-direction:column;flex:1 0 auto;background:#FBFAF7;
+  background-image:radial-gradient(rgba(17,17,20,.085) .5px,transparent .5px);
+  background-size:10px 10px;padding-bottom:10px;}
+
+/* 头部淡场 */
+#phone-app-body .pf-field{flex:none;position:relative;overflow:hidden;padding:14px 16px 14px;
+  background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 52%,#FBFAF7 100%);
+  border-bottom:1px solid rgba(17,17,20,.85);}
+#phone-app-body .pf-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2;}
+#phone-app-body .pf-k{font-size:7px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);}
+#phone-app-body .pf-k::before{content:"■";margin-right:5px;color:var(--ink);}
+#phone-app-body .pf-t{font-size:7px;font-weight:700;letter-spacing:.14em;line-height:1.9;color:var(--mute);text-align:right;text-transform:uppercase;}
+#phone-app-body .pf-ttl{position:relative;z-index:2;margin-top:16px;font-size:44px;font-weight:800;letter-spacing:-.06em;line-height:.94;}
+#phone-app-body .pf-giant{position:absolute;right:8px;bottom:-14px;font-size:76px;font-weight:800;letter-spacing:-.07em;line-height:.8;color:rgba(17,17,20,.055);pointer-events:none;}
+#phone-app-body .pf-sub{position:relative;z-index:2;margin-top:9px;font-size:7px;font-weight:700;letter-spacing:.14em;color:var(--mute);}
+#phone-app-body .pf-vt{position:absolute;right:6px;top:28px;writing-mode:vertical-rl;font-size:6px;font-weight:700;letter-spacing:.22em;color:rgba(17,17,20,.36);z-index:2;}
+
+/* 正文 */
+#phone-app-body .pf-body{flex:0 0 auto;padding:12px 14px 4px;}
+#phone-app-body .pf-sec{display:flex;justify-content:space-between;align-items:baseline;
+  margin:14px 0 7px;padding-bottom:5px;border-bottom:1px solid var(--ink);}
+#phone-app-body .pf-sec b{font-size:14px;font-weight:800;letter-spacing:-.03em;}
+#phone-app-body .pf-sec i{font-style:normal;font-size:6px;font-weight:700;letter-spacing:.18em;color:var(--mute);}
+#phone-app-body .pf-c{border:1px solid var(--hair);background:#fff;padding:9px 10px;margin-bottom:8px;}
+#phone-app-body .pf-c.solid{border-top:3px solid var(--ink);}
+#phone-app-body .pf-tx{font-size:10px;line-height:1.72;color:#2a2a30;word-break:break-word;}
+#phone-app-body .pf-h{font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--ink);}
+#phone-app-body .pf-meta{font-size:7px;letter-spacing:.06em;color:var(--mute);margin-top:3px;}
+#phone-app-body .pf-th{display:flex;gap:5px;margin-top:7px;padding-top:6px;border-top:1px dashed rgba(17,17,20,.18);}
+#phone-app-body .pf-th i{width:2px;height:10px;background:rgba(17,17,20,.5);flex:none;margin-top:2px;}
+#phone-app-body .pf-th span{font-size:9px;line-height:1.6;font-weight:600;color:#3a3a40;}
+
+/* 互动小件 */
+#phone-app-body .pf-tabs{display:flex;gap:14px;padding:10px 14px 0;align-items:baseline;}
+#phone-app-body .pf-tab{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--mute);cursor:pointer;padding-bottom:5px;}
+#phone-app-body .pf-tab.on{color:var(--ink);border-bottom:2px solid var(--ink);}
+#phone-app-body .pf-ava{width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#fff;background:#b8bcc2;}
+#phone-app-body .pf-row{display:flex;gap:9px;align-items:flex-start;}
+#phone-app-body .pf-mid{flex:1;min-width:0;}
+#phone-app-body .pf-time{font-size:7px;font-weight:700;letter-spacing:.06em;color:var(--mute);}
+#phone-app-body .pf-badge{display:inline-block;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:2px;
+  margin-top:5px;background:var(--ink);color:#fff;font-size:8px;font-weight:700;}
+#phone-app-body .pf-crow{border:0;border-bottom:1px dashed rgba(17,17,20,.16);background:transparent;padding:11px 2px;margin:0;cursor:pointer;display:flex;gap:9px;align-items:center;}
+#phone-app-body .pf-crow:last-child{border-bottom:0;}
+#phone-app-body .pf-crow:active{background:rgba(17,17,20,.03);}
+
+/* 朋友圈 */
+#phone-app-body .pf-img3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:8px;}
+#phone-app-body .pf-img3 .pf-im{height:56px;display:flex;align-items:flex-end;padding:5px;
+  font-size:6.5px;line-height:1.35;color:rgba(255,255,255,.92);background:linear-gradient(160deg,#D3DEE7,#EDF3F7);}
+#phone-app-body .pf-im span{display:block;}
+#phone-app-body .pf-act{display:flex;gap:14px;margin-top:8px;font-size:7.5px;font-weight:700;letter-spacing:.06em;color:var(--mute);}
+#phone-app-body .pf-cmt{font-size:9.5px;line-height:1.7;color:#33333a;margin-top:6px;}
+#phone-app-body .pf-cmt b{font-weight:700;color:#0b0b0c;}
+#phone-app-body .pf-cmt.sub{padding-left:10px;color:#4a4a52;}
+
+/* 思考/页脚 */
+#phone-app-body .pf-chat{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;}
+#phone-app-body .pf-ft{margin-top:auto;}
+#phone-app-body .pf-ft{flex:none;display:flex;justify-content:space-between;align-items:baseline;
+  margin:auto 14px 12px;padding-top:6px;border-top:1px solid rgba(17,17,20,.5);
+  font-size:6.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);}
+
+/* 购物 */
+#phone-app-body .pf-pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+#phone-app-body .pf-prod{border:1px solid var(--hair);background:#fff;padding:0 0 8px;overflow:hidden;}
+#phone-app-body .pf-pimg{height:74px;display:flex;align-items:flex-end;padding:7px;font-size:8px;color:rgba(255,255,255,.92);
+  background:linear-gradient(160deg,#E4CFC6,#F6ECE7);}
+#phone-app-body .pf-pname{font-size:9.5px;font-weight:700;line-height:1.45;padding:7px 8px 0;letter-spacing:-.01em;}
+#phone-app-body .pf-pprice{padding:3px 8px 0;font-size:13px;font-weight:800;letter-spacing:-.03em;}
+#phone-app-body .pf-pprice b{font-size:8px;font-weight:700;margin-right:1px;}
+#phone-app-body .pf-pshop{padding:4px 8px 0;font-size:7px;color:var(--mute);}
+#phone-app-body .pf-ost{display:flex;justify-content:space-between;align-items:baseline;}
+#phone-app-body .pf-ost .tag{font-size:6.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid rgba(17,17,20,.35);padding:2px 5px;color:var(--soft);}
+#phone-app-body .pf-ogoods{display:flex;gap:9px;margin-top:8px;}
+#phone-app-body .pf-og{width:52px;height:52px;flex:none;display:flex;align-items:flex-end;padding:5px;
+  font-size:7px;color:rgba(255,255,255,.9);background:linear-gradient(160deg,#CBD9E3,#EEF3F8);}
+#phone-app-body .pf-cartline{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(17,17,20,.15);}
+#phone-app-body .pf-cartline:last-child{border-bottom:0;}
+
+/* 备忘录 */
+#phone-app-body .pf-note{position:relative;padding-left:12px;}
+#phone-app-body .pf-note::before{content:"";position:absolute;left:0;top:2px;width:3px;height:11px;background:var(--ink);}
+#phone-app-body .pf-note.plain::before{background:rgba(17,17,20,.22);}
+
+/* 相册 */
+#phone-app-body .pf-gcols{display:flex;gap:6px;align-items:flex-start;}
+#phone-app-body .pf-gcol{flex:1;min-width:0;}
+#phone-app-body .pf-phcell{margin-bottom:9px;}
+#phone-app-body .pf-phimg{position:relative;width:100%;overflow:hidden;display:flex;align-items:flex-end;padding:6px;}
+#phone-app-body .pf-phimg b{font-size:7px;font-weight:700;color:rgba(255,255,255,.92);}
+#phone-app-body .pf-phcap{font-size:6.5px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--mute);margin-top:5px;}
+#phone-app-body .pf-phcell .pf-th{margin-top:4px;padding-top:4px;}
+#phone-app-body .pf-phcell .pf-th span{font-size:8px;}
+#phone-app-body .pf-lock{border:1px dashed rgba(17,17,20,.3);padding:9px 10px;background:rgba(255,255,255,.5);}
+#phone-app-body .pf-lock .pf-lk{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:6.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);}
+
+/* 音乐 */
+#phone-app-body .pf-np{display:flex;gap:12px;align-items:center;padding:12px 11px;border:1px solid var(--hair);background:#fff;}
+#phone-app-body .pf-np .ring{width:56px;height:56px;flex:none;}
+#phone-app-body .pf-np .ring svg{width:56px;height:56px;}
+#phone-app-body .pf-np .nm{font-size:15px;font-weight:800;letter-spacing:-.03em;}
+#phone-app-body .pf-np .ar{font-size:7px;letter-spacing:.1em;color:var(--mute);margin-top:3px;text-transform:uppercase;}
+#phone-app-body .pf-wave{display:flex;gap:2px;align-items:flex-end;height:9px;margin-top:8px;}
+#phone-app-body .pf-wave i{width:1.5px;background:rgba(17,17,20,.45);}
+#phone-app-body .pf-play{width:28px;height:28px;flex:none;border:1px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;}
+#phone-app-body .pf-play svg{width:10px;height:10px;fill:var(--ink);}
+#phone-app-body .pf-track{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-track:last-child{border-bottom:0;}
+#phone-app-body .pf-tc{width:30px;height:30px;flex:none;border:1px solid rgba(17,17,20,.2);display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:800;background:linear-gradient(160deg,#DDD6EA,#F3EFF9);}
+#phone-app-body .pf-join{display:flex;gap:9px;align-items:center;margin-bottom:8px;}
+
+/* 钱包 */
+#phone-app-body .pf-bank{background:#121214;color:#F4F1EA;padding:13px 14px;border:1px solid #000;margin-bottom:8px;}
+#phone-app-body .pf-bank .t{font-size:6.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,241,234,.6);}
+#phone-app-body .pf-bank .b{font-size:13px;font-weight:800;letter-spacing:-.02em;margin-top:5px;}
+#phone-app-body .pf-bank .n{font-size:8px;letter-spacing:.18em;color:rgba(244,241,234,.66);margin-top:8px;}
+#phone-app-body .pf-bank .v{font-size:19px;font-weight:800;letter-spacing:-.04em;margin-top:9px;}
+#phone-app-body .pf-bank .v small{font-size:9px;font-weight:700;margin-right:2px;color:rgba(244,241,234,.6);}
+#phone-app-body .pf-flow{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-flow .fname{font-size:10px;font-weight:700;}
+#phone-app-body .pf-flow .ftime{font-size:7px;color:var(--mute);margin-top:2px;}
+#phone-app-body .pf-flow .famt{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:-.02em;}
+
+/* 外卖 / 地图 / 天气 / 邮箱 / 日历 / 健康 / 游戏 / 浏览器 / 日记 */
+#phone-app-body .pf-shop{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-logo{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#fff;background:linear-gradient(160deg,#E6CDC4,#F6EDE8);}
+#phone-app-body .pf-tagline{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;}
+#phone-app-body .pf-tagline span{font-size:6px;font-weight:700;letter-spacing:.06em;color:var(--soft);
+  border:1px solid rgba(17,17,20,.2);padding:1.5px 4px;}
+#phone-app-body .pf-map{position:relative;height:132px;border:1px solid var(--hair);background:#FCFDFD;overflow:hidden;margin-bottom:9px;}
+#phone-app-body .pf-map svg{position:absolute;inset:0;width:100%;height:100%;}
+#phone-app-body .pf-city{display:flex;align-items:center;gap:5px;font-size:8px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--soft);margin-bottom:9px;}
+#phone-app-body .pf-wBig{display:flex;align-items:flex-end;gap:8px;}
+#phone-app-body .pf-wBig .tp{font-size:46px;font-weight:800;letter-spacing:-.07em;line-height:.9;}
+#phone-app-body .pf-wBig .tp b{font-size:18px;font-weight:700;}
+#phone-app-body .pf-wBig .cd{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding-bottom:6px;}
+#phone-app-body .pf-w3{display:flex;gap:0;margin-top:11px;border-top:1px solid rgba(17,17,20,.16);}
+#phone-app-body .pf-w3 div{flex:1;padding:7px 0 0;}
+#phone-app-body .pf-w3 .v{font-size:15px;font-weight:800;letter-spacing:-.02em;}
+#phone-app-body .pf-w3 .l{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:2px;}
+#phone-app-body .pf-day{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-day:last-child{border-bottom:0;}
+#phone-app-body .pf-day .dn{width:30px;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--soft);}
+#phone-app-body .pf-day .dt{font-size:10.5px;color:var(--mute);}
+#phone-app-body .pf-day .bar{flex:1;height:3px;background:linear-gradient(90deg,rgba(17,17,20,.5),rgba(17,17,20,.12));}
+#phone-app-body .pf-day .tv{font-size:12px;font-weight:800;width:34px;text-align:right;}
+#phone-app-body .pf-mrow{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid rgba(17,17,20,.08);align-items:flex-start;}
+#phone-app-body .pf-mava{width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;color:#fff;background:#9aa0a6;}
+#phone-app-body .pf-dot{display:inline-block;width:4px;height:4px;background:var(--ink);margin-left:5px;vertical-align:2px;}
+#phone-app-body .pf-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;border-top:1px solid rgba(17,17,20,.16);padding-top:6px;}
+#phone-app-body .pf-cal .hd{font-size:6.5px;font-weight:700;letter-spacing:.1em;color:var(--mute);text-align:center;padding:3px 0;}
+#phone-app-body .pf-cal .dd{height:22px;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#4a4a52;position:relative;}
+#phone-app-body .pf-cal .dd.has::after{content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:10px;height:2px;background:var(--ink);}
+#phone-app-body .pf-cal .dd.today{background:var(--ink);color:#fff;font-weight:800;}
+#phone-app-body .pf-ev{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-ev .d{width:34px;flex:none;}
+#phone-app-body .pf-ev .d b{font-size:15px;font-weight:800;letter-spacing:-.04em;display:block;line-height:1;}
+#phone-app-body .pf-ev .d i{font-style:normal;font-size:6.5px;letter-spacing:.12em;color:var(--mute);}
+#phone-app-body .pf-rings{display:flex;gap:16px;justify-content:space-between;padding:4px 2px 2px;}
+#phone-app-body .pf-ring{width:74px;text-align:center;}
+#phone-app-body .pf-ring .cv{width:62px;height:62px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;}
+#phone-app-body .pf-ring .cv i{width:44px;height:44px;border-radius:50%;background:#FBFAF7;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;font-style:normal;}
+#phone-app-body .pf-ring .v{font-size:10px;font-weight:800;letter-spacing:-.02em;}
+#phone-app-body .pf-ring .l{font-size:6px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:3px;}
+#phone-app-body .pf-hrow{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-hrow .hv{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:-.02em;}
+#phone-app-body .pf-hrow .hv small{font-size:7px;font-weight:700;color:var(--mute);margin-left:2px;}
+#phone-app-body .pf-grow{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(17,17,20,.08);}
+#phone-app-body .pf-gic{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:#fff;background:linear-gradient(160deg,#D9D3E9,#F1EEF8);}
+#phone-app-body .pf-rate{margin-left:auto;font-size:9px;font-weight:800;}
+#phone-app-body .pf-addr{display:flex;align-items:center;gap:6px;border:1px solid rgba(17,17,20,.2);padding:7px 9px;
+  font-size:8px;letter-spacing:.06em;color:var(--soft);margin-bottom:10px;}
+#phone-app-body .pf-short{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+#phone-app-body .pf-short div{border:1px solid var(--hair);background:#fff;padding:8px 0 7px;text-align:center;}
+#phone-app-body .pf-short b{display:block;font-size:11px;font-weight:800;}
+#phone-app-body .pf-short span{display:block;font-size:6px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:3px;}
+#phone-app-body .pf-diary{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(17,17,20,.1);}
+#phone-app-body .pf-diary .d{width:36px;flex:none;}
+#phone-app-body .pf-diary .d b{display:block;font-size:20px;font-weight:800;letter-spacing:-.05em;line-height:1;}
+#phone-app-body .pf-diary .d i{font-style:normal;font-size:6px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);}
+
+/* 聊天详情 / 动态详情 */
+#phone-app-body .pf-nav{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid var(--ink);background:#FBFAF7;position:sticky;top:0;z-index:5;}
+#phone-app-body .pf-nav .bk{width:22px;height:22px;border:1px solid rgba(17,17,20,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+#phone-app-body .pf-nav .bk svg{width:10px;height:10px;stroke:var(--ink);fill:none;stroke-width:2;}
+#phone-app-body .pf-nav .nm{font-size:11px;font-weight:800;letter-spacing:-.02em;}
+#phone-app-body .pf-nav .st{font-size:6.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:2px;}
+#phone-app-body .pf-nav .more{margin-left:auto;display:flex;gap:2px;}
+#phone-app-body .pf-nav .more i{width:2px;height:2px;border-radius:50%;background:rgba(17,17,20,.5);}
+#phone-app-body .pf-chat{padding:12px 12px 4px;}
+#phone-app-body .pf-date{text-align:center;font-size:6.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:4px 0 12px;}
+#phone-app-body .pf-msg{display:flex;gap:8px;margin-bottom:14px;align-items:flex-start;}
+#phone-app-body .pf-msg.me{flex-direction:row-reverse;}
+#phone-app-body .pf-msg .av{width:26px;height:26px;border-radius:3px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:800;color:#fff;background:#b8bcc2;}
+#phone-app-body .pf-msg .bb{max-width:232px;padding:9px 11px;font-size:11.5px;line-height:1.7;background:#f4f4f2;border:0;border-radius:6px;letter-spacing:.01em;}
+#phone-app-body .pf-msg.me .bb{background:#141416;color:#F6F3EE;border-color:#141416;}
+#phone-app-body .pf-msg .tm{font-size:7px;letter-spacing:.1em;color:var(--mute);margin-bottom:4px;text-transform:uppercase;}
+#phone-app-body .pf-msg.me .tm{text-align:right;}
+#phone-app-body .pf-input{display:flex;align-items:center;gap:8px;margin:8px 20px 6px;padding:9px 11px;border:1px solid rgba(17,17,20,.2);background:#fff;flex:none;position:relative;z-index:3;}
+#phone-app-body .pf-input span{flex:1;font-size:9px;color:var(--mute);letter-spacing:.06em;}
+#phone-app-body .pf-input svg{width:13px;height:13px;stroke:rgba(17,17,20,.5);fill:none;stroke-width:1.6;}
+#phone-app-body .pf-fd{padding:14px 14px 4px;}
+#phone-app-body .pf-fd .who{display:flex;align-items:center;gap:9px;}
+#phone-app-body .pf-fd .who .av{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;background:#9aa0a6;}
+#phone-app-body .pf-fd .who .n{font-size:13px;font-weight:800;letter-spacing:-.02em;}
+#phone-app-body .pf-fd .who .t{font-size:7px;letter-spacing:.1em;color:var(--mute);margin-top:3px;}
+#phone-app-body .pf-fd .txt{font-size:12px;line-height:1.8;margin-top:12px;color:#232329;}
+#phone-app-body .pf-fd .big{margin-top:12px;height:140px;display:flex;align-items:flex-end;padding:11px;
+  font-size:10px;line-height:1.65;color:rgba(21,21,26,.72);background:linear-gradient(160deg,#CBD8E2,#EFF4F8);
+  box-shadow:inset 0 0 0 1px rgba(17,17,20,.08);}
+#phone-app-body .pf-fd .like{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:8px;letter-spacing:.06em;color:var(--soft);}
+#phone-app-body .pf-fd .like svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;}
+#phone-app-body .pf-cmts{margin-top:10px;border-top:1px solid rgba(17,17,20,.16);padding-top:8px;}
+
+/* 详情头（openPhoneApp） */
+#phone-app-detail .pf-dhead{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--ink);background:#FBFAF7;flex-shrink:0;}
+#phone-app-detail .pf-dhead .bk{width:24px;height:24px;border:1px solid rgba(17,17,20,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;color:var(--ink);}
+#phone-app-detail .pf-dhead .tt{font-size:12px;font-weight:800;letter-spacing:-.02em;}
+#phone-app-detail .pf-dhead .en{font-size:6px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-top:2px;}
+#phone-app-detail .pf-dhead .rg{margin-left:auto;display:flex;align-items:center;gap:8px;}
+#phone-app-detail .pf-dhead .rg button{border:1px solid rgba(17,17,20,.25);background:transparent;color:var(--ink);
+  font-size:9px;font-weight:700;letter-spacing:.08em;padding:5px 8px;cursor:pointer;}
+#phone-app-detail .pf-dhead .rg button:active{background:#111;color:#fff;}
+#phone-screen .phone-empty{background:#FBFAF7;border:1px solid rgba(17,17,20,.18);border-radius:0;color:var(--soft);
+  font-family:var(--sans);font-size:11px;line-height:1.9;}
+#phone-screen .phone-empty button{border-radius:0;background:#111;color:#fff;font-size:10px;letter-spacing:.08em;}
+
+/* 浅色块里的深字 */
+#phone-app-body .pf-im span,#phone-app-body .pf-pimg,
+#phone-app-body .pf-og,#phone-app-body .pf-logo,#phone-app-body .pf-gic,
+#phone-app-body .pf-tc,#phone-app-body .pf-phimg b,#phone-app-body .pf-fd .big{
+  color:rgba(21,21,26,.62) !important;}
+#phone-app-body .pf-map .pin{position:absolute;width:7px;height:7px;border-radius:50%;background:#0b0b0c;transform:translate(-50%,-50%);}
+#phone-app-body .pf-map .pin::after{content:"";position:absolute;inset:-6px;border:1px solid rgba(17,17,20,.28);border-radius:50%;}
+
+#phone-app-body .pf-short b{font-size:12px;}
+#phone-app-body .pf-short span{font-size:5.5px;letter-spacing:.06em;}
+
+/* 相册：色块 + 块内说明 */
+#phone-app-body .pf-gcols{display:flex;gap:9px;align-items:flex-start;}
+#phone-app-body .pf-gcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px;}
+#phone-app-body .pf-gimg{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:9px;
+  padding:9px;cursor:pointer;height:auto;overflow:hidden;}
+#phone-app-body .pf-gt{font-size:7px;font-weight:700;letter-spacing:.12em;color:rgba(21,21,26,.42);}
+#phone-app-body .pf-gc{font-size:11px;line-height:1.55;color:rgba(21,21,26,.82);border-left:2px solid rgba(17,17,20,.38);padding-left:6px;}
+#phone-app-body .pf-gth{font-size:8.5px;line-height:1.55;color:rgba(21,21,26,.46);border-top:1px dashed rgba(17,17,20,.14);padding-top:5px;}
+
+/* 选择角色屏 */
+#phone-screen .phc-picks{position:relative;z-index:4;padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;}
+#phone-screen .phc-pick{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid rgba(17,17,20,.18);
+  padding:13px 12px;cursor:pointer;}
+#phone-screen .phc-pick .n{font-size:8px;font-weight:800;letter-spacing:.12em;color:rgba(21,21,26,.4);}
+#phone-screen .phc-pick .t{font-size:16px;font-weight:800;letter-spacing:-.03em;color:#15151a;}
+#phone-screen .phc-pick .e{margin-left:auto;font-size:7px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(21,21,26,.42);}
+
+/* ===== 内页骨架（对齐设计稿 15—17） ===== */
+#phone-app-body .pf-scr{height:100%;min-height:0;flex:1 1 auto;background:#fff;overflow:hidden;}
+#phone-app-body .pf-field{height:208px;flex:none;padding:34px 18px 0 20px;border-bottom:1px solid #15151a;
+  background:linear-gradient(178deg,var(--c1) 0%,var(--c2) 40%,#fff 76%);}
+#phone-app-body .pf-top{position:relative;z-index:3;}
+#phone-app-body .pf-k{font-size:7px;font-weight:700;letter-spacing:.18em;color:#5b5b64;}
+#phone-app-body .pf-t{font-size:7px;font-weight:700;letter-spacing:.14em;line-height:1.95;color:#9a9aa0;text-align:right;text-transform:uppercase;}
+#phone-app-body .pf-ttl{margin-top:15px;font-size:44px;font-weight:800;letter-spacing:-.055em;line-height:.94;position:relative;z-index:3;}
+#phone-app-body .pf-giant{right:16px;top:86px;bottom:auto;font-size:76px;font-weight:800;letter-spacing:-.05em;line-height:.82;
+  color:rgba(17,17,20,.055);z-index:1;}
+#phone-app-body .pf-sub{margin-top:10px;font-size:7.5px;font-weight:700;letter-spacing:.16em;color:#7c7c84;position:relative;z-index:3;}
+#phone-app-body .pf-vt{right:12px;top:112px;font-size:6.5px;letter-spacing:.2em;color:#8c8c93;z-index:2;}
+#phone-app-body .pf-dotg{position:absolute;left:22px;bottom:12px;display:grid;grid-template-columns:repeat(5,3px);gap:7px;z-index:2;}
+#phone-app-body .pf-dotg i{width:3px;height:3px;background:rgba(17,17,20,.18);}
+#phone-app-body .pf-bar{flex:none;height:34px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;font-size:8px;font-weight:700;letter-spacing:.12em;color:#6a6a72;
+  border-bottom:1px solid rgba(17,17,20,.13);position:relative;z-index:4;background:#fff;cursor:pointer;}
+#phone-app-body .pf-bar b{font-weight:800;color:#15151a;letter-spacing:-.01em;}
+#phone-app-body .pf-bar .pb-rt{cursor:pointer;}
+#phone-app-body .pf-pdot{position:absolute;left:0;right:0;top:242px;bottom:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(17,17,20,.07) 1px,transparent 1px);background-size:22px 22px;background-position:14px 14px;}
+#phone-app-body .pf-hlines{position:absolute;left:0;right:0;top:242px;bottom:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(17,17,20,.045) 0,rgba(17,17,20,.045) 1px,transparent 1px,transparent 30px);}
+#phone-app-body .pf-crop{position:absolute;left:14px;right:14px;top:222px;bottom:38px;z-index:0;pointer-events:none;}
+#phone-app-body .pf-crop b{position:absolute;width:9px;height:9px;}
+#phone-app-body .pf-crop b::before,#phone-app-body .pf-crop b::after{content:'';position:absolute;background:rgba(17,17,20,.16);}
+#phone-app-body .pf-crop b::before{width:9px;height:1px;left:0;top:4px;}
+#phone-app-body .pf-crop b::after{width:1px;height:9px;left:4px;top:0;}
+#phone-app-body .pf-crop b:nth-child(1){left:0;top:0;}
+#phone-app-body .pf-crop b:nth-child(2){right:0;top:0;}
+#phone-app-body .pf-crop b:nth-child(3){left:0;bottom:0;}
+#phone-app-body .pf-crop b:nth-child(4){right:0;bottom:0;}
+#phone-app-body .pf-bind{position:absolute;left:7px;top:250px;bottom:34px;z-index:0;width:1px;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(17,17,20,.26) 0,rgba(17,17,20,.26) 5px,transparent 5px,transparent 12px);}
+#phone-app-body .pf-tick{position:absolute;right:8px;top:250px;z-index:0;display:flex;flex-direction:column;gap:9px;pointer-events:none;}
+#phone-app-body .pf-tick i{width:9px;height:1px;background:rgba(17,17,20,.22);display:block;}
+#phone-app-body .pf-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 20px 4px;position:relative;z-index:2;display:block;scrollbar-width:none;}
+#phone-app-body .pf-body::-webkit-scrollbar{display:none;}
+#phone-app-body .pf-deco{flex:none;margin:6px 20px 0;padding-top:7px;border-top:1px solid rgba(17,17,20,.12);position:relative;height:40px;z-index:2;}
+#phone-app-body .pf-deco .dlab{font-size:5.5px;font-weight:700;letter-spacing:.2em;color:#a2a2a8;position:relative;z-index:2;}
+#phone-app-body .pf-deco .dtick{position:absolute;left:0;top:20px;display:flex;gap:4px;}
+#phone-app-body .pf-deco .dtick i{width:1px;height:8px;background:rgba(17,17,20,.18);display:block;}
+#phone-app-body .pf-deco::after{content:'';position:absolute;left:0;right:0;top:34px;bottom:2px;border:1px dashed rgba(17,17,20,.10);}
+#phone-app-body .pf-ft{margin:0 20px 12px;padding-top:6px;border-top:1px solid #15151a;display:flex;justify-content:space-between;flex:none;position:relative;z-index:2;}
+
+/* 相册 3 列错落（对齐设计稿 16） */
+#phone-app-body .pf-gcols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px;align-items:start;}
+#phone-app-body .pf-gcols3 .pf-gcol{display:flex;flex-direction:column;gap:10px;}
+#phone-app-body .pf-gimg{width:100%;}
+#phone-app-body .pf-gmeta{display:flex;justify-content:space-between;gap:4px;margin-top:4px;font-size:6px;letter-spacing:.02em;color:#8f8f95;}
+#phone-app-body .pf-gnote{font-size:6.5px;line-height:1.45;color:#4c4c52;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#phone-app-body .pf-priv2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;position:relative;}
+#phone-app-body .pf-privcorner{position:absolute;right:-2px;top:-6px;width:12px;height:12px;border-top:1px solid rgba(17,17,20,.5);border-right:1px solid rgba(17,17,20,.5);}
+</style>
 </head>
 
 <body>
@@ -32897,44 +33352,66 @@ function parsePipes(txt, tree) {
     const detail = document.getElementById("phone-app-detail");
     if (!desk || !detail) return;
     desk.style.display = "none";
-    detail.style.display = "block";
+    detail.style.display = "flex";
     const has = db.phoneData && db.phoneData[phoneCharId] && db.phoneData[phoneCharId][appKey];
-    let body = has ? renderPhoneAppBody(appKey, db.phoneData[phoneCharId][appKey], char) : '<div class="phone-empty">\u8FD8\u6CA1\u6709\u751F\u6210\u300C'.concat(app ? app.name : appKey, '\u300D\u7684\u5185\u5BB9\u3002<br>\u70B9\u51FB\u4E0B\u9762\u6309\u94AE\uFF0CAI\u4F1A\u57FA\u4E8ETa\u7684\u4EBA\u8BBE\u3001\u8BB0\u5FC6\u4E0E\u6700\u8FD1\u804A\u5929\u751F\u6210\u3002<br><button data-phone-gen="').concat(appKey, '">\u751F\u6210\u300C').concat(app ? app.name : appKey, "\u300D\u5185\u5BB9</button></div>");
-    detail.innerHTML = '\n                <div class="phone-app-detail-head">\n                    <div class="pad" style="background:'.concat(app ? app.color : "#8b8b90", ';">').concat(app ? app.icon : "", '</div>\n                    <div class="pad-t">').concat(app ? app.name : appKey, '</div>\n                    <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">\n                        <button data-phone-gen="').concat(appKey, '" style="border:none;background:#fff;color:#23262e;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;">\u91CD\u65B0\u751F\u6210</button>\n                        <button data-phone-back>\u2039 \u8FD4\u56DE\u684C\u9762</button>\n                    </div>\n                </div>\n                <div id="phone-app-body" style="padding:0 2px; flex:1; min-height:0; overflow-y:auto; box-sizing:border-box;">').concat(body, "</div>");
-  }
-  function renderPhoneDesktop() {
-    const char = db.characters.find((c) => c.id === phoneCharId);
-    const desk = document.getElementById("phone-desktop");
-    const detail = document.getElementById("phone-app-detail");
-    if (!desk) return;
-    if (!char) {
-      desk.style.display = "block";
-      detail.style.display = "none";
-      const chars = db.characters || [];
-      if (!chars.length) {
-        desk.innerHTML = '<div class="phone-empty">\u8FD8\u6CA1\u6709\u89D2\u8272\uFF0C\u5148\u53BB\u300C\u6863\u6848APP\u300D\u521B\u5EFA\u89D2\u8272\u5427\u3002</div>';
-        return;
-      }
-      desk.innerHTML = '\n<div class="phone-statusbar"><span></span><span></span></div>\n<div class="ph-mag-sel">\n  <div class="phm-kicker">PHONE INSPECTOR</div>\n  <div class="phm-title">\u770B\u770B<em>Ta</em>\u7684\u624B\u673A</div>\n  <div class="phm-sub">\u9009\u62E9\u4E00\u4F4D\u89D2\u8272\uFF0C\u67E5\u770BTa\u7684\u79C1\u4EBA\u624B\u673A</div>\n</div>\n<div class="ph-char-masonry">\n  '.concat(chars.map((c) => '\n    <div class="ph-char-card" data-phone-char="'.concat(c.id, '">\n      <span class="pcc-ava">').concat(escapeHtml((c.realName || "?")[0]), '</span>\n      <span class="pcc-nm">').concat(escapeHtml(c.realName || ""), '</span>\n      <span class="pcc-sub">').concat(escapeHtml(c.remarkName ? "\u5907\u6CE8\uFF1A" + c.remarkName : ""), '</span>\n    </div>')).join(""), '\n</div>');
-      return;
+    let body;
+    if (has) {
+      body = renderPhoneAppBody(appKey, db.phoneData[phoneCharId][appKey], char);
+    } else {
+      const an = app ? app.name : appKey;
+      body = pfFrame({
+        label: String(appKey).toUpperCase() + " / 404", title: an, num: "00",
+        sub: "\u8FD8\u6CA1\u6709\u751F\u6210", vt: String(appKey).toUpperCase() + " / 00", foot: "00 / EMPTY",
+        body: '<div class="phone-empty">\u8FD8\u6CA1\u6709\u751F\u6210\u300C' + escapeHtml(an) + '\u300D\u7684\u5185\u5BB9\u3002<br>\u70B9\u4E0B\u9762\u6309\u94AE\uFF0CAI \u4F1A\u57FA\u4E8E Ta \u7684\u4EBA\u8BBE\u3001\u8BB0\u5FC6\u4E0E\u6700\u8FD1\u804A\u5929\u751F\u6210\u3002<br><button data-phone-gen="' + appKey + '">\u751F\u6210\u300C' + escapeHtml(an) + '\u300D\u5185\u5BB9</button></div>'
+      });
     }
+    detail.innerHTML = `<div id="phone-app-body" style="padding:0; flex:1; min-height:0; overflow-y:auto; box-sizing:border-box; -webkit-overflow-scrolling:touch;">${body}</div>`;
+  }
+  function renderPhoneDesktop(){
+  const char = db.characters.find(function (c) { return c.id === phoneCharId; });
+  const desk = document.getElementById("phone-desktop");
+  const detail = document.getElementById("phone-app-detail");
+  if (!desk) return;
+  desk.style.padding = "0";
+  desk.style.background = "#fff";
+  desk.style.borderRadius = "0";
+  desk.style.overflow = "hidden";
+  if (!char) {
     desk.style.display = "block";
     detail.style.display = "none";
-    const now = /* @__PURE__ */ new Date();
-    const time = now.getHours() + ":" + String(now.getMinutes()).padStart(2, "0");
-    const hasGen = db.phoneData && db.phoneData[phoneCharId] && Object.keys(db.phoneData[phoneCharId]).length;
-    const _wd = "\u65E5\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D"[now.getDay()];
-    const _dateStr = (now.getMonth() + 1) + "\u6708" + now.getDate() + "\u65E5 \u00B7 \u5468" + _wd;
-    window.__phApps = PHONE_APPS.map(function (a) { return { key: a.key, name: a.name, color: a.color, en: String(a.key || a.name || "").toUpperCase() }; });
-    window.__phOpenApp = openPhoneApp;
-    window.__phGenAll = function () { generateAllPhoneApps(char); };
-    desk.innerHTML = '\n<div class="phone-statusbar"><span>'.concat(time, '</span><span>5G</span></div>\n<div class="phc" id="phcCloud">\n  <style>\n    .phc{position:relative;height:84vh;min-height:560px;overflow:hidden;border-radius:18px;background:#FAF9F6;font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif;-webkit-user-select:none;user-select:none;}\n    .phc *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}\n    .phc-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .5s,filter .5s;z-index:0;}\n    .phc-bg.on{opacity:1;filter:blur(8px) saturate(1.05);transform:scale(1.06);}\n    .phc-veil{position:absolute;inset:0;z-index:1;background:rgba(28,23,19,.08);}\n    .phc-veil.hide{display:none;}\n    .phc-head{position:absolute;top:14px;left:0;right:0;z-index:20;pointer-events:none;padding:10px 16px;display:flex;justify-content:space-between;align-items:flex-start;}\n    .phc-head .phc-en{font-size: calc(var(--app-fs, 1) * 10px);letter-spacing:4px;color:#A3A9B5;margin-top:4px;}\n    .phc-head .phc-r{display:flex;flex-direction:column;align-items:flex-end;gap:7px;}\n    .phc-head .phc-date{font-size: calc(var(--app-fs, 1) * 9px);letter-spacing:2px;color:#C4B7A7;}\n    .phc-bgbtn{pointer-events:auto;width:26px;height:26px;border:1px solid #EDEAE4;border-radius:50%;background:rgba(250,249,246,.85);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(60,50,40,.08);}\n    .phc-bgbtn svg{width:12px;height:12px;stroke:#A49D95;fill:none;stroke-width:1.4;}\n    .phc-bgbtn:active{opacity:.6;}\n    .phc-hair{position:absolute;top:64px;left:16px;right:16px;height:1px;background:#EDEAE4;z-index:20;pointer-events:none;}\n    .phc-fx{position:absolute;inset:0;z-index:12;pointer-events:none;}\n    .phc-stage{position:absolute;inset:0;z-index:10;overflow:hidden;perspective:1000px;touch-action:none;}\n    .phc-cloud{position:absolute;left:0;top:0;width:1px;height:1px;transform-style:preserve-3d;will-change:transform;}\n    .phc-app{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;cursor:pointer;line-height:1.2;text-align:center;transform-style:preserve-3d;will-change:transform;}\n    .phc-app .phc-enx{display:block;font-size: calc(var(--app-fs, 1) * 9px);font-weight:400;letter-spacing:3px;margin-top:5px;}\n    .phc-app:hover{opacity:.75 !important;}\n    .phc-app:active{opacity:.45 !important;}\n    .phc-hint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:20;pointer-events:none;font-size: calc(var(--app-fs, 1) * 10px);letter-spacing:4px;color:#B0A9A1;}\n    .phc-hint::before,.phc-hint::after{content:"";display:inline-block;width:14px;height:1px;background:#D8D2CA;vertical-align:middle;margin:0 8px;}\n    .phc-dock{position:absolute;bottom:0;left:0;right:0;z-index:20;pointer-events:none;display:flex;justify-content:center;align-items:baseline;gap:22px;padding:14px 0 18px;background:linear-gradient(180deg,transparent,rgba(250,249,246,.94) 42%);}\n    .phc-dock span{font-size: calc(var(--app-fs, 1) * 11px);letter-spacing:2px;color:#6B655E;opacity:.62;}\n    .phc-dock .phc-dk-gen{pointer-events:auto;cursor:pointer;color:#8E9AAF;opacity:.95;}\n    .phc-dock .phc-dk-gen:active{opacity:.5;}\n    .phc-owner{position:absolute;left:16px;bottom:36px;z-index:20;pointer-events:none;font-size: calc(var(--app-fs, 1) * 10px);letter-spacing:3px;color:#C4B7A7;}\n    body.has-phonebg .phc-head .phc-en{color:#EDE6DA;}\n    body.has-phonebg .phc-head .phc-date{color:#F0EAE0;}\n    body.has-phonebg .phc-hint{color:#F2EDE4;}\n    body.has-phonebg .phc-hint::before,body.has-phonebg .phc-hint::after{background:rgba(242,237,228,.5);}\n    body.has-phonebg .phc-dock{background:linear-gradient(180deg,transparent,rgba(24,19,15,.35) 42%);}\n    body.has-phonebg .phc-dock span{color:#F2EDE4;}\n    body.has-phonebg .phc-hair{background:rgba(240,235,226,.4);}\n    body.has-phonebg .phc-bgbtn{background:rgba(28,22,18,.28);border-color:rgba(255,255,255,.4);}\n    body.has-phonebg .phc-bgbtn svg{stroke:#F2EDE4;}\n    body.has-phonebg .phc-owner{color:#E8E0D2;}\n  </style>\n  <div class="phc-bg" id="phcBg"></div>\n  <div class="phc-veil hide" id="phcVeil"></div>\n  <div class="phc-head">\n    <span class="phc-en">PRIVATE PHONE</span>\n    <div class="phc-r">\n      <span class="phc-date">').concat(_dateStr, '</span>\n      <div class="phc-bgbtn" id="phcBgBtn" title="设置背景"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M5 17l5-5 3 3 3-3 3 3"/></svg></div>\n    </div>\n  </div>\n  <div class="phc-hair"></div>\n  <div class="phc-stage" id="phcStage"><div class="phc-cloud" id="phcCloud"></div></div>\n  <div class="phc-hint" id="phcHint">\u6B63\u5728\u770B \u00B7 ').concat(escapeHtml(PHONE_APPS[0].name), '</div>\n  <div class="phc-owner">').concat(escapeHtml(char.realName || "Ta"), " \u7684\u624B\u673A</div>\n  <div class=\"phc-dock\">\n    <span>").concat(PHONE_APPS.length, " \u4E2A\u5E94\u7528</span>\n    ").concat(hasGen ? "" : '<span class="phc-dk-gen" id="phcGenAll">\u4E00\u952E\u751F\u6210\u5168\u90E8</span>', '\n  </div>\n  <input type="file" id="phcFile" accept="image/*" style="display:none">\n</div>');
-    initPhoneCloud(document.getElementById("phcCloud"));
+    const chars = db.characters || [];
+    if (!chars.length) {
+      desk.innerHTML = '<div class="pd-view"><div class="pd" style="padding:60px 24px"><div class="pd-ttl" style="font-size:26px">还没有角色</div><div class="pd-sub" style="margin-top:12px">先去「档案 APP」创建角色</div></div></div>';
+      return;
+    }
+    const rows = chars.map(function (c, i) {
+      return '<div class="pd-pick" data-phone-char="' + c.id + '"><span class="n">' + pfPad(i + 1) + '</span>' +
+        '<span class="t">' + pfEsc(c.realName || c.name || "Ta") + '</span>' +
+        '<span class="e">' + pfEsc(c.remarkName || "PHONE OWNER") + '</span></div>';
+    }).join("");
+    desk.innerHTML = '<div class="pd-view"><div class="pd">' +
+      '<div class="pd-field"><div class="pd-halo"></div><div class="pd-giant">' + pfPad(chars.length) + '</div>' +
+      '<div class="pd-top"><span class="pd-k">PHONE / SELECT</span><div class="pd-r">' + pfStamp() + '</div></div>' +
+      '<div class="pd-ttl">选择<em>手机</em></div>' +
+      '<div class="pd-sub">CAST · ' + chars.length + ' OWNERS</div>' +
+      '<div class="pd-v">PRIVATE / 00 — LIST</div></div>' +
+      '<div class="pd-picks">' + rows + '</div>' +
+      '<div class="pd-ft"><span>' + chars.length + ' 位角色</span><span>点一个进 Ta 的手机</span></div>' +
+      '</div></div>';
+    return;
   }
+  desk.style.display = "block";
+  detail.style.display = "none";
+  window.__phApps = PHONE_APPS.map(function (a) { return { key: a.key, name: a.name, color: a.color, icon: a.icon, en: String(a.key || "").toUpperCase() }; });
+  window.__phOpenApp = openPhoneApp;
+  window.__phGenAll = function () { generateAllPhoneApps(char); };
+  desk.innerHTML = pdDeskHtml(char);
+  initPhoneDesk(document.getElementById("pdRoot"));
+}
   function initPhoneCloud(root) {
     if (!root) return;
     const stage = root.querySelector("#phcStage");
-    const cloud = root.querySelector("#phcCloud");
+    const cloud = root.querySelector("#phcCloudWrap");
     const hint = root.querySelector("#phcHint");
     const bgEl = root.querySelector("#phcBg");
     const veilEl = root.querySelector("#phcVeil");
@@ -32944,38 +33421,33 @@ function parsePipes(txt, tree) {
     if (!stage || !cloud) return;
     const APPS = window.__phApps || [];
     if (!APPS.length) return;
-    /* 蜂窝坐标 + 错落扰动 */
-    const coords = [[0, 0, 0, 0]];
-    const dirs = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
-    for (let ring = 1; ring <= 3; ring++) {
-      let cx = -ring, cy = ring;
-      for (let d = 0; d < 6; d++) {
-        for (let s = 0; s < ring; s++) {
-          const jx = (Math.random() - 0.5) * 76, jy = (Math.random() - 0.5) * 76;
-          coords.push([cx, cy, jx, jy]);
-          cx += dirs[d][0]; cy += dirs[d][1];
-        }
-      }
-    }
-    const useCoords = coords.slice(0, APPS.length);
-    const SIZE = 118;
+    /* 拼贴坐标：15 个位置，按版面权重放大居中 */
+    const LAYOUT = [
+      [0.20, 0.20, 1.00], [0.44, 0.16, 0.92], [0.70, 0.20, 0.95], [0.87, 0.30, 0.82],
+      [0.63, 0.40, 1.00], [0.17, 0.40, 0.88], [0.31, 0.53, 0.86], [0.47, 0.60, 0.78],
+      [0.66, 0.58, 0.76], [0.84, 0.52, 0.78], [0.11, 0.60, 0.74], [0.22, 0.74, 0.70],
+      [0.39, 0.79, 0.70], [0.57, 0.78, 0.70], [0.75, 0.82, 0.66]
+    ];
+    const SW = stage.clientWidth || 372;
+    const SH = stage.clientHeight || 560;
+    const useCoords = LAYOUT.slice(0, APPS.length);
+    const SIZE = 136;
     const items = [];
-    const sizes = [36, 15, 26, 14, 31, 17, 12, 27, 16, 22, 13, 29, 17, 24, 14];
-    const ital = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0];
-    const rots = [-5, 4, -3, 6, -4, 5, -6, 3, 5, -3, 4, -5, 6, -4, 3];
+    const sizes = [30, 21, 25, 20, 27, 19, 17, 23, 18, 21, 17, 24, 18, 22, 17];
+    const rots = [-4, 3, -2, 5, -3, 4, -5, 2, 4, -2, 3, -4, 5, -3, 2];
     useCoords.forEach(function (c, i) {
-      const x = (c[0] + c[1] / 2) * SIZE + c[2];
-      const y = c[1] * SIZE * 0.866 + c[3];
+      const x = (c[0] - 0.5) * SW * 1.06;
+      const y = (c[1] - 0.46) * SH * 1.14;
       const el = document.createElement("div");
       el.className = "phc-app";
-      el.innerHTML = escapeHtml(APPS[i].name) + '<span class="phc-enx">' + escapeHtml(APPS[i].en) + "</span>";
+      el.innerHTML = '<span class="phc-num">' + pfPad(i + 1) + '</span><span class="phc-ic">' + (APPS[i].icon || "") + '</span><span class="phc-nm">' + escapeHtml(APPS[i].name) + '</span><span class="phc-enx">' + escapeHtml(APPS[i].en || String(APPS[i].key || "").toUpperCase()) + '</span>';
       el.style.left = x + "px";
       el.style.top = y + "px";
-      el.style.fontSize = (sizes[i] || 20) + "px";
+      el.style.fontSize = (sizes[i] || 15) + "px";
       el.style.color = APPS[i].color || "#6B655E";
-      if (ital[i]) el.style.fontStyle = "italic";
       el.style.setProperty("--rz", (rots[i] || 0) + "deg");
       el.dataset.x = x; el.dataset.y = y; el.dataset.idx = i;
+      el.dataset.sz = c[2] || 1;
       el.dataset.key = APPS[i].key;
       el.dataset.name = APPS[i].name;
       cloud.appendChild(el);
@@ -33009,15 +33481,16 @@ function parsePipes(txt, tree) {
         const x = parseFloat(el.dataset.x), y = parseFloat(el.dataset.y);
         const dx = x - ox, dy = y - oy;
         const d = Math.sqrt(dx * dx + dy * dy) / zoom;
-        const tilt = Math.max(-17, Math.min(17, dx / -260));
-        const tiltY = Math.max(-13, Math.min(13, dy / 320));
-        const scale = Math.max(0.3, Math.min(1.5, (1 - d / 360) * zoom));
-        const op = Math.max(0.14, 1 - d / 320);
+        const tilt = Math.max(-4, Math.min(4, dx / -900));
+        const tiltY = Math.max(-3, Math.min(3, dy / 1100));
+        const base = parseFloat(el.dataset.sz) || 1;
+        const scale = base * zoom;
+        const op = 1;
         const rz = el.style.getPropertyValue("--rz") || "0deg";
         const s2 = el === centerItem ? scale * breathe : scale;
         el.style.transform = "translate(-50%,-50%) rotateX(" + tiltY.toFixed(1) + "deg) rotateY(" + tilt.toFixed(1) + "deg) rotateZ(" + rz + ") scale(" + s2.toFixed(3) + ")";
         el.style.opacity = op.toFixed(3);
-        el.style.zIndex = Math.round(100 + scale * 100);
+        el.style.zIndex = Math.round(100 + y);
         paintText(el, i);
         if (d < minD) { minD = d; centerName = el.dataset.name; centerEl = el; }
       });
@@ -33060,9 +33533,9 @@ function parsePipes(txt, tree) {
           if (enx) enx.style.color = "rgba(250,246,238,.72)";
         }
       } else {
-        el.style.color = base.color || "#6B655E";
+        el.style.color = "#15151a";
         el.style.textShadow = "none";
-        if (enx) enx.style.color = "rgba(140,132,125,.72)";
+        if (enx) enx.style.color = "rgba(21,21,26,.44)";
       }
     }
     function start(x, y) { dragging = true; lx = x; ly = y; velocity = []; moved = false; }
@@ -33278,190 +33751,555 @@ function parsePipes(txt, tree) {
   function thoughtHtml(t) {
     return t ? '<div class="thought">'.concat(escapeHtml(t), "</div>") : "";
   }
-  function renderPhoneAppBody(appKey, data, char) {
-    const myName = char.myName || "\u7528\u6237";
-    switch (appKey) {
-      case "social": {
-        const feedGrads = ["linear-gradient(135deg,#5ac8fa,#0a84ff)", "linear-gradient(135deg,#ff9f0a,#ff453a)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#af52de,#5856d6)", "linear-gradient(135deg,#ff7a59,#ff9f0a)", "linear-gradient(135deg,#64d2ff,#5ac8fa)", "linear-gradient(135deg,#ff6482,#ff2d55)", "linear-gradient(135deg,#8f7ae5,#af52de)", "linear-gradient(135deg,#30b0c7,#64d2ff)"];
-        const mkFeedGrid = (imgs) => {
-          if (!imgs || !imgs.length) return "";
-          const n = Math.min(imgs.length, 9);
-          return '<div class="sc-grid g' + n + '">' + imgs.slice(0, 9).map((im, ii) => '<div class="sc-img" style="background:' + feedGrads[ii % feedGrads.length] + ';"><div class="sc-imgnote">' + escapeHtml(String(im || "")) + '</div></div>').join("") + '</div>';
-        };
-        const mkFeedCmts = (cmts) => {
-          if (!cmts || !cmts.length) return "";
-          return '<div class="sc-cmts">' + cmts.map((c) => {
-            if (c && typeof c === "object" && c.text) {
-              const sub = (c.replies || []).map((r) => '<div class="sc-cmt sc-cmt-sub"><span class="sc-cn-sub">' + escapeHtml(r.name || "") + '</span> <span style="color:#8a8a8a;">回复</span> <span class="sc-cn">' + escapeHtml(r.to || "") + '</span>：' + escapeHtml(r.text || "") + '</div>').join("");
-              return '<div class="sc-cmt"><span class="sc-cn">' + escapeHtml(c.name || "") + '</span>：' + escapeHtml(c.text || "") + sub + '</div>';
-            }
-            return '<div class="sc-cmt">' + escapeHtml(String(c)) + '</div>';
-          }).join("") + '</div>';
-        };
-        const tabs = '<div class="sc-tabs"><div class="sc-tab on" data-tab="chat">聊天</div><div class="sc-tab" data-tab="feed">朋友圈</div></div>';
-        const chats = (data.chats || []).map((it, i) => {
-          const unread = it.unread || (i === 0 ? 3 : 0);
-          return '<div class="sc-item" data-open-chat="' + i + '">' +
-            '<div class="sc-ava" style="background:' + (it.avatarColor || "#b8bcc2") + ';">' + escapeHtml((it.name || "?")[0]) + '</div>' +
-            '<div class="sc-mid"><div class="sc-name">' + escapeHtml(it.name || "") + '</div><div class="sc-last">' + escapeHtml(it.last || "") + '</div></div>' +
-            '<div class="sc-right"><div class="sc-time">' + escapeHtml(it.time || "") + '</div>' + (unread ? '<div class="sc-badge">' + Math.min(unread, 99) + '</div>' : "") + '</div></div>';
-        }).join("");
-        const feeds = (data.feeds || []).map((f) => {
-          const cmts = mkFeedCmts(f.comments);
-          return '<div class="sc-feed" data-open-feed="' + ((data.feeds || []).indexOf(f)) + '" style="cursor:pointer;">' +
-            '<div class="sc-feed-head"><div class="sc-ava" style="background:' + (f.avatarColor || "#576b95") + ';">' + escapeHtml((f.name || "?")[0]) + '</div>' +
-            '<div><div class="sc-fn">' + escapeHtml(f.name || "") + '</div><div class="sc-ft">' + escapeHtml(f.time || "") + '</div></div></div>' +
-            '<div class="sc-feed-txt">' + escapeHtml(f.text || "") + '</div>' +
-            (f.thought ? '<div class="sc-feed-thought">— ' + escapeHtml(f.thought) + '</div>' : "") +
-            mkFeedGrid(f.imgs) +
-            '<div class="sc-feed-act"><span class="sc-like"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-10-9C.6 8.8 2.6 5 6.5 5c2.2 0 3.7 1.2 4.5 2.6h2C13.8 6.2 15.3 5 17.5 5c3.9 0 5.9 3.8 4.5 7-2.5 4.3-10 9-10 9z"/></svg>' + (f.likes || 0) + '</span><span><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.6 8.6 0 0 1-3.9-.9L3 20l1.2-5.4a8.2 8.2 0 0 1-1.2-4.3C3 5.9 6.8 3 11.5 3 16.2 3 21 6.3 21 11.5z"/></svg>' + (f.comments || []).length + '</span></div>' +
-            (f.likes ? '<div class="sc-likebox"><div class="sc-lk"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-10-9C.6 8.8 2.6 5 6.5 5c2.2 0 3.7 1.2 4.5 2.6h2C13.8 6.2 15.3 5 17.5 5c3.9 0 5.9 3.8 4.5 7-2.5 4.3-10 9-10 9z"/></svg>' + escapeHtml(f.likers || f.likes + " 人赞过") + '</div></div>' : "") +
-            cmts +
-            '</div>';
-        }).join("");
-        return '<div class="sc-app">' + tabs + '<div id="phone-tab-chat">' + chats + '</div><div id="phone-tab-feed" style="display:none;">' + feeds + '</div></div>';
-      }
-      case "shopping": {
-        const prodGrads = ["linear-gradient(135deg,#ff7a59,#ff453a)", "linear-gradient(135deg,#5ac8fa,#0a84ff)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#af52de,#5856d6)", "linear-gradient(135deg,#ff9f0a,#ff9500)", "linear-gradient(135deg,#64d2ff,#5ac8fa)", "linear-gradient(135deg,#ff6482,#ff2d55)", "linear-gradient(135deg,#8f7ae5,#af52de)"];
-        const orders = (data.orders || []).map((o, i) => {
-          const st = o.status || (i % 2 === 0 ? "配送中" : "已送达");
-          const badge = st === "已送达" ? '<span class="ap-badge ok">已送达</span>' : (st === "待收货" ? '<span class="ap-badge w8">待收货</span>' : '<span class="ap-badge mid">' + escapeHtml(st) + '</span>');
-          const goodsName = (o.goods || "商品").split(/[，,、]/)[0].slice(0, 14);
-          return '<div class="ap-order"><div class="ap-osh"><svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9v11h18V9"/><path d="M3 9h18"/></svg><span class="ap-oshop">' + escapeHtml(o.shop || "") + '</span>' + badge + '</div>' +
-            '<div class="ap-ogoods"><div class="ap-og" style="background:' + prodGrads[i % prodGrads.length] + ';">' + escapeHtml(goodsName) + '</div>' +
-            '<div class="ap-ogtxt"><div class="ap-ogname">' + escapeHtml(o.goods || "") + '</div><div class="ap-ogwhy">为什么买：' + escapeHtml(o.why || "") + '</div>' + (o.time ? '<div class="ap-otime">' + escapeHtml(o.time) + '</div>' : '') + '</div></div>' +
-            (o.chat && o.chat.length ? '<div class="ap-ochat" data-open-chat="' + i + '"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.6 8.6 0 0 1-3.9-.9L3 20l1.2-5.4a8.2 8.2 0 0 1-1.2-4.3C3 5.9 6.8 3 11.5 3 16.2 3 21 6.3 21 11.5z"/></svg>查看与客服/我的沟通 ›</div>' : "") + '</div>';
-        }).join("");
-        const cart = (data.cart || []).map((c, ci) => '<div class="ap-cartrow"><div class="ap-cartdot" style="background:' + prodGrads[ci % prodGrads.length] + ';">' + escapeHtml((c.name || "?")[0]) + '</div><div><div class="ap-cartname">' + escapeHtml(c.name || "") + '</div><div class="ap-cartwhy">' + escapeHtml(c.why || "") + '</div></div></div>').join("");
-        const sh = (s, k) => { let x = 0; for (let i = 0; i < (s || "").length; i++) x = (x * 31 + (s.charCodeAt(i) || 0)) >>> 0; return (x + k * 13) >>> 0; };
-        const products = (data.orders || []).slice(0, 6).map((o, i) => {
-          const goodsName = (o.goods || "商品").split(/[，,、]/)[0].slice(0, 10);
-          const priceM = /[¥￥]\s*(\d+(?:\.\d+)?)/.exec(o.goods || "");
-          const price = priceM ? priceM[1] : String(20 + sh(o.shop || "", i) % 180);
-          const rating = o.rating ? o.rating : (4 + (sh(o.shop || "", i + 1) % 10) / 10).toFixed(1);
-          return '<div class="ap-prod"><div class="ap-pimg" style="background:' + prodGrads[i % prodGrads.length] + ';">' + escapeHtml(goodsName) + '</div><div class="ap-pinfo"><div class="ap-pname">' + escapeHtml((o.goods || "").slice(0, 24)) + '</div><div class="ap-pprice"><b>¥</b>' + price + '</div>' + (o.why ? '<div class="ap-pwhy">' + escapeHtml(o.why.slice(0, 18)) + '</div>' : '') + '<div class="ap-pshop">' + escapeHtml(o.shop || "") + ' · ★ ' + rating + '</div></div></div>';
-        }).join("");
-        return '<div class="ap-search"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>搜索商品 / 店铺</div>' +
-          '<div class="ap-tabs"><div class="ap-tab on" data-shop-tab="rec">推荐</div><div class="ap-tab" data-shop-tab="order">订单</div><div class="ap-tab" data-shop-tab="cart">购物车</div></div>' +
-          '<div id="shop-tab-rec"><div class="ap-prod-grid">' + products + '</div></div>' +
-          '<div id="shop-tab-order" style="display:none;">' + (orders || '<div class="phone-empty" style="padding:16px;">暂无订单</div>') + '</div>' +
-          '<div id="shop-tab-cart" style="display:none;"><div class="ap-cart">' + (cart || '<div class="phone-empty" style="padding:16px;">购物车是空的</div>') + '</div></div>';
-      }
-      case "memo":
-        return '<div class="ap-sec">备忘录 <span class="ap-sec-en">NOTES</span></div>' + (data.items || []).map((m, mi) => '<div class="ap-note">' + (mi === 0 ? '<span class="ap-npin">★</span>' : '') + '<div class="ap-nt"><div class="ap-ntitle">' + escapeHtml(m.title || "") + '</div><div class="ap-ntime">' + escapeHtml(m.time || "") + '</div><div class="ap-npre">' + escapeHtml(m.content || "") + '</div>' + (m.thought ? '<div class="ap-nthought">— ' + escapeHtml(m.thought) + '</div>' : '') + '</div></div>').join("") || '<div class="phone-empty">暂无备忘</div>';
-      case "gallery": {
-        window.__phoneGal = { pub: data.items || [], priv: data.private || [] };
-        const galGrads = ["linear-gradient(135deg,#5ac8fa,#0a84ff)", "linear-gradient(135deg,#ff9f0a,#ff453a)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#af52de,#5856d6)", "linear-gradient(135deg,#ff7a59,#ff9f0a)", "linear-gradient(135deg,#64d2ff,#5ac8fa)", "linear-gradient(135deg,#ff6482,#ff2d55)", "linear-gradient(135deg,#8f7ae5,#af52de)", "linear-gradient(135deg,#30b0c7,#64d2ff)"];
-        const mkCell = (g, i, dark) => {
-          return '<div class="ap-ph" onclick="window.phoneGalOpen(' + i + ', ' + (dark ? 1 : 0) + ')" style="background:' + (g.color ? "linear-gradient(160deg," + escapeHtml(g.color) + ",#8f97a3)" : galGrads[i % galGrads.length]) + ';"><span class="ap-pht">' + escapeHtml(g.title || "") + '</span>' + (g.thought ? '<span class="ap-pht2">' + escapeHtml(g.thought) + '</span>' : '') + '</div>';
-        };
-        const pub = (data.items || []).map((g, i) => mkCell(g, i, false)).join("");
-        const priv = (data.private || []).map((g, i) => mkCell(g, i, true)).join("");
-        return '<div class="ap-album-sec">相册<span>' + (data.items || []).length + ' 张</span></div>' +
-          '<div class="ap-album-grid">' + (pub || '<div style="font-size:11px;color:#9aa0a6;padding:8px 2px;grid-column:span 3;">暂无照片</div>') + '</div>' +
-          '<div class="ap-lockrow"><svg viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>隐私相册（已上锁）<span style="margin-left:auto;color:#9aa0a6;">' + (data.private || []).length + ' 张</span></div>' +
-          '<div class="ap-album-grid">' + (priv || '<div style="font-size:11px;color:#9aa0a6;padding:8px 2px;grid-column:span 3;">隐私相册是空的</div>') + '</div>';
-      }
-      case "music": {
-        const musGrads = ["linear-gradient(135deg,#af52de,#5856d6)", "linear-gradient(135deg,#ff7a59,#ff453a)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#5ac8fa,#0a84ff)", "linear-gradient(135deg,#ff9f0a,#ff9500)", "linear-gradient(135deg,#8f7ae5,#af52de)"];
-        const firstSong = (data.items || [])[0];
-        const chatMsgs = data.chat || [];
-        const chatMeta = { name: data.chatName || "音乐好友", avatarColor: data.chatAvatarColor || "#af52de", time: data.time || "今天", chat: chatMsgs };
-        const joinTxt = firstSong ? "正在一起听 · " + escapeHtml(firstSong.song || "") : "想和你一起听歌";
-        const chatBox = chatMsgs.length ? '<div class="ap-join" data-open-chat="0"><div class="ap-join-ava" style="background:' + chatMeta.avatarColor + ';">' + escapeHtml((chatMeta.name || "?")[0]) + '</div><div class="ap-join-mid"><div class="ap-join-name">' + escapeHtml(chatMeta.name) + '</div><div class="ap-join-song"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' + joinTxt + '</div></div><div class="ap-join-eq"><i></i><i></i><i></i><i></i></div><div class="ap-join-btn">一起听</div></div>' : "";
-        return '<div class="ap-music-banner" style="background:' + musGrads[0] + ';"><div class="ap-mb-t">' + escapeHtml(data.headline || "我喜欢的音乐") + '</div><div class="ap-mb-d">' + (data.items || []).length + ' 首歌 · 最近常听</div></div>' +
-          chatBox +
-          (firstSong ? '<div class="ap-nowplaying"><div class="ap-np-c" style="background:' + musGrads[1 % musGrads.length] + ';">' + escapeHtml((firstSong.song || "♪")[0]) + '</div><div class="ap-np-i"><div class="ap-np-song">' + escapeHtml(firstSong.song || "") + '</div><div class="ap-np-artist">' + escapeHtml(firstSong.artist || "") + '</div></div><div class="ap-np-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>' : "") +
-          '<div class="ap-sec">最近播放 <span class="ap-sec-en">RECENT</span></div>' +
-          '<div class="ap-card" style="padding:4px 12px;">' + (data.items || []).map((m, i) => '<div class="ap-track"><div class="ap-tc" style="background:' + musGrads[i % musGrads.length] + ';">' + escapeHtml((m.song || "♪")[0]) + '</div><div class="ap-ti"><div class="ap-tsong">' + escapeHtml(m.song || "") + '</div><div class="ap-tartist">' + escapeHtml(m.artist || "") + '</div></div>' + (m.thought ? '<div class="ap-tt">' + escapeHtml(m.thought) + '</div>' : '') + '<div class="ap-ttime">' + escapeHtml(m.time || "") + '</div></div>').join("") + '</div>';
-      }
-      case "wallet": {
-        const wfIcons = ["linear-gradient(135deg,#ff453a,#ff9500)", "linear-gradient(135deg,#0a84ff,#5ac8fa)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#af52de,#5856d6)", "linear-gradient(135deg,#ff9f0a,#ff2d55)", "linear-gradient(135deg,#5ac8fa,#0a84ff)"];
-        const cards = (data.cards || []).map((c) => '<div class="ap-bankcard"><div class="ap-bc-type">' + escapeHtml(c.type || "储蓄卡") + '</div><div class="ap-bc-bank">' + escapeHtml(c.bank || "") + '</div><div class="ap-bc-num">•••• •••• •••• ' + escapeHtml(c.number || "0000") + '</div><div class="ap-bc-bal">余额 <b>¥' + escapeHtml(c.balance || "0.00") + '</b></div></div>').join("");
-        const flows = (data.flows || []).map((w, wi) => '<div class="ap-frow"><div class="ap-fic" style="background:' + wfIcons[wi % wfIcons.length] + ';"><svg viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8.5 10.5L12 7l3.5 3.5"/></svg></div><div><div class="ap-fname">' + escapeHtml(w.name || "") + '</div><div class="ap-ftime">' + escapeHtml(w.time || "") + '</div></div><div class="ap-famt" style="color:' + (w.type === "收入" ? "#1f9d55" : "#1c1d1f") + ';">' + (w.type === "收入" ? "+" : "-") + '¥' + escapeHtml(w.amount || "") + '</div></div>').join("");
-        return '<div class="ap-sec">Ta的银行卡 <span class="ap-sec-en">CARDS</span></div>' + cards + '<div class="ap-sec">收支明细 <span class="ap-sec-en">FLOWS</span></div><div class="ap-flow">' + flows + '</div>';
-      }
-      case "food": {
-        const foGrads = ["linear-gradient(135deg,#ff9500,#ff7a00)", "linear-gradient(135deg,#ff453a,#ff6b4a)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#af52de,#5856d6)", "linear-gradient(135deg,#5ac8fa,#0a84ff)"];
-        const hsh = (s, k) => { let x = 0; for (let i = 0; i < (s || "").length; i++) x = (x * 31 + (s.charCodeAt(i) || 0)) >>> 0; return (x + k * 7) >>> 0; };
-        const shops = (data.items || []).map((f, fi) => {
-          const items = (f.items || "").split(/[，,、]/).slice(0, 2).join("、");
-          const rt = f.rating ? parseFloat(f.rating) : (4 + (hsh(f.shop, 1) % 10) / 10);
-          const sl = f.sales ? f.sales : (100 + (hsh(f.shop, 2) % 2000));
-          const dm = f.delivery ? f.delivery : (10 + (hsh(f.shop, 3) % 20));
-          const tags = (f.tags && f.tags.length ? f.tags : ["满30减8", "配送约" + dm + "分钟"]).map((t) => '<span class="ap-stag">' + escapeHtml(t) + '</span>').join("");
-          return '<div class="ap-shop"><div class="ap-slogo" style="background:' + foGrads[fi % foGrads.length] + ';">' + escapeHtml((f.shop || "店")[0]) + '</div><div class="ap-sinfo"><div class="ap-sname">' + escapeHtml(f.shop || "") + '</div><div class="ap-smeta"><span class="ap-star">★ ' + rt.toFixed(1) + '</span><span>月售' + sl + '</span><span>¥' + (f.minPrice || 2 + (hsh(f.shop, 4) % 3)) + '起送</span></div><div class="ap-stags">' + tags + '</div></div></div>';
-        }).join("");
-        const orders = (data.items || []).map((f, fi) => '<div class="ap-food-order"><div class="ap-fo-top">' + escapeHtml(f.shop || "") + '<span class="ap-badge ' + (fi % 2 === 0 ? "w8" : "ok") + '">' + (fi % 2 === 0 ? "配送中" : "已送达") + '</span></div><div class="ap-fo-items">' + escapeHtml(f.items || "") + '</div><div class="ap-fo-time">' + escapeHtml(f.time || "") + '</div>' + (f.thought ? '<div class="ap-fothought">— ' + escapeHtml(f.thought) + '</div>' : '') + '</div>').join("");
-        return '<div class="ap-loc"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>' + (data.city || "Ta的位置") + '<span>▾</span></div>' +
-          '<div class="ap-search"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>搜索美食 / 店铺</div>' +
-          '<div class="ap-sec">附近推荐 <span class="ap-sec-en">NEARBY</span></div>' + shops +
-          '<div class="ap-sec">Ta的订单 <span class="ap-sec-en">ORDERS</span></div>' + orders;
-      }
-      case "map": {
-        const mapIcons = ["linear-gradient(135deg,#0a84ff,#5ac8fa)", "linear-gradient(135deg,#ff9500,#ffcc00)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#af52de,#5856d6)", "linear-gradient(135deg,#ff453a,#ff7a59)"];
-        const pins = (data.items || []).slice(0, 3).map((m, i) => '<div class="ap-mpin" style="left:' + (18 + i * 28) + '%; top:' + (28 + i % 2 * 30) + '%; background:' + mapIcons[i % mapIcons.length].replace("linear-gradient(135deg,", "").split(",")[0] + ';"></div>').join("");
-        const roads = '<div class="ap-mroad" style="left:12%;top:38%;width:76%;height:7px;transform:rotate(-6deg);"></div><div class="ap-mroad" style="left:24%;top:0;width:6px;height:100%;"></div><div class="ap-mroad" style="left:68%;top:0;width:5px;height:100%;"></div><div class="ap-mroad" style="left:0;top:70%;width:100%;height:6px;transform:rotate(3deg);"></div>';
-        return '<div class="ap-search"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>搜索地点</div>' +
-          '<div class="ap-mapcanvas">' + roads + pins + '</div>' +
-          (data.items || []).map((m, mi) => '<div class="ap-map-pin"><div class="ap-mpic" style="background:' + mapIcons[mi % mapIcons.length] + ';"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div style="flex:1;"><div class="ap-mname">' + escapeHtml(m.name || "") + '</div><div class="ap-mlast">' + escapeHtml((m.type || "") + " · 最近去过：" + (m.last || "")) + '</div>' + (m.dist ? '<div class="ap-mdist">' + escapeHtml(m.dist) + '</div>' : '') + '</div></div>').join("");
-      }
-      case "weather":
-        return '<div class="ap-weather-big"><div class="ap-wcity">' + escapeHtml(data.city || "") + '</div><div class="ap-wtemp">' + escapeHtml(data.temp || "") + '<b>°</b></div><div class="ap-wcond">' + escapeHtml(data.cond || "") + '</div></div>' +
-          '<div class="ap-wdetail"><div class="ap-wd"><div class="ap-wd-v">' + (data.humidity || (Math.random() * 30 + 40).toFixed(0) + "%") + '</div><div class="ap-wd-l">湿度</div></div><div class="ap-wd"><div class="ap-wd-v">' + (data.wind || (Math.random() * 3 + 2).toFixed(1) + "级") + '</div><div class="ap-wd-l">风速</div></div><div class="ap-wd"><div class="ap-wd-v">' + (data.uv || "中等") + '</div><div class="ap-wd-l">紫外线</div></div></div>' +
-          '<div class="ap-hscroll">' + (data.days || []).map((d, di) => '<div class="ap-hour"><div class="ap-hh">' + (di === 0 ? "现在" : (["8时","10时","12时","14时","16时","18时","20时","22时"])[di % 8]) + '</div><div class="ap-hi">' + (di % 3 === 0 ? "晴" : (di % 3 === 1 ? "云" : "雨")) + '</div><div class="ap-ht">' + escapeHtml(d.temp || "") + '°</div></div>').join("") + '</div>' +
-          '<div class="ap-sec">未来7天 <span class="ap-sec-en">FORECAST</span></div><div class="ap-card" style="padding:6px 13px;">' + (data.days || []).map((d, di) => '<div class="ap-wday"><div class="ap-wdn">' + escapeHtml(d.day || "") + '</div><div class="ap-wdi">' + (di % 3 === 0 ? "晴" : (di % 3 === 1 ? "云" : "雨")) + '</div><div class="ap-wdtemp"><div class="ap-wbar' + (di % 2 === 0 ? "" : " low") + '"></div></div><div class="ap-wtv">' + escapeHtml(d.temp || "") + '°</div></div>').join("") + '</div>';
-      case "mail":
-        return '<div class="ap-search"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>搜索邮件</div>' +
-          '<div class="ap-mail">' + (data.items || []).map((m, mi) => {
-            const fresh = m.unread === true || (m.unread === undefined && mi < 2);
-            return '<div class="ap-mrow"><div class="ap-mava" style="background:' + ["#0a84ff", "#34c759", "#ff9500", "#af52de", "#ff453a", "#5ac8fa"][mi % 6] + ';">' + escapeHtml((m.from || "?")[0]) + '</div><div class="ap-mmid"><div class="ap-mfrom">' + escapeHtml(m.from || "") + (fresh ? '<span class="ap-mdot"></span>' : "") + '</div><div class="ap-msub">' + escapeHtml(m.subject || "") + '</div><div class="ap-mprev">' + escapeHtml(m.content || "") + '</div></div><div class="ap-mtime">' + escapeHtml(m.time || "") + '</div></div>';
-          }).join("") + '</div>';
-      case "calendar": {
-        const now = new Date();
-        const year = now.getFullYear(), month = now.getMonth();
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const eventDates = new Set((data.items || []).map((c) => parseInt((c.date || "").replace(/[^0-9]/g, "").slice(-2)) || 0));
-        let cells = "";
-        for (let d = 1; d <= daysInMonth; d++) {
-          const isToday = d === now.getDate();
-          const hasEv = eventDates.has(d);
-          cells += '<div class="cm-day ' + (isToday ? "today" : "") + ' ' + (hasEv ? "has-event" : "") + '">' + d + '</div>';
-        }
-        const empties = "<div></div>".repeat(firstDay);
-        const evColors = ["#ff9f0a", "#34c759", "#0a84ff", "#af52de", "#ff453a"];
-        const eventsList = (data.items || []).map((c, ci) => '<div class="ap-ce"><div class="ap-cet"><b>' + escapeHtml((c.date || "").replace(/^.*月/, "")) + '</b><i>' + escapeHtml((c.date || "").split("月")[0]) + '月</i></div><div class="ap-cebar" style="background:' + evColors[ci % evColors.length] + ';"></div><div><div class="ap-cename">' + (c.events || []).map((e) => e).join("、") + '</div><div class="ap-celoc"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>' + escapeHtml(c.loc || ((c.events || [])[0] || "") + " · 地点") + '</div></div></div>').join("");
-        return '<div style="font-size:14px; font-weight:700; color:#2b2b2b; margin-bottom:8px; text-align:center;">' + year + "年" + (month + 1) + '月</div>' +
-          '<div class="cal-month-grid"><div class="cm-head">日</div><div class="cm-head">一</div><div class="cm-head">二</div><div class="cm-head">三</div><div class="cm-head">四</div><div class="cm-head">五</div><div class="cm-head">六</div>' + empties + cells + '</div>' +
-          '<div class="ap-sec">日程 <span class="ap-sec-en">EVENTS</span></div><div class="ap-cal-event">' + (eventsList || '<div class="phone-empty" style="padding:16px;">本月暂无日程</div>') + '</div>';
-      }
-      case "health": {
-        const ringColors = ["#ff453a", "#34c759", "#5ac8fa"];
-        const metrics = (data.items || []).slice(0, 3);
-        const rings = metrics.map((m, i) => '<div class="health-ring" style="background: conic-gradient(' + ringColors[i] + ' ' + Math.min(100, 60 + i * 15) + '%, #f2f3f5 0);"><div style="background:#fff; width:48px; height:48px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;"><div class="hr-val">' + escapeHtml((m.metric || "").split(/[\s\/]/)[0].slice(0, 6)) + '</div><div class="hr-lbl">' + escapeHtml(m.label || "") + '</div></div></div>').join("");
-        const hIcons = ["linear-gradient(135deg,#ff453a,#ff7a59)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#0a84ff,#5ac8fa)", "linear-gradient(135deg,#af52de,#5856d6)"];
-        const rows = (data.items || []).map((h, hi) => '<div class="ap-health-row"><div class="ap-hic" style="background:' + hIcons[hi % hIcons.length] + ';"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 21s-7.5-4.7-10-9C.6 8.8 2.6 5 6.5 5c2.2 0 3.7 1.2 4.5 2.6h2C13.8 6.2 15.3 5 17.5 5c3.9 0 5.9 3.8 4.5 7-2.5 4.3-10 9-10 9z"/></svg></div><div class="ap-hname">' + escapeHtml(h.label || "") + '</div><div class="ap-hval">' + escapeHtml((h.metric || "").split(/[\s\/]/)[0].slice(0, 6)) + '<small>' + escapeHtml((h.metric || "").split(/[\s\/]/)[1] || "") + '</small></div><div class="ap-htrend">' + (hi % 2 === 0 ? "▲ 提升" : "▼ 平稳") + '</div></div>').join("");
-        return '<div class="health-rings">' + rings + '</div>' + '<div class="ap-sec">健康数据 <span class="ap-sec-en">HEALTH</span></div>' + rows;
-      }
-      case "game": {
-        const gGrads = ["linear-gradient(135deg,#5856d6,#af52de)", "linear-gradient(135deg,#ff453a,#ff7a59)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#ff9f0a,#ff9500)", "linear-gradient(135deg,#0a84ff,#5ac8fa)", "linear-gradient(135deg,#ff2d55,#ff6482)"];
-        const ghash = (s) => { let x = 0; for (let i = 0; i < (s || "").length; i++) x = (x * 31 + (s.charCodeAt(i) || 0)) >>> 0; return x; };
-        return '<div class="ap-sec">Ta的游戏 <span class="ap-sec-en">GAMES</span></div>' + (data.items || []).map((g, gi) => { const gh = ghash(g.name || ""); const gen = g.genre || ["冒险", "策略", "休闲", "竞技", "模拟", "角色扮演"][gh % 6]; const rat = g.rating ? parseFloat(g.rating) : (3.5 + (gh % 15) / 10); return '<div class="ap-game"><div class="ap-gic" style="background:' + gGrads[gi % gGrads.length] + ';">' + escapeHtml((g.name || "?")[0]) + '</div><div class="ap-ginfo"><div class="ap-gname">' + escapeHtml(g.name || "") + '</div><span class="ap-gtag">' + escapeHtml(gen) + '</span><div class="ap-gtime">最近玩了 ' + escapeHtml(g.time || "") + '</div></div><div class="ap-grating">★ ' + rat.toFixed(1) + '</div></div>'; }).join("");
-      }
-      case "browser": {
-        const bColors = ["#34c759", "#ff453a", "#0a84ff", "#ff9f0a", "#ff7a59", "#5856d6", "#5ac8fa", "#af52de"];
-        const shortcuts = ["百度", "微博", "知乎", "B站", "淘宝", "豆瓣", "高德", "12306"].map((n, i) => '<div class="ap-bshort"><div class="ap-bs"><div class="ap-bsic" style="background:' + bColors[i] + ';">' + n[0] + '</div><div class="ap-bsn">' + n + '</div></div></div>').join("");
-        return '<div class="ap-baddr"><svg viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>m.baidu.com</div>' +
-          '<div class="ap-bshort">' + shortcuts + '</div>' +
-          '<div class="ap-sec">浏览历史 <span class="ap-sec-en">HISTORY</span></div><div class="ap-bhist">' + (data.items || []).map((b, bi) => '<div class="ap-bh"><div class="ap-bhic" style="background:' + bColors[bi % bColors.length] + ';">' + escapeHtml((b.title || "?")[0]) + '</div><div><div class="ap-bhtitle">' + escapeHtml(b.title || "") + '</div><div class="ap-bhurl">' + escapeHtml(b.url || "") + '</div></div><div class="ap-bhtime">' + escapeHtml(b.time || (bi < 2 ? "刚刚" : "昨天")) + '</div></div>').join("") + '</div>';
-      }
-      case "diary":
-        return '<div class="ap-sec">Ta的日记 <span class="ap-sec-en">DIARY</span></div>' + (data.items || []).map((d, di) => '<div class="ap-diary"><div class="ap-dd"><b>' + escapeHtml((d.date || "").replace(/^.*月/, "")) + '</b><span>' + escapeHtml(d.date || "") + '</span><div class="ap-mood" style="background:' + ["#ff9f0a", "#34c759", "#af52de", "#5ac8fa"][di % 4] + ';"></div></div><div class="ap-dtxt">' + escapeHtml(d.text || "") + '</div>' + (d.thought ? '<div class="ap-dthought">— ' + escapeHtml(d.thought) + '</div>' : '') + '</div>').join("");
-      default:
-        return '<div class="phone-empty">\u6682\u65E0\u5185\u5BB9</div>';
+function pfEsc(s){ return escapeHtml(String(s == null ? "" : s)); }
+function pfTh(t){ return t ? '<div class="pf-th"><i></i><span>' + pfEsc(t) + '</span></div>' : ""; }
+function pfPad(n){ return String(n).padStart(2, "0"); }
+function pfStamp(){
+  const n = new Date();
+  const wd = ["SUN","MON","TUE","WED","THU","FRI","SAT"][n.getDay()];
+  return pfPad(n.getMonth() + 1) + "." + pfPad(n.getDate()) + " " + wd + "<br>" + pfPad(n.getHours()) + ":" + pfPad(n.getMinutes());
+}
+function pfTint(hex){
+  const c = (hex || "#D9D3CC").replace("#", "");
+  return "linear-gradient(160deg,#" + c + "AA,#FBFAF7 92%)";
+}
+function pfFrame(o){
+  const vt = o.vt || "";
+  const m = /^([A-Za-z0-9& ]+)\s*\/\s*(\d+)$/.exec(vt) || [];
+  const code = (m[1] || "PAGE").toUpperCase();
+  const page = m[2] || "01";
+  const app = typeof currentPhoneApp === "string" ? currentPhoneApp : "";
+  const dots = Array.apply(null, Array(20)).map(function(){ return "<i></i>"; }).join("");
+  const ticks = Array.apply(null, Array(10)).map(function(){ return "<i></i>"; }).join("");
+  const dt = Array.apply(null, Array(16)).map(function(){ return "<i></i>"; }).join("");
+  return '<div class="pf-scr" style="--c1:' + (o.c1 || "#EEF1F5") + ';--c2:' + (o.c2 || "#F7F9FB") + ';">' +
+    '<div class="pf-field">' +
+      '<div class="pf-top"><span class="pf-k">' + pfEsc(o.label) + '</span><span class="pf-t">' + pfStamp() + '</span></div>' +
+      '<div class="pf-ttl">' + pfEsc(o.title) + '<span class="pf-giant">' + pfEsc(o.num || "") + '</span></div>' +
+      '<div class="pf-sub">' + pfEsc(o.sub || "") + '</div>' +
+      '<span class="pf-vt">' + pfEsc(o.vt || "") + '</span>' +
+      '<div class="pf-dotg">' + dots + '</div>' +
+    '</div>' +
+    '<div class="pf-bar"><span ' + (o.back || "data-phone-back") + '><b>\u2039 ' + pfEsc(o.backLabel || "桌面") + '</b></span>' +
+      '<span class="pb-rt"><b>' + pfEsc(o.bar || o.title) + '</b>\u3000<span data-phone-gen="' + pfEsc(app) + '">重新生成 \u21BB</span></span></div>' +
+    '<div class="pf-pdot"></div><div class="pf-hlines"></div>' +
+    '<div class="pf-crop"><b></b><b></b><b></b><b></b></div>' +
+    '<div class="pf-bind"></div><div class="pf-tick">' + ticks + '</div>' +
+    '<div class="pf-body">' + (o.body || "") + '</div>' + (o.tail || "") +
+    '<div class="pf-deco"><span class="dlab">' + page + ' / ' + code + ' \u00B7 ' + pfClock() + '</span><span class="dtick">' + dt + '</span></div>' +
+    '<div class="pf-ft"><span>' + pfEsc(o.foot || "") + '</span><span>END / PAGE</span></div>' +
+  '</div>';
+}
+function pfSec(t, en){
+  return '<div class="pf-sec"><b>' + pfEsc(t) + '</b><i>' + pfEsc(en || "") + '</i></div>';
+}
+function pfAva(name, color){
+  return '<div class="pf-ava" style="background:' + (color || "#b8bcc2") + ';">' + pfEsc((String(name || "?")[0])) + '</div>';
+}
+function pfImgs(list){
+  if (!list || !list.length) return "";
+  const arr = list.slice(0, 3);
+  return '<div class="pf-img3">' + arr.map(function(im, i){
+    return '<div class="pf-im" style="background:' + pfTint(["#CFDDE8", "#E4D2C6", "#CDDAD2", "#DAD2E7"][i % 4]) + '"><span>' + pfEsc(im) + '</span></div>';
+  }).join("") + '</div>';
+}
+function pfCmts(list, cls){
+  if (!list || !list.length) return "";
+  return list.map(function(c){
+    if (c && typeof c === "object" && c.text){
+      const sub = (c.replies || []).map(function(r){
+        return '<div class="pf-cmt sub"><b>' + pfEsc(r.name) + '</b> 回复 <b>' + pfEsc(r.to) + '</b>：' + pfEsc(r.text) + '</div>';
+      }).join("");
+      return '<div class="pf-cmt"><b>' + pfEsc(c.name) + '</b> ' + pfEsc(c.text) + sub + '</div>';
     }
+    return '<div class="pf-cmt">' + pfEsc(c) + '</div>';
+  }).join("");
+}
+
+function initPhoneDesk(root){
+  if (!root) return;
+  const desk = document.getElementById("phone-desktop");
+  const view = root.querySelector("#pdView");
+  const bg = root.querySelector("#pdBg");
+  const btn = root.querySelector("#pdBgBtn");
+  const file = root.querySelector("#pdFile");
+  function fit(){
+    const w = desk.clientWidth || 380;
+    const h = desk.clientHeight || 742;
+    const kh = h / (root.offsetHeight || 742);
+    const k = Math.max(0.6, Math.min(1.25, Math.min(w / 380, kh)));
+    root.style.transform = "scale(" + k + ")";
+    root.style.marginLeft = Math.max(0, (w - 380 * k) / 2) + "px";
+    if (view) view.style.height = (root.offsetHeight * k) + "px";
   }
+  fit();
+  if (window.__pdFit) window.removeEventListener("resize", window.__pdFit);
+  window.__pdFit = fit;
+  window.addEventListener("resize", fit);
+  if (btn && file && bg) {
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (bg.classList.contains("on")) {
+        bg.classList.remove("on");
+        bg.style.backgroundImage = "";
+        btn.classList.remove("on");
+        return;
+      }
+      file.click();
+    });
+    file.addEventListener("change", function () {
+      const f = file.files[0];
+      file.value = "";
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = function () {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            let w = img.width || 1600, h = img.height || 900;
+            const maxSide = 1600;
+            if (Math.max(w, h) > maxSide) { const kk = maxSide / Math.max(w, h); w = Math.round(w * kk); h = Math.round(h * kk); }
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            bg.style.backgroundImage = "url(" + c.toDataURL("image/jpeg", 0.82) + ")";
+            bg.classList.add("on");
+            btn.classList.add("on");
+          } catch (e) { }
+        };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+  }
+}
+function pdDeskHtml(char){
+  const D = (db.phoneData && db.phoneData[char.id]) || {};
+  const soc = (D.social && D.social.chats) || [];
+  const f0 = soc[0] || {};
+  const gal = (D.gallery && D.gallery.items) || [];
+  const mus = (D.music && D.music.items) || [];
+  const wl = (((D.wallet && D.wallet.cards) || [])[0]) || {};
+  const food = (((D.food && D.food.items) || [])[0]) || {};
+  const map1 = (((D.map && D.map.items) || [])[0]) || {};
+  const order = (((D.shopping && D.shopping.orders) || [])[0]) || {};
+  const wx = D.weather || {};
+  const gen = Object.keys(D).filter(function (k) {
+    const v = D[k];
+    return v && typeof v === "object" && Object.keys(v).length;
+  }).length;
+  const nm = char.realName || "Ta";
+  const remark = char.remarkName || "—";
+  const gi = ["#CFDDE8", "#E4D2C6", "#CDDAD2"];
+  const bars = [5, 9, 3, 11, 7, 4, 10, 6];
+  const ic = phoneIcons;
+  const ruler = Array.apply(null, Array(48)).map(function (_, i) {
+    return '<i style="height:' + (i % 5 === 0 ? 7 : 3) + 'px"></i>';
+  }).join("");
+  const dots = Array.apply(null, Array(20)).map(function () { return "<i></i>"; }).join("");
+  const picks = (db.characters || []);
+  return '<div class="pd-view" id="pdView"><div class="pd" id="pdRoot">' +
+    '<div class="pd-bg" id="pdBg"></div>' +
+    '<div class="pd-pdot"></div><div class="pd-vline"></div>' +
+    '<div class="pd-crop"><b></b><b></b><b></b><b></b></div>' +
+    '<div class="pd-plus" style="left:32px;bottom:96px"></div>' +
+    '<div class="pd-plus" style="right:30px;bottom:96px"></div>' +
+    '<div class="pd-plus" style="left:184px;top:352px"></div>' +
+    '<div class="pd-field">' +
+      '<div class="pd-halo"></div><div class="pd-giant">15</div>' +
+      '<div class="pd-top"><span class="pd-k">PHONE / 404</span><div class="pd-r">' + pfStamp() + '</div></div>' +
+      '<div class="pd-ttl">' + pfEsc(nm) + '<em>的手机</em></div>' +
+      '<div class="pd-sub">REMARK ' + pfEsc(remark) + ' · ' + total() + ' APPS · ' + gen + ' 已生成</div>' +
+      '<div class="pd-v">PRIVATE / 01 — OWNER</div>' +
+      '<div class="pd-dotgrid">' + dots + '</div>' +
+      '<div class="pd-bgbtn" id="pdBgBtn" title="设置背景"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M5 17l5-5 3 3 3-3 3 3"/></svg></div>' +
+    '</div>' +
+    '<div class="pd-colA">' +
+      '<div class="pd-cl">' +
+        '<div class="pd-card s1" data-app="social">' +
+          '<span class="pd-mk"></span><span class="pd-no">01</span>' +
+          '<span class="pd-ic">' + ic.social + '</span>' +
+          '<div class="pd-nm">社交</div>' +
+          '<div class="pd-en">SOCIAL' + (soc.length ? " / " + soc.length + " 未读" : " / 未生成") + '</div>' +
+          (soc.length ? '<div class="pd-um"><i></i><i></i><i></i></div>' : "") +
+          '<div class="pd-rr"><div class="r"><b>' + pfEsc(f0.name || "—") + '</b><i>' + pfEsc((f0.time || "").replace("今天", "")) + '</i></div>' +
+            '<div class="q">' + pfEsc(f0.last || "还没有对话") + '</div></div>' +
+        '</div>' +
+        '<div class="pd-card s2" data-app="gallery">' +
+          '<span class="pd-mk"></span><span class="pd-no">04</span>' +
+          '<span class="pd-ic">' + ic.gallery + '</span>' +
+          '<div class="pd-nm">相册</div>' +
+          '<div class="pd-en">GALLERY / ' + (gal.length ? pfPad(gal.length) : "00") + '</div>' +
+          '<div class="pd-th3">' + [0, 1, 2].map(function (i) {
+            const c = (gal[i] || {}).color || gi[i];
+            return '<i style="background:linear-gradient(160deg,' + pfEsc(c) + ',' + pfEsc(c) + '55)"></i>';
+          }).join("") + '</div>' +
+        '</div>' +
+        '<div class="pd-card s3" data-app="music">' +
+          '<span class="pd-mk"></span><span class="pd-no">05</span>' +
+          '<span class="pd-ic">' + ic.music + '</span>' +
+          '<div class="pd-nm">音乐</div>' +
+          '<div class="pd-en">MUSIC / ' + (mus.length ? pfPad(mus.length) : "00") + '</div>' +
+          '<svg class="pd-mring" width="56" height="34" viewBox="0 0 56 34"><circle cx="40" cy="17" r="11"/><circle cx="40" cy="17" r="19"/></svg>' +
+          '<div class="pd-wv">' + bars.map(function (b) {
+            return '<i style="height:' + b + 'px"></i>';
+          }).join("") + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pd-cr">' +
+        '<div class="pd-grid2">' +
+          pdMini("memo", "03", "备忘录") +
+          pdMini("wallet", "06", "钱包") +
+          pdMini("food", "07", "外卖") +
+          pdMini("map", "08", "地图") +
+        '</div>' +
+        '<div class="pd-wcard" data-app="shopping">' +
+          '<span class="pd-no">02</span><span class="pd-ic">' + ic.shopping + '</span>' +
+          '<div class="pd-nm">购物</div>' +
+          '<div class="pd-tmp" style="font-size:13px">' + pfEsc(order.status || "还没有订单") + '</div>' +
+        '</div>' +
+        '<div class="pd-wcard" data-app="weather">' +
+          '<span class="pd-no">09</span><span class="pd-ic">' + ic.weather + '</span>' +
+          '<div class="pd-nm">天气</div>' +
+          '<div class="pd-tmp">' + pfEsc(wx.temp || "--") + '<em>℃ ' + pfEsc(wx.cond || "") + '</em></div>' +
+        '</div>' +
+        '<div class="pd-wpc" id="pdWall">' +
+          '<span class="pd-no">—</span>' +
+          '<div class="pd-en" style="position:static;margin:0">WALLPAPER</div>' +
+          '<div class="pd-bar"></div>' +
+          '<div class="pd-en" style="position:static;margin:0">更换 ▸</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="pd-ruler">' + ruler + '</div>' +
+    '<div class="pd-row6">' +
+      pdRow("mail", "邮箱") + pdRow("calendar", "日历") + pdRow("health", "健康") +
+      pdRow("game", "游戏") + pdRow("browser", "浏览器") + pdRow("diary", "日记") +
+    '</div>' +
+    '<div class="pd-ft"><span>' + gen + ' / ' + total() + ' 已生成</span>' +
+      (gen >= total() ? '<span>全部已生成</span>' : '<span class="pd-gen" id="phone-first-gen">一键生成全部 ▸</span>') +
+    '</div>' +
+    '<input type="file" id="pdFile" accept="image/*" style="display:none">' +
+  '</div></div>';
+}
+function pdMini(key, no, name){
+  return '<div class="pd-mini" data-app="' + key + '"><span class="pd-en">' + no + '</span>' +
+    phoneIcons[key] + '<div class="pd-nm">' + pfEsc(name) + '</div></div>';
+}
+function pdRow(key, name){
+  return '<div class="c" data-app="' + key + '">' + phoneIcons[key] + '<div class="t">' + pfEsc(name) + '</div></div>';
+}
+function total(){ return (window.__phApps || PHONE_APPS || []).length || 15; }
+function pfClock(){ const n = new Date(); return pfPad(n.getHours()) + ":" + pfPad(n.getMinutes()); }
+function renderPhoneAppBody(appKey, data, char){
+  const myName = char.myName || "我";
+  data = data || {};
+  if (appKey === "social"){
+    const tabs = '<div class="pf-tabs"><div class="pf-tab on" data-tab="chat">聊天</div><div class="pf-tab" data-tab="feed">朋友圈</div></div>';
+    const chats = (data.chats || []).map(function(it, i){
+      const unread = it.unread || (i === 0 ? 3 : 0);
+      return '<div class="pf-c pf-crow" data-open-chat="' + i + '">' +
+        pfAva(it.name, it.avatarColor) +
+        '<div class="pf-mid"><div class="pf-h">' + pfEsc(it.name || "") + '</div><div class="pf-meta">' + pfEsc(it.last || "") + '</div></div>' +
+        '<div style="text-align:right;flex:none;"><div class="pf-time">' + pfEsc(it.time || "") + '</div>' + (unread ? '<div class="pf-badge">' + Math.min(unread, 99) + '</div>' : "") + '</div>' +
+      '</div>';
+    }).join("");
+    const feeds = (data.feeds || []).map(function(f, i){
+      return '<div class="pf-c solid" data-open-feed="' + i + '" style="cursor:pointer;">' +
+        '<div class="pf-row">' + pfAva(f.name, f.avatarColor) +
+          '<div class="pf-mid"><div class="pf-h">' + pfEsc(f.name || "") + '</div><div class="pf-meta">' + pfEsc(f.time || "") + '</div></div>' +
+        '</div>' +
+        '<div class="pf-tx" style="margin-top:8px;">' + pfEsc(f.text || "") + '</div>' +
+        pfTh(f.thought) +
+        pfImgs(f.imgs) +
+        '<div class="pf-act"><span>♡ ' + pfEsc(f.likes || 0) + '</span><span>评论 ' + pfEsc((f.comments || []).length) + '</span></div>' +
+        (f.likes ? '<div class="pf-meta">' + pfEsc(f.likers || f.likes + " 人赞过") + '</div>' : "") +
+        ((f.comments || []).length ? '<div class="pf-cmts" style="margin-top:7px;border-top:0;padding-top:0;">' + pfCmts(f.comments) + '</div>' : "") +
+      '</div>';
+    }).join("");
+    return pfFrame({
+      label: "SOCIAL / CHAT", title: "社交", num: pfPad((data.chats || []).length),
+      sub: pfPad((data.chats || []).length) + " 会话 · 与" + (data.chats && data.chats[0] ? data.chats[0].name : myName),
+      vt: "SOCIAL / 01", foot: "01 / SOCIAL", c1: "#E6F2E9", c2: "#F4FAF5",
+      body: tabs + '<div id="phone-tab-chat" style="padding:0 14px;">' + chats + '</div>' +
+        '<div id="phone-tab-feed" style="display:none;padding:0 14px 6px;">' + feeds + '</div>'
+    });
+  }
+  if (appKey === "shopping"){
+    const shops = (data.orders || []).map(function(o, i){
+      const t = (o.shop || "").length;
+      let h = 0; for (let k = 0; k < t; k++) h = (h * 31 + (o.shop || "").charCodeAt(k)) >>> 0;
+      const price = (o.goods || "").match(/[¥￥]\s*(\d+(?:\.\d+)?)/);
+      const p = price ? price[1] : String(20 + h % 180);
+      return '<div class="pf-prod"><div class="pf-pimg" style="background:' + pfTint(["#E6CFC5", "#CFDDE8", "#CFDAD2", "#DDD3EA"][i % 4]) + '">' + pfEsc((o.goods || "商品").slice(0, 10)) + '</div>' +
+        '<div class="pf-pname">' + pfEsc((o.goods || "").slice(0, 24)) + '</div>' +
+        '<div class="pf-pprice"><b>¥</b>' + pfEsc(p) + '</div>' +
+        '<div class="pf-pshop">' + pfEsc(o.shop || "") + ' · ★ ' + pfEsc(o.rating || "4.8") + '</div></div>';
+    }).join("");
+    const orders = (data.orders || []).map(function(o, i){
+      const st = o.status || "已送达";
+      return '<div class="pf-c"><div class="pf-ost"><span class="pf-h">' + pfEsc(o.shop || "") + '</span><span class="tag">' + pfEsc(st) + '</span></div>' +
+        '<div class="pf-ogoods"><div class="pf-og" style="background:' + pfTint(["#CBD9E3", "#E4D2C6", "#CDDAD2", "#DAD2E7"][i % 4]) + '">' + pfEsc((o.goods || "商品").split(/[，,、]/)[0].slice(0, 6)) + '</div>' +
+        '<div class="pf-mid"><div class="pf-tx">' + pfEsc(o.goods || "") + '</div>' +
+        (o.time ? '<div class="pf-meta">' + pfEsc(o.time) + '</div>' : "") + '</div></div>' +
+        pfTh(o.why) +
+        ((o.chat || []).length ? '<div class="pf-meta" data-open-chat="' + i + '" style="margin-top:6px;cursor:pointer;text-decoration:underline;">查看与客服 / 我的沟通 ›</div>' : "") +
+        '</div>';
+    }).join("");
+    const cart = (data.cart || []).map(function(c, i){
+      return '<div class="pf-cartline"><div class="pf-tc">' + pfEsc((c.name || "?")[0]) + '</div><div class="pf-mid"><div class="pf-h">' + pfEsc(c.name || "") + '</div>' + pfTh(c.why) + '</div></div>';
+    }).join("");
+    return pfFrame({
+      label: "SHOPPING / TAO", title: "购物", num: pfPad((data.orders || []).length),
+      sub: "买了 " + (data.orders || []).length + " 单 · 购物车 " + (data.cart || []).length + " 件",
+      vt: "SHOPPING / 02", foot: "02 / SHOPPING", c1: "#FBEFE9", c2: "#FDF7F3",
+      body: '<div class="pf-tabs" style="padding:0 0 10px;"><div class="pf-tab on" data-shop-tab="rec">推荐</div><div class="pf-tab" data-shop-tab="order">订单</div><div class="pf-tab" data-shop-tab="cart">购物车</div></div>' +
+        '<div id="shop-tab-rec"><div class="pf-pgrid">' + shops + '</div></div>' +
+        '<div id="shop-tab-order" style="display:none;">' + orders + '</div>' +
+        '<div id="shop-tab-cart" style="display:none;">' + (cart || '<div class="phone-empty">购物车是空的</div>') + '</div>'
+    });
+  }
+  if (appKey === "memo"){
+    const items = (data.items || []).map(function(m, i){
+      return '<div class="pf-c pf-note' + (i === 0 ? "" : " plain") + '">' +
+        '<div class="pf-h">' + pfEsc(m.title || "") + '</div>' +
+        '<div class="pf-meta">' + pfEsc(m.time || "") + '</div>' +
+        '<div class="pf-tx" style="margin-top:6px;">' + pfEsc(m.content || "") + '</div>' +
+        pfTh(m.thought) + '</div>';
+    }).join("");
+    return pfFrame({
+      label: "MEMO / NOTES", title: "备忘录", num: pfPad((data.items || []).length),
+      sub: "自己写的东西 · " + (data.items || []).length + " 条", vt: "MEMO / 03", foot: "03 / MEMO",
+      c1: "#FBF6E3", c2: "#FDFAF0", body: items
+    });
+  }
+  if (appKey === "gallery"){
+    window.__phoneGal = { pub: data.items || [], priv: data.private || [] };
+    const hs = [118, 112, 104, 96, 92, 88, 94, 90, 86];
+    const cell = function(g, i, isPriv){
+      const t = String(g.title || "");
+      const parts = t.split(" ");
+      const t1 = parts[0] || "", t2 = parts.slice(1).join(" ") || (g.desc || "");
+      return '<div class="pf-gi">' +
+        '<div class="pf-gimg" style="height:' + hs[i % hs.length] + 'px;background:' + pfTint(g.color) + ';" onclick="window.phoneGalOpen(' + i + ',' + (isPriv ? 1 : 0) + ')"></div>' +
+        '<div class="pf-gmeta"><span>' + pfEsc(t1) + '</span><span>' + pfEsc(t2) + '</span></div>' +
+        (g.thought || g.desc ? '<div class="pf-gnote">' + pfEsc((g.thought || g.desc).length > 17 ? (g.thought || g.desc).slice(0, 17) + "\u2026" : (g.thought || g.desc)) + '</div>' : "") +
+        '</div>';
+    };
+    const pub = (data.items || []).slice(0, 6), priv = data.private || [];
+    const grid = '<div class="pf-gcols3">' + pub.map(function(g, i){ return cell(g, i, false); }).join("") + '</div>';
+    const privCells = priv.slice(0, 2).map(function(g, i){
+      return '<div class="pf-gimg" style="height:38px;background:' + pfTint(g.color) + ';border:1px solid rgba(17,17,20,.18);" onclick="window.phoneGalOpen(' + i + ',1)"></div>';
+    }).join("");
+    return pfFrame({
+      label: "GALLERY / 404", title: "\u76F8\u518C", num: pfPad((data.items || []).length),
+      sub: pfPad((data.items || []).length) + " \u5F20 \u00B7 \u79C1\u5BC6 " + pfPad(priv.length), vt: "GALLERY / 04", foot: "04 / GALLERY",
+      bar: "\u76F8\u7247",
+      c1: "#F7EAEC", c2: "#FBF3F4",
+      body: grid + '<div class="pf-lock">' +
+        '<div class="pf-lk"><span>PRIVATE / \u6700\u8FD1\u5DF2\u62CD</span><span>' + pfPad(priv.length) + ' \u5F20</span></div>' +
+        (privCells ? '<div class="pf-priv2">' + privCells + '<b class="pf-privcorner"></b></div>' : '<div class="pf-meta">\u7A7A\u7684</div>') +
+        '</div>'
+    });
+  }
+  if (appKey === "music"){
+    const first = (data.items || [])[0];
+    const chat = data.chat || [];
+    const np = first ? '<div class="pf-np"><div class="ring"><svg viewBox="0 0 56 56" fill="none" stroke="rgba(17,17,20,.55)"><circle cx="28" cy="28" r="24"/><circle cx="28" cy="28" r="16" stroke="rgba(17,17,20,.28)"/><circle cx="28" cy="28" r="3" fill="rgba(17,17,20,.55)"/></svg></div>' +
+      '<div class="pf-mid"><div class="nm">' + pfEsc(first.song || "") + '</div><div class="ar">' + pfEsc(first.artist || "") + ' · ' + pfEsc(first.time || "") + '</div>' +
+      '<div class="pf-wave">' + [3,5,8,6,9,4,7,5,8,3,6,9,5,7,4].map(function(h){ return '<i style="height:' + h + 'px"></i>'; }).join("") + '</div></div>' +
+      '<div class="pf-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>' : "";
+    const join = chat.length ? '<div class="pf-c pf-join" data-open-chat="0">' + pfAva(data.chatName, data.chatAvatarColor) +
+      '<div class="pf-mid"><div class="pf-h">' + pfEsc(data.chatName || "音乐好友") + '</div><div class="pf-meta">正在一起听 · ' + pfEsc(first ? first.song : "") + '</div></div>' +
+      '<div class="pf-play" style="width:24px;height:24px;"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>' : "";
+    const tracks = (data.items || []).map(function(m, i){
+      return '<div class="pf-track"><div class="pf-tc">' + pfEsc((m.song || "♪")[0]) + '</div>' +
+        '<div class="pf-mid"><div class="pf-h">' + pfEsc(m.song || "") + '</div><div class="pf-meta">' + pfEsc(m.artist || "") + ' · ' + pfEsc(m.time || "") + '</div>' +
+        pfTh(m.thought) + '</div></div>';
+    }).join("");
+    return pfFrame({
+      label: "MUSIC / 404", title: "音乐", num: pfPad((data.items || []).length),
+      sub: pfEsc(data.headline || "最近常听"), vt: "MUSIC / 05", foot: "05 / MUSIC",
+      c1: "#EFEBF8", c2: "#F7F4FB", body: np + join + '<div style="margin-top:10px;">' + tracks + '</div>'
+    });
+  }
+  if (appKey === "wallet"){
+    const cards = (data.cards || []).map(function(c){
+      return '<div class="pf-bank"><div class="t">' + pfEsc(c.type || "储蓄卡") + '</div><div class="b">' + pfEsc(c.bank || "") + '</div>' +
+        '<div class="n">•••• •••• •••• ' + pfEsc(c.number || "0000") + '</div>' +
+        '<div class="v"><small>¥</small>' + pfEsc(c.balance || "0.00") + '</div></div>';
+    }).join("");
+    const flows = (data.flows || []).map(function(w){
+      return '<div class="pf-flow"><div class="pf-mid"><div class="fname">' + pfEsc(w.name || "") + '</div><div class="ftime">' + pfEsc(w.time || "") + '</div></div>' +
+        '<div class="famt">' + (w.type === "收入" ? "+" : "−") + '¥' + pfEsc(w.amount || "") + '</div></div>';
+    }).join("");
+    return pfFrame({
+      label: "WALLET / PAY", title: "钱包", num: pfPad((data.flows || []).length),
+      sub: (data.cards || []).length + " 张卡 · " + (data.flows || []).length + " 笔明细", vt: "WALLET / 06", foot: "06 / WALLET",
+      c1: "#F0EFF5", c2: "#F7F6FA", body: cards + pfSec("收支明细", "FLOWS") + flows
+    });
+  }
+  if (appKey === "food"){
+    const shops = (data.items || []).map(function(f, i){
+      const tags = (f.tags && f.tags.length ? f.tags : ["满30减8", "配送约30分钟"]).map(function(t){ return '<span>' + pfEsc(t) + '</span>'; }).join("");
+      return '<div class="pf-shop"><div class="pf-logo" style="background:' + pfTint(["#E6C9C2", "#DCCFC4", "#CFDAD2", "#DDD3EA"][i % 4]) + ';">' + pfEsc((f.shop || "店")[0]) + '</div>' +
+        '<div class="pf-mid"><div class="pf-h">' + pfEsc(f.shop || "") + '</div>' +
+        '<div class="pf-meta">★ ' + pfEsc(f.rating || "4.6") + ' · 月售' + pfEsc(f.sales || 100) + ' · ¥' + pfEsc(f.minPrice || 20) + '起送</div>' +
+        '<div class="pf-tagline">' + tags + '</div></div></div>';
+    }).join("");
+    const orders = (data.items || []).map(function(f, i){
+      return '<div class="pf-c"><div class="pf-ost"><span class="pf-h">' + pfEsc(f.shop || "") + '</span><span class="tag">' + (i % 2 === 0 ? "配送中" : "已送达") + '</span></div>' +
+        '<div class="pf-tx" style="margin-top:6px;">' + pfEsc(f.items || "") + '</div>' +
+        '<div class="pf-meta">' + pfEsc(f.time || "") + '</div>' + pfTh(f.thought) + '</div>';
+    }).join("");
+    return pfFrame({
+      label: "FOOD / DELIVERY", title: "外卖", num: pfPad((data.items || []).length),
+      sub: pfEsc(data.city || "Ta 的位置") + " · " + (data.items || []).length + " 单", vt: "FOOD / 07", foot: "07 / FOOD",
+      c1: "#FCEDEA", c2: "#FDF5F2",
+      body: '<div class="pf-city">● ' + pfEsc(data.city || "当前位置") + '</div>' + pfSec("附近", "NEARBY") + shops + pfSec("Ta 的订单", "ORDERS") + orders
+    });
+  }
+  if (appKey === "map"){
+    const items = data.items || [];
+    const pins = items.slice(0, 3).map(function(m, i){
+      return '<div class="pin" style="left:' + (26 + i * 26) + '%;top:' + (34 + (i % 2) * 30) + '%"></div>';
+    }).join("");
+    const svg = '<svg viewBox="0 0 100 60" preserveAspectRatio="none">' +
+      '<path d="M0 22 L100 18" stroke="rgba(17,17,20,.16)" stroke-width="1"/>' +
+      '<path d="M0 44 L100 47" stroke="rgba(17,17,20,.16)" stroke-width="1"/>' +
+      '<path d="M26 0 L30 60" stroke="rgba(17,17,20,.12)" stroke-width="1"/>' +
+      '<path d="M70 0 L66 60" stroke="rgba(17,17,20,.12)" stroke-width="1"/>' +
+      '<path d="M6 56 C24 40 34 34 52 26 S78 16 96 10" stroke="rgba(17,17,20,.4)" stroke-width="1.2" fill="none" stroke-dasharray="3 3"/>' +
+      '</svg>' + pins;
+    const rows = items.map(function(m, i){
+      return '<div class="pf-c pf-row"><div class="pf-tc">' + pfEsc(i + 1) + '</div><div class="pf-mid"><div class="pf-h">' + pfEsc(m.name || "") + '</div>' +
+        '<div class="pf-meta">' + pfEsc(m.type || "") + ' · 最近 ' + pfEsc(m.last || "") + (m.dist ? " · " + pfEsc(m.dist) : "") + '</div></div></div>';
+    }).join("");
+    return pfFrame({
+      label: "MAP / PLACES", title: "地图", num: pfPad(items.length),
+      sub: items.length + " 个地方 · 她常去的地方", vt: "MAP / 08", foot: "08 / MAP",
+      c1: "#E8F2F7", c2: "#F4F9FC",
+      body: '<div class="pf-map">' + svg + '</div>' + rows
+    });
+  }
+  if (appKey === "weather"){
+    const days = data.days || [];
+    const rows = days.slice(0, 7).map(function(d, i){
+      const w = 30 + (i * 7) % 45;
+      return '<div class="pf-day"><div class="dn">' + pfEsc(d.day || "") + '</div><div class="dt">' + pfEsc(d.cond || "") + '</div>' +
+        '<div class="bar" style="width:' + w + '%;"></div><div class="tv">' + pfEsc(d.temp || "") + '°</div></div>';
+    }).join("");
+    return pfFrame({
+      label: "WEATHER / SKY", title: "天气", num: pfEsc(data.temp || ""),
+      sub: pfEsc(data.city || "") + " · " + pfEsc(data.cond || ""), vt: "WEATHER / 09", foot: "09 / WEATHER",
+      c1: "#E6F3F8", c2: "#F3FAFC",
+      body: '<div class="pf-wBig"><div class="tp">' + pfEsc(data.temp || "") + '<b>°</b></div><div class="cd">' + pfEsc(data.cond || "") + '</div></div>' +
+        '<div class="pf-w3"><div><div class="v">' + pfEsc(data.humidity || "58%") + '</div><div class="l">湿度</div></div>' +
+        '<div><div class="v">' + pfEsc(data.wind || "2.8级") + '</div><div class="l">风速</div></div>' +
+        '<div><div class="v">' + pfEsc(data.uv || "中等") + '</div><div class="l">紫外线</div></div></div>' +
+        pfSec("未来 7 天", "FORECAST") + rows
+    });
+  }
+  if (appKey === "mail"){
+    const rows = (data.items || []).map(function(m, i){
+      const fresh = m.unread === true || (m.unread === undefined && i < 2);
+      return '<div class="pf-mrow"><div class="pf-mava">' + pfEsc((m.from || "?")[0]) + '</div>' +
+        '<div class="pf-mid"><div class="pf-h">' + pfEsc(m.from || "") + (fresh ? '<span class="pf-dot"></span>' : "") + '</div>' +
+        '<div class="pf-tx" style="margin-top:3px;font-weight:600;">' + pfEsc(m.subject || "") + '</div>' +
+        '<div class="pf-meta" style="margin-top:3px;">' + pfEsc(m.content || "") + '</div></div>' +
+        '<div class="pf-time" style="flex:none;">' + pfEsc(m.time || "") + '</div></div>';
+    }).join("");
+    return pfFrame({
+      label: "MAIL / INBOX", title: "邮箱", num: pfPad((data.items || []).length),
+      sub: "收件箱 · 未读 " + (data.items || []).filter(function(m, i){ return m.unread === true || (m.unread === undefined && i < 2); }).length,
+      vt: "MAIL / 10", foot: "10 / MAIL", c1: "#E9F0FB", c2: "#F4F8FD", body: rows
+    });
+  }
+  if (appKey === "calendar"){
+    const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
+    const first = new Date(y, mo, 1).getDay(), total = new Date(y, mo + 1, 0).getDate();
+    const evd = new Set((data.items || []).map(function(c){ return parseInt(String(c.date || "").replace(/[^0-9]/g, "").slice(-2)) || 0; }));
+    let cells = '<div class="hd">日</div><div class="hd">一</div><div class="hd">二</div><div class="hd">三</div><div class="hd">四</div><div class="hd">五</div><div class="hd">六</div>';
+    for (let k = 0; k < first; k++) cells += '<div></div>';
+    for (let d = 1; d <= total; d++){
+      cells += '<div class="dd ' + (d === now.getDate() ? "today" : "") + ' ' + (evd.has(d) ? "has" : "") + '">' + d + '</div>';
+    }
+    const evs = (data.items || []).map(function(c){
+      const m = String(c.date || "").split("月");
+      return '<div class="pf-ev"><div class="d"><b>' + pfEsc((m[1] || "").replace(/[^0-9]/g, "") || "—") + '</b><i>' + pfEsc((m[0] || "") + "月") + '</i></div>' +
+        '<div class="pf-mid"><div class="pf-h">' + pfEsc((c.events || []).join("、")) + '</div>' +
+        '<div class="pf-meta">' + pfEsc(c.loc || "未写地点") + '</div></div></div>';
+    }).join("");
+    return pfFrame({
+      label: "CALENDAR / DAYS", title: "日历", num: pfPad((data.items || []).length),
+      sub: y + " 年 " + (mo + 1) + " 月 · " + (data.items || []).length + " 天有安排", vt: "CALENDAR / 11", foot: "11 / CALENDAR",
+      c1: "#FBF0E4", c2: "#FDF7EF",
+      body: '<div class="pf-cal">' + cells + '</div>' + pfSec("日程", "EVENTS") + evs
+    });
+  }
+  if (appKey === "health"){
+    const items = data.items || [];
+    const rings = items.slice(0, 3).map(function(m, i){
+      const pct = 62 + i * 12;
+      return '<div class="pf-ring"><div class="cv" style="background:conic-gradient(rgba(17,17,20,' + (0.75 - i * 0.2) + ') ' + pct + '%,#EFEDE8 0);"><i><div class="v">' + pfEsc(String(m.metric || "").split(/[\s\/]/)[0].slice(0, 6)) + '</div><div class="l">' + pfEsc(m.label || "") + '</div></i></div></div>';
+    }).join("");
+    const rows = items.map(function(h){
+      const sp = String(h.metric || "").split(/[\s\/]/);
+      return '<div class="pf-hrow"><div class="pf-mid"><div class="pf-h">' + pfEsc(h.label || "") + '</div></div>' +
+        '<div class="hv">' + pfEsc((sp[0] || "").slice(0, 6)) + '<small>' + pfEsc(sp[1] || "") + '</small></div></div>';
+    }).join("");
+    return pfFrame({
+      label: "HEALTH / BODY", title: "健康", num: pfPad(items.length),
+      sub: items.length + " 项指标 · 她自己记的", vt: "HEALTH / 12", foot: "12 / HEALTH",
+      c1: "#F9E9EC", c2: "#FCF4F5",
+      body: '<div class="pf-rings">' + rings + '</div>' + pfSec("健康数据", "DATA") + rows
+    });
+  }
+  if (appKey === "game"){
+    const rows = (data.items || []).map(function(g){
+      return '<div class="pf-grow"><div class="pf-gic">' + pfEsc((g.name || "?")[0]) + '</div>' +
+        '<div class="pf-mid"><div class="pf-h">' + pfEsc(g.name || "") + '</div>' +
+        '<div class="pf-meta">' + pfEsc(g.genre || "休闲") + ' · 最近 ' + pfEsc(g.time || "") + '</div></div>' +
+        '<div class="pf-rate">★ ' + pfEsc(g.rating || "8.6") + '</div></div>';
+    }).join("");
+    return pfFrame({
+      label: "GAME / PLAY", title: "游戏", num: pfPad((data.items || []).length),
+      sub: (data.items || []).length + " 个游戏 · 深夜场", vt: "GAME / 13", foot: "13 / GAME",
+      c1: "#EEEBF7", c2: "#F6F4FB", body: rows
+    });
+  }
+  if (appKey === "browser"){
+    const names = ["百度", "微博", "知乎", "B站", "淘宝", "豆瓣", "高德", "12306"];
+    const shorts = names.map(function(n){
+      return '<div><b>' + pfEsc(n[0]) + '</b><span>' + pfEsc(n) + '</span></div>';
+    }).join("");
+    const rows = (data.items || []).map(function(b, i){
+      return '<div class="pf-mrow"><div class="pf-mava">' + pfEsc((b.title || "?")[0]) + '</div>' +
+        '<div class="pf-mid"><div class="pf-h">' + pfEsc(b.title || "") + '</div><div class="pf-meta">' + pfEsc(b.url || "") + '</div></div>' +
+        '<div class="pf-time" style="flex:none;">' + pfEsc(b.time || (i < 2 ? "刚刚" : "昨天")) + '</div></div>';
+    }).join("");
+    return pfFrame({
+      label: "BROWSER / WEB", title: "浏览器", num: pfPad((data.items || []).length),
+      sub: "历史 " + (data.items || []).length + " 条 · 没删", vt: "BROWSER / 14", foot: "14 / BROWSER",
+      c1: "#E5F2F2", c2: "#F2F9F9",
+      body: '<div class="pf-addr">◻ m.baidu.com</div>' + '<div class="pf-short">' + shorts + '</div>' +
+        '<div style="height:12px;"></div>' + pfSec("浏览历史", "HISTORY") + rows
+    });
+  }
+  if (appKey === "diary"){
+    const items = (data.items || []).map(function(d){
+      const p = String(d.date || "").split("月");
+      return '<div class="pf-diary"><div class="d"><b>' + pfEsc((p[1] || "").replace(/[^0-9]/g, "") || "—") + '</b><i>' + pfEsc((p[0] || "") + "月") + '</i></div>' +
+        '<div class="pf-mid"><div class="pf-tx">' + pfEsc(d.text || "") + '</div>' + pfTh(d.thought) + '</div></div>';
+    }).join("");
+    return pfFrame({
+      label: "DIARY / OWN", title: "日记", num: pfPad((data.items || []).length),
+      sub: (data.items || []).length + " 篇 · 只有她自己看", vt: "DIARY / 15", foot: "15 / DIARY",
+      c1: "#F7F1E6", c2: "#FBF7F0", body: items
+    });
+  }
+  return pfFrame({ label: "APP", title: "未知", body: '<div class="phone-empty">暂无内容</div>' });
+}
   window.phoneGalOpen = function(idx, isPriv) {
     const arr = (window.__phoneGal || {})[isPriv ? "priv" : "pub"] || [];
     if (!arr.length) return;
@@ -33497,82 +34335,64 @@ function parsePipes(txt, tree) {
     const v = document.getElementById("phone-gal-viewer");
     if (v) v.remove();
   };
-  function renderPhoneChat(appKey, idx) {
-    const char = db.characters.find((c) => c.id === phoneCharId);
-    if (!char || !db.phoneData || !db.phoneData[phoneCharId] || !db.phoneData[phoneCharId][appKey]) return;
-    const data = db.phoneData[phoneCharId][appKey];
-    let it = null;
-    if (appKey === "social") it = (data.chats || [])[idx];
-    if (appKey === "shopping") it = (data.orders || [])[idx];
-    if (!it || !it.chat || !it.chat.length) return;
-    const body = document.getElementById("phone-app-body");
-    if (!body) return;
-    const title = it.title || it.shop || it.name || "";
-    const mine = (it.chat || []).find((c) => c.role === "me");
-    const meAva = mine && mine.name ? (mine.name || "?")[0] : (char.myName || "用")[0];
-    const msgs = it.chat.map((c) => {
-      const isMe = c.role === "me";
-      const nm = c.name || (isMe ? (char.myName || "用户") : title);
-      return '<div class="sc-row ' + (isMe ? "me" : "theirs") + '">' +
-        '<div class="sc-ava" style="background:' + (isMe ? "#b8bcc2" : (it.avatarColor || "#b8bcc2")) + ';">' + escapeHtml((nm || "?")[0]) + '</div>' +
-        '<div class="sc-bub">' + escapeHtml(c.msg || "") + '</div></div>';
-    }).join("");
-    body.innerHTML = '<div class="sc-chat">' +
-      '<div class="sc-chat-nav">' +
-        '<div class="sc-cn-back" data-phone-backlist><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div>' +
-        '<div class="sc-cn-name">' + escapeHtml(title) + '</div>' +
-        '<div class="sc-cn-more"><svg viewBox="0 0 24 24" fill="#1a1a1a"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>' +
-      '</div>' +
-      '<div class="sc-msgs"><div class="sc-date">' + escapeHtml(it.time || "今天") + '</div>' + msgs + '</div>' +
-      '<div class="sc-inputbar">' +
-        '<div class="sc-ib-ic"><svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div>' +
-        '<div class="sc-ib-field">发送消息…</div>' +
-        '<div class="sc-ib-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.6 14.6c.9 1.1 2 1.7 3.4 1.7s2.5-.6 3.4-1.7"/><circle cx="9.2" cy="10" r="1.1" fill="#1a1a1a" stroke="none"/><circle cx="14.8" cy="10" r="1.1" fill="#1a1a1a" stroke="none"/></svg></div>' +
-        '<div class="sc-ib-ic"><svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>' +
-      '</div></div>';
-  }
-  function renderPhoneFeedDetail(idx) {
-    const char = db.characters.find((c) => c.id === phoneCharId);
-    if (!char || !db.phoneData || !db.phoneData[phoneCharId] || !db.phoneData[phoneCharId]["social"]) return;
-    const f = (db.phoneData[phoneCharId]["social"].feeds || [])[idx];
-    if (!f) return;
-    const body = document.getElementById("phone-app-body");
-    if (!body) return;
-    const feedGrads = ["linear-gradient(135deg,#5ac8fa,#0a84ff)", "linear-gradient(135deg,#ff9f0a,#ff453a)", "linear-gradient(135deg,#34c759,#30b0c7)", "linear-gradient(135deg,#af52de,#5856d6)", "linear-gradient(135deg,#ff7a59,#ff9f0a)", "linear-gradient(135deg,#64d2ff,#5ac8fa)", "linear-gradient(135deg,#ff6482,#ff2d55)", "linear-gradient(135deg,#8f7ae5,#af52de)", "linear-gradient(135deg,#30b0c7,#64d2ff)"];
-    const mkCmts = (cmts) => {
-      if (!cmts || !cmts.length) return '<div class="sc-fd-cmt" style="color:#b2b2b2;">暂无评论</div>';
-      return cmts.map((c) => {
-        if (c && typeof c === "object" && c.text) {
-          const sub = (c.replies || []).map((r) => '<div class="sc-fd-cmt sc-fd-cmt-sub"><span class="sc-cn">' + escapeHtml(r.name || "") + '</span> <span style="color:#8a8a8a;">回复</span> <span class="sc-cn">' + escapeHtml(r.to || "") + '</span>：' + escapeHtml(r.text || "") + '</div>').join("");
-          return '<div class="sc-fd-cmt"><span class="sc-cn">' + escapeHtml(c.name || "") + '</span>：' + escapeHtml(c.text || "") + sub + '</div>';
-        }
-        return '<div class="sc-fd-cmt">' + escapeHtml(String(c)) + '</div>';
-      }).join("");
-    };
-    const big = (f.imgs || [])[0];
-    const imgHtml = big ? '<div class="sc-fd-img" style="background:' + feedGrads[0] + ';">' + escapeHtml(big) + '</div>' : "";
-    body.innerHTML = '<div class="sc-feed-detail">' +
-      '<div class="sc-chat-nav">' +
-        '<div class="sc-cn-back" data-phone-backfeed><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></div>' +
-        '<div class="sc-cn-name">动态详情</div>' +
-        '<div class="sc-cn-more"><svg viewBox="0 0 24 24" fill="#1a1a1a"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>' +
-      '</div>' +
-      '<div class="sc-fd-body">' +
-        '<div style="display:flex;align-items:center;gap:11px;"><div class="sc-fd-ava" style="background:' + (f.avatarColor || "#576b95") + ';">' + escapeHtml((f.name || "?")[0]) + '</div>' +
-        '<div><div style="font-size:17px;color:#576b95;font-weight:600;">' + escapeHtml(f.name || "") + '</div><div style="font-size:12px;color:#b2b2b2;margin-top:3px;">' + escapeHtml(f.time || "") + '</div></div></div>' +
-        '<div class="sc-feed-txt" style="margin-top:12px;font-size:17px;">' + escapeHtml(f.text || "") + '</div>' +
-        (f.thought ? '<div class="sc-feed-thought">— ' + escapeHtml(f.thought) + '</div>' : "") +
-        imgHtml +
-        (f.likes ? '<div class="sc-fd-like"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-10-9C.6 8.8 2.6 5 6.5 5c2.2 0 3.7 1.2 4.5 2.6h2C13.8 6.2 15.3 5 17.5 5c3.9 0 5.9 3.8 4.5 7-2.5 4.3-10 9-10 9z"/></svg>' + escapeHtml(f.likers || f.likes + " 人赞过") + '</div>' : "") +
-        '<div style="margin-top:10px;">' + mkCmts(f.comments) + '</div>' +
-      '</div>' +
-      '<div class="sc-inputbar">' +
-        '<div class="sc-ib-ic"><svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div>' +
-        '<div class="sc-ib-field">评论…</div>' +
-        '<div class="sc-ib-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.6 14.6c.9 1.1 2 1.7 3.4 1.7s2.5-.6 3.4-1.7"/><circle cx="9.2" cy="10" r="1.1" fill="#1a1a1a" stroke="none"/><circle cx="14.8" cy="10" r="1.1" fill="#1a1a1a" stroke="none"/></svg></div>' +
-        '<div class="sc-ib-ic"><svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>' +
-      '</div></div>';
-  }
+/*<<PF-CHAT>>*/
+function renderPhoneChat(appKey, idx){
+  const char = db.characters.find(function(c){ return c.id === phoneCharId; });
+  if (!char || !db.phoneData || !db.phoneData[phoneCharId] || !db.phoneData[phoneCharId][appKey]) return;
+  const data = db.phoneData[phoneCharId][appKey];
+  let it = null;
+  if (appKey === "social") it = (data.chats || [])[idx];
+  if (appKey === "shopping") it = (data.orders || [])[idx];
+  if (!it || !it.chat || !it.chat.length) return;
+  const body = document.getElementById("phone-app-body");
+  if (!body) return;
+  const title = it.name || it.shop || it.title || "";
+  const msgs = it.chat.map(function(c){
+    const me = c.role === "me";
+    const nm = c.name || (me ? (char.myName || "我") : title);
+    return '<div class="pf-msg ' + (me ? "me" : "theirs") + '">' +
+      '<div class="av" style="background:' + (me ? "#c9ccd2" : (it.avatarColor || "#b8bcc2")) + ';">' + pfEsc((nm || "?")[0]) + '</div>' +
+      '<div><div class="tm">' + pfEsc(nm) + '</div><div class="bb">' + pfEsc(c.msg || "") + '</div></div></div>';
+  }).join("");
+  body.innerHTML = pfFrame({
+    label: "SOCIAL / CHAT", title: "聊天", num: pfPad(idx + 1),
+    sub: "\u4E0E " + title + " \u00B7 " + (it.chat.length) + " \u6761",
+    vt: "CHAT / " + pfPad(idx + 1), foot: "15 / CHAT", bar: "\u5BF9\u8BDD",
+    back: "data-phone-backlist", backLabel: "\u793E\u4EA4",
+    c1: "#E6F2E9", c2: "#F4FAF5",
+    body: '<div class="pf-chat"><div class="pf-date">' + pfEsc(it.time || "\u4ECA\u5929") + '</div>' + msgs + '</div>',
+    tail: '<div class="pf-input"><span>\u53D1\u9001\u6D88\u606F\u2026</span><span style="flex:none;font-weight:700;color:#15151a;">\u53D1\u9001</span></div>'
+  });
+  const pbody = body.querySelector(".pf-body");
+  if (pbody) pbody.scrollTop = 0;
+  const sc = body.querySelector(".pf-body");
+  if (sc) sc.style.paddingTop = "8px";
+}
+function renderPhoneFeedDetail(idx){
+  const char = db.characters.find(function(c){ return c.id === phoneCharId; });
+  if (!char || !db.phoneData || !db.phoneData[phoneCharId] || !db.phoneData[phoneCharId]["social"]) return;
+  const f = (db.phoneData[phoneCharId]["social"].feeds || [])[idx];
+  if (!f) return;
+  const body = document.getElementById("phone-app-body");
+  if (!body) return;
+  const big = (f.imgs || [])[0];
+  body.innerHTML = pfFrame({
+    label: "SOCIAL / FEED", title: "\u52A8\u6001", num: pfPad(idx + 1),
+    sub: (f.name || "") + " \u00B7 " + (f.time || ""),
+    vt: "FEED / " + pfPad(idx + 1), foot: "17 / FEED", bar: "\u52A8\u6001",
+    back: "data-phone-backfeed", backLabel: "\u670B\u53CB\u5708",
+    c1: "#E6F2E9", c2: "#F4FAF5",
+    body: '<div class="pf-fd">' +
+      '<div class="who"><div class="av" style="background:' + (f.avatarColor || "#9aa0a6") + ';">' + pfEsc((f.name || "?")[0]) + '</div>' +
+      '<div><div class="n">' + pfEsc(f.name || "") + '</div><div class="t">' + pfEsc(f.time || "") + '</div></div></div>' +
+      '<div class="txt">' + pfEsc(f.text || "") + '</div>' + pfTh(f.thought) +
+      (big ? '<div class="big" style="background:' + pfTint("#CFDDE8") + '">' + pfEsc(big) + '</div>' : "") +
+      (f.likes ? '<div class="like"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-10-9C.6 8.8 2.6 5 6.5 5c2.2 0 3.7 1.2 4.5 2.6h2C13.8 6.2 15.3 5 17.5 5c3.9 0 5.9 3.8 4.5 7-2.5 4.3-10 9-10 9z"/></svg>' + pfEsc(f.likers || f.likes + " \u4EBA\u8D5E\u8FC7") + '</div>' : "") +
+      '<div class="pf-cmts">' + (pfCmts(f.comments) || '<div class="pf-cmt" style="color:#9a9aa0;">\u8FD8\u6CA1\u6709\u8BC4\u8BBA</div>') + '</div>' +
+      '</div>',
+    tail: '<div class="pf-input"><span>\u8BC4\u8BBA\u2026</span><span style="flex:none;font-weight:700;color:#15151a;">\u53D1\u51FA</span></div>'
+  });
+}
 function setupPhoneSystem() {
     var _a, _b, _c, _d;
     (_a = document.getElementById("phone-btn")) == null ? void 0 : _a.addEventListener("click", () => {
