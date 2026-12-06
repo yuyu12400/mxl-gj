@@ -7621,7 +7621,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
   --sans:-apple-system,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
 }
 /* ===== 桌面 · 拼贴（A＋ 装饰） ===== */
-#phone-screen .pd-view{position:relative;background:#fff;overflow:hidden;}
+#phone-screen .pd-view{position:relative;background:#fff;overflow:visible;}
+#phone-main{scrollbar-width:none;-ms-overflow-style:none;}
+#phone-main::-webkit-scrollbar{width:0;height:0;}
 #phone-screen .pd{position:relative;width:380px;background:#fff;color:#0b0b0c;overflow:hidden;
   transform-origin:top left;font-family:var(--sans);}
 #phone-screen .pd *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -14170,7 +14172,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.10.11";
+  const APP_VERSION = "v6.10.12";
   let db = {
     characters: [],
     groups: [],
@@ -33479,7 +33481,7 @@ function parsePipes(txt, tree) {
         '<span class="t">' + pfEsc(c.realName || c.name || "Ta") + '</span>' +
         '<span class="e">' + pfEsc(c.remarkName || "PHONE OWNER") + '</span></div>';
     }).join("");
-    desk.innerHTML = '<div class="pd-view"><div class="pd">' +
+    desk.innerHTML = '<div class="pd-view" id="pdView"><div class="pd" id="pdRoot">' +
       '<div class="pd-field"><div class="pd-halo"></div><div class="pd-giant">' + pfPad(chars.length) + '</div>' +
       '<div class="pd-top"><span class="pd-k">PHONE / SELECT</span><div class="pd-r">' + pfStamp() + '</div></div>' +
       '<div class="pd-ttl">选择<em>手机</em></div>' +
@@ -33488,6 +33490,7 @@ function parsePipes(txt, tree) {
       '<div class="pd-picks">' + rows + '</div>' +
       '<div class="pd-ft"><span>' + chars.length + ' 位角色</span><span>点一个进 Ta 的手机</span></div>' +
       '</div></div>';
+    initPhoneDesk(document.getElementById("pdRoot"));
     return;
   }
   desk.style.display = "block";
@@ -33909,19 +33912,35 @@ function pfCmts(list, cls){
 function initPhoneDesk(root){
   if (!root) return;
   const desk = document.getElementById("phone-desktop");
-  const view = root.querySelector("#pdView");
+  const view = (root.parentElement && root.parentElement.id === "pdView") ? root.parentElement : root.querySelector("#pdView");
   const bg = root.querySelector("#pdBg");
   const btn = root.querySelector("#pdBgBtn");
   const file = root.querySelector("#pdFile");
   function fit(){
     const w = desk.clientWidth || 380;
     const k = Math.max(0.5, w / 380);
-    root.style.transform = "scale(" + k + ")";
+    root.style.transformOrigin = "top left";
     root.style.marginLeft = "0";
     root.style.width = "380px";
-    if (view) view.style.height = (root.offsetHeight * k) + "px";
+    root.style.minHeight = "807px";
+    if ("zoom" in root.style) {
+      root.style.transform = "none";
+      root.style.zoom = String(k);
+      if (view) {
+        view.style.height = "auto";
+        view.style.overflow = "visible";
+      }
+    } else {
+      root.style.zoom = "";
+      root.style.transform = "scale(" + k + ")";
+      if (view) {
+        view.style.height = (Math.max(807, root.offsetHeight) * k) + "px";
+        view.style.overflow = "visible";
+      }
+    }
   }
   fit();
+  setTimeout(fit, 80);
   if (window.__pdFit) window.removeEventListener("resize", window.__pdFit);
   window.__pdFit = fit;
   window.addEventListener("resize", fit);
