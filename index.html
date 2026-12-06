@@ -13639,7 +13639,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.22";
+  const APP_VERSION = "v6.9.23";
   let db = {
     characters: [],
     groups: [],
@@ -15960,7 +15960,9 @@ function parsePipes(txt, tree) {
         if (ch < 6) return 1;
         var fs = 14;
         try { fs = 14 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-fs")) || 1) } catch (e) {}
-        var raw = (2.3 * fs) / ch * (2 / bskinDens());
+        /* 厚度按 QQ 的量级定：边框约 1.2 倍字号，而不是 2.3 倍。
+           角图仍是整块等比缩放（不裁、不散），只是显示尺寸更小，气泡整体就薄下来了。 */
+        var raw = (1.2 * fs) / ch * (2 / bskinDens());
         return Math.max(0.2, Math.min(1.1, Math.round(raw * 100) / 100));
       }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
