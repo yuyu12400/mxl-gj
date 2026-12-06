@@ -8910,6 +8910,16 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-time {
         margin: 0 7px 1px 0;
       }
+      /* 头像只在每段首条显示时：后面的消息头部不占头像位，气泡会往左顶 39px（头像 30 + 间距 9）。
+         这里给后续气泡行补同样的左内侧留白，让它们和首条气泡的左边缘对齐（我方补右侧）。 */
+      #chat-room-screen.bubble-avatar-first .message-wrapper:not(.first-avatar) .message-bubble-row {
+        padding-left: 39px;
+        box-sizing: border-box;
+      }
+      #chat-room-screen.bubble-avatar-first .message-wrapper:not(.first-avatar).sent .message-bubble-row {
+        padding-left: 0;
+        padding-right: 39px;
+      }
       #chat-room-screen .message-avatar[data-side-note] {
         pointer-events: auto !important;
         cursor: pointer;
@@ -13639,7 +13649,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.34";
+  const APP_VERSION = "v6.9.35";
   let db = {
     characters: [],
     groups: [],
@@ -16138,7 +16148,7 @@ function parsePipes(txt, tree) {
              两只角在最窄处碰到一起也没关系，素材的角是稀疏花枝，不糊。 */
           /* 每条消息自己还带一行「昵称 + 时间」，那行本来就撑开了一段距离，
              皮肤这层再留 10 就叠成了很空。这里只补角尖需要的那一点。 */
-          var MGAP = 4;
+          var MGAP = 7;
           return ".message-bubble." + sel + "{border:0 !important;padding:" + CX.join("px ") + "px !important;" +
             "background:transparent !important;box-sizing:border-box !important;position:relative !important;z-index:0 !important;" +
             /* 用 inline-block 收缩包裹：宽度由最长一行决定、超过 max-width 才换行，
@@ -16164,7 +16174,7 @@ function parsePipes(txt, tree) {
           bskinSkin("sent", L, S, meta.T, meta.P) +
           /* 每条消息的外层默认还有 12~18px 下边距，皮肤这层已经补过角的位置了，
              再叠一层就是浪费，压到 2px。 */
-          ".message-wrapper{margin-bottom:2px !important;}\n" +
+          ".message-wrapper{margin-bottom:9px !important;}\n" +
           "/*bskinmeta " + JSON.stringify(meta) + "*/\n" +
           ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
           ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
@@ -54925,6 +54935,10 @@ function wb2DeleteEntry() {
       if (sp) sp.style.display = first ? "" : "none";
       var nk = w.querySelector(".group-nickname");
       if (nk) nk.style.display = first ? "" : "none";
+      /* 头像：只在设置为「每条都显示」或「本段首条」时带 first-avatar，
+         这样 bubble-avatar-first 的 CSS 才能准确只放行第一条的头像。 */
+      if (avMode === "all") w.classList.add("first-avatar");
+      else w.classList.toggle("first-avatar", first);
       var tm = w.querySelector(".message-time");
       if (tm) {
         tm.classList.add("msg-time-out");
