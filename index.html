@@ -13639,7 +13639,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.19";
+  const APP_VERSION = "v6.9.20";
   let db = {
     characters: [],
     groups: [],
@@ -16020,6 +16020,16 @@ function parsePipes(txt, tree) {
         ta.disabled = false; ck.checked = true;
         ck.dispatchEvent(new Event("change", { bubbles: true }));
         ta.dispatchEvent(new Event("input", { bubbles: true }));
+        /* 顺手存进当前角色：不然切回聊天页、或消息重画时，会拿角色里的旧值盖回去 */
+        try {
+          var _cc = (typeof db !== "undefined" && db.characters) ? db.characters.filter(function (x) { return x.id === currentChatId })[0] : null;
+          if (_cc) {
+            _cc.useCustomBubbleCss = true;
+            _cc.customBubbleCss = ta.value;
+            if (typeof saveData === "function") saveData();
+            if (typeof updateCustomBubbleStyle === "function") updateCustomBubbleStyle(_cc.id, ta.value, true);
+          }
+        } catch (e) {}
         return true;
       }
       window.__mxgBubWrite = mxgBubWrite;
@@ -16740,13 +16750,17 @@ function parsePipes(txt, tree) {
       }
 
       /* ---------- 角色身份 ---------- */
-      /* 头像位不在「消息」里（设置页预览、我的头像等）时，用头像图地址当身份，同一个头像到哪都是同一把钥匙 */
+      /* 头像位身份：优先用消息自带的 data-sender，和头像图片无关 ——
+         换头像、换链接都不会把配置弄丢；「我」永远是 c:me，「对方的那个角色」永远是 c:char，
+         群聊里每个成员是 c:<成员id>。没挂消息的头像（设置页预览等）才退回地址哈希。 */
       function afKeyOf(img) {
         var w = null;
         try { w = img.closest(".message-wrapper") } catch (e) {}
         if (w) {
-          var sid = w.getAttribute("data-sender") || (w.dataset && w.dataset.sender) || "";
-          if (sid && sid !== "user_me" && sid !== "ta") return "c:" + sid;
+          var sid = String(w.getAttribute("data-sender") || (w.dataset && w.dataset.sender) || "");
+          if (sid === "user_me") return "c:me";
+          if (sid === "ta") return "c:char";
+          if (sid) return "c:" + sid;
         }
         var src = afSrc(img);
         return src ? "a:" + afHash(src) : "";
@@ -16888,7 +16902,8 @@ function parsePipes(txt, tree) {
           if (!src) { afDropFrame(host); continue }
           var key = afKeyOf(img);
           if (!key) { afDropFrame(host); continue }
-          var c = o.roles[key] || o.def;
+          var legacy = "a:" + afHash(afSrc(img));
+          var c = o.roles[key] || o.roles[legacy] || o.def;
           var it = null;
           for (var j = 0; j < o.list.length; j++) if (o.list[j].id === c.fid) { it = o.list[j]; break }
           if (!c.on || !it || !it.url) { afDropFrame(host); continue }
@@ -17016,6 +17031,17 @@ function parsePipes(txt, tree) {
           seen[key] = 1;
           out.push({ key: key, img: img, label: afLabel(img, key) });
         }
+        /* 页面上没有可见头像时（比如正停在设置页），也得能选「我」和「对方」，
+           否则下拉里只剩「全部头像」，看起来就像没有单独设置这个功能。 */
+        if (!seen["c:me"]) out.push({ key: "c:me", img: null, label: "我" });
+        if (!seen["c:char"]) {
+          var _nm = "对方";
+          try {
+            var _c0 = (typeof db !== "undefined" && db.characters || []).filter(function (x) { return x.id === currentChatId })[0];
+            if (_c0) _nm = _c0.remarkName || _c0.name || "对方";
+          } catch (e) {}
+          out.push({ key: "c:char", img: null, label: _nm === "对方" ? "对方" : _nm + "（对方）" });
+        }
         return out;
       }
 
@@ -17072,11 +17098,18 @@ function parsePipes(txt, tree) {
 
         /* --- 实时预览（不用去消息里翻，改一下这里立刻能看到） --- */
         var pvList = [], pvIdx = 0, pvs = [];
-        spots.forEach(function (sp) { try { var u = afSrc(sp.img); if (u && pvList.indexOf(u) < 0) pvList.push(u) } catch (e) {} });
+        spots.forEach(function (sp) { try { var u = sp.img ? afSrc(sp.img) : ""; if (u && pvList.indexOf(u) < 0) pvList.push(u) } catch (e) {} });
+        try {
+          var _c1 = (typeof db !== "undefined" && db.characters || []).filter(function (x) { return x.id === currentChatId })[0];
+          if (_c1) {
+            if (_c1.myAvatar && pvList.indexOf(_c1.myAvatar) < 0) pvList.push(_c1.myAvatar);
+            if (_c1.avatar && pvList.indexOf(_c1.avatar) < 0) pvList.push(_c1.avatar);
+          }
+        } catch (e) {}
         try {
           var mine = null;
           for (var si = 0; si < spots.length; si++) if (spots[si].key === editKey) { mine = spots[si]; break }
-          var mu = mine ? afSrc(mine.img) : "";
+          var mu = (mine && mine.img) ? afSrc(mine.img) : "";
           if (!mu && editKey.indexOf("c:") === 0) {
             var cid = editKey.slice(2), cc = (db.characters || []).filter(function (x) { return x.id === cid })[0];
             if (cc) mu = cc.avatar || cc.avatarUrl || cc.headImage || "";
