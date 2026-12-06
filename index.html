@@ -13649,7 +13649,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.35";
+  const APP_VERSION = "v6.9.36";
   let db = {
     characters: [],
     groups: [],
@@ -54912,9 +54912,12 @@ function wb2DeleteEntry() {
       var sent = w.classList.contains("sent");
       var tw = tm.offsetWidth || 22, th = tm.offsetHeight || 8;
       var bx = bub.offsetLeft, bTop = bub.offsetTop, maxW = w.clientWidth;
-      var left = sent ? (bx - tw - 5) : (bx + bw + 5);
-      if (left < 0) left = sent ? Math.max(0, bx - 2 - tw) : (bx + bw + 2);
-      if (left + tw > maxW) left = Math.max(0, maxW - tw);
+      /* 气泡的四角是挂在盒子外面的（最多 8px），时间只离 5px 就会压到花瓣上。
+         这里让出 14px，保证整朵角都在时间左边（或右边）。 */
+      var gap = 14;
+      var left = sent ? (bx - tw - gap) : (bx + bw + gap);
+      if (left < 2) left = 2;
+      if (left + tw > maxW) left = Math.max(2, maxW - tw - 2);
       tm.style.left = Math.round(left) + "px";
       tm.style.top = Math.round(bTop + bh - th) + "px";
     }
