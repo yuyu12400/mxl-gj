@@ -13639,7 +13639,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.9.28";
+  const APP_VERSION = "v6.9.29";
   let db = {
     characters: [],
     groups: [],
@@ -16122,25 +16122,26 @@ function parsePipes(txt, tree) {
           var BW = [], PX = [], EX = [];
           for (var i = 0; i < 4; i++) {
             BW.push(Math.max(4, Math.round(Sl[i] * sc)));
-            /* 角一半挂到盒子外面、一半吃掉留白，并且留白永远 >= 往里吃的那一半：
-               边框线只在留白区里走，绝不会压到字上（上一版往里吃了 64%，
-               留白不够，长句换行时字就被线压住，看着像字飘在框上）。
-               外扩只有角的一半，也不会去压到相邻气泡和头像。 */
-            var ex = Math.max(4, Math.round(BW[i] * 0.5));
+            /* 外扩量必须 <= 气泡本身的左右外边距（聊天页是 8px），
+               否则挂出去的那一截就被消息行的边界裁掉 —— 这就是「对方左边、
+               我右边各缺一块」的原因。所以外扩封顶 8，超出的部分留在盒子里，
+               留白仍然 >= 往里吃的那一半，字不会被线压住。 */
+            var ex = Math.max(4, Math.min(8, Math.round(BW[i] * 0.5)));
             EX.push(ex);
-            PX.push(Math.max(4, (BW[i] - ex) + 3 + padAdj));
+            PX.push(Math.max(4, (BW[i] - ex) + 2 + padAdj));
           }
           var CX = PX;
           /* 角是挂在盒子外面的，上一版没给这段外挂留位置，上下两条消息一贴，
              下面那条的白底就把上面那条的角盖掉了（看着像「装饰显示不全」）。
              这里按最大的外挂量补出上下的间距。 */
-          var MGAP = Math.max.apply(null, EX) + 3;
+          var MGAP = Math.max(10, Math.max.apply(null, EX) * 2 - 2);
           return ".message-bubble." + sel + "{border:0 !important;padding:" + CX.join("px ") + "px !important;" +
             "background:transparent !important;box-sizing:border-box !important;position:relative !important;z-index:0 !important;" +
             /* 用 inline-block 收缩包裹：宽度由最长一行决定、超过 max-width 才换行，
                高度一定跟着换行后的行数走。之前用 fit-content 时，长句在窄屏上
                会按「未换行」的宽度算一次高度，结果框只包住两行、第三行跑到框外。 */
             "display:inline-block !important;vertical-align:top !important;" +
+            (sel === "sent" ? "margin-right:" + Math.max(8, Math.max.apply(null, EX)) + "px !important;" : "margin-left:" + Math.max(8, Math.max.apply(null, EX)) + "px !important;") +
             "width:auto !important;max-width:min(74vw,300px) !important;min-width:34px !important;height:auto !important;overflow:visible !important;" +
             "border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
             "margin-top:" + MGAP + "px !important;margin-bottom:" + MGAP + "px !important;" +
