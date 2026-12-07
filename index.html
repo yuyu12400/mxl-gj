@@ -6675,6 +6675,8 @@
 .yx-phtitle span{font-size:9.5px;color:#B08296;letter-spacing:.5px}
 .yx-phsh{width:30px;height:30px;border:none;border-radius:50%;background:#fff;color:#A9B6C8;font-size:14px;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(143,170,217,.16);flex:none}
 .yx-phstrip{flex:none;display:flex;align-items:center;gap:8px;padding:7px 14px;background:rgba(255,255,255,.6);font-size:10px;color:#8C9CB6}
+.yx-phsh.spin{animation:yxphspin .9s linear infinite}
+@keyframes yxphspin{to{transform:rotate(360deg)}}
 .yx-phloc{flex:none;display:flex;align-items:center;gap:6px;padding:7px 14px 2px;font-size:10.5px;color:#8C9CB6}
 .yx-phloc em{width:5px;height:5px;border-radius:50%;background:#BFDCF1;box-shadow:0 0 0 3px rgba(225,236,247,.75);flex:none;font-style:normal}
 .yx-phloc b{font-weight:700;color:#5C7796;letter-spacing:.3px}
@@ -16169,7 +16171,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.21.0";
+  const APP_VERSION = "v6.22.0";
   let db = {
     characters: [],
     groups: [],
@@ -42010,12 +42012,38 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       }
       if (e.target.closest("[data-pin-pick-refresh]")) {
         e.preventDefault();
-        FOOD_PIN_MEAL.sort(function () { return Math.random() - 0.5; });
-        window.__pinFlt = "all";
-        window.__pinCat = "\u63a8\u8350";
-        paintPinHome();
         const fd0 = getFood();
-        showToast("\u5df2\u6362\u4e00\u6279 " + ((fd0.location && fd0.location.addr) || (fd0.location && fd0.location.city) || "\u9644\u8fd1") + " \u5728\u62fc\u7684\u5957\u9910");
+        const addr = (fd0.location && (fd0.location.addr || fd0.location.city)) || "\u9644\u8fd1";
+        const hasApi = !!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model);
+        const btn = e.target.closest("[data-pin-pick-refresh]");
+        if (!hasApi) {
+          window.__pinSeed = Math.random();
+          window.__pinFlt = "all";
+          window.__pinCat = "\u63a8\u8350";
+          paintPinHome();
+          showToast("\u6ca1\u914d API\uff0c\u5df2\u6309 " + addr + " \u672c\u5730\u6362\u4e00\u6279");
+          return;
+        }
+        if (window.__pinRefreshing) return;
+        window.__pinRefreshing = 1;
+        if (btn) btn.classList.add("spin");
+        showToast("\u6b63\u5728\u6309 " + addr + " \u91cd\u65b0\u751f\u6210\u5e97\u94fa\u4e0e\u5957\u9910\u2026");
+        foodGenWorldShops(fd0.location, true).then(function (list) {
+          window.__pinRefreshing = 0;
+          if (btn) btn.classList.remove("spin");
+          if (!list || !list.length) { showToast("\u751f\u6210\u6ca1\u6210\u529f\uff0c\u7a0d\u540e\u518d\u8bd5"); return; }
+          fd0.homeCache = list.slice(0, 8);
+          window.__pinSeed = Math.random();
+          window.__pinFlt = "all";
+          window.__pinCat = "\u63a8\u8350";
+          paintPinHome();
+          const n = document.querySelectorAll(".yx-phcard").length;
+          showToast("\u5df2\u91cd\u65b0\u751f\u6210 " + addr + " \u7684 " + n + " \u7ec4\u5957\u9910");
+        }).catch(function () {
+          window.__pinRefreshing = 0;
+          if (btn) btn.classList.remove("spin");
+          showToast("\u751f\u6210\u5931\u8d25\uff0c\u7a0d\u540e\u518d\u8bd5");
+        });
         return;
       }
     });
