@@ -1883,6 +1883,9 @@
             background-color: #fafafa;
         }
 
+        .food-mount-tip { display:flex; flex-direction:column; gap:2px; margin:0 0 10px; padding:11px 14px; border-radius:16px; background:linear-gradient(135deg,#EAF3FC,#FBEFF6); border:1px solid #E7E2F5; cursor:pointer; }
+        .food-mount-tip b { font-size:calc(var(--app-fs,1) * 12.5px); color:#3D4A63; }
+        .food-mount-tip span { font-size:calc(var(--app-fs,1) * 11px); color:#8A94A8; }
         .toast {
             position: fixed;
             z-index: 99999;
@@ -16173,7 +16176,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.30.0";
+  const APP_VERSION = "v6.31.0";
   let db = {
     characters: [],
     groups: [],
@@ -40505,6 +40508,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     showToast(hitBook ? "已按世界书生成附近店铺" : "已生成 " + merged.length + " 家附近店铺");
   }
   async function foodGenWorldShops(loc, force) {
+    try {
+      const fdz = getFood();
+      if (fdz.mountPending) {
+        fdz.mountPending = false;
+        fdz.homeCache = null; fdz.worldCaches = null; fdz.pinCaches = null;
+        fdz.cache = null; fdz.appliedWorldKey = null; fdz.genShownKey = "";
+        saveData();
+      }
+    } catch (eM) {}
     const text = foodWorldText() || "";
     const fd0 = getFood();
     const key = foodWorldKeyOf(loc);
@@ -40870,6 +40882,33 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const seed = foodHash(String((fd.location && fd.location.addr) || "") + new Date().toDateString() + seg);
     return arr[seed % arr.length];
   }
+  function foodShowMountTip() {
+    const ar = document.getElementById("food-shop-area");
+    if (!ar || !getFood().mountPending) return;
+    if (ar.querySelector("[data-food-apply-mount]")) return;
+    const bar = document.createElement("div");
+    bar.className = "food-mount-tip";
+    bar.setAttribute("data-food-apply-mount", "1");
+    bar.innerHTML = '<b>挂载已保存</b><span>点这里按当前设定重建一次（消耗一次 API）</span>';
+    ar.insertBefore(bar, ar.firstChild);
+    bar.addEventListener("click", function () {
+      const fdx = getFood();
+      fdx.mountPending = false;
+      fdx.homeCache = null; fdx.worldCaches = null; fdx.pinCaches = null;
+      fdx.cache = null; fdx.appliedWorldKey = null; fdx.genShownKey = "";
+      saveData();
+      try { renderFoodHome(); } catch (e) {}
+      const apiOnNow = !!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model);
+      if (apiOnNow) {
+        showToast("正在按挂载设定重建…", 6000);
+        foodGenWorldShops(fdx.location, true).then(function (gen) {
+          if (gen && gen.length) foodApplyGenShops(fdx.location, gen, true);
+          else renderFoodHome();
+        });
+      }
+    });
+  }
+
   function renderFoodHome() {
     const fd = getFood();
     const gw = document.getElementById("food-greet-word");
@@ -40877,6 +40916,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const locEl = document.getElementById("food-loc-text");
     if (locEl) locEl.textContent = foodLocText(fd);
     const city = (fd.location && fd.location.city) || "附近";
+    if (fd.mountPending) setTimeout(foodShowMountTip, 0);
     const fdKey = foodWorldKeyOf(fd.location);
     const fdCached = (fd.worldCaches || {})[fdKey];
     if (fdCached && fdCached.length) {
@@ -40902,7 +40942,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         }
         fd.lastKeyword = city + " · 生成中";
       }
-      if (!window.__foodSkipGen) {
+      if (!window.__foodSkipGen && !fd.mountPending) {
         foodGenWorldShops(fd.location).then(function (gen) {
           if (gen && gen.length) foodApplyGenShops(fd.location, gen);
         });
@@ -43968,7 +44008,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         chars.map(function (c) { return '<button class="m-chip ' + (charId === c.id ? "on" : "") + '" data-m-char="' + escapeHtml(c.id) + '">' + escapeHtml(c.realName || c.name || "角色") + '</button>'; }).join("") +
         '<div class="m-note">挂上就只读这一本 / 这一人设的设定，不盲目扫全部书；只写地点和环境也能生成这一带的店；配送地址始终是你的收货地址。</div>' +
         '</div>' +
-        '<div class="m-foot"><button class="m-btn" data-m-cancel>取消</button><button class="m-btn-p" data-m-save>保存并重建首页</button></div>' +
+        '<div class="m-foot"><button class="m-btn" data-m-cancel>取消</button><button class="m-btn-p" data-m-save>保存</button></div>' +
         '</div>';
       ov.querySelectorAll("[data-m-book]").forEach(function (b) { b.onclick = function () { bookId = b.dataset.mBook; paint(); }; });
       ov.querySelectorAll("[data-m-char]").forEach(function (b) { b.onclick = function () { charId = b.dataset.mChar; paint(); }; });
@@ -43982,11 +44022,11 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         fdx.cache = null;
         fdx.appliedWorldKey = null;
         window.__pinWb = null;
+        fdx.mountPending = true;
         saveData();
         ov.remove();
-        showToast(bookId || charId ? "已挂载，正在按这个背景重建首页…" : "已切回按地点自动匹配，正在重建首页…", 7000);
+        showToast(bookId || charId ? "已保存挂载，下次刷新 / 换地点时再生效，不占额度" : "已保存为按地点自动匹配，下次刷新生效", 5000);
         try { renderFoodMine(); } catch (e) {}
-        try { foodView("food-home-view"); renderFoodHome(); } catch (e) {}
       };
     };
     paint();
@@ -44066,6 +44106,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const ov = document.createElement("div");
     ov.className = "modal-overlay visible";
     ov.style.zIndex = "400";
+    let customMode = false;
     const render = () => {
       const countries = Object.keys(FOOD_COUNTRY_CITIES);
       const cities = FOOD_COUNTRY_CITIES[selectedCountry] || [];
@@ -44077,8 +44118,11 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         '<div class="yx-loc-lb">\u56FD\u5BB6 / \u5730\u533A</div><div class="yx-loc-chips">' +
         countries.map(function (c) { return '<button class="yx-loc-chip ' + (c === selectedCountry ? "on" : "") + '" data-loc-c="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>'; }).join("") +
         '</div><div class="yx-loc-lb">\u57CE\u5E02</div><div class="yx-loc-chips">' +
-        cities.map(function (city) { return '<button class="yx-loc-chip ' + (cur.city === city && selectedCountry === cur.country ? "on" : "") + '" data-loc-city="' + escapeHtml(city) + '">' + escapeHtml(city) + '</button>'; }).join("") +
-        '</div><div class="yx-loc-lb">\u8BE6\u7EC6\u5730\u5740</div><div class="yx-loc-inp">' +
+        cities.map(function (city) { return '<button class="yx-loc-chip ' + (cur.city === city && selectedCountry === cur.country && !customMode ? "on" : "") + '" data-loc-city="' + escapeHtml(city) + '">' + escapeHtml(city) + '</button>'; }).join("") +
+        '<button class="yx-loc-chip ' + (customMode ? "on" : "") + '" data-loc-city-custom="1">\uFF0B \u81EA\u5B9A\u4E49</button>' +
+        '</div>' +
+        (customMode ? '<div class="yx-loc-inp" style="margin-top:8px;"><input id="food-loc-city-input" placeholder="\u81EA\u5B9A\u4E49\u57CE\u5E02\uFF0C\u5982\uFF1A\u4E91\u68A6\u6CFD / \u4E34\u5B89" value="' + escapeHtml(cur.city || "") + '"></div>' : '') +
+        '<div class="yx-loc-lb">\u8BE6\u7EC6\u5730\u5740</div><div class="yx-loc-inp">' +
         '<input id="food-loc-addr-input" placeholder="\u57CE\u5E02 \u00B7 \u5730\u5740\uFF0C\u5982\uFF1A\u4E34\u5B89 \u00B7 \u6E05\u548C\u574A" value="' + escapeHtml(cur.addr || "") + '">' +
         '<em>\u4E5F\u53EF\u6574\u6BB5\u5199\u4E16\u754C\u4E66\u91CC\u7684\u5730\u540D\uFF0C\u5982\u300C\u4E91\u68A6\u6CFD \u00B7 \u6E21\u53E3\u9547\u300D</em></div>' +
         '<div class="yx-loc-btns"><button class="yx-loc-cancel" data-cancel="1">\u53D6\u6D88</button><button class="yx-loc-save" data-loc-save="1">\u786E\u5B9A\u5E76\u5237\u65B0</button></div>' +
@@ -44087,6 +44131,8 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         selectedCountry = b.dataset.locC;
         render();
       }));
+      const customBtn = ov.querySelector("[data-loc-city-custom]");
+      if (customBtn) customBtn.addEventListener("click", () => { customMode = true; render(); });
       ov.querySelectorAll("[data-loc-city]").forEach((b) => b.addEventListener("click", () => {
         selectedCountry = b.dataset.locC ? selectedCountry : selectedCountry;
         cur.country = selectedCountry;
@@ -44094,6 +44140,11 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         render();
       }));
       const saveAddr = () => {
+        const cin = ov.querySelector("#food-loc-city-input");
+        if (cin && cin.value.trim()) {
+          cur.city = cin.value.trim();
+          cur.country = selectedCountry;
+        }
         const inp2 = ov.querySelector("#food-loc-addr-input");
         const raw = inp2 ? inp2.value.trim() : "";
         let addr = raw;
