@@ -6466,7 +6466,9 @@
 .yx-greet{padding:6px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between}
 .yx-greet>div{flex:1;min-width:0}
 #food-search-view{overflow-y:auto!important;overflow-x:hidden;padding-bottom:96px}
+#food-search-view .yx-bk{width:34px;height:34px;flex:none;border-radius:50%!important;border:1px solid rgba(255,255,255,.9)!important;background:#E1ECF7!important;color:#6E86A8!important;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;box-shadow:0 3px 10px rgba(143,170,217,.16);padding:0}
         .yx-shead{display:flex;align-items:center;gap:12px;padding:16px 20px 2px}
+        #food-search-view .yx-bk.food-sbk{width:38px;height:38px;min-width:38px;border-radius:50%!important;border:1px solid rgba(255,255,255,.9)!important;background:#E1ECF7!important;color:#6E86A8!important;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;box-shadow:0 4px 12px rgba(143,170,217,.14);padding:0}
         .yx-shtitle b{display:block;font-size:16px}
         .yx-shtitle span{font-size:10px;color:#8A94A8}
         #food-home-view .food-head-btns{display:flex;gap:8px;flex:none;margin-right:46px}
@@ -6559,7 +6561,16 @@
 #food-coupon-area{display:block}
 .yx-coupon{height:auto;flex:none}
 #food-checkout-view .yx-bk{border:0;background:#F6F6F8;color:#6A6A76}
-#food-checkout-view .yx-total{padding:8px 20px 72px}
+#food-checkout-view .yx-total{padding:8px 20px 92px}
+#food-pay-box{display:flex!important;gap:6px;background:transparent;padding:0;margin-bottom:6px}
+#food-pay-box .food-pay-item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 3px 9px;background:#fff;border:1px solid rgba(143,170,217,.26);border-radius:13px;border-bottom:1px solid rgba(143,170,217,.26)}
+#food-pay-box .food-pay-item.on{background:#EAF3FC;border-color:rgba(110,134,168,.52)}
+#food-pay-box .fp-ic{width:26px;height:26px;border-radius:8px}
+#food-pay-box .fp-ic svg{width:14px;height:14px}
+#food-pay-box .fp-radio{display:none}
+#food-pay-box .fp-name{flex:none;font-size:9.5px;line-height:1.35;font-weight:600;color:#5C6B82;text-align:center}
+#food-pay-box .fp-desc{display:none}
+#food-pay-box .food-pay-item.on .fp-name{color:#41638C}
 .yx-coupon{cursor:pointer}
 .yx-pay-box{padding:2px 0 4px}
 .yx-pay-box .food-pay-item{padding:9px 0}
@@ -6648,7 +6659,9 @@
 .yx-greet{padding:6px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between}
 .yx-greet>div{flex:1;min-width:0}
 #food-search-view{overflow-y:auto!important;overflow-x:hidden;padding-bottom:96px}
+#food-search-view .yx-bk{width:34px;height:34px;flex:none;border-radius:50%!important;border:1px solid rgba(255,255,255,.9)!important;background:#E1ECF7!important;color:#6E86A8!important;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;box-shadow:0 3px 10px rgba(143,170,217,.16);padding:0}
         .yx-shead{display:flex;align-items:center;gap:12px;padding:16px 20px 2px}
+        #food-search-view .yx-bk.food-sbk{width:38px;height:38px;min-width:38px;border-radius:50%!important;border:1px solid rgba(255,255,255,.9)!important;background:#E1ECF7!important;color:#6E86A8!important;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;box-shadow:0 4px 12px rgba(143,170,217,.14);padding:0}
         .yx-shtitle b{display:block;font-size:16px}
         .yx-shtitle span{font-size:10px;color:#8A94A8}
         #food-home-view .food-head-btns{display:flex;gap:8px;flex:none;margin-right:46px}
@@ -14878,7 +14891,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         </div>
         <div class="food-view" id="food-search-view">
             <div class="yx-shead">
-                <button class="yx-bk" data-food-back="home">‹</button>
+                <button class="yx-bk food-sbk" data-food-back="home">‹</button>
                 <div class="yx-shtitle"><b id="food-search-title">搜索</b><span id="food-search-sub">按关键词</span></div>
             </div>
             <div class="yx-near" id="food-search-area"></div>
@@ -16199,7 +16212,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.35.0";
+  const APP_VERSION = "v6.36.0";
   let db = {
     characters: [],
     groups: [],
@@ -42974,6 +42987,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (currentFoodPay === "daifu") return "让角色代付";
     if (currentFoodPay === "give") return "给角色点外卖";
     if (currentFoodPay === "charOrder") return "TA 请客";
+    if (currentFoodPay === "please") return "TA 请客";
     return "钱包支付";
   }
   function renderFoodCheckout() {
@@ -43043,7 +43057,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       '<div class="yx-opt" data-food-opt="invoice"><span class="yx-ol">发票</span><span class="yx-ov" id="food-opt-invoice">' + foodInvoiceLabel() + '</span><span class="yx-oa">›</span></div>' +
       '<div id="food-invoice-wrap" style="display:none;margin:0 20px 10px;"></div>' +
       '<div class="yx-opt" data-food-opt="pay"><span class="yx-ol">支付</span><span class="yx-ov" id="food-opt-pay">' + foodPayLabel() + '</span><span class="yx-oa">›</span></div>' +
-      '<div id="food-pay-wrap" style="display:none;margin:0 20px;"></div>' +
+      '<div id="food-pay-wrap" style="display:block;margin:0 20px;"></div>' +
       '<div id="food-coupon-area"></div>' +
       '<div class="yx-track"><div class="yx-tr-h">配送进度</div><div class="yx-tr-line">' +
         '<span class="yx-tr-d on"></span><span class="yx-tr-t">已下单</span><span class="yx-tr-dash"></span>' +
@@ -43055,12 +43069,14 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     payBox.className = "yx-pay-box";
     payBox.id = "food-pay-box";
     payBox.innerHTML =
+      '<div class="food-pay-item' + (currentFoodPay === "please" ? " on" : "") + '" data-food-pay="please"><div class="fp-ic" style="background:#F7E1EC;color:#B57F8F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M6 19V9l6-4 6 4v10"/><path d="M10 19v-5h4v5"/></svg></div>' +
+        '<div class="fp-name">TA 请客</div><div class="fp-radio"></div></div>' +
       '<div class="food-pay-item on" data-food-pay="wallet"><div class="fp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M3 10h18"/></svg></div>' +
         '<div class="fp-name">' + escapeHtml(meName) + '的钱包<div class="fp-desc">余额 ¥' + (db.wallet ? db.wallet.balance : 0).toFixed(2) + '</div></div><div class="fp-radio"></div></div>' +
       '<div class="food-pay-item" data-food-pay="daifu"><div class="fp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>' +
-        '<div class="fp-name">让角色代付<div class="fp-desc">发到聊天，让 TA 帮你付</div></div><div class="fp-radio"></div></div>' +
+        '<div class="fp-name">让角色代付</div><div class="fp-radio"></div></div>' +
       '<div class="food-pay-item" data-food-pay="give"><div class="fp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>' +
-        '<div class="fp-name">给角色点外卖<div class="fp-desc">点好送到 TA 那里</div></div><div class="fp-radio"></div></div>';
+        '<div class="fp-name">给 TA 点</div><div class="fp-radio"></div></div>';
     document.querySelectorAll("[data-food-pay]").forEach(function (x) {
       x.classList.toggle("on", x.dataset.foodPay === currentFoodPay);
     });
@@ -43115,7 +43131,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   }
   function foodOrderStatus(o, nowTs) {
     const arrived = (o.status === "delivering" || o.status === "paid") && o.estimatedArrivalTs && nowTs >= o.estimatedArrivalTs;
-    if (o.status === "pending") return { label: "待代付", stage: 0 };
+    if (o.status === "pending") return { label: o.gift === "please" ? "等 TA 请客" : "待代付", stage: 0 };
     if (o.status === "refunding") return { label: "退款中", stage: 0 };
     if (o.status === "refunded") return { label: "已退款", stage: -1 };
     if (arrived) return { label: "已送达", stage: 2 };
@@ -43202,18 +43218,18 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         const d0 = st.stage > 0 ? " yx-hot" : "";
         const eta = o.estimatedArrivalTs ? new Date(o.estimatedArrivalTs) : null;
         const mins = eta ? Math.max(0, Math.round((o.estimatedArrivalTs - nowTs) / 60000)) : 0;
-        const etaTxt = !eta ? "骑手正在路上" : (foodRealTime() ? "预计 " + foodEtaClock(mins) + " 送达 · 还有 " + mins + " 分钟" : "约 " + mins + " 分钟后送达");
+        const etaTxt = o.status === "pending" ? (o.gift === "please" ? "等 TA 答应请客 · 确认后开始配送" : "等 TA 代付 · 确认后开始配送") : (!eta ? "骑手正在路上" : (foodRealTime() ? "预计 " + foodEtaClock(mins) + " 送达 · 还有 " + mins + " 分钟" : "约 " + mins + " 分钟后送达"));
         html += '<div class="yx-lwrap" data-food-order-id="' + o.id + '" style="margin-bottom:10px;">' +
           '<span class="yx-stk"></span>' +
           '<div class="yx-live">' +
             '<div class="yx-lv-top"><b>' + escapeHtml(o.shop) + '</b><span class="yx-lvst">' + st.label + "</span></div>" +
             '<div class="yx-lv-bar">' +
-              '<div class="yx-lv-step' + s0 + '"><i></i><span>已接单</span></div><div class="yx-lv-dash' + d0 + '"></div>' +
+              '<div class="yx-lv-step' + s0 + '"><i></i><span>' + (o.status === "pending" ? "待确认" : "已接单") + '</span></div><div class="yx-lv-dash' + d0 + '"></div>' +
               '<div class="yx-lv-step' + s1 + '"><i></i><span>取餐</span></div><div class="yx-lv-dash"></div>' +
               '<div class="yx-lv-step' + s2 + '"><i></i><span>送达</span></div>' +
             "</div>" +
             '<div class="yx-lv-thumbs">' + thumbs + moreT + '<div class="yx-lv-pr"><em>' + foodCurSymBy(o) + "</em>" + o.total.toFixed(0) + "</div></div>" +
-            '<div class="yx-lv-bot"><span>' + etaTxt + '</span><div class="yx-lv-btn">查看配送</div></div>' +
+            '<div class="yx-lv-bot"><span>' + etaTxt + '</span><div class="yx-lv-btn">' + (o.status === "pending" ? "查看订单" : "查看配送") + '</div></div>' +
           "</div></div>";
       });
     } else if (tab === "review") {
@@ -43228,7 +43244,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       html += history.map(function (o, i) {
         const st = foodOrderStatus(o, nowTs);
         const ts = foodHistTime(o.ts);
-        const payL = o.payType === "daifu" ? "代付" : o.payType === "give" ? "帮买" : o.payType === "charOrder" ? "TA请客" : "钱包";
+        const payL = o.gift === "please" ? "TA请客" : o.payType === "daifu" ? "代付" : o.payType === "give" ? "帮买" : o.payType === "charOrder" ? "TA请客" : "钱包";
         return '<div class="yx-orow" data-food-order-id="' + o.id + '"><div class="yx-th" style="' + picOf(o, i) + '"></div>' +
           '<div class="yx-oi"><b>' + escapeHtml(o.shop) + "</b><p>" + escapeHtml((o.itemsText || "").slice(0, 26)) + "</p><span>" + ts + " · " + st.label + "</span></div>" +
           '<div class="yx-or"><b>' + foodCurSymBy(o) + o.total.toFixed(0) + "</b><i>" + payL + '</i><span class="yx-re" data-food-again="' + o.id + '">再来一单</span></div></div>';
@@ -43394,7 +43410,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       ava.textContent = String(shopName || "店").charAt(0);
     }
     const meName = (db.masks && db.masks.length ? (db.masks.find(function (m) { return m.id === db.activeMaskId; }) || db.masks[0]).name : mxgMeName()) || "我";
-    const ostatus = o ? (o.status === "done" ? "已完成" : o.status === "delivering" ? "配送中" : o.status === "pending" ? "待代付" : "已提交") : "";
+    const ostatus = o ? (o.status === "done" ? "已完成" : o.status === "delivering" ? "配送中" : o.status === "pending" ? (o.gift === "please" ? "等 TA 请客" : "待代付") : "已提交") : "";
     let html = '<div class="yx-daytag">今天</div>';
     if (o) html += '<div class="yx-sysbar"><span>订单已提交 · 商家 ' + ostatus + "</span></div>";
     html += chats.map(function (m) {
@@ -43676,7 +43692,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     }
     const arrived = (o.status === "delivering" || o.status === "paid") && o.estimatedArrivalTs && nowTs >= o.estimatedArrivalTs;
     const st = arrived ? ["\u5DF2\u5230\u8FBE", "st4"] : statusMap[o.status] || ["\u5DF2\u5B8C\u6210", "st3"];
-    const payLabel = o.payType === "daifu" ? "\u89D2\u8272\u4EE3\u4ED8" : o.payType === "give" ? "\u7ED9\u89D2\u8272\u70B9" : o.payType === "charOrder" ? "\u89D2\u8272\u8BF7\u5BA2" : "\u94B1\u5305\u652F\u4ED8";
+    const payLabel = o.gift === "please" ? "TA \u8BF7\u5BA2" : o.payType === "daifu" ? "\u89D2\u8272\u4EE3\u4ED8" : o.payType === "give" ? "\u7ED9\u89D2\u8272\u70B9" : o.payType === "charOrder" ? "\u89D2\u8272\u8BF7\u5BA2" : "\u94B1\u5305\u652F\u4ED8";
     const timeStr = new Date(o.ts).toLocaleString("zh-CN", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
     let oItems = o.items && o.items.length ? o.items : o.itemsText.split(/[、,，]/).filter(Boolean).map((t) => {
       const im = t.match(/^(.+?)×([\d.]+)(?:（(?:¥|\$|£|€|₩|฿)([\d.]+)）)?$/);
@@ -43919,7 +43935,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     fd.coupons = fd.coupons || [];
     fd.coupons.unshift(cp);
     saveData();
-    try { showToast("\u6389\u843D\u4E00\u5F20\u5238\uFF1A" + cp.title); } catch (e) {}
+    try { if (typeof foodDropCouponFloat === "function") foodDropCouponFloat(cp); else showToast("掉落一张券：" + cp.title); } catch (e) { try { showToast("掉落一张券：" + cp.title); } catch (e2) {} }
     return cp;
   }
   function foodDropCouponFloat(cp) {
@@ -44304,7 +44320,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const fullAddr = (fd.location && fd.location.country ? fd.location.country + " · " : "") + curCity + (fd.location && fd.location.addr ? " · " + fd.location.addr : "");
     const foodCtx = buildFoodContext();
     const hint = "你是真实的外卖平台商家库。当前用户收货地址：" + fullAddr + "。用户现在搜的是「" + keyword + "」，请推荐 " + need + " 家这个地点真实存在感强的店铺：必须都是主营「" + keyword + "」这一类的店，菜单里的菜也必须都是这一类，不能出现别的品类；店名像本地小店那样有烟火气，其中至少一半店名带「" + keyword + "」或它的同类词。";
-    const sys = hint + (foodCtx ? "\n以下是本次点餐相关的角色背景与世界观设定（重要：若收货地址或关键词与世界书中的地点/设定相关，必须按世界观生成该地点附近的店铺；世界书没写过的店也可以自由生成）：\n" + foodCtx + "\n" : "") + '严格只输出一个JSON数组，不要任何多余文字、不要markdown代码块：\n[{"name":"店铺名","rating":4.6,"monthlySales":899,"deliveryFee":2,"minOrder":20,"tags":["品类标签","招牌标签"],"notice":"一句话店铺公告","dishes":[{"name":"菜品名","price":18,"desc":"一句话描述","tag":"招牌|热销|新品|留空"}],"reviews":[{"dishName":"菜名","star":4,"text":"25-50字"}]}]\n要求：每家6-9个菜品，菜名必须都是「' + keyword + '」这一类；每家 reviews 3-6 条，dishName 必须来自该店 dishes，text 针对这道菜的真实口味/口感/分量/新鲜度/配送来写。';
+    const sys = hint + (foodCtx ? "\n以下是角色背景与世界观设定。只允许用来决定店名的味道、装修感、价格区间和菜品叫法，绝对不允许改变品类：本次搜索只要「" + keyword + "」这一类，世界观里卖别的东西的店一律不许出现。\n" + foodCtx + "\n" : "") + '严格只输出一个JSON数组，不要任何多余文字、不要markdown代码块：\n[{"name":"店铺名","rating":4.6,"monthlySales":899,"deliveryFee":2,"minOrder":20,"tags":["品类标签","招牌标签"],"notice":"一句话店铺公告","dishes":[{"name":"菜品名","price":18,"desc":"一句话描述","tag":"招牌|热销|新品|留空"}],"reviews":[{"dishName":"菜名","star":4,"text":"25-50字"}]}]\n要求：每家6-9个菜品，菜名必须都是「' + keyword + '」这一类；每家 reviews 3-6 条，dishName 必须来自该店 dishes，text 针对这道菜的真实口味/口感/分量/新鲜度/配送来写。';
     try {
       const text = await offlineRequest(sys, [{ role: "user", content: "关键词：" + keyword + "。请输出JSON数组。" }], 1e4, true);
       if (!text) return [];
@@ -44330,7 +44346,14 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
             return { dishName: String(r.dishName || "").slice(0, 14), star: Math.max(1, Math.min(5, parseInt(r.star, 10) || 4)), text: String(r.text || "").slice(0, 60) };
           })
         };
-      }).filter(function (s) { return s.dishes.length && foodScoreShop(s, keyword) > 0; }).slice(0, need);
+      }).filter(function (s) {
+        if (!s.dishes.length) return false;
+        const kk = String(keyword);
+        const hitN = s.dishes.filter(function (d) {
+          return String(d.name + " " + (d.desc || "") + " " + (d.tag || "")).indexOf(kk) >= 0;
+        }).length;
+        return hitN >= 2;
+      }).slice(0, need);
     } catch (e) {
       try { const g = getFood(); g.aiFailAt = Date.now(); saveData(); } catch (e2) {}
       return [];
@@ -44351,33 +44374,31 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (sEl) sEl.textContent = ((fd.location && fd.location.city) || "附近") + " · 搜中…";
     const area = document.getElementById("food-search-area");
     area.innerHTML = '<div class="food-loading"><div class="food-spinner"></div><div>正在为你搜「' + escapeHtml(keyword) + '」的店铺…</div></div>';
-    const pool = foodSearchPool(fd);
-    const hits = pool.map(function (s) { return { s: s, sc: foodScoreShop(s, keyword) }; })
-      .filter(function (x) { return x.sc > 0; })
-      .sort(function (a, b) { return b.sc - a.sc; })
-      .map(function (x) { return x.s; })
-      .slice(0, 6);
-    const target = 6;
+    const target = 8;
     let gen = [];
     const apiOn0 = !!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model);
-    /* 搜索一律先问一次模型，本地凑够也不再跳过 */
-    if (apiOn0) gen = await foodSearchAi(keyword, Math.max(3, target - hits.length), fd);
-    if (gen && gen.length) { try { fd.aiFailAt = 0; } catch (e) {} }
-    const apiOn = !!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model);
+    /* 搜索只认这次现生成的结果：不掺首页缓存、不掺店铺池里的不相关店 */
+    if (apiOn0) {
+      try { gen = await foodSearchAi(keyword, target, fd); } catch (eS) { gen = []; }
+      if (gen && gen.length) { try { fd.aiFailAt = 0; } catch (e) {} }
+    }
+    const apiOn = apiOn0;
     const aiDown = !!(fd.aiFailAt && Date.now() - fd.aiFailAt < 120000);
-    if (hits.length + gen.length < target && (!apiOn || aiDown)) {
+    if (!gen.length && (!apiOn || aiDown)) {
       const kwKind = foodKindOfKw(keyword);
-      const extra = foodLocalShops(fd.location, keyword, kwKind, keyword).filter(function (s) {
-        return !hits.concat(gen).some(function (x) { return x.name === s.name; });
-      }).slice(0, target - hits.length - gen.length).map(function (s, i) {
+      const rawLoc = foodLocalShops(fd.location, keyword, kwKind, keyword);
+      const kwHit = rawLoc.filter(function (s) {
+        if (String(s.name || "").indexOf(keyword) >= 0) return true;
+        const dn = (s.dishes || []).filter(function (d) { return String(d.name + " " + (d.desc || "")).indexOf(keyword) >= 0; }).length;
+        return dn >= 2;
+      });
+      gen = (kwHit.length ? kwHit : rawLoc).slice(0, target).map(function (s, i) {
         s.id = "sch_" + Date.now() + "_" + i;
         return s;
       });
-      gen = gen.concat(extra);
     }
-    const list = hits.concat(gen);
+    const list = gen;
     fd.cache = list;
-    foodPoolAdd(fd, list);
     saveData();
     renderFoodShops(list, "「" + keyword + "」 · " + list.length + " 家", "food-search-area");
     const sEl2 = document.getElementById("food-search-sub");
@@ -44624,6 +44645,22 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         foodView("food-orders-view");
         foodRollCoupon();
         showToast("\u5DF2\u53D1\u9001\u4EE3\u4ED8\u8BF7\u6C42\u7ED9 " + char.realName + "\uFF0CTA \u56DE\u590D\u540E\u4F1A\u66F4\u65B0\u8BA2\u5355\u72B6\u6001");
+      } else if (currentFoodPay === "please") {
+        const charId = await foodPickChar();
+        if (!charId) { if (btn) { btn.disabled = false; btn.textContent = "提交订单"; } return; }
+        const char = db.characters.find((c) => c.id === charId);
+        if (!char) { showToast("角色不存在"); return; }
+        const myRemarkP = (currentFoodRemark || "").trim();
+        const msgText = "[" + (char.myName || "我") + "发起了代付请求：想让你请我吃" + shop.name + "，" + itemsText + "，配送费¥" + fee.toFixed(2) + (couponCut > 0 ? "，优惠券-¥" + couponCut.toFixed(2) : "") + "，实付¥" + total.toFixed(2) + "元，送到：" + (getFood().address || "") + (myRemarkP ? "；备注：" + myRemarkP : "") + "]";
+        const pmId = "m_" + Date.now();
+        (char.history || (char.history = [])).push({ id: pmId, role: "user", content: msgText, timestamp: Date.now(), foodOrder: "pending" });
+        fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total), status: "pending", payType: "daifu", gift: "please", ts: Date.now(), charId: char.id, deliveryFee: fee, addr: foodLocText(fd), estimatedArrivalTs: null, couponTitle: couponCut > 0 ? (selectedCp ? selectedCp.title : "") : "", couponCut, ruleTitle, ruleCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim(), srcMsgId: pmId });
+        saveData();
+        clearFoodCart();
+        currentFoodFee = null;
+        foodView("food-orders-view");
+        foodRollCoupon();
+        showToast("已把「想让你请我吃」发到和 " + char.realName + " 的聊天，TA 答应后会更新订单");
       } else if (currentFoodPay === "give") {
         const gbal = db.wallet ? db.wallet.balance || 0 : 0;
         if (gbal < total) {
@@ -44661,7 +44698,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         const giveRemark = (currentFoodRemark || "").trim();
         const msgText = "[" + (char.myName || "\u6211") + "\u7ED9\u4F60\u70B9\u4E86\u5916\u5356\uFF1A" + shop.name + "\uFF0C" + itemsText + "\uFF0C\u914D\u9001\u8D39\xA5" + fee.toFixed(2) + (cpCut > 0 ? "\uFF0C\u4F18\u60E0\u5238-\xA5" + cpCut.toFixed(2) : "") + "\uFF0C\u5B9E\u4ED8\xA5" + Math.max(0, total2).toFixed(2) + "\u5143" + (giveRemark ? "\uFF1B\u5907\u6CE8\uFF1A" + giveRemark : "") + "]";
         (char.history || (char.history = [])).push({ id: "m_" + Date.now(), role: "user", content: msgText, timestamp: Date.now(), foodOrder: "give" });
-        fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total2), status: "delivering", payType: "give", ts: Date.now(), charId: char.id, deliveryFee: fee, addr: foodLocText(fd), estimatedArrivalTs: Date.now() + etaMin * 6e4, etaOffsetMin: etaMin, invoice: inv, couponTitle: cpCut > 0 ? cpTitle : "", couponCut: cpCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim() });
+        fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total2), status: "delivering", payType: "give", ts: Date.now(), charId: char.id, deliveryFee: fee, addr: "送到 " + (char.realName || "TA") + " 那里", estimatedArrivalTs: Date.now() + etaMin * 6e4, etaOffsetMin: etaMin, invoice: inv, couponTitle: cpCut > 0 ? cpTitle : "", couponCut: cpCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim() });
         saveData();
         clearFoodCart();
         currentFoodFee = null;
