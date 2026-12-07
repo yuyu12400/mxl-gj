@@ -40150,8 +40150,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       const city = (fd.location && fd.location.city) || "";
       const ws = foodWorldShops(fd.location);
       if (ws && ws.length) {
-        fd.cache = ws;
-        fd.lastKeyword = (city || "附近") + " · 世界书里的店";
+        let list = ws.slice();
+        if (list.length < 5) {
+          const extra = foodLocalShops(fd.location).filter(function (x) {
+            return !list.some(function (y) { return y.name === x.name; });
+          });
+          list = list.concat(extra.slice(0, 5 - list.length));
+        }
+        fd.cache = list;
+        fd.lastKeyword = (city || "附近") + (ws.length < 5 ? " · 世界书与附近" : " · 世界书里的店");
       } else {
         fd.cache = foodLocalShops(fd.location);
         fd.lastKeyword = (city || "附近") + " · 按地点生成的店";
