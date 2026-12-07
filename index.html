@@ -15972,7 +15972,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.16.0";
+  const APP_VERSION = "v6.17.0";
   let db = {
     characters: [],
     groups: [],
@@ -40085,13 +40085,13 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   function foodWorldKeyOf(loc) {
     return ((loc && loc.city) || "") + "|" + ((loc && loc.addr) || "") + "|" + foodWorldSig();
   }
-  function foodApplyGenShops(loc, gen) {
+  function foodApplyGenShops(loc, gen, force) {
     if (!gen || !gen.length) return;
     const fd2 = getFood();
     const l2 = fd2.location || {};
     if ((l2.city || "") !== (loc.city || "") || (l2.addr || "") !== (loc.addr || "")) return;
     const key = foodWorldKeyOf(loc);
-    if (fd2.appliedWorldKey === key) return;
+    if (!force && fd2.appliedWorldKey === key) return;
     const cur = fd2.homeCache || [];
     const merged = gen.concat(cur.filter(function (x) { return !gen.some(function (g) { return g.name === x.name; }); })).slice(0, 8);
     fd2.homeCache = merged;
@@ -40102,12 +40102,18 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     renderFoodHome();
     showToast("已按世界书生成附近店铺");
   }
-  async function foodGenWorldShops(loc) {
+  async function foodGenWorldShops(loc, force) {
     const text = foodWorldText();
     if (!text) return null;
     const fd0 = getFood();
     const key = foodWorldKeyOf(loc);
     const store = fd0.worldCaches || (fd0.worldCaches = {});
+    if (force) {
+      delete store[key];
+      if (fd0.worldCache && fd0.worldCache.key === key) fd0.worldCache = null;
+      fd0.worldGenFailAt = 0;
+      fd0.appliedWorldKey = "";
+    }
     if (Array.isArray(store[key]) && store[key].length) return store[key];
     if (fd0.worldCache && fd0.worldCache.key === key && (fd0.worldCache.shops || []).length) return fd0.worldCache.shops;
     if (window.__foodWorldGen === key) return null;
@@ -40464,8 +40470,17 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       foodPoolAdd(fd, fd.homeCache);
       saveData();
     }
-    /* 老数据没有世界书生成结果时补一次（每个地点只补一次，有缓存就不再调） */
-    if ((fd.homeCache || []).length && (!fd.worldCache || fd.worldCache.key !== foodWorldKeyOf(fd.location)) && foodWorldShops(fd.location)) {
+    /* 老数据没有世界书生成结果时补一次：该地点有缓存就直接用缓存，绝不重复调 API */
+    const fdKey = foodWorldKeyOf(fd.location);
+    const fdCached = (fd.worldCaches || {})[fdKey];
+    const fdHasBook = (fd.homeCache || []).some(function (x) { return x.fromBook; });
+    if (fdCached && fdCached.length && !fdHasBook) {
+      fd.homeCache = fdCached.concat((fd.homeCache || []).filter(function (x) {
+        return !fdCached.some(function (g) { return g.name === x.name; });
+      })).slice(0, 8);
+      fd.cache = fd.homeCache.slice();
+      saveData();
+    } else if ((fd.homeCache || []).length && !fdCached && !fdHasBook && foodWorldShops(fd.location)) {
       foodGenWorldShops(fd.location).then(function (gen) { foodApplyGenShops(fd.location, gen); });
     }
     fd.cache = fd.homeCache.slice();
@@ -43098,7 +43113,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       const countries = Object.keys(FOOD_COUNTRY_CITIES);
       const cities = FOOD_COUNTRY_CITIES[selectedCountry] || [];
       const curText = '<div class="food-loc-current">\u5F53\u524D\uFF1A<b>' + escapeHtml((cur.country || "") + " \xB7 " + (cur.city || "") + " \xB7 " + (cur.addr || "")) + "</b></div>";
-      ov.innerHTML = '<div class="modal-window food-loc-modal" style="width:86%; max-width:340px; padding:18px;">\n                    <div class="food-loc-title">\u5207\u6362\u5730\u533A</div>\n                    <div class="food-loc-sub">\u9009\u62E9\u56FD\u5BB6 / \u5730\u533A</div>\n                    <div class="food-loc-countries">'.concat(countries.map((c) => '<button class="food-loc-country '.concat(c === selectedCountry ? "on" : "", '" data-loc-c="').concat(escapeHtml(c), '">').concat(escapeHtml(c), "</button>")).join(""), '</div>\n                    <div class="food-loc-sub">\u9009\u62E9\u57CE\u5E02</div>\n                    <div class="food-loc-cities">').concat(cities.map((city) => '<button class="food-loc-city '.concat(cur.city === city && selectedCountry === cur.country ? "on" : "", '" data-loc-city="').concat(escapeHtml(city), '">').concat(escapeHtml(city), "</button>")).join(""), '</div>\n                    <div class="food-loc-sub">\u6536\u8D27\u5730\u5740\uFF08\u53EF\u81EA\u7531\u586B\u5199\uFF0C\u652F\u6301\u4E16\u754C\u4E66\u4E2D\u7684\u5730\u70B9\uFF09</div>\n                    <input id="food-loc-addr-input" placeholder="\u4F8B\u5982\uFF1A\u67D0\u5C0F\u533A / \u738B\u56FD\xB7\u96C6\u5E02\u88573\u53F7\u2026" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e8e9ec;border-radius:10px;font-size:13px;font-family:inherit;outline:none;color:#22252c;background:#fff;" value="').concat(escapeHtml(cur.addr || ""), '">\n                    <div style="margin-top:12px;display:flex;gap:8px;"><button class="btn btn-neutral" style="flex:1;padding:11px;border:none;border-radius:12px;background:#f2f3f5;font-size:14px;cursor:pointer;color:#3c3f44;" data-cancel="1">\u53D6\u6D88</button><button style="flex:1;padding:11px;border:none;border-radius:12px;background:#ff6b33;color:#fff;font-size:14px;font-weight:700;cursor:pointer;" data-loc-save="1">\u786E\u5B9A</button></div>\n                    ').concat(curText, "\n                </div>");
+      ov.innerHTML = '<div class="modal-window food-loc-modal" style="width:86%; max-width:340px; padding:18px;">\n                    <div class="food-loc-title">\u5207\u6362\u5730\u533A</div>\n                    <div class="food-loc-sub">\u9009\u62E9\u56FD\u5BB6 / \u5730\u533A</div>\n                    <div class="food-loc-countries">'.concat(countries.map((c) => '<button class="food-loc-country '.concat(c === selectedCountry ? "on" : "", '" data-loc-c="').concat(escapeHtml(c), '">').concat(escapeHtml(c), "</button>")).join(""), '</div>\n                    <div class="food-loc-sub">\u9009\u62E9\u57CE\u5E02</div>\n                    <div class="food-loc-cities">').concat(cities.map((city) => '<button class="food-loc-city '.concat(cur.city === city && selectedCountry === cur.country ? "on" : "", '" data-loc-city="').concat(escapeHtml(city), '">').concat(escapeHtml(city), "</button>")).join(""), '</div>\n                    <div class="food-loc-sub">\u6536\u8D27\u5730\u5740\uFF08\u53EF\u81EA\u7531\u586B\u5199\uFF0C\u652F\u6301\u4E16\u754C\u4E66\u4E2D\u7684\u5730\u70B9\uFF09</div>\n                    <input id="food-loc-addr-input" placeholder="\u57CE\u5E02 \xB7 \u5730\u5740\uFF0C\u5982\uFF1A\u4E34\u5B89 \xB7 \u6E05\u548C\u574A" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e8e9ec;border-radius:10px;font-size:13px;font-family:inherit;outline:none;color:#22252c;background:#fff;" value="').concat(escapeHtml(cur.addr || ""), '"><div style="font-size:11px;line-height:1.5;color:#9AA1AE;margin-top:6px;">\u8F93\u5165\u4E16\u754C\u4E66\u91CC\u7684\u5730\u70B9\uFF0C\u786E\u5B9A\u540E\u4F1A\u6309\u4E16\u754C\u4E66\u91CD\u65B0\u751F\u6210\u4E00\u6B21\u9644\u8FD1\u5E97\u94FA</div>\n                    <div style="margin-top:12px;display:flex;gap:8px;"><button class="btn btn-neutral" style="flex:1;padding:11px;border:none;border-radius:12px;background:#f2f3f5;font-size:14px;cursor:pointer;color:#3c3f44;" data-cancel="1">\u53D6\u6D88</button><button style="flex:1;padding:11px;border:none;border-radius:12px;background:#ff6b33;color:#fff;font-size:14px;font-weight:700;cursor:pointer;" data-loc-save="1">\u786E\u5B9A</button></div>\n                    ').concat(curText, "\n                </div>");
       ov.querySelectorAll("[data-loc-c]").forEach((b) => b.addEventListener("click", () => {
         selectedCountry = b.dataset.locC;
         render();
@@ -43111,21 +43126,37 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       }));
       const saveAddr = () => {
         const inp2 = ov.querySelector("#food-loc-addr-input");
-        const addr = inp2 ? inp2.value.trim() : "";
+        const raw = inp2 ? inp2.value.trim() : "";
+        let addr = raw;
+        /* 支持「城市 · 地址」写法：世界书里的地名（如 云梦泽 · 渡口镇）可直接整段输入 */
+        const seg = raw.split(/[\u00B7\u2022]/).map(function (x) { return x.trim(); }).filter(Boolean);
+        if (seg.length >= 2) {
+          cur.city = seg[0];
+          addr = seg.slice(1).join(" · ");
+        }
         cur.addr = addr || "\u67D0\u5C0F\u533A";
-        fd.location = cur;
         fd.location = cur;
         fd.cache = null;
         fd.homeCache = null;
         fd.pool = [];
         fd.poolLoc = "";
+        fd.appliedWorldKey = "";
         fd.lastKeyword = "美食";
         ov.remove();
         const loc = document.getElementById("food-loc-text");
         if (loc) loc.textContent = foodLocText(fd);
         foodView("food-home-view");
         renderFoodHome();
-        showToast("\u5DF2\u5207\u6362\u81F3 " + selectedCountry + " \xB7 " + cur.city + " \xB7 " + cur.addr);
+        if (foodWorldShops(fd.location)) {
+          /* 用户手动输入/切换地点 = 手动刷新一次：强制重新读世界书生成 */
+          showToast("正在按世界书生成「" + (cur.addr || cur.city) + "」的店铺…");
+          foodGenWorldShops(fd.location, true).then(function (gen) {
+            if (gen && gen.length) foodApplyGenShops(fd.location, gen, true);
+            else showToast("世界书生成失败，先用附近店铺顶上");
+          });
+        } else {
+          showToast("\u5DF2\u5207\u6362\u81F3 " + selectedCountry + " \xB7 " + cur.city + " \xB7 " + cur.addr);
+        }
       };
       const saveBtn = ov.querySelector("[data-loc-save]");
       if (saveBtn) saveBtn.addEventListener("click", saveAddr);
