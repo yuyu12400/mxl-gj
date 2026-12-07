@@ -15972,7 +15972,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.12.0";
+  const APP_VERSION = "v6.13.0";
   let db = {
     characters: [],
     groups: [],
@@ -39861,6 +39861,10 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const fd = getFood();
     const local = Object.values(FOOD_LOCAL || {}).reduce((a, b) => a.concat(b), []);
     const found = (fd.cache || []).find((x) => x.id === shop.id) || (fd.homeCache || []).find((x) => x.id === shop.id) || (fd.pool || []).find((x) => x.id === shop.id) || (foodWorldShops(fd.location) || []).find((x) => x.id === shop.id) || FOOD_SAMPLE.find((x) => x.id === shop.id) || local.find((x) => x.id === shop.id) || null;
+    if (!found) {
+      const favHit = (fd.favs || []).find(function (f) { return f && f.id === shop.id && f.shop && f.shop.dishes && f.shop.dishes.length; });
+      if (favHit) return favHit.shop;
+    }
     return found || shop;
   }
   function foodRefreshDeliveryFees() {
@@ -40618,7 +40622,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const os = p.orders || [];
     if (!os.length) return '<div class="pdd-empty">\u8FD8\u6CA1\u6709\u8BA2\u5355<br>\u53BB\u901B\u901B\u6311\u70B9\u597D\u7269\u5427</div>';
     return '<div class="pdd-o-title">\u6211\u7684\u8BA2\u5355</div>' + os.map(function(o, i) {
-      return '<div class="pdd-order" data-pdd-log="' + i + '"><div class="pdd-o-top"><span>' + o.shop + '</span><span class="pdd-o-status">' + (o.status === "\u5DF2\u9000\u6B3E" ? "\u5DF2\u9000\u6B3E" : o.status) + '</span></div><div class="pdd-o-items">' + o.itemsText + "</div>" + (o.review ? '<div class="pdd-o-review">\u5DF2\u8BC4\u4EF7 \u2605'.repeat(Math.max(1, Math.min(5, o.review.stars))) + " \xB7 " + escapeHtml(o.review.text || "") + "</div>" : "") + '<div class="pdd-o-bottom">\xA5' + o.total.toFixed(1) + " \xB7 \u5171" + o.qty + '\u4EF6<span>\u67E5\u770B\u7269\u6D41 \u203A</span></div><div class="pdd-o-act"><button data-pdd-rate="' + i + '" ' + (o.review || o.status === "\u5DF2\u9000\u6B3E" ? 'style="display:none"' : "") + '>\u8BC4\u4EF7\u6652\u5355</button><button data-pdd-refund="' + i + '" ' + (o.refund || o.status === "\u5DF2\u9000\u6B3E" ? 'style="display:none"' : "") + ">\u9000\u6B3E</button></div></div>";
+          o.status = "refunded";
     }).join("");
   }
   function pddLogisticsHTML(p, o) {
@@ -41206,7 +41210,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       ov.addEventListener("click", function(e) {
         if (e.target.closest("[data-pdd-rf-submit]")) {
           o.refund = { reason, ts: Date.now() };
-          o.status = "\u5DF2\u9000\u6B3E";
+          o.status = "refunded";
           saveData();
           ov.remove();
           showToast("\u9000\u6B3E\u7533\u8BF7\u5DF2\u63D0\u4EA4\uFF0C\xA5" + o.total.toFixed(1) + " \u539F\u8DEF\u9000\u56DE");
@@ -41825,15 +41829,36 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (o.status === "refunding") return { label: "退款中", stage: 0 };
     if (o.status === "refunded") return { label: "已退款", stage: -1 };
     if (arrived) return { label: "已送达", stage: 2 };
-    if (o.status === "delivering" || o.status === "paid") return { label: "骑手取餐中", stage: 1 };
+    if (o.status === "paid") return { label: "商家备餐中", stage: 1 };
+    if (o.status === "delivering") return { label: "骑手配送中", stage: 1 };
     if (o.status === "cancelled") return { label: "已取消", stage: -1 };
     return { label: "已完成", stage: 2 };
   }
+  setInterval(function () {
+    try {
+      const v = document.getElementById("food-orders-view");
+      if (v && v.classList.contains("active")) renderFoodOrders();
+    } catch (e) {}
+  }, 20000);
   function renderFoodOrders() {
     const el = document.getElementById("food-order-list");
     if (!el) return;
     const fd = getFood();
     const orders = fd.orders || [];
+    let __tick = false;
+    orders.forEach(function (o) {
+      const n = Date.now();
+      if (o.status === "paid" && o.paidTs && n - o.paidTs > 9e4) { o.status = "delivering"; o.deliverTs = o.deliverTs || n; __tick = true; }
+      if (o.status === "delivering" && o.estimatedArrivalTs && n >= o.estimatedArrivalTs) { o.status = "done"; o.doneTs = o.doneTs || n; __tick = true; }
+      if (o.status === "refunding" && o.refund && n - (o.refund.ts || 0) > 9e4) {
+        o.status = "refunded"; __tick = true;
+        if (o.payType === "wallet" && db.wallet) {
+          db.wallet.balance = +(Number(db.wallet.balance || 0) + Number(o.total || 0)).toFixed(2);
+          (db.wallet.tx || (db.wallet.tx = [])).unshift({ type: "in", label: "外卖退款·" + o.shop, amount: Number(o.total || 0), ts: n });
+        }
+      }
+    });
+    if (__tick) saveData();
     const nowTs = Date.now();
     const badge = document.getElementById("food-order-badge");
     const pending = orders.filter(function (o) { return o.status === "pending"; });
@@ -42135,11 +42160,47 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     }
     return '<div class="food-review-card"><div class="food-review-title">\u8BA2\u5355\u5DF2\u5B8C\u6210 \xB7 \u8BC4\u4EF7\u4E00\u4E0B</div>\n                <div class="food-review-stars">'.concat([1, 2, 3, 4, 5].map((i) => '<button data-review-star="' + i + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.9 6.1 20.7l1.3-6.6L2.5 9.5l6.6-.8z"/></svg></button>').join(""), '</div>\n                <div class="food-review-tags">').concat(reviewTagsFor(o).map((t) => '<span data-review-tag="' + t + '">' + t + "</span>").join(""), '</div>\n                <textarea class="food-review-text" id="food-review-text" placeholder="\u8BF4\u8BF4\u53E3\u5473\u3001\u5305\u88C5\u3001\u914D\u9001\u2026"></textarea>\n                <button class="food-review-submit" data-review-submit="1">\u63D0\u4EA4\u8BC4\u4EF7</button>\n            </div>');
   }
+  function foodSyncShop(shop) {
+    if (!shop) return;
+    const fd = getFood();
+    [fd.cache, fd.homeCache, fd.pool].forEach(function (arr) {
+      if (!Array.isArray(arr)) return;
+      for (let i = 0; i < arr.length; i++) {
+        if (arr[i] && (arr[i].id === shop.id || arr[i].name === shop.name)) arr[i] = shop;
+      }
+    });
+    (fd.favs || []).forEach(function (f) {
+      if (f && (f.id === shop.id || f.name === shop.name)) {
+        f.rating = shop.rating;
+        f.shop = shop;
+      }
+    });
+  }
+  function foodSaveReviewToShop(o) {
+    if (!o || !o.shop || !o.review) return;
+    const fd = getFood();
+    let s = null;
+    [fd.cache, fd.homeCache, fd.pool].forEach(function (arr) {
+      if (s || !Array.isArray(arr)) return;
+      s = arr.find(function (x) { return x && (x.id === o.shopId || x.name === o.shop); }) || null;
+    });
+    if (!s) s = (foodWorldShops(fd.location) || []).find(function (x) { return x.name === o.shop; }) || null;
+    if (!s) return;
+    s.reviews = s.reviews || [];
+    const dishName = (o.items && o.items[0] && o.items[0].name) || "整体体验";
+    s.reviews.unshift({ dishName, star: Number(o.review.stars) || 5, text: String(o.review.text || (o.review.tags || []).join("·") || "已评价").slice(0, 120), user: true, ts: o.review.ts || Date.now(), orderId: o.id });
+    if (s.reviews.length > 30) s.reviews = s.reviews.slice(0, 30);
+    const cnt = Number(s.ratingCount) || 10;
+    s.rating = +(((Number(s.rating) || 4.5) * cnt + (Number(o.review.stars) || 5)) / (cnt + 1)).toFixed(1);
+    s.ratingCount = cnt + 1;
+    foodSyncShop(s);
+  }
   function foodSubmitReview(o) {
     const text = (document.getElementById("food-review-text") || {}).value || "";
     o.review = { stars: currentReviewStars, tags: currentReviewTags.slice(), text: String(text).trim(), ts: Date.now() };
     currentReviewStars = 5;
     currentReviewTags = [];
+    foodSaveReviewToShop(o);
     saveData();
     renderFoodOrderDetail(o.id);
     showToast("\u8BC4\u4EF7\u6210\u529F\uFF0C\u611F\u8C22\u4F60\u7684\u53CD\u9988\uFF5E");
@@ -42221,6 +42282,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const statusMap = { "pending": ["\u5F85\u4EE3\u4ED8", "st1"], "paid": ["\u5DF2\u652F\u4ED8", "st6"], "delivering": ["\u914D\u9001\u4E2D", "st2"], "done": ["\u5DF2\u5B8C\u6210", "st3"], "cancelled": ["\u5DF2\u53D6\u6D88", "st5"], "refunding": ["\u9000\u6B3E\u4E2D", "st7"], "refunded": ["\u5DF2\u9000\u6B3E", "st8"] };
     const nowTs = Date.now();
     if (o.status === "paid" && o.paidTs && nowTs - o.paidTs > 9e4) o.status = "delivering";
+    if (o.status === "delivering" && o.estimatedArrivalTs && nowTs >= o.estimatedArrivalTs) { o.status = "done"; o.doneTs = o.doneTs || nowTs; saveData(); }
+    if (o.status === "refunding" && o.refund && nowTs - (o.refund.ts || 0) > 9e4) {
+      o.status = "refunded";
+      if (o.payType === "wallet" && db.wallet) {
+        db.wallet.balance = +(Number(db.wallet.balance || 0) + Number(o.total || 0)).toFixed(2);
+        (db.wallet.tx || (db.wallet.tx = [])).unshift({ type: "in", label: "外卖退款·" + o.shop, amount: Number(o.total || 0), ts: nowTs });
+      }
+      saveData();
+    }
     const arrived = (o.status === "delivering" || o.status === "paid") && o.estimatedArrivalTs && nowTs >= o.estimatedArrivalTs;
     const st = arrived ? ["\u5DF2\u5230\u8FBE", "st4"] : statusMap[o.status] || ["\u5DF2\u5B8C\u6210", "st3"];
     const payLabel = o.payType === "daifu" ? "\u89D2\u8272\u4EE3\u4ED8" : o.payType === "give" ? "\u7ED9\u89D2\u8272\u70B9" : o.payType === "charOrder" ? "\u89D2\u8272\u8BF7\u5BA2" : "\u94B1\u5305\u652F\u4ED8";
@@ -42493,7 +42563,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       showToast("已取消收藏");
     } else {
       const pool = ["maocai", "chicken", "americano", "matcha"];
-      fd.favs.push({ id: shop.id, name: shop.name, pic: foodPicFor(shop.name) || pool[0], rating: shop.rating || 4.8, ts: Date.now() });
+      fd.favs.push({ id: shop.id, name: shop.name, pic: foodPicFor(shop.name) || pool[0], rating: shop.rating || 4.8, ts: Date.now(), shop: JSON.parse(JSON.stringify(shop)) });
       showToast("已收藏 · 下次好找");
     }
     saveData();
@@ -42540,6 +42610,20 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const meAvatar = mask ? mask.avatar || "" : "";
     const balance = db.wallet ? db.wallet.balance || 0 : 0;
     const orders = fd.orders || [];
+    let __tick = false;
+    orders.forEach(function (o) {
+      const n = Date.now();
+      if (o.status === "paid" && o.paidTs && n - o.paidTs > 9e4) { o.status = "delivering"; o.deliverTs = o.deliverTs || n; __tick = true; }
+      if (o.status === "delivering" && o.estimatedArrivalTs && n >= o.estimatedArrivalTs) { o.status = "done"; o.doneTs = o.doneTs || n; __tick = true; }
+      if (o.status === "refunding" && o.refund && n - (o.refund.ts || 0) > 9e4) {
+        o.status = "refunded"; __tick = true;
+        if (o.payType === "wallet" && db.wallet) {
+          db.wallet.balance = +(Number(db.wallet.balance || 0) + Number(o.total || 0)).toFixed(2);
+          (db.wallet.tx || (db.wallet.tx = [])).unshift({ type: "in", label: "外卖退款·" + o.shop, amount: Number(o.total || 0), ts: n });
+        }
+      }
+    });
+    if (__tick) saveData();
     const now = new Date();
     const monthOrders = orders.filter(function (o) { const d = new Date(o.ts); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
     const saved = orders.reduce(function (a, x) { return a + (x.couponCut || 0); }, 0);
@@ -42911,7 +42995,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         }
         db.wallet.balance = +(bal - total).toFixed(2);
         (db.wallet.tx || (db.wallet.tx = [])).unshift({ type: "out", label: "\u5916\u5356\xB7" + shop.name, amount: total, ts: Date.now() });
-        fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total), status: "done", payType: "wallet", ts: Date.now(), charId: null, deliveryFee: fee, addr: foodLocText(fd), country: fd.location && fd.location.country || "\u4E2D\u56FD", couponTitle: couponCut > 0 ? selectedCp ? selectedCp.title : "" : "", couponCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim() });
+        fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total), status: "paid", payType: "wallet", ts: Date.now(), paidTs: Date.now(), charId: null, shopId: shop.id, estimatedArrivalTs: Date.now() + (18 + Math.floor(Math.random() * 15)) * 6e4, deliveryFee: fee, addr: foodLocText(fd), country: fd.location && fd.location.country || "\u4E2D\u56FD", couponTitle: couponCut > 0 ? selectedCp ? selectedCp.title : "" : "", couponCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim() });
         if ((currentFoodRemark || "").trim() && Math.random() < 0.35) {
           merchantSay(shop.name, "\u6536\u5230\u60A8\u7684\u8BA2\u5355\u5566\uFF5E\u5907\u6CE8\u300C" + (currentFoodRemark || "").trim() + "\u300D\u5DF2\u8BB0\u4E0B\uFF0C\u9A6C\u4E0A\u5B89\u6392\uFF5E");
         } else if (Math.random() < 0.3) {
