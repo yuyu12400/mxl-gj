@@ -16199,7 +16199,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.34.0";
+  const APP_VERSION = "v6.35.0";
   let db = {
     characters: [],
     groups: [],
@@ -40548,14 +40548,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       merged = merged.concat(extra.slice(0, 5 - merged.length));
     }
     fd2.homeCache = merged;
+    fd2.worldCaches = fd2.worldCaches || {};
+    fd2.worldCaches[key] = merged.slice();
     fd2.appliedWorldKey = key;
     fd2.genShownKey = key;
-    fd2.lastKeyword = (loc.city || "附近") + " · 世界书生成";
+    fd2.lastKeyword = (loc.city || "附近") + " · 已生成";
     foodPoolAdd(fd2, gen);
     try { saveData(); } catch (e) {}
     renderFoodHome();
-    const hitBook = (foodWorldShopNames(foodWorldText() || "", [loc.city, loc.addr].filter(Boolean)) || []).length > 0;
-    showToast(hitBook ? "已按世界书生成附近店铺" : "已生成 " + merged.length + " 家附近店铺");
+    showToast(foodMount().bookId ? "已按挂载的世界书生成 " + merged.length + " 家" : "已生成 " + merged.length + " 家附近店铺");
   }
   async function foodGenWorldShops(loc, force) {
     try {
@@ -44705,19 +44706,14 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       fdR.appliedWorldKey = null; fdR.genShownKey = "";
       fdR.pool = []; fdR.poolLoc = "";
       fdR.lastKeyword = "美食";
+      fdR.worldGenFailAt = 0;
+      window.__foodWorldGen = null;
       saveData();
       const cityR = (fdR.location && (fdR.location.addr || fdR.location.city)) || "附近";
       const apiOnR = !!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model);
       renderFoodHome();
       if (!apiOnR) { showToast("已刷新（本地生成，未配 API）", 4000); return; }
       showToast("正在按「" + cityR + "」重新生成附近店铺…", 15000);
-      const areaR = document.getElementById("food-shop-area");
-      if (areaR) areaR.innerHTML = '<div class="food-loading"><div class="food-spinner"></div><div>正在按「' + escapeHtml(cityR) + "」生成…</div></div>";
-      window.__foodWorldGen = null;
-      foodGenWorldShops(fdR.location, true).then(function (gen) {
-        if (gen && gen.length) { foodApplyGenShops(fdR.location, gen, true); showToast("已刷新 · " + gen.length + " 家", 4000); }
-        else { try { delete fdR.worldCaches[foodWorldKeyOf(fdR.location)]; } catch (e2) {} renderFoodHome(); showToast("刷新没成功，检查一下 API 设置", 5000); }
-      });
       return;
     }
     const searchToggle = e.target.closest("#food-search-toggle");
