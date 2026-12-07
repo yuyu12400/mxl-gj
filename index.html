@@ -6675,6 +6675,12 @@
 .yx-phtitle span{font-size:9.5px;color:#B08296;letter-spacing:.5px}
 .yx-phsh{width:30px;height:30px;border:none;border-radius:50%;background:#fff;color:#A9B6C8;font-size:14px;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(143,170,217,.16);flex:none}
 .yx-phstrip{flex:none;display:flex;align-items:center;gap:8px;padding:7px 14px;background:rgba(255,255,255,.6);font-size:10px;color:#8C9CB6}
+.yx-phloc{flex:none;display:flex;align-items:center;gap:6px;padding:7px 14px 2px;font-size:10.5px;color:#8C9CB6}
+.yx-phloc em{width:5px;height:5px;border-radius:50%;background:#BFDCF1;box-shadow:0 0 0 3px rgba(225,236,247,.75);flex:none;font-style:normal}
+.yx-phloc b{font-weight:700;color:#5C7796;letter-spacing:.3px}
+.yx-phloc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:176px}
+.yx-phloc u{margin-left:auto;text-decoration:none;font-size:9.5px;color:#B08296;background:#FBE9F2;border-radius:9px;padding:2px 8px;flex:none}
+.yx-phloc>div{display:flex;align-items:center;gap:6px;min-width:0}
 .yx-phstrip em{font-style:normal;color:#B08296;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:7px;background:#FBE7F0}
 .yx-phcats{flex:none;display:flex;gap:7px;overflow-x:auto;padding:9px 14px 3px;background:#fff;scrollbar-width:none}
 .yx-phcats::-webkit-scrollbar{display:none}
@@ -14859,6 +14865,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 <button class="yx-phsh" data-pin-pick-refresh>↻</button>
             </div>
             <div class="yx-phstrip"><em>拼着买更便宜</em><span>同一家店 · 同一份套餐 · 2-4 人成团</span></div>
+            <div class="yx-phloc" data-food-loc>
+                <em></em><div><b id="food-pin-loc-text">德阳</b><span>· 按当前收货地址</span></div><u>换个地方</u>
+            </div>
             <div class="yx-phcats" id="food-pin-cats"></div>
             <div class="yx-phflt" id="food-pin-flt">
                 <span class="on" data-pin-flt="all">附近在拼 <b>99+</b></span>
@@ -16160,7 +16169,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.20.0";
+  const APP_VERSION = "v6.21.0";
   let db = {
     characters: [],
     groups: [],
@@ -40137,7 +40146,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const el = document.getElementById(name);
     if (el) el.classList.add("food-view-active");
     if (name === "food-home-view") renderFoodHome();
-    if (name === "food-pin-view" && window.__pinCur >= 0 && !window.__pinPainting) {
+    if (name === "food-pin-view" && window.__pinCur && !window.__pinPainting) {
       window.__pinPainting = 1;
       openPinDetail(window.__pinCur);
       window.__pinPainting = 0;
@@ -40715,7 +40724,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   const FOOD_PIN_MEAL = [
     { name: "味鸡肉卷+鸡块+中可乐（3件套）", shop: "华莱士", price: 9.9, origin: 16.5, sales: 1284, rating: 4.6, dist: 1.2, mins: 32, tag: "超值补贴", cat: "汉堡炸物", pic: "堡" },
     { name: "招牌猪脚饭+卤蛋+例汤", shop: "隆江猪脚饭", price: 10.9, origin: 19.8, sales: 862, rating: 4.7, dist: 0.9, mins: 28, tag: "品牌", cat: "盖饭套餐", pic: "脚" },
-    { name: "香辣鸡腿堡+羗条+可乐", shop: "塔斯汀", price: 12.9, origin: 22, sales: 2130, rating: 4.8, dist: 1.6, mins: 35, tag: "超值补贴", cat: "汉堡炸物", pic: "堡" },
+    { name: "香辣鸡腿堡+薯条+可乐", shop: "塔斯汀", price: 12.9, origin: 22, sales: 2130, rating: 4.8, dist: 1.6, mins: 35, tag: "超值补贴", cat: "汉堡炸物", pic: "堡" },
     { name: "卤肉饭+时蔬+酸梅汤", shop: "老乡鸡", price: 11.9, origin: 20, sales: 1560, rating: 4.9, dist: 1.1, mins: 30, tag: "新人特价", cat: "盖饭套餐", pic: "肉" },
     { name: "麻婆豆腐+米饭+例汤", shop: "南城香", price: 9.9, origin: 17, sales: 940, rating: 4.5, dist: 2.1, mins: 38, tag: "品牌", cat: "盖饭套餐", pic: "腐" },
     { name: "意式肉酱意面+蒜香面包", shop: "萨莉亚", price: 13.9, origin: 24, sales: 610, rating: 4.7, dist: 1.8, mins: 36, tag: "超值补贴", cat: "面食", pic: "意" },
@@ -41730,17 +41739,97 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   /* ===== 拼好饭：频道列表 + 套餐详情 + 拼单 ===== */
   window.__pinCat = "\u63a8\u8350";
   window.__pinFlt = "all";
-  window.__pinCur = -1;
+  window.__pinCur = null;
   const PIN_AVA = [["#E8F1FA", "#5F7794"], ["#FBE9F1", "#B57F8F"], ["#EAF7F1", "#4E9C7A"], ["#F0EDFA", "#7B6FB4"]];
   function pinFilterList() {
     const cat = window.__pinCat || "\u63a8\u8350";
     const flt = window.__pinFlt || "all";
-    let arr = FOOD_PIN_MEAL.slice();
+    let arr = PIN_LIST();
     if (cat && cat !== "\u63a8\u8350") arr = arr.filter(function (m) { return m.cat === cat; });
     if (flt === "near") arr = arr.slice().sort(function (a, b) { return a.dist - b.dist; });
     else if (flt === "cheap") arr = arr.slice().sort(function (a, b) { return a.price - b.price; });
     else if (flt === "quality") arr = arr.filter(function (m) { return m.rating >= 4.6; });
     return arr;
+  }
+  function pinCatOfText(t) {
+    const x = String(t || "");
+    if (/\u5821|\u70b8|\u9e21|\u85af|\u6c49\u5821/.test(x)) return "\u6c49\u5821\u70b8\u7269";
+    if (/\u8336|\u5976|\u7cd6|\u996e|\u751c|\u51b0|\u679c|\u9732/.test(x)) return "\u996e\u54c1\u751c\u70b9";
+    if (/\u9762|\u7c89|\u997a|\u9984|\u9968|\u7c73\u7ebf/.test(x)) return "\u9762\u98df";
+    if (/\u996d|\u83dc|\u9910|\u53a8|\u98df|\u5364|\u8089|\u6e24/.test(x)) return "\u76d6\u996d\u5957\u9910";
+    return "\u5c0f\u98df";
+  }
+  function PIN_LIST() {
+    const shops = pinShops();
+    const seed = window.__pinSeed || 0;
+    const fallback = function () {
+      return FOOD_PIN_MEAL.map(function (m, i) { m.oid = "s" + i; return m; });
+    };
+    if (!shops.length) return fallback();
+    const out = [];
+    shops.forEach(function (st, si) {
+      const ds = (st.dishes || []).slice();
+      if (ds.length < 2) return;
+      const sorted = ds.slice().sort(function (a, b) { return Number(b.price || 0) - Number(a.price || 0); });
+      const cmbs = [[0, 1], [0, 2], [0, 1, 2]];
+      const seen = {};
+      cmbs.forEach(function (c, ci) {
+        const items = c.map(function (k) { return sorted[k]; }).filter(Boolean);
+        if (items.length < 2) return;
+        const origin = items.reduce(function (a, x) { return a + Number(x.price || 0); }, 0);
+        if (!(origin > 0)) return;
+        const h = foodHash(String(st.name) + "|" + ci + "|" + seed);
+        const nm = items.map(function (x) { return String(x.name || "").slice(0, 7); }).join("+") + (items.length >= 3 ? "\uff08" + items.length + "\u4ef6\u5957\uff09" : "");
+        const cat0 = pinCatOfText(nm + "|" + (st.tags || []).join("|"));
+        const rate = cat0 === "\u996e\u54c1\u751c\u70b9" ? 0.4 : 0.55;
+        const band = ({"\u996e\u54c1\u751c\u70b9": [5.9, 9.9], "\u6c49\u5821\u70b8\u7269": [9.9, 15.9], "\u5c0f\u98df": [6.9, 11.9], "\u9762\u98df": [8.9, 13.9], "\u76d6\u996d\u5957\u9910": [9.9, 14.9]})[cat0] || [8.9, 13.9];
+        let price = Math.round(origin * rate * 10) / 10;
+        price = Math.max(band[0], Math.min(band[1], price));
+        price = Math.round((price + (h % 4) * 0.3) * 10) / 10;
+        const save = 3 + (h % 7);
+        const orig2 = Math.round((price + save) * 10) / 10;
+        if (seen[nm]) return;
+        seen[nm] = 1;
+        out.push({
+          oid: "p" + si + "_" + ci,
+          ord: ci,
+          name: nm,
+          shop: String(st.name || ""),
+          price: price,
+          origin: orig2,
+          sales: 200 + (h % 2400),
+          rating: Number(st.rating || 4.5),
+          dist: Number((0.3 + (h % 20) / 10).toFixed(1)),
+          mins: 22 + (h % 16),
+          tag: ["\u8d85\u503c\u8865\u8d34", "\u54c1\u724c", "\u65b0\u4eba\u7279\u4ef7", "\u9644\u8fd1\u5728\u62fc"][h % 4],
+          cat: cat0,
+          pic: nm.slice(0, 1)
+        });
+      });
+    });
+    if (out.length < 4) return fallback();
+    out.sort(function (a, b) { return (a.ord - b.ord) || 0; });
+    return out;
+  }
+  function pinShops() {
+    const fd = getFood();
+    const key = foodWorldKeyOf(fd.location);
+    const wc = (fd.worldCaches || {})[key] || [];
+    let arr = null;
+    if (fd.homeCache && fd.homeCache.length) arr = fd.homeCache.slice();
+    else if (wc.length) arr = wc.slice();
+    else arr = foodLocalShops(fd.location).slice();
+    const foods = arr.filter(function (x) { return x && x.dishes && x.dishes.length; });
+    const list = foods.length >= 3 ? foods : arr;
+    if (!(wc.length || (fd.homeCache && fd.homeCache.length))) {
+      try {
+        foodGenWorldShops(fd.location).then(function () {
+          const pv = document.getElementById("food-pinpick-view");
+          if (pv && pv.classList.contains("food-view-active")) paintPinHome();
+        }).catch(function () {});
+      } catch (e0) {}
+    }
+    return list;
   }
   function paintPinHome() {
     const catsEl = document.getElementById("food-pin-cats");
@@ -41751,22 +41840,29 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (fltEl) fltEl.querySelectorAll("[data-pin-flt]").forEach(function (x) {
       x.classList.toggle("on", x.dataset.pinFlt === window.__pinFlt);
     });
+    const locTxt = document.getElementById("food-pin-loc-text");
+    if (locTxt) {
+      const fd = getFood();
+      const lg = fd.location || {};
+      locTxt.textContent = [lg.city || "附近", lg.addr || ""].filter(Boolean).join(" · ");
+    }
     const list = document.getElementById("food-pin-list");
     if (!list) return;
     const arr = pinFilterList();
     if (!arr.length) { list.innerHTML = '<div style="padding:60px 0;text-align:center;font-size:12px;color:#B7BFCE">\u8fd9\u4e2a\u5206\u7c7b\u6682\u65f6\u6ca1\u6709\u5957\u9910</div>'; return; }
     list.innerHTML = arr.map(function (m) {
-      const idx = FOOD_PIN_MEAL.indexOf(m);
+      const oid = m.oid;
+      const hnum = foodHash(String(m.shop) + "|" + m.name);
       const glyph = foodGlyphOf(m.pic || m.name);
-      const gimg = foodGlyphImg(glyph, idx, false);
-      return '<div class="yx-phcard" data-pin-card="' + idx + '">' +
+      const gimg = foodGlyphImg(glyph, hnum, false);
+      return '<div class="yx-phcard" data-pin-card="' + oid + '">' +
         '<div class="yx-phthumb" style="background-image:url(' + gimg + ')"><span class="yx-phbadge">' + escapeHtml(m.tag) + '</span></div>' +
         '<div class="yx-phmain">' +
         '<div class="yx-phname">' + escapeHtml(m.name) + '</div>' +
-        '<div class="yx-phshop"><b>' + escapeHtml(m.shop) + '</b><i>\u2605 ' + m.rating + '</i><span>\u5df2\u62fc ' + m.sales + '+ \u4ef6</span><span>\u00b7 ' + m.mins + '\u5206\u949f \u00b7 ' + m.dist + 'km</span></div>' +
-        '<div class="yx-phsold"><span>\u{1F465} ' + (2 + idx % 3) + ' \u4eba\u6b63\u5728\u62fc</span><span>\u00b7 已省 ' + (m.origin - m.price).toFixed(1) + ' 元</span></div>' +
+        '<div class="yx-phshop"><b>' + escapeHtml(m.shop) + '</b><i>\u2605 ' + m.rating + '</i><span>\u5df2\u62fc ' + m.sales + '+ \u4efd</span><span>\u00b7 ' + m.mins + '\u5206\u949f \u00b7 ' + m.dist + 'km</span></div>' +
+        '<div class="yx-phsold"><span>\u{1F465} ' + (2 + hnum % 3) + ' \u4eba\u6b63\u5728\u62fc</span><span>\u00b7 已省 ' + (m.origin - m.price).toFixed(1) + ' 元</span></div>' +
         '<div class="yx-phrow"><div class="yx-phprice"><i>\u00a5</i>' + m.price.toFixed(1) + '</div><div class="yx-phorig">\u00a5' + m.origin.toFixed(1) + '</div>' +
-        '<button class="yx-phgo" data-pin-card-go="' + idx + '">\u76f4\u63a5\u62fc\u6210</button></div>' +
+        '<button class="yx-phgo" data-pin-card-go="' + oid + '">\u76f4\u63a5\u62fc\u6210</button></div>' +
         '</div></div>';
     }).join("");
   }
@@ -41778,12 +41874,13 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const l = document.getElementById("food-pin-list");
     if (l) l.scrollTop = 0;
   }
-  function pinPickers(idx) {
-    const n = 2 + idx % 3;
+  function pinPickers(key) {
+    const hidx = foodHash(String(key));
+    const n = 2 + hidx % 3;
     const out = [];
     for (let i = 0; i < n; i++) {
-      const nm = FOOD_PIN_PASSERBY[(idx + i) % FOOD_PIN_PASSERBY.length];
-      const sec = 60 + ((idx * 37 + i * 53) % 520);
+      const nm = FOOD_PIN_PASSERBY[(hidx + i) % FOOD_PIN_PASSERBY.length];
+      const sec = 60 + ((hidx * 37 + i * 53) % 520);
       out.push({ name: nm, left: sec });
     }
     return out;
@@ -41792,22 +41889,23 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const m = Math.floor(sec / 60), s = sec % 60;
     return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + "." + (sec % 10) + " \u540e\u7ed3\u675f";
   }
-  function openPinDetail(idx) {
-    const m = FOOD_PIN_MEAL[idx];
+  function openPinDetail(oid) {
+    const m = PIN_LIST().filter(function (x) { return x.oid === oid; })[0];
     if (!m) return;
-    window.__pinCur = idx;
+    const hidx = foodHash(String(oid));
+    window.__pinCur = oid;
     const hero = document.getElementById("food-pin-hero");
     const gl = document.getElementById("food-pin-glyph");
     if (gl) gl.textContent = foodGlyphOf(m.pic || m.name);
     if (hero) hero.style.backgroundImage = "none";
     const det = document.getElementById("food-pin-detail");
     if (!det) return;
-    const pickers = pinPickers(idx);
+    const pickers = pinPickers(oid);
     const rows = pickers.map(function (p, i) {
-      const av = PIN_AVA[(idx + i) % PIN_AVA.length];
+      const av = PIN_AVA[(hidx + i) % PIN_AVA.length];
       return '<div class="yx-pdrow"><div class="yx-pdava" style="background:' + av[0] + ';color:' + av[1] + '">' + escapeHtml(p.name[0]) + '</div>' +
         '<div class="yx-pdinfo"><b>' + escapeHtml(p.name) + '</b><span>' + pinLeftText(p.left) + '</span></div>' +
-        '<button class="yx-pdjoinbtn" data-pin-join="' + idx + '">\u76f4\u63a5\u62fc\u6210</button></div>';
+        '<button class="yx-pdjoinbtn" data-pin-join="' + oid + '">\u76f4\u63a5\u62fc\u6210</button></div>';
     }).join("");
     det.innerHTML =
       '<div class="yx-pdprice"><div class="yx-pdp"><b><i>\u00a5</i>' + m.price.toFixed(1) + '</b><s>\u00a5' + m.origin.toFixed(1) + '</s><em>\u5df2\u62fc ' + m.sales + ' 份</em></div>' +
@@ -41823,15 +41921,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       '<div class="yx-pdself">\u9884\u8ba1\u9001\u8fbe<b>\u7ea6 ' + m.mins + ' \u5206\u949f</b></div></div>';
     const foot = document.getElementById("food-pin-foot");
     if (foot) foot.innerHTML =
-      '<button class="yx-pfself" data-pin-self="' + idx + '">\u81ea\u53d6<b>\u00a5' + (m.price - 1.5).toFixed(1) + '</b></button>' +
-      '<button class="yx-pfjoin" data-pin-join="' + idx + '">\u76f4\u63a5\u62fc\u6210<b>\u00a5' + m.price.toFixed(1) + '</b></button>';
+      '<button class="yx-pfself" data-pin-self="' + oid + '">\u81ea\u53d6<b>\u00a5' + (m.price - 1.5).toFixed(1) + '</b></button>' +
+      '<button class="yx-pfjoin" data-pin-join="' + oid + '">\u76f4\u63a5\u62fc\u6210<b>\u00a5' + m.price.toFixed(1) + '</b></button>';
     foodView("food-pin-view");
     if (det) det.scrollTop = 0;
   }
-  function pinJoin(idx) {
-    const m = FOOD_PIN_MEAL[idx];
+  function pinJoin(oid) {
+    const m = PIN_LIST().filter(function (x) { return x.oid === oid; })[0];
     if (!m) return;
-    window.__pinJoined = { idx: idx, ts: Date.now() };
+    window.__pinJoined = { idx: oid, ts: Date.now() };
     showToast("\u62fc\u5355\u6210\u529f\uff0c" + m.name.slice(0, 10) + "\u2026 \u5df2\u9501\u5b9a \u00a5" + m.price.toFixed(1));
     const det = document.getElementById("food-pin-detail");
     if (det) {
@@ -41872,7 +41970,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       const mealB = e.target.closest("[data-pin-meal-btn]");
       if (mealB) {
         e.preventDefault();
-        pinStart(parseInt(mealB.dataset.pinMealBtn, 10));
+        pinStart(mealB.dataset.pinMealBtn);
         return;
       }
     });
@@ -41896,13 +41994,13 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       if (goB) {
         e.preventDefault();
         e.stopPropagation();
-        pinJoin(parseInt(goB.dataset.pinCardGo, 10));
+        pinJoin(goB.dataset.pinCardGo);
         return;
       }
       const card = e.target.closest("[data-pin-card]");
       if (card) {
         e.preventDefault();
-        openPinDetail(parseInt(card.dataset.pinCard, 10));
+        openPinDetail(card.dataset.pinCard);
         return;
       }
       if (e.target.closest("[data-pin-pick-back]")) {
@@ -41914,8 +42012,10 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         e.preventDefault();
         FOOD_PIN_MEAL.sort(function () { return Math.random() - 0.5; });
         window.__pinFlt = "all";
+        window.__pinCat = "\u63a8\u8350";
         paintPinHome();
-        showToast("\u5c1a\u53d8\u4e00\u6279\u9644\u8fd5\u5728\u62fc\u7684\u5957\u9910");
+        const fd0 = getFood();
+        showToast("\u5df2\u6362\u4e00\u6279 " + ((fd0.location && fd0.location.addr) || (fd0.location && fd0.location.city) || "\u9644\u8fd1") + " \u5728\u62fc\u7684\u5957\u9910");
         return;
       }
     });
@@ -41925,15 +42025,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       if (joinB) {
         e.preventDefault();
         e.stopPropagation();
-        pinJoin(parseInt(joinB.dataset.pinJoin, 10));
+        pinJoin(joinB.dataset.pinJoin);
         return;
       }
       const selfB = e.target.closest("[data-pin-self]");
       if (selfB) {
         e.preventDefault();
-        const idx = parseInt(selfB.dataset.pinSelf, 10);
-        const m = FOOD_PIN_MEAL[idx];
-        if (m) showToast("\u5c1a\u9004\u81ea\u53d6\uff1a" + m.name.slice(0, 10) + "\u2026 \u00a5" + (m.price - 1.5).toFixed(1));
+        const oid = selfB.dataset.pinSelf;
+        const m = PIN_LIST().filter(function (x) { return x.oid === oid; })[0];
+        if (m) showToast("\u5df2\u9009\u81ea\u53d6\uff1a" + m.name.slice(0, 10) + "\u2026 \u00a5" + (m.price - 1.5).toFixed(1));
         return;
       }
       if (e.target.closest("[data-pin-order]")) {
