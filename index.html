@@ -15972,7 +15972,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.14.0";
+  const APP_VERSION = "v6.14.1";
   let db = {
     characters: [],
     groups: [],
@@ -41652,7 +41652,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
           '<div class="yx-dp"><em>' + foodCurSym() + "</em>" + d.price + "</div></div>" +
           (qty > 0
             ? '<div class="food-stepper" style="position:absolute;right:0;bottom:8px;"><button class="food-step-btn minus" data-food-minus="' + escapeHtml(d.name) + '">\u2212</button><span class="food-step-count">' + qty + '</span><button class="food-step-btn" data-food-plus="' + escapeHtml(d.name) + '">+</button></div>'
-            : '<div class="yx-add" data-food-plus="' + escapeHtml(d.name) + '">+</div>') +
+            : '<div class="yx-add" data-food-plus="' + escapeHtml(d.name) + '"' + (foodShopOpen(shop) ? "" : ' style="opacity:.4"') + '>+</div>') +
           "</div>";
       });
     });
