@@ -15972,7 +15972,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.14.6";
+  const APP_VERSION = "v6.15.0";
   let db = {
     characters: [],
     groups: [],
@@ -40096,27 +40096,58 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (!shop) return null;
     if (Array.isArray(shop.hours) && shop.hours.length === 2) return shop.hours;
     const h = foodHash(String(shop.id || shop.name || ""));
-    if (h % 10 < 6) return [[0, 0], [0, 0]];
+    if (h % 4 === 0) return [[0, 0], [0, 0]];
     const k = foodShopKindOf(shop);
     if (k === "pot") return [[16, 0], [2, 0]];
     if (k === "drink") return [[10, 0], [22, 0]];
     if (k === "chicken") return [[10, 0], [23, 0]];
     return [[7, 0], [21, 0]];
   }
+  function foodRealTime() {
+    return db.realTimeSensing !== false;
+  }
+  function foodStoryTs() {
+    let ts = 0;
+    const scan = (arr) => {
+      (arr || []).forEach((x) => {
+        const h = x && (x.history || x.messages);
+        if (h && h.length) {
+          const t = h[h.length - 1].timestamp || h[h.length - 1].ts || 0;
+          if (t > ts) ts = t;
+        }
+      });
+    };
+    scan(db.characters);
+    scan(db.groupChats);
+    return ts;
+  }
+  function foodClockNow() {
+    if (foodRealTime()) return new Date();
+    const ts = foodStoryTs();
+    if (ts && Date.now() - ts < 86400000 * 400) return new Date(ts);
+    const d = new Date();
+    d.setHours(11, 40, 0, 0);
+    return d;
+  }
   function foodShopOpen(shop) {
     const h = foodShopHours(shop);
     if (!h) return true;
     const st = h[0][0] * 60 + h[0][1], en = h[1][0] * 60 + h[1][1];
     if (st === en) return true;
-    const d = new Date();
+    const d = foodClockNow();
     const cur = d.getHours() * 60 + d.getMinutes();
-    return st < en ? (cur >= st && cur < en) : (cur >= st || cur < en);
+    const open = st < en ? (cur >= st && cur < en) : (cur >= st || cur < en);
+    if (open) return true;
+    // 时间感知关闭时用故事时间，深夜不再判定打烊，避免整页空掉
+    if (!foodRealTime() && cur < 7 * 60) return true;
+    return false;
   }
   function foodClockText(hm) {
     return String(hm[0]).padStart(2, "0") + ":" + String(hm[1]).padStart(2, "0");
   }
   function foodOpenAt(shop) {
     const h = foodShopHours(shop);
+    if (!foodRealTime()) return "稍后开门";
     return (h && h[0] ? foodClockText(h[0]) : "09:00") + " 开门";
   }
   function foodOpenLabel(shop) {
@@ -41455,9 +41486,11 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (!el) return;
     const fd = getFood();
     let shops = (fd.homeCache && fd.homeCache.length) ? fd.homeCache : ((fd.cache && fd.cache.length) ? fd.cache : foodLocalShops(fd.location));
-    const openShops = (shops || []).filter(function (x) { return foodShopOpen(x); });
-    if (openShops.length >= 3) shops = openShops.concat((shops || []).filter(function (x) { return !foodShopOpen(x); }));
-    const top = (shops || []).slice(0, 3);
+    const list = (shops || []).slice();
+    const openShops = list.filter(function (x) { return foodShopOpen(x); });
+    const shutShops = list.filter(function (x) { return !foodShopOpen(x); });
+    shops = openShops.concat(shutShops);
+    const top = shops.slice(0, 3);
     if (!top.length) { el.innerHTML = ""; return; }
     const big = top[0];
     const price0 = (big.dishes && big.dishes[0] && big.dishes[0].price) || big.minOrder || 22;
@@ -41465,12 +41498,14 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     let html = '<div class="yx-cell big" data-food-shop-id="' + big.id + '">' +
       '<div class="picture" style="' + foodShopBg(big, 0, used, false, true) + '"></div><div class="veil"></div><span class="corner"></span>' +
       '<span class="yx-badge">\u4ECA\u65E5\u4E3B\u63A8</span>' +
+      (foodShopOpen(big) ? '' : '<span style="position:absolute;right:10px;top:10px;z-index:3;font-size:9px;color:#8E8C96;background:rgba(255,255,255,.92);border:1px dashed #E3E0E8;border-radius:6px;padding:2px 6px;">\u4F11\u606F\u4E2D</span>') +
       '<div class="cap"><b>' + escapeHtml(big.name) + '</b><span>' + escapeHtml((big.tags && big.tags[0]) || "\u62DB\u724C") + ' \xB7 \xA5' + price0 + ' \u8D77 \xB7 ' + foodMins(big) + ' \u5206\u949F</span></div></div>';
     html += top.slice(1, 3).map((s, idx) => {
       const p = (s.dishes && s.dishes[0] && s.dishes[0].price) || s.minOrder || 18;
       return '<div class="yx-cell mid" data-food-shop-id="' + s.id + '">' +
         '<div class="picture" style="' + foodShopBg(s, idx + 1, used, false, true) + '"></div><div class="veil"></div><span class="corner"></span>' +
-        '<div class="cap"><b>' + escapeHtml(s.name) + '</b><span>\xA5' + p + ' \u8D77</span></div></div>';
+        '<div class="cap"><b>' + escapeHtml(s.name) + '</b><span>\xA5' + p + ' \u8D77</span></div>' +
+        (foodShopOpen(s) ? '' : '<span style="position:absolute;right:8px;top:8px;z-index:3;font-size:9px;color:#8E8C96;background:rgba(255,255,255,.92);border:1px dashed #E3E0E8;border-radius:6px;padding:2px 5px;">\u4F11\u606F\u4E2D</span>') + '</div>';
     }).join("");
     html += '<div class="yx-cell flat" data-food-pin><div class="ft"><b>\u62FC\u597D\u996D \xB7 \u4E09\u83DC\u4E00\u6C64</b><span>\u4E00\u4E2A\u4EBA\u4E5F\u80FD\u51D1\u9F4A\u4E00\u684C</span></div><div class="go">\xA55.9 \u8D77</div></div>';
     el.innerHTML = html;
@@ -41760,8 +41795,18 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     el.innerHTML = '<div class="food-cart-pop-head"><span class="food-cart-pop-title">\u5DF2\u9009\u5546\u54C1\uFF08'.concat(shop ? shop.name : "", '\uFF09</span><button class="food-cart-clear" id="food-cart-clear-btn">\u6E05\u7A7A</button></div>\n                ').concat(items.length ? items.map((it) => '<div class="food-cart-item"><span class="food-cart-item-name">'.concat(escapeHtml(it.name), '</span><span class="food-cart-item-price">').concat(foodCurSym()).concat(it.price, '</span><div class="food-stepper"><button class="food-step-btn minus" data-food-minus="').concat(escapeHtml(it.name), '">\u2212</button><span class="food-step-count">').concat(it.qty, '</span><button class="food-step-btn" data-food-plus="').concat(escapeHtml(it.name), '">+</button></div></div>')).join("") : '<div class="food-cart-empty">\u8D2D\u7269\u8F66\u662F\u7A7A\u7684</div>', '\n                <div style="padding:12px 14px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:12px; color:#8a8f98;">\u5408\u8BA1</span><span style="font-size:16px; font-weight:800; color:#3E5573;">').concat(foodCurSym()).concat(foodCartTotal().toFixed(2), "</span></div>");
   }
   function foodEtaClock(min) {
-    const d = new Date(Date.now() + Math.max(0, min || 0) * 60000);
+    const m = Math.max(1, Math.round(min || 0));
+    if (!foodRealTime()) return "约 " + m + " 分钟";
+    const d = new Date(Date.now() + m * 60000);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function foodEtaTextBy(o, clockMode) {
+    if (!o || !o.estimatedArrivalTs) return "";
+    if (!foodRealTime()) {
+      const m = Math.max(0, Math.round((o.estimatedArrivalTs - Date.now()) / 60000));
+      return "约 " + m + " 分钟";
+    }
+    return new Date(o.estimatedArrivalTs).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
   }
   function updateFoodEtaLabel() {
     const el = document.getElementById("food-co-eta");
@@ -41769,7 +41814,9 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const shop = foodCartShop();
     const base = foodMins(shop) || 28;
     const add = window.__foodEtaAdd || 0;
-    el.textContent = "合计 · 预计 " + foodEtaClock(base + add) + " 送达";
+    el.textContent = foodRealTime()
+      ? "合计 · 预计 " + foodEtaClock(base + add) + " 送达"
+      : "合计 · 约 " + (base + add) + " 分钟后送达";
   }
   function foodPayLabel() {
     if (currentFoodPay === "daifu") return "让角色代付";
@@ -41789,7 +41836,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const total = foodCartTotal();
     const fee = currentFoodFee != null ? currentFoodFee : (shop ? shop.deliveryFee || 0 : 0);
     currentFoodRemark = "";
-    window.__foodEtaAdd = window.__foodEtaAdd || 0;
+    window.__foodEtaAdd = 0;
     const mask = db.masks && db.masks.length ? (db.masks.find(function (m) { return m.id === db.activeMaskId; }) || db.masks[0]) : null;
     const meName = mask ? mask.name : mxgMeName();
     const locLine = (fd.location && (fd.location.city || fd.location.addr)) ? ((fd.location.city ? fd.location.city + " · " : "") + (fd.location.addr || "")) : "";
@@ -41821,8 +41868,8 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
 
     const slots = [
       { add: 0, label: "尽快 · " + foodEtaClock(foodMins(shop) || 28) },
-      { add: 15, label: foodEtaClock((foodMins(shop) || 28) + 15) },
-      { add: 45, label: foodEtaClock((foodMins(shop) || 28) + 45) }
+      { add: 15, label: "晚点 · " + foodEtaClock((foodMins(shop) || 28) + 15) },
+      { add: 45, label: "再晚点 · " + foodEtaClock((foodMins(shop) || 28) + 45) }
     ].map(function (s) {
       return '<div class="yx-slot' + (s.add === (window.__foodEtaAdd || 0) ? " yx-on" : "") + '" data-food-slot="' + s.add + '">' + s.label + "</div>";
     }).join("");
@@ -41841,6 +41888,8 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       '<div class="yx-opt" data-food-opt="remark"><span class="yx-ol">备注</span><span class="yx-ov" id="food-opt-remark">口味、辣度、不要香菜…</span><span class="yx-oa">›</span></div>' +
       '<div class="yx-remark-wrap" id="food-remark-wrap" style="display:none;padding:0 20px 8px;"><input id="food-remark-input" type="text" maxlength="40" placeholder="少辣、多放葱、无糖…" value="' + escapeHtml(currentFoodRemark || "") + '"></div>' +
       '<div class="yx-opt" data-food-opt="utensil"><span class="yx-ol">餐具</span><span class="yx-ov" id="food-opt-utensil">' + (window.__foodUtensil ? "需要餐具" : "不需要餐具，谢谢") + '</span><span class="yx-oa">›</span></div>' +
+      '<div class="yx-opt" data-food-opt="invoice"><span class="yx-ol">发票</span><span class="yx-ov" id="food-opt-invoice">' + foodInvoiceLabel() + '</span><span class="yx-oa">›</span></div>' +
+      '<div id="food-invoice-wrap" style="display:none;margin:0 20px 10px;"></div>' +
       '<div class="yx-opt" data-food-opt="pay"><span class="yx-ol">支付</span><span class="yx-ov" id="food-opt-pay">' + foodPayLabel() + '</span><span class="yx-oa">›</span></div>' +
       '<div id="food-pay-wrap" style="display:none;margin:0 20px;"></div>' +
       '<div id="food-coupon-area"></div>' +
@@ -41918,8 +41967,8 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (o.status === "refunding") return { label: "退款中", stage: 0 };
     if (o.status === "refunded") return { label: "已退款", stage: -1 };
     if (arrived) return { label: "已送达", stage: 2 };
-    if (o.status === "paid") return { label: "商家备餐中", stage: 1 };
-    if (o.status === "delivering") return { label: "骑手配送中", stage: 1 };
+    if (o.status === "paid") return { label: "备餐中 · 待取餐", stage: 1 };
+    if (o.status === "delivering") return { label: "骑手配送中", stage: 2 };
     if (o.status === "cancelled") return { label: "已取消", stage: -1 };
     return { label: "已完成", stage: 2 };
   }
@@ -42000,8 +42049,8 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         const s2 = st.stage === 2 ? " yx-now" : "";
         const d0 = st.stage > 0 ? " yx-hot" : "";
         const eta = o.estimatedArrivalTs ? new Date(o.estimatedArrivalTs) : null;
-        const etaTxt = eta ? ("预计 " + String(eta.getHours()).padStart(2, "0") + ":" + String(eta.getMinutes()).padStart(2, "0") + " 送达") : "骑手正在路上";
-        const mins = eta ? Math.round((o.estimatedArrivalTs - nowTs) / 60000) : 0;
+        const mins = eta ? Math.max(0, Math.round((o.estimatedArrivalTs - nowTs) / 60000)) : 0;
+        const etaTxt = !eta ? "骑手正在路上" : (foodRealTime() ? "预计 " + foodEtaClock(mins) + " 送达 · 还有 " + mins + " 分钟" : "约 " + mins + " 分钟后送达");
         html += '<div class="yx-lwrap" data-food-order-id="' + o.id + '" style="margin-bottom:10px;">' +
           '<span class="yx-stk"></span>' +
           '<div class="yx-live">' +
@@ -42012,7 +42061,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
               '<div class="yx-lv-step' + s2 + '"><i></i><span>送达</span></div>' +
             "</div>" +
             '<div class="yx-lv-thumbs">' + thumbs + moreT + '<div class="yx-lv-pr"><em>' + foodCurSymBy(o) + "</em>" + o.total.toFixed(0) + "</div></div>" +
-            '<div class="yx-lv-bot"><span>' + etaTxt + (mins > 0 ? " · 还有 " + mins + " 分钟" : "") + '</span><div class="yx-lv-btn">查看配送</div></div>' +
+            '<div class="yx-lv-bot"><span>' + etaTxt + '</span><div class="yx-lv-btn">查看配送</div></div>' +
           "</div></div>";
       });
     } else if (tab === "review") {
@@ -42358,6 +42407,86 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       showToast("退款申请已提交，商家会尽快处理");
     });
   }
+  function foodCancelOrder(id) {
+    const fd = getFood();
+    const o = (fd.orders || []).find((x) => x.id === id);
+    if (!o) return;
+    if (o.status === "done") { showToast("已经送达了，取消不了"); return; }
+    if (o.status === "cancelled") { showToast("这单已经取消过了"); return; }
+    if (o.status === "refunding" || o.status === "refunded") { showToast("这单已经在退款里了"); return; }
+    const late = o.status === "delivering";
+    const sym = foodCurSymBy(o);
+    const back = late ? Math.max(0, (o.total || 0) - (o.deliveryFee || 0)) : (o.total || 0);
+    const canBack = back > 0 && (o.payType === "wallet" || o.payType === "give");
+    fxConfirm(
+      late
+        ? "骑手已经取餐在路上了，现在取消只退餐费 " + sym + back.toFixed(2) + "，配送费不退。确定取消吗？"
+        : "取消后" + (canBack ? "全额退回 " + sym + back.toFixed(2) : "这单不再继续配送") + "，确定取消吗？",
+      () => {
+        o.status = "cancelled";
+        o.cancelledTs = Date.now();
+        o.refundAmount = canBack ? back : 0;
+        if (canBack) {
+          db.wallet = db.wallet || { balance: 0, tx: [] };
+          db.wallet.balance = +(((db.wallet.balance || 0) + back).toFixed(2));
+          (db.wallet.tx || (db.wallet.tx = [])).unshift({ type: "in", label: "外卖退款·" + o.shop, amount: back, ts: Date.now() });
+        }
+        merchantSay(o.shop, late ? "不好意思，这单帮您取消啦，餐费已原路退回～" : "这单已经帮您取消了，钱稍后退回来～");
+        saveData();
+        renderFoodOrderDetail(id);
+        showToast("订单已取消" + (canBack ? " · 退回 " + sym + back.toFixed(2) : ""));
+      }
+    );
+  }
+  function foodUrgeOrder(id) {
+    const fd = getFood();
+    const o = (fd.orders || []).find((x) => x.id === id);
+    if (!o) return;
+    if (o.status !== "paid" && o.status !== "delivering") { showToast("现在这单不用催啦"); return; }
+    const now = Date.now();
+    const gap = now - (o.urgeTs || 0);
+    if (gap < 60000) { showToast("刚催过了，再等 " + Math.ceil((60000 - gap) / 1000) + " 秒"); return; }
+    o.urgeTs = now;
+    o.urgeCount = (o.urgeCount || 0) + 1;
+    const before = o.estimatedArrivalTs;
+    if (before) o.estimatedArrivalTs = Math.max(now + 4 * 60000, before - 3 * 60000);
+    const words = o.urgeCount >= 3
+      ? ["已经第三次催啦，后厨正赶，马上就好～", "骑手说在加速了，真的快了！"]
+      : ["收到～已经帮您催后厨了，出餐马上安排！", "已通知骑手优先取餐，稍等一小会儿～", "催过啦，师傅说马上到楼下～"];
+    merchantSay(o.shop, words[Math.floor(Math.random() * words.length)]);
+    saveData();
+    renderFoodOrderDetail(id);
+    const gain = before && o.estimatedArrivalTs < before ? Math.round((before - o.estimatedArrivalTs) / 60000) : 0;
+    showToast("已催单" + (gain > 0 ? " · 预计快 " + gain + " 分钟" : " · 商家已收到"));
+  }
+  function foodInvoiceLabel() {
+    const iv = window.__foodInvoice;
+    if (!iv || iv.type === "none") return "不开发票";
+    if (iv.type === "personal") return "个人 · 电子发票";
+    return "企业 · " + ((iv.title || "").trim() || "待填抬头");
+  }
+  function refreshFoodInvoiceLabel() {
+    const el = document.getElementById("food-opt-invoice");
+    if (el) el.textContent = foodInvoiceLabel();
+  }
+  function renderFoodInvoicePanel() {
+    const el = document.getElementById("food-invoice-wrap");
+    if (!el) return;
+    if (!window.__foodInvoice) window.__foodInvoice = { type: "none", title: "", taxNo: "" };
+    const iv = window.__foodInvoice;
+    const chip = (k, t) => '<div class="yx-slot' + (iv.type === k ? " yx-on" : "") + '" data-food-inv="' + k + '" style="flex:1;text-align:center;">' + t + "</div>";
+    el.innerHTML = '<div style="display:flex;gap:8px;">' + chip("none", "不开") + chip("personal", "个人") + chip("company", "企业") + "</div>" +
+      (iv.type === "company"
+        ? '<div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">' +
+          '<input id="food-inv-title" maxlength="40" placeholder="发票抬头（公司全称）" value="' + escapeHtml(iv.title || "") + '" style="border:1px solid rgba(143,170,217,.45);border-radius:10px;padding:9px 11px;font-size:12px;font-family:inherit;color:#3B3A42;background:#fff;">' +
+          '<input id="food-inv-tax" maxlength="30" placeholder="税号（纳税人识别号）" value="' + escapeHtml(iv.taxNo || "") + '" style="border:1px solid rgba(143,170,217,.45);border-radius:10px;padding:9px 11px;font-size:12px;font-family:inherit;color:#3B3A42;background:#fff;">' +
+          "</div>"
+        : "");
+    const ti = document.getElementById("food-inv-title");
+    const tx = document.getElementById("food-inv-tax");
+    if (ti) ti.oninput = () => { iv.title = ti.value; refreshFoodInvoiceLabel(); };
+    if (tx) tx.oninput = () => { iv.taxNo = tx.value; };
+  }
   function renderFoodOrderDetail(orderId) {
     window.__foodOrderId = orderId;
     const el = document.getElementById("food-order-detail-body");
@@ -42370,7 +42499,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     }
     const statusMap = { "pending": ["\u5F85\u4EE3\u4ED8", "st1"], "paid": ["\u5DF2\u652F\u4ED8", "st6"], "delivering": ["\u914D\u9001\u4E2D", "st2"], "done": ["\u5DF2\u5B8C\u6210", "st3"], "cancelled": ["\u5DF2\u53D6\u6D88", "st5"], "refunding": ["\u9000\u6B3E\u4E2D", "st7"], "refunded": ["\u5DF2\u9000\u6B3E", "st8"] };
     const nowTs = Date.now();
-    if (o.status === "paid" && o.paidTs && nowTs - o.paidTs > 9e4) o.status = "delivering";
+    if (o.status === "paid" && o.paidTs && nowTs - o.paidTs > 9e4) { o.status = "delivering"; o.deliverTs = o.deliverTs || nowTs; }
     if (o.status === "delivering" && o.estimatedArrivalTs && nowTs >= o.estimatedArrivalTs) { o.status = "done"; o.doneTs = o.doneTs || nowTs; saveData(); }
     if (o.status === "refunding" && o.refund && nowTs - (o.refund.ts || 0) > 9e4) {
       o.status = "refunded";
@@ -42390,12 +42519,12 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     });
     const itemLines = oItems.map((it) => '<div class="fr-line"><span>'.concat(escapeHtml(it.name), " \xD7").concat(it.qty, "</span>").concat(it.price ? "<b>\xA5" + (it.price * it.qty).toFixed(2) + "</b>" : "", "</div>")).join("");
     const progress = o.status === "pending" ? 0 : arrived ? 100 : o.status === "delivering" ? 62 : o.status === "done" ? 100 : 0;
-    const etaClock = o.estimatedArrivalTs ? new Date(o.estimatedArrivalTs).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) : "";
-    const etaText = o.status === "refunding" ? "\u9000\u6B3E\u5904\u7406\u4E2D" : o.status === "refunded" ? "\u5DF2\u9000\u6B3E" : o.status === "done" ? "\u5DF2\u9001\u8FBE" : o.status === "pending" ? "\u7B49\u5F85\u89D2\u8272\u786E\u8BA4\u540E\u5F00\u59CB\u914D\u9001" : arrived ? "\u5DF2\u5230\u8FBE" : "\u9884\u8BA1 " + etaClock + " \u5230\u8FBE";
+    const etaClock = foodEtaTextBy(o);
+    const etaText = o.status === "refunding" ? "\u9000\u6B3E\u5904\u7406\u4E2D" : o.status === "refunded" ? "\u5DF2\u9000\u6B3E" : o.status === "done" ? "\u5DF2\u9001\u8FBE" : o.status === "pending" ? "\u7B49\u5F85\u89D2\u8272\u786E\u8BA4\u540E\u5F00\u59CB\u914D\u9001" : arrived ? "已到达" : (foodRealTime() ? "预计 " + etaClock + " 到达" : etaClock + "后送达");
     const dtT = document.getElementById("food-detail-title");
     const dtS = document.getElementById("food-detail-sub");
     if (dtT) dtT.textContent = "订单 #" + String(o.id).replace(/^fod_/, "").slice(-6).toUpperCase();
-    if (dtS) dtS.textContent = (o.status === "refunding" ? "退款处理中" : o.status === "refunded" ? "已退款" : o.status === "done" ? "已送达" : o.status === "pending" ? "等待确认" : arrived ? "已送达" : "送达中 · 预计 " + etaClock);
+    if (dtS) dtS.textContent = (o.status === "refunding" ? "退款处理中" : o.status === "refunded" ? "已退款" : o.status === "done" ? "已送达" : o.status === "pending" ? "等待确认" : arrived ? "已送达" : (foodRealTime() ? "送达中 · 预计 " + etaClock : "送达中 · " + etaClock + "后送达"));
     const etaSub = o.status === "refunding" ? "\u5546\u5BB6\u5BA1\u6838\u4E2D" : o.status === "refunded" ? "\u6B3E\u9879\u5DF2\u539F\u8DEF\u9000\u56DE" : o.status === "delivering" ? arrived ? "\u9A91\u624B\u5DF2\u9001\u8FBE" : "\u9A91\u624B\u6B63\u5728\u8DEF\u4E0A" : "";
     const curAddr = o.addr || foodLocText(fd);
     const riderX = o.status === "cancelled" ? 0 : arrived ? 96 : 34 + progress / 100 * 62;
@@ -42410,12 +42539,19 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       const d = new Date(ts);
       return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     };
-    const stg = o.status === "pending" ? 0 : (o.status === "done" || o.status === "cancelled" || o.status === "refunded") ? 3 : (arrived ? 3 : 2);
+    const tfmt = function (ts) {
+      if (!ts) return "";
+      if (foodRealTime()) return hm(ts);
+      if (ts > nowTs + 60000) return "稍后";
+      const m = Math.max(0, Math.round((nowTs - ts) / 60000));
+      return m <= 1 ? "刚刚" : (m < 60 ? m + " 分钟前" : Math.floor(m / 60) + " 小时前");
+    };
+    const stg = o.status === "pending" ? 0 : (o.status === "done" || o.status === "cancelled" || o.status === "refunded") ? 3 : arrived ? 3 : o.status === "delivering" ? 2 : 1;
     const tlHtml =
-      tli("下单", hm(o.ts), escapeHtml(payLabel), stg >= 0 ? "done" : "") +
-      tli("商家接单", hm(o.ts + 2 * 60000), escapeHtml(o.shop), stg >= 1 ? "done" : (o.status === "pending" ? "" : "")) +
-      tli("骑手取餐", hm(o.ts + 12 * 60000), "已从店里取走", stg >= 2 ? (stg === 2 ? "now" : "done") : "") +
-      tli("送达", stg >= 3 ? (etaClock || "—") : (etaClock || "稍后"), stg >= 3 ? "已到门口" : "预计 " + (etaClock || "稍后"), stg >= 3 ? "done" : "");
+      tli("下单", tfmt(o.ts), escapeHtml(payLabel), stg >= 0 ? "done" : "") +
+      tli("商家接单", tfmt(o.paidTs || o.ts), escapeHtml(o.shop), stg >= 1 ? "done" : "") +
+      tli("骑手取餐", stg >= 2 ? tfmt(o.deliverTs || o.paidTs || o.ts) : "", stg >= 2 ? "已从店里取走" : "等骑手取餐", stg >= 2 ? (stg === 2 ? "now" : "done") : "") +
+      tli("送达", stg >= 3 ? (foodRealTime() ? (etaClock || "—") : "已送到") : "", stg >= 3 ? "已到门口" : (foodRealTime() ? "预计 " + (etaClock || "稍后") : (etaClock || "稍后") + "后送达"), stg >= 3 ? "done" : "");
     el.innerHTML =
       '<div class="yx-mapwrap">' +
         '<div class="yx-pill">' + (o.status === "delivering" ? "骑手距你 800m<i>" + escapeHtml(etaText || "") + "</i>" : escapeHtml(etaText || "已送达")) + '</div>' +
@@ -42427,11 +42563,23 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       '<div class="yx-dnote"><span class="yx-dnl">备注</span><span class="yx-dnt">' + escapeHtml(o.remark || "放门口，不用敲门") + '</span><span class="yx-dna">›</span></div>' +
       '<div class="yx-receipt"><div class="yx-rl"><b>' + escapeHtml(o.shop) + "</b><span>" + escapeHtml(o.itemsText || "").slice(0, 30) + (o.ruleCut ? " · 满减-¥" + o.ruleCut : "") + "</span></div>" +
         '<div class="yx-rv"><em>' + foodCurSymBy(o) + "</em>" + o.total.toFixed(0) + "</div></div>" +
+      (o.invoice
+        ? '<div style="margin:10px 20px 0;border:1px dashed rgba(201,139,166,.5);border-radius:12px;background:#fff;padding:11px 12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#B57F8F;">电子发票 · 已开具<span style="font-size:9px;color:#B7BFCE;font-weight:500;">' + (o.invoice.type === "company" ? "企业抬头" : "个人") + "</span></div>" +
+          '<div style="display:flex;justify-content:space-between;font-size:10px;color:#7B8496;margin-top:7px;"><span>抬头</span><b style="font-weight:700;color:#3B3A42;">' + escapeHtml(o.invoice.title || "个人") + "</b></div>" +
+          (o.invoice.taxNo ? '<div style="display:flex;justify-content:space-between;font-size:10px;color:#7B8496;margin-top:5px;"><span>税号</span><b style="font-weight:700;color:#3B3A42;">' + escapeHtml(o.invoice.taxNo) + "</b></div>" : "") +
+          '<div style="display:flex;justify-content:space-between;font-size:10px;color:#7B8496;margin-top:5px;"><span>金额</span><b style="font-weight:700;color:#3B3A42;">' + foodCurSymBy(o) + (o.total || 0).toFixed(2) + "</b></div>" +
+          '<div style="font-size:9px;color:#B7BFCE;margin-top:7px;">开票日期 ' + new Date(o.ts).toLocaleDateString("zh-CN") + " · 电子普通发票</div>" +
+        "</div>"
+        : "") +
       '<div class="yx-dbot">' +
-        (o.status === "pending"
-          ? '<div class="yx-b2" data-food-cancel="' + o.id + '">取消订单</div><div class="yx-b1" data-food-back-orders="1">返回订单</div>'
-          : '<div class="yx-b1" data-food-back-orders="1">返回订单</div>' +
-            '<div class="yx-b2" data-merchant-open="' + escapeHtml(o.shop) + '">联系商家</div>') +
+        (o.status === "paid" || o.status === "delivering"
+          ? '<div class="yx-b1" data-food-urge="' + o.id + '">' + (o.urgeCount ? "再催一次" : "催一催") + '</div>' +
+            '<div class="yx-b2" data-food-cancel="' + o.id + '">取消订单</div>'
+          : o.status === "pending"
+            ? '<div class="yx-b2" data-food-cancel="' + o.id + '">取消订单</div><div class="yx-b1" data-food-back-orders="1">返回订单</div>'
+            : '<div class="yx-b1" data-food-back-orders="1">返回订单</div>' +
+              '<div class="yx-b2" data-merchant-open="' + escapeHtml(o.shop) + '">联系商家</div>') +
       "</div>" +
       (o.status !== "pending" && o.status !== "cancelled" && o.status !== "refunding" && o.status !== "refunded"
         ? '<div style="padding:8px 20px 16px;text-align:center;"><span data-food-refund="' + o.id + '" style="font-size:10px;color:#B57F8F;border-bottom:1px dashed rgba(201,139,166,.5);padding-bottom:2px;">申请退款</span></div>'
@@ -43077,6 +43225,12 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const ruleCut = ruleHit ? ruleHit.cut : 0;
     const ruleTitle = ruleHit ? "满" + ruleHit.min + "减" + ruleHit.cut : "";
     const total = Math.max(0, itemsTotal + fee - ruleCut - couponCut);
+    const etaBase = Math.max(12, foodMins(shop) || 28);
+    const etaAdd = Number(window.__foodEtaAdd) || 0;
+    const etaMin = etaBase + etaAdd;
+    const inv = window.__foodInvoice && window.__foodInvoice.type !== "none"
+      ? { type: window.__foodInvoice.type, title: (window.__foodInvoice.title || "").trim(), taxNo: (window.__foodInvoice.taxNo || "").trim() }
+      : null;
     const itemsText = foodOrderItemsText(shop);
     const btn = document.getElementById("food-submit-btn");
     if (btn) {
@@ -43096,7 +43250,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         }
         db.wallet.balance = +(bal - total).toFixed(2);
         (db.wallet.tx || (db.wallet.tx = [])).unshift({ type: "out", label: "\u5916\u5356\xB7" + shop.name, amount: total, ts: Date.now() });
-        fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total), status: "paid", payType: "wallet", ts: Date.now(), paidTs: Date.now(), charId: null, shopId: shop.id, estimatedArrivalTs: Date.now() + (18 + Math.floor(Math.random() * 15)) * 6e4, deliveryFee: fee, addr: foodLocText(fd), country: fd.location && fd.location.country || "\u4E2D\u56FD", couponTitle: couponCut > 0 ? selectedCp ? selectedCp.title : "" : "", couponCut, ruleTitle, ruleCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim() });
+        fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total), status: "paid", payType: "wallet", ts: Date.now(), paidTs: Date.now(), charId: null, shopId: shop.id, estimatedArrivalTs: Date.now() + etaMin * 6e4, etaOffsetMin: etaMin, invoice: inv, deliveryFee: fee, addr: foodLocText(fd), country: fd.location && fd.location.country || "\u4E2D\u56FD", couponTitle: couponCut > 0 ? selectedCp ? selectedCp.title : "" : "", couponCut, ruleTitle, ruleCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim() });
         if ((currentFoodRemark || "").trim() && Math.random() < 0.35) {
           merchantSay(shop.name, "\u6536\u5230\u60A8\u7684\u8BA2\u5355\u5566\uFF5E\u5907\u6CE8\u300C" + (currentFoodRemark || "").trim() + "\u300D\u5DF2\u8BB0\u4E0B\uFF0C\u9A6C\u4E0A\u5B89\u6392\uFF5E");
         } else if (Math.random() < 0.3) {
@@ -43170,7 +43324,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         const giveRemark = (currentFoodRemark || "").trim();
         const msgText = "[" + (char.myName || "\u6211") + "\u7ED9\u4F60\u70B9\u4E86\u5916\u5356\uFF1A" + shop.name + "\uFF0C" + itemsText + "\uFF0C\u914D\u9001\u8D39\xA5" + fee.toFixed(2) + (cpCut > 0 ? "\uFF0C\u4F18\u60E0\u5238-\xA5" + cpCut.toFixed(2) : "") + "\uFF0C\u5B9E\u4ED8\xA5" + Math.max(0, total2).toFixed(2) + "\u5143" + (giveRemark ? "\uFF1B\u5907\u6CE8\uFF1A" + giveRemark : "") + "]";
         (char.history || (char.history = [])).push({ id: "m_" + Date.now(), role: "user", content: msgText, timestamp: Date.now(), foodOrder: "give" });
-        fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total2), status: "delivering", payType: "give", ts: Date.now(), charId: char.id, deliveryFee: fee, addr: foodLocText(fd), estimatedArrivalTs: Date.now() + (18 + Math.floor(Math.random() * 15)) * 6e4, couponTitle: cpCut > 0 ? cpTitle : "", couponCut: cpCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim() });
+        fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total2), status: "delivering", payType: "give", ts: Date.now(), charId: char.id, deliveryFee: fee, addr: foodLocText(fd), estimatedArrivalTs: Date.now() + etaMin * 6e4, etaOffsetMin: etaMin, invoice: inv, couponTitle: cpCut > 0 ? cpTitle : "", couponCut: cpCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim() });
         saveData();
         clearFoodCart();
         currentFoodFee = null;
@@ -43342,10 +43496,24 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         window.__foodUtensil = !window.__foodUtensil;
         const u = document.getElementById("food-opt-utensil");
         if (u) u.textContent = window.__foodUtensil ? "需要餐具" : "不需要餐具，谢谢";
+      } else if (k === "invoice") {
+        const w = document.getElementById("food-invoice-wrap");
+        if (w) { w.style.display = w.style.display === "none" ? "block" : "none"; if (w.style.display === "block") renderFoodInvoicePanel(); }
       } else if (k === "pay") {
         const w = document.getElementById("food-pay-wrap");
         if (w) w.style.display = w.style.display === "none" ? "block" : "none";
       }
+      return;
+    }
+    const invChip = e.target.closest("[data-food-inv]");
+    if (invChip) {
+      e.preventDefault();
+      const k = invChip.dataset.foodInv;
+      if (!window.__foodInvoice) window.__foodInvoice = { type: "none", title: "", taxNo: "" };
+      window.__foodInvoice.type = k;
+      if (k === "personal") window.__foodInvoice.title = window.__foodInvoice.title || "";
+      renderFoodInvoicePanel();
+      refreshFoodInvoiceLabel();
       return;
     }
     const cpnToggle = e.target.closest("#food-coupon-toggle");
@@ -43453,7 +43621,9 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       const fdA = getFood();
       const oA = (fdA.orders || []).find(function (o) { return o.id === again.dataset.foodAgain; });
       if (!oA) return;
-      let shopA = (fdA.cache || []).find(function (x) { return x.name === oA.shop; });
+      let shopA = (fdA.cache || []).find(function (x) { return x.id === oA.shopId; }) || (fdA.cache || []).find(function (x) { return x.name === oA.shop; });
+      if (!shopA && oA.shopId) { try { shopA = foodShopInfo(oA.shopId); } catch (err) {} }
+      if (!shopA && fdA.homeCache) shopA = fdA.homeCache.find(function (x) { return x.name === oA.shop; });
       if (!shopA) {
         const cityA = (fdA.location && fdA.location.city) || "成都";
         const localA = FOOD_LOCAL[cityA] || FOOD_SAMPLE;
@@ -43485,15 +43655,13 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const cancelOrder = e.target.closest("[data-food-cancel]");
     if (cancelOrder) {
       e.preventDefault();
-      const fd = getFood();
-      const idx = (fd.orders || []).findIndex((x) => x.id === cancelOrder.dataset.foodCancel);
-      if (idx !== -1) {
-        fd.orders[idx].status = "cancelled";
-        saveData();
-      }
-      foodView("food-orders-view");
-      renderFoodOrders();
-      showToast("\u8BA2\u5355\u5DF2\u53D6\u6D88");
+      foodCancelOrder(cancelOrder.dataset.foodCancel);
+      return;
+    }
+    const urgeBtn = e.target.closest("[data-food-urge]");
+    if (urgeBtn) {
+      e.preventDefault();
+      foodUrgeOrder(urgeBtn.dataset.foodUrge);
       return;
     }
     const refundBtn = e.target.closest("[data-food-refund]");
