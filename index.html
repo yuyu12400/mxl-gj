@@ -15972,7 +15972,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.15.1";
+  const APP_VERSION = "v6.16.0";
   let db = {
     characters: [],
     groups: [],
@@ -39968,7 +39968,24 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (/锅|串|辣|烫|烤|冒|卤/.test(name)) return "pot";
     return "rice";
   }
-  function foodWorldShopNames(text) {
+  function foodWorldShopNames(text, keys) {
+    const all = foodNamesFromText(text);
+    const ks = (keys || []).filter(function (k) { return k && String(k).length >= 2; });
+    if (!ks.length) return all;
+    const segs = String(text || "").split(/\n+/);
+    const near = segs.filter(function (seg) {
+      return ks.some(function (k) {
+        const kk = String(k);
+        if (seg.indexOf(kk) >= 0) return true;
+        const short = kk.replace(/[\u5E02\u7701\u533A\u53BF]/g, "").slice(0, 2);
+        return short.length >= 2 && seg.indexOf(short) >= 0;
+      });
+    });
+    if (!near.length) return all;
+    const only = foodNamesFromText(near.join("\n"));
+    return only.length >= 2 ? only : all;
+  }
+  function foodNamesFromText(text) {
     const out = [];
     const seen = {};
     const push = function (n) {
@@ -39981,27 +39998,32 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const quoted = /「([^」]{2,12})」|《([^》]{2,12})》/g;
     let m;
     while ((m = quoted.exec(text))) push(m[1] || m[2]);
-    const re = /([\u4e00-\u9fa5A-Za-z0-9\xB7]{2,8})(店|馆|铺|坊|居|轩|堂|记|庄|肆|楼|吧|屋|食堂|小吃)/g;
+    if (out.length >= 2) return out;
+    const re = /([\u4e00-\u9fa5A-Za-z0-9]{2,8})(店|馆|铺|坊|居|轩|堂|记|庄|肆|楼|吧|屋|食堂|小吃)/g;
     const badHead = /^(的|了|在|把|给|去|来|到|说|这|那|每|一|有|没|是|我|你|他|她|它|们|个|家|开|闭|住|进|出|回|和|与|跟)/;
     const badPlace = /^(钟鼓楼|鼓楼|城楼|牌楼|角楼|门楼|望楼|更楼|钟楼)$/;
     while ((m = re.exec(text))) {
       const full = m[1] + m[2];
       if (badHead.test(m[1])) continue;
+      if (/[\xB7、。，,;；:：\s的着了是年]/.test(m[1])) continue;
       if (/^[0-9]+$/.test(m[1])) continue;
       if (badPlace.test(full)) continue;
       push(full);
     }
     return out.slice(0, 8);
   }
-  function foodWorldShops(loc) {
+  function foodWorldText() {
     const books = (db.worldBooks || []).filter(function (b) { return b && b.enabled !== false; });
-    const text = books.map(function (b) {
+    return books.map(function (b) {
       let t = String(b.name || "") + "\n" + String(b.content || "");
       if (Array.isArray(b.entries)) {
         t += "\n" + b.entries.map(function (e) { return (Array.isArray(e.keys) ? e.keys.join(" ") : "") + " " + (e.content || ""); }).join("\n");
       }
       return t;
     }).join("\n").trim();
+  }
+  function foodWorldShops(loc) {
+    const text = foodWorldText();
     if (!text) return null;
     const city = (loc && loc.city) || "";
     const addr = (loc && loc.addr) || "";
@@ -40013,7 +40035,8 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       return short.length >= 2 && text.indexOf(short) >= 0;
     });
     if (!hit) return null;
-    const names = foodWorldShopNames(text);
+    const nmKeys = [city, addr].filter(Boolean);
+    const names = foodWorldShopNames(text, nmKeys);
     if (!names.length) return null;
     const hash = function (t) { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 997; return h; };
     return names.map(function (nm, i) {
@@ -40054,6 +40077,102 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     });
   }
   function foodHash(t) { let h = 0; const str = String(t || ""); for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 100003; return h; }
+  /* 云盒：世界书命中时，用 API 读世界书生成店（按地点+世界书签名缓存） */
+  function foodWorldSig() {
+    const t = foodWorldText() || "";
+    return foodHash(t) + "-" + t.length;
+  }
+  function foodWorldKeyOf(loc) {
+    return ((loc && loc.city) || "") + "|" + ((loc && loc.addr) || "") + "|" + foodWorldSig();
+  }
+  function foodApplyGenShops(loc, gen) {
+    if (!gen || !gen.length) return;
+    const fd2 = getFood();
+    const l2 = fd2.location || {};
+    if ((l2.city || "") !== (loc.city || "") || (l2.addr || "") !== (loc.addr || "")) return;
+    const key = foodWorldKeyOf(loc);
+    if (fd2.appliedWorldKey === key) return;
+    const cur = fd2.homeCache || [];
+    const merged = gen.concat(cur.filter(function (x) { return !gen.some(function (g) { return g.name === x.name; }); })).slice(0, 8);
+    fd2.homeCache = merged;
+    fd2.appliedWorldKey = key;
+    fd2.lastKeyword = (loc.city || "附近") + " · 世界书生成";
+    foodPoolAdd(fd2, gen);
+    try { saveData(); } catch (e) {}
+    renderFoodHome();
+    showToast("已按世界书生成附近店铺");
+  }
+  async function foodGenWorldShops(loc) {
+    const text = foodWorldText();
+    if (!text) return null;
+    const fd0 = getFood();
+    const key = foodWorldKeyOf(loc);
+    const store = fd0.worldCaches || (fd0.worldCaches = {});
+    if (Array.isArray(store[key]) && store[key].length) return store[key];
+    if (fd0.worldCache && fd0.worldCache.key === key && (fd0.worldCache.shops || []).length) return fd0.worldCache.shops;
+    if (window.__foodWorldGen === key) return null;
+    if (fd0.worldGenFailAt && Date.now() - fd0.worldGenFailAt < 3e5) return null;
+    if (!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model)) return null;
+    window.__foodWorldGen = key;
+    try {
+      const city = (loc && loc.city) || "";
+      const addr = (loc && loc.addr) || "";
+      const names = foodWorldShopNames(text, [city, addr].filter(Boolean));
+      const nameHint = names.length ? "世界书里明确提到的这一带店铺：" + names.join("、") + "。" : "";
+      const sys = "你是外卖平台的商家库。当前收货地址：" + city + (addr ? " · " + addr : "") + "。\n" +
+        "下面是这部作品的世界观 / 世界书资料（世界观优先，不得违背）：\n" + text.slice(0, 12000) + "\n\n" +
+        nameHint +
+        "请严格按这个世界观生成 5 家外卖店：" +
+        "店名优先用上面列出的店铺（有几家用几家），不足的按该世界观里上述地点的风味自行补足；" +
+        "菜品、价格、公告、评价必须符合世界观的时代、地域、食材与人物关系，不要出现与设定冲突的现代连锁品牌；" +
+        "若世界观里有某家店的主打、老板、开门时间等描述，必须落到店铺数据里。\n" +
+        '严格只输出一个 JSON 数组，不要任何多余文字、不要 markdown 代码块：\n[{"name":"店铺名","rating":4.6,"monthlySales":899,"deliveryFee":2,"minOrder":20,"tags":["品类标签","招牌标签"],"notice":"一句话店铺公告","dishes":[{"name":"菜品名","price":18,"desc":"一句话描述","tag":"招牌|热销|新品|留空"}],"reviews":[{"dishName":"菜名","star":4,"text":"25-50字"}]}]\n' +
+        "要求：每家 6-9 个菜品；每家 reviews 3-6 条，dishName 必须来自该店 dishes，写真实的口味、口感、分量、新鲜度、配送。";
+      const raw = await offlineRequest(sys, [{ role: "user", content: "请输出 JSON 数组。" }], 1e4, true);
+      if (!raw) return null;
+      let t2 = String(raw).trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+      const m = t2.match(/\[[\s\S]*\]/);
+      if (m) t2 = m[0];
+      const arr = JSON.parse(t2);
+      if (!Array.isArray(arr) || !arr.length) return null;
+      const shops = arr.slice(0, 6).map(function (x, i) {
+        return {
+          id: "wbg_" + foodHash(((loc && loc.city) || "") + (x.name || "") + i) + "_" + i,
+          name: String(x.name || "无名小店").slice(0, 16),
+          rating: Math.max(3, Math.min(5, Number(x.rating) || 4.6)),
+          monthlySales: Number(x.monthlySales) || (200 + (i + 3) * 120),
+          deliveryFee: Number(x.deliveryFee) || 2,
+          minOrder: Number(x.minOrder) || 18,
+          tags: (Array.isArray(x.tags) ? x.tags.slice(0, 3) : ["世界书"]).map(function (t) { return String(t).slice(0, 6); }),
+          notice: String(x.notice || "").slice(0, 40) || "开在" + ((loc && loc.addr) || "街口"),
+          color: ["#E1ECF7", "#F7E1EC", "#E1F7EC", "#EEE1F7"][i % 4],
+          fromBook: true,
+          dishes: (Array.isArray(x.dishes) ? x.dishes : []).slice(0, 9).map(function (d, j) {
+            return { name: String(d.name || "菜品" + j).slice(0, 14), price: Number(d.price) || 16, desc: String(d.desc || "").slice(0, 30), tag: String(d.tag || "").slice(0, 4) };
+          }),
+          reviews: (Array.isArray(x.reviews) ? x.reviews : []).filter(function (r) { return r && r.text; }).slice(0, 6).map(function (r) {
+            return { dishName: String(r.dishName || "").slice(0, 14), star: Math.max(1, Math.min(5, parseInt(r.star, 10) || 4)), text: String(r.text || "").slice(0, 60) };
+          })
+        };
+      }).filter(function (s2) { return s2.dishes.length; });
+      if (!shops.length) return null;
+      const fd = getFood();
+      fd.worldCache = { key: key, shops: shops };
+      const st = fd.worldCaches || (fd.worldCaches = {});
+      st[key] = shops;
+      const keys = Object.keys(st);
+      if (keys.length > 6) keys.slice(0, keys.length - 6).forEach(function (k) { delete st[k]; });
+      foodPoolAdd(fd, shops);
+      saveData();
+      return shops;
+    } catch (e) {
+      if (window.__foodDbg) console.warn("[foodGenWorldShops]", e);
+      try { getFood().worldGenFailAt = Date.now(); saveData(); } catch (e2) {}
+      return null;
+    } finally {
+      if (window.__foodWorldGen === key) window.__foodWorldGen = null;
+    }
+  }
   const FOOD_GIVEN = ["周", "王", "陈", "张", "李", "刘", "赵", "孙", "杨", "何", "罗", "曾"];
   const FOOD_SPOT = ["巷口", "街角", "桥头", "老巷", "三合", "拾光", "半坡", "石桥", "天桥", "后街", "老街", "小院"];
   const FOOD_LOCAL_KINDS = [
@@ -40095,6 +40214,13 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   function foodShopHours(shop) {
     if (!shop) return null;
     if (Array.isArray(shop.hours) && shop.hours.length === 2) return shop.hours;
+    /* 世界书里的老铺多做起早贪黑的街坊生意，夜里也有夜宵档 */
+    if (shop.fromBook) {
+      const kb = foodShopKindOf(shop);
+      if (kb === "drink") return [[9, 0], [23, 0]];
+      if (kb === "chicken") return [[10, 0], [23, 30]];
+      return [[6, 0], [2, 0]];
+    }
     const h = foodHash(String(shop.id || shop.name || ""));
     if (h % 4 === 0) return [[0, 0], [0, 0]];
     const k = foodShopKindOf(shop);
@@ -40329,12 +40455,18 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         }
         fd.homeCache = list;
         fd.lastKeyword = (city || "附近") + (ws.length < 5 ? " · 世界书与附近" : " · 世界书里的店");
+        /* 云盒：先用本地版店铺占位，再用 API 读世界书生成更贴合的版本 */
+        foodGenWorldShops(fd.location).then(function (gen) { foodApplyGenShops(fd.location, gen); });
       } else {
         fd.homeCache = foodLocalShops(fd.location);
         fd.lastKeyword = (city || "附近") + " · 按地点生成的店";
       }
       foodPoolAdd(fd, fd.homeCache);
       saveData();
+    }
+    /* 老数据没有世界书生成结果时补一次（每个地点只补一次，有缓存就不再调） */
+    if ((fd.homeCache || []).length && (!fd.worldCache || fd.worldCache.key !== foodWorldKeyOf(fd.location)) && foodWorldShops(fd.location)) {
+      foodGenWorldShops(fd.location).then(function (gen) { foodApplyGenShops(fd.location, gen); });
     }
     fd.cache = fd.homeCache.slice();
     foodRefreshDeliveryFees();
@@ -41421,14 +41553,35 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (/\u751C|\u86CB\u7CD5|\u5343\u5C42|\u62B9\u8336|\u5E03\u4E01|\u5976\u8336|\u5976\u76D6|\u7CD6\u6C34|\u51B0\u7C89|\u751C\u54C1/.test(n)) return "matcha";
     if (/\u5976|\u5496|\u8336|\u67E0\u6AAC|\u9178|\u53EF\u4E50|\u996E/.test(n)) return "americano";
     if (/\u70B8\u9E21|\u9E21|\u5821|\u8106\u76AE/.test(n)) return "chicken";
+    if (/\u5364|\u9E2D\u8116|\u9E21\u722A|\u8C46\u5E72|\u6728\u8033/.test(n)) return "maocai";
     if (/\u5192|\u706B\u9505|\u4E32|\u5154|\u62C5\u62C5|\u70E4\u9E2D|\u9EBB\u8FA3|\u9762|\u7C73\u7EBF|\u9984\u9968|\u6284\u624B|\u997A\u5B50|\u7C89|\u7CA5|\u996D|\u8111\u82B1|\u90E1\u809D|\u725B|\u8089|\u8FA3|\u9505|\u70E4/.test(n)) return "maocai";
     return null;
   }
   function foodPicUrl(pic, mini, wide) { return "assets/" + (wide ? "w_" : mini ? "t_" : "") + pic + ".jpg"; }
   const FOOD_PIC_FAMILY = { matcha: ["matcha", "americano"], americano: ["americano", "matcha"], chicken: ["chicken", "maocai"], maocai: ["maocai", "chicken"] };
+  function foodGlyphOf(name) {
+    const n = String(name || "");
+    const list = ["\u7FB9", "\u9152", "\u87F9", "\u7C89", "\u8336", "\u5364", "\u9762", "\u996D", "\u9E21", "\u6C64", "\u7CA5", "\u997C", "\u7CD6", "\u5976", "\u86CB", "\u83DC", "\u8089", "\u9C7C", "\u867E", "\u9505", "\u4E32", "\u70E4", "\u7CD5", "\u5305", "\u997A"];
+    for (let i = 0; i < list.length; i++) if (n.indexOf(list[i]) >= 0) return list[i];
+    return String(n).replace(/[\u5E97\u94FA\u5BB6\u53F7\u3001\xB7\s]/g, "").slice(0, 1) || "\u5403";
+  }
+  function foodGlyphBg(ch, idx, wide) {
+    const bg = ["#E1ECF7", "#F7E1EC", "#E1F7EC", "#EEE1F7"][idx % 4];
+    const fg = ["#8FAAD9", "#C98BA6", "#86C2A4", "#9C86C8"][idx % 4];
+    const w = wide ? 800 : 200, h = wide ? 400 : 200;
+    const cx = w / 2, cy = h / 2, r = wide ? 118 : 66, fs = wide ? 150 : 86;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><rect width="' + w + '" height="' + h + '" fill="' + bg + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" fill-opacity="0.75" stroke="' + fg + '" stroke-width="2.5" stroke-dasharray="6 6"/><text x="' + cx + '" y="' + (cy + fs * 0.04) + '" font-size="' + fs + '" font-family="Songti SC, STSong, SimSun, serif" font-weight="700" fill="' + fg + '" text-anchor="middle" dominant-baseline="middle">' + ch + '</text></svg>';
+    const b64 = btoa(unescape(encodeURIComponent(svg)));
+    return 'background-image:url(data:image/svg+xml;base64,' + b64 + ')';
+  }
   function foodShopBg(s, idx, used, mini, wide) {
     const pool = ["maocai", "chicken", "americano", "matcha"];
     let pic = foodPicFor(s.name);
+    if (!pic && s && s.fromBook) {
+      const g1 = foodGlyphOf(s.name || "");
+      const g = (g1 && g1 !== "吃") ? g1 : foodGlyphOf((s.tags && s.tags[0]) || s.name || "");
+      return foodGlyphBg(g, idx, wide);
+    }
     if (used && pic && used.indexOf(pic) >= 0) {
       const fam = FOOD_PIC_FAMILY[pic] || [pic];
       const free = fam.filter(function (c) { return used.indexOf(c) < 0; });
@@ -42264,6 +42417,9 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         ? '<div class="yx-bub yx-me">' + escapeHtml(m.content) + "</div>"
         : '<div class="yx-bub yx-them"><span class="yx-who">' + escapeHtml(shopName) + "</span>" + escapeHtml(m.content) + "</div>";
     }).join("");
+    if (window.__mchTyping && window.__mchTyping === shopName) {
+      html += '<div class="yx-bub yx-them" style="opacity:.6"><span class="yx-who">' + escapeHtml(shopName) + '</span>对方正在输入…</div>';
+    }
     if (o) {
       const items = o.items && o.items.length ? o.items : [];
       const thumbs = items.slice(0, 3).map(function (it, i) {
@@ -42283,6 +42439,16 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     }
     body.scrollTop = body.scrollHeight;
   }
+  function beginMerchantTyping(shopName) {
+    window.__mchTyping = shopName;
+    clearTimeout(window.__mchTypingTimer);
+    window.__mchTypingTimer = setTimeout(function () {
+      if (window.__mchTyping === shopName) {
+        window.__mchTyping = "";
+        if (currentMerchantShop === shopName) renderMerchantChat(shopName);
+      }
+    }, 30000);
+  }
   function sendMerchantMsg() {
     const inp = document.getElementById("food-merchant-input");
     if (!inp || !currentMerchantShop) return;
@@ -42293,6 +42459,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     chats[currentMerchantShop].push({ role: "user", content: txt, ts: Date.now() });
     saveData();
     inp.value = "";
+    beginMerchantTyping(currentMerchantShop);
     renderMerchantChat(currentMerchantShop);
     merchantAutoReply(currentMerchantShop, txt);
   }
@@ -42594,7 +42761,9 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
               '<div class="yx-b2" data-merchant-open="' + escapeHtml(o.shop) + '">联系商家</div>') +
       "</div>" +
       (o.status !== "pending" && o.status !== "cancelled" && o.status !== "refunding" && o.status !== "refunded"
-        ? '<div style="padding:8px 20px 16px;text-align:center;"><span data-food-refund="' + o.id + '" style="font-size:10px;color:#B57F8F;border-bottom:1px dashed rgba(201,139,166,.5);padding-bottom:2px;">申请退款</span></div>'
+        ? '<div style="padding:8px 20px 16px;display:flex;gap:20px;justify-content:center;align-items:center;">' +
+            '<span data-merchant-open="' + escapeHtml(o.shop) + '" style="font-size:10px;color:#8FAAD9;border-bottom:1px dashed rgba(143,170,217,.55);padding-bottom:2px;">联系商家</span>' +
+            '<span data-food-refund="' + o.id + '" style="font-size:10px;color:#B57F8F;border-bottom:1px dashed rgba(201,139,166,.5);padding-bottom:2px;">申请退款</span></div>'
         : "") +
       foodReviewHTML(o);
     if (o.status === "refunding" || o.status === "refunded") {
@@ -43130,9 +43299,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         if (canApi) {
           let shopInfo = shopName;
           try {
-            const homes = fd.shops || fd.homeShops || [];
-            const sh = [...Array.isArray(homes) ? homes : []].find((s) => s && s.name === shopName);
-            if (sh) shopInfo = shopName + "\uFF1B\u4E3B\u8425\uFF1A" + ((sh.menu || []).map((m) => m.name).join("\u3001").slice(0, 120) || (sh.desc || "")) + "\uFF1B\u5730\u5740\uFF1A" + (sh.addr || "");
+            const poolAll = [].concat(fd.homeCache || [], fd.cache || [], fd.pool || [], fd.shops || [], fd.homeShops || []);
+            const sh = poolAll.find((s) => s && s.name === shopName);
+            if (sh) {
+              const menuTxt = ((sh.dishes || sh.menu || []).map((m) => m.name).join("、") || "").slice(0, 120);
+              const addrTxt = (getFood().location && getFood().location.addr) || "";
+              shopInfo = shopName + "；主营：" + menuTxt + "；公告：" + (sh.notice || "无") + "；地址：" + addrTxt + "；评分：" + (sh.rating || "4.6");
+            } else {
+              shopInfo = shopName + "；收货地址：" + ((getFood().location && getFood().location.addr) || "附近");
+            }
           } catch (e9) {
           }
           const sys = "\u4F60\u662F\u5916\u5356\u5E73\u53F0\u4E0A\u300C" + shopName + "\u300D\u8FD9\u5BB6\u5E97\u7684\u5E97\u4E3B\u517C\u5BA2\u670D\uFF08\u771F\u5B9E\u5E97\u94FA\uFF1A" + shopInfo + "\uFF09\u3002\u7528\u6237\u6B63\u5728\u627E\u4F60\u804A\u5929\uFF0C\u53EF\u80FD\u662F\u50AC\u5355\u3001\u95EE\u83DC\u54C1\u3001\u6539\u5907\u6CE8\u3001\u95EE\u914D\u9001\u3001\u7ED9\u5DEE\u8BC4\u53CD\u9988\u7B49\u3002\u8BF7\u50CF\u4E00\u4E2A\u771F\u5B9E\u5916\u5356\u5546\u5BB6\u90A3\u6837\u81EA\u7136\u70ED\u60C5\u5730\u56DE\u590D\uFF1A\u53E3\u8BED\u5316\u3001\u6709\u5E97\u5473\u3001\u7ED3\u5408\u5E97\u94FA\u5B9E\u9645\u83DC\u54C1\u4E0E\u7528\u6237\u521A\u8BF4\u7684\u8BDD\uFF0C\u56DE\u590D10-40\u5B57\uFF0C\u76F4\u63A5\u56DE\u7B54\u4E0D\u8981\u94FA\u57AB\uFF0C\u7EDD\u4E0D\u8981\u8BF4\u4F60\u662FAI\u6216\u673A\u5668\u4EBA\u3002";
@@ -43142,6 +43317,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       }
       if (!reply) reply = fallback();
       chats[shopName].push({ role: "merchant", content: reply, ts: Date.now() });
+      if (window.__mchTyping === shopName) window.__mchTyping = "";
       saveData();
       if (typeof renderMerchantChat === "function" && document.getElementById("food-merchant-view") && document.getElementById("food-merchant-view").classList.contains("food-view-active")) renderMerchantChat(shopName);
     })();
@@ -43164,9 +43340,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         if (canApi) {
           let shopInfo = shopName;
           try {
-            const homes = fd.shops || fd.homeShops || [];
-            const sh = [...Array.isArray(homes) ? homes : []].find((s) => s && s.name === shopName);
-            if (sh) shopInfo = shopName + "\uFF1B\u4E3B\u8425\uFF1A" + ((sh.menu || []).map((m) => m.name).join("\u3001").slice(0, 120) || (sh.desc || "")) + "\uFF1B\u5730\u5740\uFF1A" + (sh.addr || "");
+            const poolAll = [].concat(fd.homeCache || [], fd.cache || [], fd.pool || [], fd.shops || [], fd.homeShops || []);
+            const sh = poolAll.find((s) => s && s.name === shopName);
+            if (sh) {
+              const menuTxt = ((sh.dishes || sh.menu || []).map((m) => m.name).join("、") || "").slice(0, 120);
+              const addrTxt = (getFood().location && getFood().location.addr) || "";
+              shopInfo = shopName + "；主营：" + menuTxt + "；公告：" + (sh.notice || "无") + "；地址：" + addrTxt + "；评分：" + (sh.rating || "4.6");
+            } else {
+              shopInfo = shopName + "；收货地址：" + ((getFood().location && getFood().location.addr) || "附近");
+            }
           } catch (e9) {
           }
           const sys = "\u4F60\u662F\u5916\u5356\u5E73\u53F0\u4E0A\u300C" + shopName + "\u300D\u8FD9\u5BB6\u5E97\u7684\u5E97\u4E3B\u517C\u5BA2\u670D\uFF08\u771F\u5B9E\u5E97\u94FA\uFF1A" + shopInfo + "\uFF09\u3002\u4F60\u4E3B\u52A8\u7ED9\u7528\u6237\u53D1\u4E00\u6761\u6D88\u606F\uFF1A\u7ED3\u5408\u6700\u8FD1\u5BF9\u8BDD\uFF08\u50AC\u5355\u3001\u5907\u6CE8\u3001\u83DC\u54C1\u3001\u5DEE\u8BC4\u7B49\uFF09\u81EA\u7136\u56DE\u5E94\uFF0C\u6216\u50CF\u771F\u5B9E\u5546\u5BB6\u4E00\u6837\u5173\u5FC3\u5730\u95EE\u4E00\u53E5\u3002\u53E3\u8BED\u5316\u3001\u6709\u5E97\u5473\uFF0C10-40\u5B57\uFF0C\u4E0D\u8981\u8BF4\u4F60\u662FAI\u3002";
@@ -43176,6 +43358,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       }
       if (!reply) reply = fallback();
       chats[shopName].push({ role: "merchant", content: reply, ts: Date.now() });
+      if (window.__mchTyping === shopName) window.__mchTyping = "";
       saveData();
       if (typeof renderMerchantChat === "function" && document.getElementById("food-merchant-view") && document.getElementById("food-merchant-view").classList.contains("food-view-active")) renderMerchantChat(shopName);
     })();
