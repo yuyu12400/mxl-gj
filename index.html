@@ -15972,7 +15972,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.14.1";
+  const APP_VERSION = "v6.14.6";
   let db = {
     characters: [],
     groups: [],
@@ -39952,6 +39952,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (name === "food-pin-view") renderPinFood();
     if (name === "food-orders-view") renderFoodOrders();
     if (name === "food-mine-view") renderFoodMine();
+    if (name === "food-shop-view") renderFoodCartbar();
   }
   const FOOD_WORLD_MENUS = {
     drink: [["招牌奶茶", 13, "茶底现泡，奶味厚而不腻"], ["手打柠檬茶", 12, "香水柠檬现捶，清爽"], ["茉莉奶绿", 11, "茉莉香打底，回甘"], ["杨枝甘露", 18, "芒果西柚椰浆"], ["美式咖啡", 12, "深烘豆，微苦回甘"], ["冰镇酸梅汤", 6, "解腻"]],
@@ -41721,6 +41722,12 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (!el) return;
     const count = foodCartCount();
     if (!count) { el.style.display = "none"; return; }
+    const sv = document.getElementById("food-shop-view");
+    const cartShopId = (getFood().cart || {}).shopId;
+    if (sv && sv.classList.contains("food-view-active") && currentFoodShop && cartShopId && cartShopId !== currentFoodShop.id) {
+      el.style.display = "none";
+      return;
+    }
     el.style.display = "flex";
     const total = foodCartTotal();
     const shop = foodCartShop();
@@ -41731,7 +41738,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const short = total < min;
     el.innerHTML = '<div class="yx-cnt">' + count + " \u4EF6<i>" + (closed ? "本店已打烊" : feeTxt) + "</i></div>" +
       '<button class="yx-btn" id="food-cartbar-go" ' + ((short || closed) ? "disabled" : "") + ">" +
-      (closed ? "已打烊" : short ? "差" + foodCurSym() + (min - total).toFixed(2) + "起送" : foodCurSym() + total.toFixed(0) + " 去结算") +
+      (closed ? "已打烊" : short ? "差 " + foodCurSym() + (min - total).toFixed(2) + " 起送" : foodCurSym() + total.toFixed(0) + " 去结算") +
       "</button>";
     document.getElementById("food-cart-pop").innerHTML = "";
     document.getElementById("food-cart-pop").classList.remove("open");
