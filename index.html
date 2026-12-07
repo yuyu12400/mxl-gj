@@ -16172,7 +16172,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.25.0";
+  const APP_VERSION = "v6.26.0";
   let db = {
     characters: [],
     groups: [],
@@ -43851,23 +43851,39 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     let bookId = m.bookId || "";
     let charId = m.charId || "";
     const ov = document.createElement("div");
-    ov.className = "modal-overlay visible";
+    ov.className = "modal-overlay visible yx-mnt";
     ov.style.zIndex = "400";
     const paint = function () {
       const books = (db.worldBooks || []).filter(function (b) { return b && b.enabled !== false; });
       const chars = (db.characters || []);
-      ov.innerHTML = '<div class="modal-window" style="max-height:78%;display:flex;flex-direction:column;">' +
+      ov.innerHTML = '<style>' +
+        '.yx-mnt .modal-window{width:88%;max-width:358px;padding:0 !important;border:0 !important;border-radius:26px !important;overflow:hidden;background:#fff;box-shadow:0 20px 48px rgba(92,120,160,.24);}' +
+        '.yx-mnt .yx-loc-hd{background:linear-gradient(135deg,#EFF6FD 0%,#FBEDF4 100%);border:0;border-radius:26px 26px 0 0;margin:0;padding:22px 20px 20px;}' +
+        '.yx-mnt .yx-loc-hd b{font-size:19px;letter-spacing:.5px;color:#37536F;}' +
+        '.yx-mnt .yx-loc-hd span{display:block;margin-top:7px;font-size:12px;line-height:1.6;color:#7C8CA6;}' +
+        '.yx-mnt .yx-loc-lb{color:#8FA0B8;letter-spacing:.3px;}' +
+        '.yx-mnt .m-chip{height:34px;padding:0 15px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;' +
+          'background:#F5F9FE;border:1px solid #E5EDF8;color:#6D82A0;box-shadow:none;transition:.18s;}' +
+        '.yx-mnt .m-chip.on{background:#F8E3EE;border-color:#F1CFE0;color:#9C4E6C;box-shadow:0 3px 10px rgba(214,150,180,.22);}' +
+        '.yx-mnt .m-foot{display:flex;gap:10px;padding:12px 16px 16px;background:#fff;}' +
+        '.yx-mnt .m-btn{flex:1;height:44px;border-radius:16px;border:1px solid #E6EDF7;background:#F6FAFE;color:#6A7E9C;' +
+          'font-size:14px;font-weight:600;cursor:pointer;}' +
+        '.yx-mnt .m-btn-p{flex:1.5;height:44px;border-radius:16px;border:0;cursor:pointer;font-size:14px;font-weight:700;color:#37536F;' +
+          'background:linear-gradient(135deg,#DFEEFB 0%,#F7E4EE 100%);box-shadow:0 7px 16px rgba(140,170,210,.26);}' +
+        '.yx-mnt .m-note{font-size:11px;line-height:1.7;color:#93A2B8;margin-top:14px;padding:10px 12px;border-radius:12px;background:#F7FAFE;}' +
+        '</style>' +
+        '<div class="modal-window" style="max-height:78%;display:flex;flex-direction:column;">' +
         '<div class="yx-loc-hd"><b>内容挂载</b><span>挂哪本世界书 / 谁的人设，就按它来生成这一带的店</span></div>' +
         '<div style="flex:1;overflow-y:auto;padding:12px 14px;">' +
         '<div class="yx-loc-lb">世界书</div><div class="yx-loc-chips">' +
-        '<button class="yx-loc-chip ' + (!bookId ? "on" : "") + '" data-m-book="">不挂 · 自动</button>' +
-        books.map(function (b) { return '<button class="yx-loc-chip ' + (bookId === b.id ? "on" : "") + '" data-m-book="' + escapeHtml(b.id) + '">' + escapeHtml(b.name || "未命名") + '</button>'; }).join("") +
+        '<button class="m-chip ' + (!bookId ? "on" : "") + '" data-m-book="">不挂 · 自动</button>' +
+        books.map(function (b) { return '<button class="m-chip ' + (bookId === b.id ? "on" : "") + '" data-m-book="' + escapeHtml(b.id) + '">' + escapeHtml(b.name || "未命名") + '</button>'; }).join("") +
         '</div><div class="yx-loc-lb">人设</div><div class="yx-loc-chips">' +
-        '<button class="yx-loc-chip ' + (!charId ? "on" : "") + '" data-m-char="">不挂</button>' +
-        chars.map(function (c) { return '<button class="yx-loc-chip ' + (charId === c.id ? "on" : "") + '" data-m-char="' + escapeHtml(c.id) + '">' + escapeHtml(c.realName || c.name || "角色") + '</button>'; }).join("") +
-        '</div><div style="font-size:11px;color:#8b93a3;line-height:1.65;margin-top:12px;">挂上就只读这一本 / 这一人设的设定，不盲目扫全部书；只写地点和环境也能生成这一带的店；配送地址始终是你的收货地址。</div>' +
+        '<button class="m-chip ' + (!charId ? "on" : "") + '" data-m-char="">不挂</button>' +
+        chars.map(function (c) { return '<button class="m-chip ' + (charId === c.id ? "on" : "") + '" data-m-char="' + escapeHtml(c.id) + '">' + escapeHtml(c.realName || c.name || "角色") + '</button>'; }).join("") +
+        '<div class="m-note">挂上就只读这一本 / 这一人设的设定，不盲目扫全部书；只写地点和环境也能生成这一带的店；配送地址始终是你的收货地址。</div>' +
         '</div>' +
-        '<div style="display:flex;gap:8px;padding:10px 14px;border-top:1px solid #eef1f6;"><button class="yx-btn" data-m-cancel style="flex:1;">取消</button><button class="yx-btn" data-m-save style="flex:1;background:var(--yh-roseink);color:#fff;border:0;">保存并重建首页</button></div>' +
+        '<div class="m-foot"><button class="m-btn" data-m-cancel>取消</button><button class="m-btn-p" data-m-save>保存并重建首页</button></div>' +
         '</div>';
       ov.querySelectorAll("[data-m-book]").forEach(function (b) { b.onclick = function () { bookId = b.dataset.mBook; paint(); }; });
       ov.querySelectorAll("[data-m-char]").forEach(function (b) { b.onclick = function () { charId = b.dataset.mChar; paint(); }; });
