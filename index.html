@@ -41561,26 +41561,25 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   const FOOD_PIC_FAMILY = { matcha: ["matcha", "americano"], americano: ["americano", "matcha"], chicken: ["chicken", "maocai"], maocai: ["maocai", "chicken"] };
   function foodGlyphOf(name) {
     const n = String(name || "");
-    const list = ["\u7FB9", "\u9152", "\u87F9", "\u7C89", "\u8336", "\u5364", "\u9762", "\u996D", "\u9E21", "\u6C64", "\u7CA5", "\u997C", "\u7CD6", "\u5976", "\u86CB", "\u83DC", "\u8089", "\u9C7C", "\u867E", "\u9505", "\u4E32", "\u70E4", "\u7CD5", "\u5305", "\u997A"];
-    for (let i = 0; i < list.length; i++) if (n.indexOf(list[i]) >= 0) return list[i];
-    return String(n).replace(/[\u5E97\u94FA\u5BB6\u53F7\u3001\xB7\s]/g, "").slice(0, 1) || "\u5403";
+    const dict = ["\u7FB9", "\u9152", "\u87F9", "\u7C89", "\u8336", "\u5364", "\u9762", "\u996D", "\u9E21", "\u9984", "\u9968", "\u6C64", "\u7CA5", "\u997C", "\u7CD6", "\u5976", "\u86CB", "\u83DC", "\u8089", "\u9C7C", "\u867E", "\u9505", "\u4E32", "\u70E4", "\u7CD5", "\u5305", "\u85D5", "\u9E2D", "\u8C46"];
+    for (let i = 0; i < dict.length; i++) if (n.indexOf(dict[i]) >= 0) return dict[i];
+    const clean = n.replace(/[\u5E97\u94FA\u5BB6\u53F7\u3001\xB7\s\u8BB0]/g, "");
+    return clean.slice(-1) || "\u5403";
   }
-  function foodGlyphBg(ch, idx, wide) {
+  function foodGlyphImg(ch, idx, wide) {
     const bg = ["#E1ECF7", "#F7E1EC", "#E1F7EC", "#EEE1F7"][idx % 4];
     const fg = ["#8FAAD9", "#C98BA6", "#86C2A4", "#9C86C8"][idx % 4];
     const w = wide ? 800 : 200, h = wide ? 400 : 200;
     const cx = w / 2, cy = h / 2, r = wide ? 118 : 66, fs = wide ? 150 : 86;
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><rect width="' + w + '" height="' + h + '" fill="' + bg + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" fill-opacity="0.75" stroke="' + fg + '" stroke-width="2.5" stroke-dasharray="6 6"/><text x="' + cx + '" y="' + (cy + fs * 0.04) + '" font-size="' + fs + '" font-family="Songti SC, STSong, SimSun, serif" font-weight="700" fill="' + fg + '" text-anchor="middle" dominant-baseline="middle">' + ch + '</text></svg>';
     const b64 = btoa(unescape(encodeURIComponent(svg)));
-    return 'background-image:url(data:image/svg+xml;base64,' + b64 + ')';
+    return 'data:image/svg+xml;base64,' + b64;
   }
   function foodShopBg(s, idx, used, mini, wide) {
     const pool = ["maocai", "chicken", "americano", "matcha"];
     let pic = foodPicFor(s.name);
-    if (!pic && s && s.fromBook) {
-      const g1 = foodGlyphOf(s.name || "");
-      const g = (g1 && g1 !== "吃") ? g1 : foodGlyphOf((s.tags && s.tags[0]) || s.name || "");
-      return foodGlyphBg(g, idx, wide);
+    if (s && s.fromBook) {
+      return 'background-image:url(' + foodGlyphImg(foodGlyphOf(s.name || ""), idx, wide) + ')';
     }
     if (used && pic && used.indexOf(pic) >= 0) {
       const fam = FOOD_PIC_FAMILY[pic] || [pic];
@@ -41674,8 +41673,12 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (hero) {
       const pool = ["maocai", "chicken", "americano", "matcha"];
       let pic = foodPicFor(shop.name);
-      if (!pic) pic = pool[(shop.name || "").length % 4];
-      hero.style.backgroundImage = "url(assets/" + pic + ".jpg)";
+      if (shop.fromBook) {
+        hero.style.backgroundImage = "url(" + foodGlyphImg(foodGlyphOf(shop.name || ""), 1, true) + ")";
+      } else {
+        if (!pic) pic = pool[(shop.name || "").length % 4];
+        hero.style.backgroundImage = "url(assets/" + pic + ".jpg)";
+      }
     }
     const favBtn = document.getElementById("food-shop-fav");
     if (favBtn) {
