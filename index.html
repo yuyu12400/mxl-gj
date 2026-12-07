@@ -6665,6 +6665,90 @@
 .yx-pkl b{display:block;font-size:19px;font-weight:800;color:#3E5573}
 .yx-pkl span{font-size:10px;color:#9B9BA6}
 .yx-pkgo{border:none;border-radius:14px;padding:12px 26px;font-size:14px;font-weight:800;font-family:inherit;background:linear-gradient(180deg,#CFE2F4,#BFD7EE);color:#33506E;cursor:pointer;box-shadow:0 6px 14px rgba(143,170,217,.28)}
+/* ===== 拼好饭 · 频道页 & 套餐详情（v6.20） ===== */
+#food-pinpick-view{position:absolute!important;inset:0!important;display:flex;flex-direction:column;overflow:hidden!important}
+#food-pinpick-view .food-tabbar{position:absolute!important}
+.yx-phhead{flex:none;display:flex;align-items:center;gap:8px;padding:14px 14px 10px;background:linear-gradient(170deg,#FDF3F7,#F1F6FD);border-bottom:1px solid rgba(201,139,166,.14);position:relative;z-index:2}
+.yx-phhead .yx-bk{width:30px;height:30px;border:none;border-radius:50%;background:#fff;color:#7C8AA5;font-size:16px;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(143,170,217,.16);flex:none}
+.yx-phtitle{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px}
+.yx-phtitle b{font-size:17px;font-weight:800;color:#3B567A;letter-spacing:1px}
+.yx-phtitle span{font-size:9.5px;color:#B08296;letter-spacing:.5px}
+.yx-phsh{width:30px;height:30px;border:none;border-radius:50%;background:#fff;color:#A9B6C8;font-size:14px;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(143,170,217,.16);flex:none}
+.yx-phstrip{flex:none;display:flex;align-items:center;gap:8px;padding:7px 14px;background:rgba(255,255,255,.6);font-size:10px;color:#8C9CB6}
+.yx-phstrip em{font-style:normal;color:#B08296;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:7px;background:#FBE7F0}
+.yx-phcats{flex:none;display:flex;gap:7px;overflow-x:auto;padding:9px 14px 3px;background:#fff;scrollbar-width:none}
+.yx-phcats::-webkit-scrollbar{display:none}
+.yx-phcats span{flex:none;padding:6px 12px;border-radius:11px;font-size:11.5px;color:#7C8AA5;background:#F6F9FD;border:1px solid rgba(143,170,217,.14);cursor:pointer;transition:all .14s}
+.yx-phcats span.on{background:linear-gradient(150deg,#FBE3EE,#E6F0FB);color:#A2617C;font-weight:800;border-color:rgba(201,139,166,.42);box-shadow:0 3px 9px rgba(201,139,166,.16)}
+.yx-phflt{flex:none;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 14px 9px;background:#fff;border-bottom:1px solid rgba(143,170,217,.10);scrollbar-width:none}
+.yx-phflt::-webkit-scrollbar{display:none}
+.yx-phflt span{flex:none;padding:4px 10px;border-radius:9px;font-size:10.5px;color:#93A2BA;border:1px solid rgba(143,170,217,.16);cursor:pointer}
+.yx-phflt span b{color:#C98BA6;font-weight:700}
+.yx-phflt span.on{color:#5F7794;background:#F3F8FD;border-color:rgba(143,170,217,.34);font-weight:700}
+.yx-phlist{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:11px 13px 96px;background:#FBFCFE}
+.yx-phcard{display:flex;gap:11px;padding:10px;margin-bottom:10px;border-radius:17px;background:#fff;border:1px solid rgba(143,170,217,.13);box-shadow:0 3px 12px rgba(78,108,150,.07);cursor:pointer;transition:transform .13s}
+.yx-phcard:active{transform:scale(.985)}
+.yx-phthumb{flex:none;width:84px;height:84px;border-radius:13px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.yx-phbadge{position:absolute;left:0;top:0;padding:2px 6px;border-radius:0 0 8px 0;background:linear-gradient(135deg,#F6C9DC,#F9E0EA);color:#A8607C;font-size:8.5px;font-weight:800;letter-spacing:.5px}
+.yx-phmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.yx-phname{font-size:13px;font-weight:800;color:#2F3E52;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yx-phshop{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:5px;font-size:9.5px;color:#93A2BA}
+.yx-phshop b{font-weight:700;color:#6C7F9B}
+.yx-phshop i{font-style:normal;color:#E3A9C0;letter-spacing:.5px}
+.yx-phsold{margin-top:4px;display:flex;align-items:center;gap:6px;font-size:9px;color:#B08296}
+.yx-phsold span{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:7px;background:#FDF2F7;color:#B57F8F}
+.yx-phrow{display:flex;align-items:flex-end;gap:6px;margin-top:auto;padding-top:7px}
+.yx-phprice{font-size:19px;font-weight:800;color:#C4617F;line-height:1}
+.yx-phprice i{font-size:11px;font-style:normal;font-weight:700;margin-right:1px}
+.yx-phprice em{font-size:9px;font-style:normal;font-weight:600;color:#C98BA6;margin-left:3px;letter-spacing:0}
+.yx-phorig{font-size:9.5px;color:#C2C9D4;text-decoration:line-through;margin:0 0 1px 2px}
+.yx-phgo{margin-left:auto;flex:none;padding:7px 13px;border:none;border-radius:11px;font-family:inherit;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(140deg,#EFB7CD,#E79DBB);box-shadow:0 5px 12px rgba(231,157,187,.34);cursor:pointer}
+.yx-phgo.self{background:linear-gradient(140deg,#B9D6F0,#9FC5E8);box-shadow:0 5px 12px rgba(159,197,232,.34)}
+.yx-pdhero{flex:none;height:176px;position:relative;background:radial-gradient(120% 90% at 50% 0,#FDE7F1 0,#EFF5FC 62%,#FCFDFF 100%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.yx-pdring{position:absolute;width:130px;height:130px;border-radius:50%;border:1.5px dashed rgba(201,139,166,.4);background:rgba(255,255,255,.55);left:50%;top:46%;transform:translate(-50%,-50%)}
+.yx-pdring2{position:absolute;width:176px;height:176px;border-radius:50%;border:1px solid rgba(143,170,217,.26);left:50%;top:46%;transform:translate(-50%,-50%)}
+.yx-pdhero::after{content:"";position:absolute;inset:auto 0 0 0;height:46px;background:linear-gradient(180deg,rgba(255,255,255,0),#FCFDFF)}
+.yx-pdglyph{font-size:52px;font-weight:800;color:#B3728F;letter-spacing:2px;font-family:"Songti SC","SimSun",serif;z-index:1;text-shadow:0 4px 14px rgba(201,139,166,.18)}
+.yx-pdhero .yx-back{position:absolute;left:13px;top:13px;width:31px;height:31px;border:none;border-radius:50%;background:rgba(255,255,255,.92);color:#7C8AA5;font-size:16px;font-family:inherit;cursor:pointer;z-index:2;box-shadow:0 3px 10px rgba(143,170,217,.18)}
+.yx-pdfav{position:absolute;right:13px;top:13px;width:31px;height:31px;border:none;border-radius:50%;background:rgba(255,255,255,.92);color:#B08296;font-size:14px;font-family:inherit;cursor:pointer;z-index:2;box-shadow:0 3px 10px rgba(143,170,217,.18)}
+.yx-pdwrap{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#FCFDFF;padding:12px 0 12px}
+.yx-pdprice{margin:0 13px 0;position:relative;z-index:2;padding:12px 14px;border-radius:16px;background:linear-gradient(150deg,#FCE3EE,#F3F8FE);border:1px solid rgba(201,139,166,.22);box-shadow:0 8px 22px rgba(160,120,145,.12)}
+.yx-pdprice .yx-pdp{display:flex;align-items:flex-end;gap:7px}
+.yx-pdprice .yx-pdp b{font-size:30px;font-weight:800;color:#C4617F;line-height:1;letter-spacing:-1px}
+.yx-pdprice .yx-pdp b i{font-size:15px;font-style:normal;margin-right:1px}
+.yx-pdprice .yx-pdp s{font-size:11px;color:#C2C9D4;text-decoration:line-through;margin-bottom:3px}
+.yx-pdprice .yx-pdp em{font-size:9.5px;font-style:normal;color:#B08296;margin-bottom:3px}
+.yx-pdprice .yx-pdsub{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:9.5px;color:#8C9CB6;flex-wrap:wrap}
+.yx-pdprice .yx-pdsub span{padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.72);border:1px solid rgba(201,139,166,.2);color:#B57F8F}
+.yx-pdwhy{display:flex;align-items:center;gap:6px;margin:11px 13px 0;padding:8px 11px;border-radius:11px;background:#F5FAFE;border:1px dashed rgba(143,170,217,.28);font-size:9.5px;line-height:1.6;color:#8494AC;flex-wrap:wrap}
+.yx-pdwhy b{color:#5F7794}
+.yx-pdsec{margin:14px 13px 0;padding:13px 14px;border-radius:16px;background:#fff;border:1px solid rgba(143,170,217,.13)}
+.yx-pdname{font-size:14.5px;font-weight:800;color:#2F3E52;line-height:1.4}
+.yx-pdtags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.yx-pdtags span{padding:3px 8px;border-radius:8px;font-size:9px;color:#5E9C82;background:#EAF7F1;border:1px solid rgba(134,194,164,.3)}
+.yx-pdtags span.rose{color:#B57F8F;background:#FDF2F7;border-color:rgba(201,139,166,.3)}
+.yx-pdmeta{margin-top:9px;font-size:9.5px;color:#A9B6C8;display:flex;gap:9px;flex-wrap:wrap}
+.yx-pdjoin{margin:12px 13px 0;border-radius:16px;background:#fff;border:1px solid rgba(143,170,217,.13);overflow:hidden}
+.yx-pdjhead{display:flex;align-items:center;gap:7px;padding:11px 14px;background:linear-gradient(120deg,#F8FCF9,#F4F9FE);border-bottom:1px solid rgba(134,194,164,.18)}
+.yx-pdjhead b{font-size:12px;color:#3B567A;font-weight:800}
+.yx-pdjhead b em{font-style:normal;color:#4E9C7A;font-size:14px;margin:0 2px}
+.yx-pdjhead span{font-size:9.5px;color:#93A2BA}
+.yx-pdjhead .yx-pdjt{margin-left:auto;padding:3px 9px;border-radius:8px;background:#EAF7F1;color:#4E9C7A;font-size:9px;font-weight:700}
+.yx-pdrow{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px dotted rgba(143,170,217,.18)}
+.yx-pdrow:last-child{border-bottom:none}
+.yx-pdava{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#5F7794}
+.yx-pdinfo{flex:1;min-width:0}
+.yx-pdinfo b{display:block;font-size:11px;color:#4A5568;font-weight:700}
+.yx-pdinfo span{display:block;font-size:9px;color:#A9B6C8;margin-top:2px}
+.yx-pdjoinbtn{flex:none;padding:6px 12px;border:none;border-radius:10px;font-family:inherit;font-size:10.5px;font-weight:800;color:#fff;background:linear-gradient(140deg,#EFB7CD,#E79DBB);cursor:pointer;box-shadow:0 4px 10px rgba(231,157,187,.3)}
+.yx-pdself{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#FAFCFE;font-size:10px;color:#8C9CB6}
+.yx-pdself b{margin-left:auto;color:#5F7794;font-weight:700}
+.yx-pfooter{flex:none;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;padding:10px 13px 14px;background:#fff;border-top:1px solid rgba(143,170,217,.14);box-shadow:0 -6px 18px rgba(78,108,150,.08)}
+.yx-pfself{flex:1;padding:11px 8px;border-radius:13px;border:1px solid rgba(143,170,217,.26);background:#F6FAFE;font-family:inherit;font-size:11px;font-weight:700;color:#5F7794;cursor:pointer;line-height:1.35}
+.yx-pfself b{display:block;font-size:15px;color:#3B567A;font-weight:800}
+.yx-pfjoin{flex:1.35;padding:11px 8px;border:none;border-radius:13px;font-family:inherit;font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(140deg,#EFB7CD,#E08FAD);box-shadow:0 7px 18px rgba(224,143,173,.36);cursor:pointer;line-height:1.35}
+.yx-pfjoin b{display:block;font-size:16px;letter-spacing:-.5px}
+
 .yx-pkgo:disabled{background:#F2F5F9;color:#B7BFCE}
 .yx-greet h1{font-size:26px;font-weight:800;letter-spacing:-.6px;line-height:1.15;display:flex;align-items:center}
 .yx-greet h1 svg{flex:none;margin-right:9px}
@@ -14769,47 +14853,35 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
             </div>
         </div>
         <div class="food-view" id="food-pinpick-view">
-            <div class="yx-phead">
+            <div class="yx-phhead">
                 <button class="yx-bk" data-pin-pick-back>‹</button>
-                <h2>选菜 · 拼好饭</h2>
-                <div class="yx-rule" data-pin-pick-refresh>换一批</div>
+                <div class="yx-phtitle"><b>拼好饭</b><span>0元配送 · 0配送费</span></div>
+                <button class="yx-phsh" data-pin-pick-refresh>↻</button>
             </div>
-            <div class="yx-pktip">挑 1 个主菜 + 1 个配菜，凑够 2 件就能开拼，人均更便宜</div>
-            <div class="yx-pklist" id="food-pin-pick-list"></div>
-            <div class="yx-pkbar">
-                <div class="yx-pkl"><b id="food-pin-pick-total">¥0.00</b><span id="food-pin-pick-count">已选 0 件</span></div>
-                <button class="yx-pkgo" id="food-pin-pick-go" disabled>再选 2 件</button>
+            <div class="yx-phstrip"><em>拼着买更便宜</em><span>同一家店 · 同一份套餐 · 2-4 人成团</span></div>
+            <div class="yx-phcats" id="food-pin-cats"></div>
+            <div class="yx-phflt" id="food-pin-flt">
+                <span class="on" data-pin-flt="all">附近在拼 <b>99+</b></span>
+                <span data-pin-flt="quality">品质精选</span>
+                <span data-pin-flt="near">亮厨商家</span>
+                <span data-pin-flt="cheap">高分商品</span>
             </div>
-        </div>
-        <div class="food-view" id="food-pin-view">
-            <div class="yx-phead">
-                <button class="yx-bk" data-food-pin-back>‹</button>
-                <h2>一起拼</h2>
-                <div class="yx-rule" data-food-pin-refresh>换一批</div>
-            </div>
-            <div class="yx-pinwrap">
-                <div class="yx-pinbox">
-                    <div class="yx-pin-top">
-                        <div class="yx-pav">拼</div>
-                        <div class="yx-pi2"><b id="food-pin-name">城南 · 午饭局</b><span>3 人成团 · 还差 1 人</span></div>
-                        <div class="yx-pcd"><b id="food-pin-price">¥9.9</b><span>拼单价</span></div>
-                    </div>
-                    <div class="yx-pinbar"><i></i></div>
-                    <div class="yx-pin-meta"><span>已有 <em>2/3</em> 人</span><span>还差 1 人开饭</span></div>
-                    <div class="yx-pin-items" id="food-pin-grid"></div>
-                    <div class="yx-stk2"></div>
-                </div>
-            </div>
-            <div class="yx-pwho" id="food-pin-who"></div>
-            <div class="yx-pf2"><span>配送费</span><b>¥0 · 拼单全免</b></div>
-            <div class="yx-psplit" id="food-pin-split"></div>
-            <div class="yx-pnotice">拼单由 <b>发起人</b> 统一下单，配送至同一地址；<b>成团 24 小时内</b>未凑齐会自动退款，钱回钱包。</div>
-            <div class="yx-pbtn" id="food-pin-btn"><div class="yx-pl"><b>¥9.9</b>起拼</div><div class="yx-pb">加入拼单</div></div>
+            <div class="yx-phlist" id="food-pin-list"></div>
             <div class="food-tabbar">
-                <button class="food-tab on" data-food-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></button>
+                <button class="food-tab" data-food-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></button>
                 <button class="food-tab" data-food-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12v15H6z"/><path d="M9 6V5a3 3 0 0 1 6 0v1"/><path d="M9 11h6M9 15h6"/></svg><span>订单</span><b class="food-badge" id="food-order-badge" style="display:none;"></b></button>
                 <button class="food-tab" data-food-tab="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span></button>
             </div>
+        </div>
+        <div class="food-view" id="food-pin-view">
+            <div class="yx-pdhero" id="food-pin-hero">
+                <button class="yx-back" data-food-pin-back>‹</button>
+                <button class="yx-pdfav" data-food-pin-back>♡</button>
+                <div class="yx-pdring"></div><div class="yx-pdring2"></div>
+                <span class="yx-pdglyph" id="food-pin-glyph">堡</span>
+            </div>
+            <div class="yx-pdwrap" id="food-pin-detail"></div>
+            <div class="yx-pdfoot" id="food-pin-foot"></div>
         </div>
         <!-- 店铺页 -->
         <div class="food-view" id="food-shop-view">
@@ -16088,7 +16160,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.19.0";
+  const APP_VERSION = "v6.20.0";
   let db = {
     characters: [],
     groups: [],
@@ -40065,10 +40137,12 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const el = document.getElementById(name);
     if (el) el.classList.add("food-view-active");
     if (name === "food-home-view") renderFoodHome();
-    if (name === "food-pin-view") {
-      if (window.__pinItems && window.__pinItems.length) renderPinSelected(window.__pinItems);
-      else renderPinFood();
+    if (name === "food-pin-view" && window.__pinCur >= 0 && !window.__pinPainting) {
+      window.__pinPainting = 1;
+      openPinDetail(window.__pinCur);
+      window.__pinPainting = 0;
     }
+    if (name === "food-pinpick-view") paintPinHome();
     if (name === "food-orders-view") renderFoodOrders();
     if (name === "food-mine-view") renderFoodMine();
     if (name === "food-shop-view") renderFoodCartbar();
@@ -40639,17 +40713,20 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     return city + " \xB7 " + addr;
   }
   const FOOD_PIN_MEAL = [
-    { name: "\u62DB\u724C\u9EC4\u7116\u9E21\u7C73\u996D\uFF08\u5C0F\u4EFD\uFF09", price: 9.9, shop: "\u6768\u94ED\u5B87\u9EC4\u7116\u9E21", pic: "\u7116" },
-    { name: "\u871C\u96EA\u51B0\u57CE\u67E0\u6AAC\u6C34", price: 5.9, shop: "\u871C\u96EA\u51B0\u57CE", pic: "\u51B0" },
-    { name: "\u6C99\u53BF\u8471\u6CB9\u62CC\u9762", price: 6.9, shop: "\u6C99\u53BF\u5C0F\u5403", pic: "\u9762" },
-    { name: "\u534E\u83B1\u58EB\u9999\u8FA3\u9E21\u817F\u5821", price: 9.9, shop: "\u534E\u83B1\u58EB", pic: "\u5821" },
-    { name: "\u91CD\u5E86\u5C0F\u9762\uFF08\u5FAE\u8FA3\uFF09", price: 8.9, shop: "\u9047\u89C1\u5C0F\u9762", pic: "\u9762" },
-    { name: "\u87BA\u86F3\u7C89\uFF08\u52A0\u8FA3\uFF09", price: 12.9, shop: "\u597D\u6B22\u87BA", pic: "\u87BA" },
-    { name: "\u70E4\u8089\u62CC\u996D\uFF08\u9E21\u817F\uFF09", price: 11.9, shop: "\u5409\u91CE\u5BB6", pic: "\u996D" },
-    { name: "\u6768\u56FD\u798F\u9EBB\u8FA3\u70EB\uFF08\u5C0F\u4EFD\uFF09", price: 10.9, shop: "\u6768\u56FD\u798F", pic: "\u70EB" },
-    { name: "\u5854\u65AF\u6C40\u9999\u8FA3\u9E21\u7FC5\u6876", price: 16.9, shop: "\u5854\u65AF\u6C40", pic: "\u7FC5" },
-    { name: "\u732A\u811A\u996D\uFF08\u534A\u4EFD\uFF09", price: 13.9, shop: "\u9686\u6C5F\u732A\u811A\u996D", pic: "\u8E44" }
+    { name: "味鸡肉卷+鸡块+中可乐（3件套）", shop: "华莱士", price: 9.9, origin: 16.5, sales: 1284, rating: 4.6, dist: 1.2, mins: 32, tag: "超值补贴", cat: "汉堡炸物", pic: "堡" },
+    { name: "招牌猪脚饭+卤蛋+例汤", shop: "隆江猪脚饭", price: 10.9, origin: 19.8, sales: 862, rating: 4.7, dist: 0.9, mins: 28, tag: "品牌", cat: "盖饭套餐", pic: "脚" },
+    { name: "香辣鸡腿堡+羗条+可乐", shop: "塔斯汀", price: 12.9, origin: 22, sales: 2130, rating: 4.8, dist: 1.6, mins: 35, tag: "超值补贴", cat: "汉堡炸物", pic: "堡" },
+    { name: "卤肉饭+时蔬+酸梅汤", shop: "老乡鸡", price: 11.9, origin: 20, sales: 1560, rating: 4.9, dist: 1.1, mins: 30, tag: "新人特价", cat: "盖饭套餐", pic: "肉" },
+    { name: "麻婆豆腐+米饭+例汤", shop: "南城香", price: 9.9, origin: 17, sales: 940, rating: 4.5, dist: 2.1, mins: 38, tag: "品牌", cat: "盖饭套餐", pic: "腐" },
+    { name: "意式肉酱意面+蒜香面包", shop: "萨莉亚", price: 13.9, origin: 24, sales: 610, rating: 4.7, dist: 1.8, mins: 36, tag: "超值补贴", cat: "面食", pic: "意" },
+    { name: "酸辣粉+凉面+冰粉", shop: "好欢螺", price: 10.9, origin: 18.9, sales: 1870, rating: 4.4, dist: 0.7, mins: 26, tag: "附近在拼", cat: "面食", pic: "粉" },
+    { name: "番茄鸡蛋盖饭+紫菜汤", shop: "沙县小吃", price: 8.9, origin: 15, sales: 734, rating: 4.3, dist: 0.5, mins: 24, tag: "附近在拼", cat: "盖饭套餐", pic: "蛋" },
+    { name: "柠檬水（2杯）+小雪王子", shop: "蜜雪冰城", price: 5.9, origin: 10, sales: 3210, rating: 4.8, dist: 0.4, mins: 20, tag: "超值补贴", cat: "饮品甜点", pic: "水" },
+    { name: "杨枝甘露+小芋圆", shop: "书亦烧仙草", price: 7.9, origin: 14, sales: 1420, rating: 4.6, dist: 1.4, mins: 31, tag: "新人特价", cat: "饮品甜点", pic: "露" },
+    { name: "螺蛳粉+加腐竹+鸭脚", shop: "螺霸王", price: 12.9, origin: 21, sales: 980, rating: 4.5, dist: 2.3, mins: 40, tag: "品牌", cat: "面食", pic: "螺" },
+    { name: "藤椒鸡排饭+中饮品", shop: "正新鸡排", price: 9.9, origin: 17.9, sales: 1650, rating: 4.7, dist: 1.0, mins: 29, tag: "超值补贴", cat: "小食", pic: "排" }
   ];
+  const FOOD_PIN_CATS = ["推荐", "盖饭套餐", "面食", "汉堡炸物", "饮品甜点", "小食"];
   const FOOD_PIN_PASSERBY = ["\u9694\u58C1\u7684\u5999\u5999", "\u4E09\u53F7\u697C\u7684\u963F\u6E90", "\u697C\u4E0A\u52A0\u73ED\u7684\u5C0F\u9648", "\u521A\u4E0B\u73ED\u7684\u963F\u54F2", "\u5BBF\u53CB\u5C0F\u674E", "\u62FC\u996D\u642D\u5B50\u591A\u591A", "\u5BF9\u684C\u7684\u6843\u5B50", "\u697C\u4E0B\u7684\u8001\u5F20"];
   function renderPinFood() {
     const el = document.getElementById("food-pin-grid");
@@ -41650,79 +41727,135 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       }
     }, true);
   }
-  window.__pinPick = window.__pinPick || {};
-  function renderPinPick() {
-    const el = document.getElementById("food-pin-pick-list");
-    if (!el) return;
-    const pool = ["maocai", "chicken", "americano", "matcha"];
-    const used = [];
-    el.innerHTML = FOOD_PIN_MEAL.map(function (m, i) {
-      const gimg = foodGlyphImg(foodGlyphOf(String(m.name).replace(/\uFF08.*$/, "")), i, false);
-      const q = window.__pinPick[i] || 0;
-      return '<div class="yx-pkrow" data-pin-pick-row="' + i + '">' +
-        '<div class="yx-pkth" style="background-image:url(' + gimg + ')"></div>' +
-        '<div class="yx-pkinfo"><b>' + escapeHtml(String(m.name).replace(/（.*$/, "")) + '</b>' +
-        '<span>' + escapeHtml(m.shop) + '</span>' +
-        '<div class="yx-pkprice">¥' + m.price.toFixed(1) + '<em>拼单价</em></div></div>' +
-        '<div class="yx-pkstep">' +
-        (q ? '<button type="button" data-pin-pick-dec="' + i + '">−</button><em>' + q + '</em>' : "") +
-        '<button type="button" data-pin-pick-inc="' + i + '">＋</button>' +
+  /* ===== 拼好饭：频道列表 + 套餐详情 + 拼单 ===== */
+  window.__pinCat = "\u63a8\u8350";
+  window.__pinFlt = "all";
+  window.__pinCur = -1;
+  const PIN_AVA = [["#E8F1FA", "#5F7794"], ["#FBE9F1", "#B57F8F"], ["#EAF7F1", "#4E9C7A"], ["#F0EDFA", "#7B6FB4"]];
+  function pinFilterList() {
+    const cat = window.__pinCat || "\u63a8\u8350";
+    const flt = window.__pinFlt || "all";
+    let arr = FOOD_PIN_MEAL.slice();
+    if (cat && cat !== "\u63a8\u8350") arr = arr.filter(function (m) { return m.cat === cat; });
+    if (flt === "near") arr = arr.slice().sort(function (a, b) { return a.dist - b.dist; });
+    else if (flt === "cheap") arr = arr.slice().sort(function (a, b) { return a.price - b.price; });
+    else if (flt === "quality") arr = arr.filter(function (m) { return m.rating >= 4.6; });
+    return arr;
+  }
+  function paintPinHome() {
+    const catsEl = document.getElementById("food-pin-cats");
+    if (catsEl) catsEl.innerHTML = FOOD_PIN_CATS.map(function (c) {
+      return '<span class="' + (c === window.__pinCat ? "on" : "") + '" data-pin-cat="' + c + '">' + c + '</span>';
+    }).join("");
+    const fltEl = document.getElementById("food-pin-flt");
+    if (fltEl) fltEl.querySelectorAll("[data-pin-flt]").forEach(function (x) {
+      x.classList.toggle("on", x.dataset.pinFlt === window.__pinFlt);
+    });
+    const list = document.getElementById("food-pin-list");
+    if (!list) return;
+    const arr = pinFilterList();
+    if (!arr.length) { list.innerHTML = '<div style="padding:60px 0;text-align:center;font-size:12px;color:#B7BFCE">\u8fd9\u4e2a\u5206\u7c7b\u6682\u65f6\u6ca1\u6709\u5957\u9910</div>'; return; }
+    list.innerHTML = arr.map(function (m) {
+      const idx = FOOD_PIN_MEAL.indexOf(m);
+      const glyph = foodGlyphOf(m.pic || m.name);
+      const gimg = foodGlyphImg(glyph, idx, false);
+      return '<div class="yx-phcard" data-pin-card="' + idx + '">' +
+        '<div class="yx-phthumb" style="background-image:url(' + gimg + ')"><span class="yx-phbadge">' + escapeHtml(m.tag) + '</span></div>' +
+        '<div class="yx-phmain">' +
+        '<div class="yx-phname">' + escapeHtml(m.name) + '</div>' +
+        '<div class="yx-phshop"><b>' + escapeHtml(m.shop) + '</b><i>\u2605 ' + m.rating + '</i><span>\u5df2\u62fc ' + m.sales + '+ \u4ef6</span><span>\u00b7 ' + m.mins + '\u5206\u949f \u00b7 ' + m.dist + 'km</span></div>' +
+        '<div class="yx-phsold"><span>\u{1F465} ' + (2 + idx % 3) + ' \u4eba\u6b63\u5728\u62fc</span><span>\u00b7 已省 ' + (m.origin - m.price).toFixed(1) + ' 元</span></div>' +
+        '<div class="yx-phrow"><div class="yx-phprice"><i>\u00a5</i>' + m.price.toFixed(1) + '</div><div class="yx-phorig">\u00a5' + m.origin.toFixed(1) + '</div>' +
+        '<button class="yx-phgo" data-pin-card-go="' + idx + '">\u76f4\u63a5\u62fc\u6210</button></div>' +
         '</div></div>';
     }).join("");
-    updatePinPickBar();
   }
-  function updatePinPickBar() {
-    let n = 0, total = 0;
-    Object.keys(window.__pinPick || {}).forEach(function (k) {
-      const q = window.__pinPick[k] || 0;
-      const m = FOOD_PIN_MEAL[k];
-      if (!m) return;
-      n += q;
-      total += m.price * q;
-    });
-    const tb = document.getElementById("food-pin-pick-total");
-    const cb = document.getElementById("food-pin-pick-count");
-    const go = document.getElementById("food-pin-pick-go");
-    if (tb) tb.textContent = "¥" + total.toFixed(2);
-    if (cb) cb.textContent = "已选 " + n + " 件";
-    if (go) {
-      go.disabled = n < 2;
-      go.textContent = n < 2 ? ("再选 " + (2 - n) + " 件") : "去拼单";
-    }
-  }
-  function openPinPick() {
-    window.__pinPick = {};
-    renderPinPick();
+  function openPinHome() {
+    window.__pinCat = window.__pinCat || "\u63a8\u8350";
+    window.__pinFlt = window.__pinFlt || "all";
+    paintPinHome();
     foodView("food-pinpick-view");
+    const l = document.getElementById("food-pin-list");
+    if (l) l.scrollTop = 0;
   }
-  function pinPickToPin() {
-    const items = [];
-    Object.keys(window.__pinPick || {}).forEach(function (k) {
-      const q = window.__pinPick[k] || 0;
-      const m = FOOD_PIN_MEAL[k];
-      if (m && q > 0) items.push({ name: String(m.name).replace(/（.*$/, ""), shop: m.shop, price: m.price, qty: q, pic: m.pic });
-    });
-    if (!items.length) { showToast("还没选菜呢"); return; }
-    window.__pinItems = items;
-    renderPinSelected(items);
-    foodView("food-pin-view");
-  }
-  function renderPinSelected(items) {
-    const grid = document.getElementById("food-pin-grid");
-    const nameEl = document.getElementById("food-pin-name");
-    const priceEl = document.getElementById("food-pin-price");
-    const pool = ["maocai", "chicken", "americano", "matcha"];
-    if (grid) {
-      grid.innerHTML = items.map(function (it, i) {
-        const gimg = foodGlyphImg(foodGlyphOf(it.name), i, false);
-        return '<div class="yx-pit"><div class="yx-t" style="background-image:url(' + gimg + ')"></div>' +
-          '<b>' + escapeHtml(it.name) + '</b><span>' + escapeHtml(String(it.shop).slice(0, 8)) + '</span>' +
-          '<div class="yx-pp">¥' + (it.price * it.qty).toFixed(1) + (it.qty > 1 ? ' · ×' + it.qty : '') + '</div></div>';
-      }).join("");
+  function pinPickers(idx) {
+    const n = 2 + idx % 3;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const nm = FOOD_PIN_PASSERBY[(idx + i) % FOOD_PIN_PASSERBY.length];
+      const sec = 60 + ((idx * 37 + i * 53) % 520);
+      out.push({ name: nm, left: sec });
     }
-    const total = items.reduce(function (a, b) { return a + b.price * b.qty; }, 0);
-    if (nameEl) nameEl.textContent = items[0].name + (items.length > 1 ? " 等 " + items.length + " 件" : "");
-    if (priceEl) priceEl.textContent = "¥" + (total / 3).toFixed(1);
+    return out;
+  }
+  function pinLeftText(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + "." + (sec % 10) + " \u540e\u7ed3\u675f";
+  }
+  function openPinDetail(idx) {
+    const m = FOOD_PIN_MEAL[idx];
+    if (!m) return;
+    window.__pinCur = idx;
+    const hero = document.getElementById("food-pin-hero");
+    const gl = document.getElementById("food-pin-glyph");
+    if (gl) gl.textContent = foodGlyphOf(m.pic || m.name);
+    if (hero) hero.style.backgroundImage = "none";
+    const det = document.getElementById("food-pin-detail");
+    if (!det) return;
+    const pickers = pinPickers(idx);
+    const rows = pickers.map(function (p, i) {
+      const av = PIN_AVA[(idx + i) % PIN_AVA.length];
+      return '<div class="yx-pdrow"><div class="yx-pdava" style="background:' + av[0] + ';color:' + av[1] + '">' + escapeHtml(p.name[0]) + '</div>' +
+        '<div class="yx-pdinfo"><b>' + escapeHtml(p.name) + '</b><span>' + pinLeftText(p.left) + '</span></div>' +
+        '<button class="yx-pdjoinbtn" data-pin-join="' + idx + '">\u76f4\u63a5\u62fc\u6210</button></div>';
+    }).join("");
+    det.innerHTML =
+      '<div class="yx-pdprice"><div class="yx-pdp"><b><i>\u00a5</i>' + m.price.toFixed(1) + '</b><s>\u00a5' + m.origin.toFixed(1) + '</s><em>\u5df2\u62fc ' + m.sales + ' 份</em></div>' +
+      '<div class="yx-pdsub"><span>\u5230\u5e97\u81ea\u53d6\u518d\u51cf ' + (m.origin - m.price).toFixed(1) + ' \u5143</span><span>\u514d\u914d\u9001\u8d39</span><span>\u514d\u5305\u88c5\u8d39</span></div></div>' +
+      '<div class="yx-pdwhy"><b>\u62fc\u597d饭\u4e3a\u4ec0\u4e48\u4fbf\u5b9c</b><span>\u56fa\u5b9a\u5957\u9910 \u00b7 \u8584\u5229\u591a\u9500 \u00b7 \u96c6\u4e2d\u914d\u9001</span></div>' +
+      '<div class="yx-pdsec"><div class="yx-pdname">' + escapeHtml(m.name) + '</div>' +
+      '<div class="yx-pdtags"><span>\u62fc\u5355\u514d\u914d\u9001\u8d39</span><span>\u51c6\u65f6\u8fbe</span><span class="rose">\u653e\u5fc3\u5403</span></div>' +
+      '<div class="yx-pdmeta"><span>\u597d\u8bc4 ' + m.rating + '</span><span>\u00b7 ' + escapeHtml(m.shop) + '</span><span>\u00b7 ' + m.mins + '\u5206\u949f \u00b7 ' + m.dist + 'km</span></div></div>' +
+      '<div class="yx-pdjoin"><div class="yx-pdjhead"><b><em>' + (pickers.length + 1) + '</em>\u4eba\u5728\u62fc</b><span>\u53c2\u4e0e\u7acb\u5373\u62fc\u6210</span><span class="yx-pdjt">\u62fc\u5355\u4e2d</span></div>' + rows +
+      '<div class="yx-pdrow" style="background:#FCFDFF"><div class="yx-pdava" style="background:#E8F1FA;color:#5F7794">你</div><div class="yx-pdinfo"><b>你（待加入）</b><span>加入后立刻成团</span></div><span class="yx-pdjt" style="background:#FDF2F7;color:#B57F8F">还差 1 人</span></div></div>' +
+      '<div class="yx-pdsec" style="padding:0"><div class="yx-pdself">\u5957\u9910\u5185\u5bb9<b>' + escapeHtml(m.name) + '</b></div>' +
+      '<div class="yx-pdself">\u914d\u9001\u8d39<b>\u00a5 0</b></div>' +
+      '<div class="yx-pdself">\u9884\u8ba1\u9001\u8fbe<b>\u7ea6 ' + m.mins + ' \u5206\u949f</b></div></div>';
+    const foot = document.getElementById("food-pin-foot");
+    if (foot) foot.innerHTML =
+      '<button class="yx-pfself" data-pin-self="' + idx + '">\u81ea\u53d6<b>\u00a5' + (m.price - 1.5).toFixed(1) + '</b></button>' +
+      '<button class="yx-pfjoin" data-pin-join="' + idx + '">\u76f4\u63a5\u62fc\u6210<b>\u00a5' + m.price.toFixed(1) + '</b></button>';
+    foodView("food-pin-view");
+    if (det) det.scrollTop = 0;
+  }
+  function pinJoin(idx) {
+    const m = FOOD_PIN_MEAL[idx];
+    if (!m) return;
+    window.__pinJoined = { idx: idx, ts: Date.now() };
+    showToast("\u62fc\u5355\u6210\u529f\uff0c" + m.name.slice(0, 10) + "\u2026 \u5df2\u9501\u5b9a \u00a5" + m.price.toFixed(1));
+    const det = document.getElementById("food-pin-detail");
+    if (det) {
+      const rowsAll = det.querySelectorAll(".yx-pdrow");
+      for (let i = rowsAll.length - 1; i >= 0; i--) {
+        const r = rowsAll[i];
+        const rb = r.querySelector(".yx-pdinfo b");
+        if (rb && rb.textContent.indexOf("待加入") >= 0) {
+          rb.textContent = "你已加入";
+          const rs = r.querySelector(".yx-pdinfo span");
+          if (rs) rs.textContent = "已凑齐，直接成团";
+          const tag = r.querySelector(".yx-pdjt");
+          if (tag) { tag.textContent = "已成团"; tag.style.background = "#EAF7F1"; tag.style.color = "#4E9C7A"; }
+          break;
+        }
+      }
+    }
+    const foot = document.getElementById("food-pin-foot");
+    if (foot) foot.innerHTML =
+      '<button class="yx-pfself" data-pin-order="1">\u5df2\u62fc\u5355<b>\u00a5' + m.price.toFixed(1) + '</b></button>' +
+      '<button class="yx-pfjoin" data-pin-order="1">\u67e5\u770b\u62fc\u5355<b>\u5df2\u5230\u8d26</b></button>';
+    if (det) {
+      det.insertAdjacentHTML("afterbegin", '<div class="yx-pdjoin" style="margin:12px 13px 0;border-color:rgba(134,194,164,.4)"><div class="yx-pdjhead" style="background:linear-gradient(120deg,#EAF7F1,#F4F9FE);border-bottom:none"><b style="color:#4E9C7A">\u5df2\u62fc\u6210\u529f</b><span>\u7b49\u5f85\u5e97\u5bb6\u63a5\u5355 \u00b7 \u9884\u8ba1 ' + m.mins + ' \u5206\u949f\u9001\u8fbe</span><span class="yx-pdjt" style="background:#E3F5EE;color:#4E9C7A">\u6210\u56e2</span></div></div>');
+    }
   }
   function setupPinFood() {
     window.openPinFood = openPinFood;
@@ -41733,7 +41866,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       const pinB = e.target.closest("[data-food-pin]");
       if (pinB) {
         e.preventDefault();
-        openPinPick();
+        openPinHome();
         return;
       }
       const mealB = e.target.closest("[data-pin-meal-btn]");
@@ -41745,21 +41878,31 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     });
     const pickView = document.getElementById("food-pinpick-view");
     if (pickView) pickView.addEventListener("click", function (e) {
-      const inc = e.target.closest("[data-pin-pick-inc]");
-      if (inc) {
+      const cat = e.target.closest("[data-pin-cat]");
+      if (cat) {
         e.preventDefault();
-        const i = inc.dataset.pinPickInc;
-        window.__pinPick[i] = (window.__pinPick[i] || 0) + 1;
-        renderPinPick();
+        window.__pinCat = cat.dataset.pinCat;
+        paintPinHome();
         return;
       }
-      const dec = e.target.closest("[data-pin-pick-dec]");
-      if (dec) {
+      const flt = e.target.closest("[data-pin-flt]");
+      if (flt) {
         e.preventDefault();
-        const i = dec.dataset.pinPickDec;
-        window.__pinPick[i] = Math.max(0, (window.__pinPick[i] || 0) - 1);
-        if (!window.__pinPick[i]) delete window.__pinPick[i];
-        renderPinPick();
+        window.__pinFlt = flt.dataset.pinFlt;
+        paintPinHome();
+        return;
+      }
+      const goB = e.target.closest("[data-pin-card-go]");
+      if (goB) {
+        e.preventDefault();
+        e.stopPropagation();
+        pinJoin(parseInt(goB.dataset.pinCardGo, 10));
+        return;
+      }
+      const card = e.target.closest("[data-pin-card]");
+      if (card) {
+        e.preventDefault();
+        openPinDetail(parseInt(card.dataset.pinCard, 10));
         return;
       }
       if (e.target.closest("[data-pin-pick-back]")) {
@@ -41770,32 +41913,38 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       if (e.target.closest("[data-pin-pick-refresh]")) {
         e.preventDefault();
         FOOD_PIN_MEAL.sort(function () { return Math.random() - 0.5; });
-        window.__pinPick = {};
-        renderPinPick();
-        return;
-      }
-      if (e.target.closest("#food-pin-pick-go")) {
-        e.preventDefault();
-        pinPickToPin();
+        window.__pinFlt = "all";
+        paintPinHome();
+        showToast("\u5c1a\u53d8\u4e00\u6279\u9644\u8fd5\u5728\u62fc\u7684\u5957\u9910");
         return;
       }
     });
     const pinView = document.getElementById("food-pin-view");
-    if (pinView) pinView.addEventListener("click", function(e) {
-      if (e.target.closest("[data-food-pin-refresh]")) {
+    if (pinView) pinView.addEventListener("click", function (e) {
+      const joinB = e.target.closest("[data-pin-join]");
+      if (joinB) {
         e.preventDefault();
-        refreshPinFood();
+        e.stopPropagation();
+        pinJoin(parseInt(joinB.dataset.pinJoin, 10));
+        return;
+      }
+      const selfB = e.target.closest("[data-pin-self]");
+      if (selfB) {
+        e.preventDefault();
+        const idx = parseInt(selfB.dataset.pinSelf, 10);
+        const m = FOOD_PIN_MEAL[idx];
+        if (m) showToast("\u5c1a\u9004\u81ea\u53d6\uff1a" + m.name.slice(0, 10) + "\u2026 \u00a5" + (m.price - 1.5).toFixed(1));
+        return;
+      }
+      if (e.target.closest("[data-pin-order]")) {
+        e.preventDefault();
+        foodView("food-orders-view");
         return;
       }
       if (e.target.closest("[data-food-pin-back]")) {
         e.preventDefault();
-        openPinPick();
-        return;
-      }
-      const meal = e.target.closest("[data-pin-meal-btn]");
-      if (meal) {
-        e.preventDefault();
-        pinStart(parseInt(meal.dataset.pinMealBtn, 10));
+        window.__pinJoined = null;
+        openPinHome();
         return;
       }
     });
@@ -55901,6 +56050,23 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 .oc-meta-card .oc-meta-acts{ display:flex; gap:14px; margin-top:9px; }
 .oc-meta-card .oc-meta-acts .obc-act{ border:0; background:transparent; padding:0; font-size:11px; color:#8a8a90; letter-spacing:.04em; }
 .oc-meta-card .oc-meta-acts .obc-act:hover{ color:#0a0a0a; }
+
+/* 拼好饭详情：修正旧规则的覆盖（放最后，优先级最高） */
+#food-pin-view{overflow:hidden!important;padding-bottom:0!important;background:#FCFDFF!important}
+#food-pin-view>.yx-pdhero{flex:0 0 176px}
+#food-pin-view>.yx-pdwrap{flex:1 1 auto;min-height:0;overflow-y:auto!important;padding:12px 0 12px}
+#food-pin-view>.yx-pdfoot{flex:0 0 auto;display:grid;grid-template-columns:38% 1fr;gap:9px;box-sizing:border-box;width:100%;
+  padding:10px 13px 14px;background:#fff;border-top:1px solid rgba(143,170,217,.14);box-shadow:0 -6px 18px rgba(78,108,150,.08)}
+#food-pin-view .yx-pfself{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:13px;border:1px solid rgba(143,170,217,.26);
+  background:#F6FAFE;font-family:inherit;font-size:11px;font-weight:700;color:#5F7794;cursor:pointer;line-height:1.3}
+#food-pin-view .yx-pfjoin{width:100%;box-sizing:border-box;padding:10px 6px;border:none;border-radius:13px;font-family:inherit;
+  font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(140deg,#EFB7CD,#E08FAD);line-height:1.3;
+  box-shadow:0 7px 18px rgba(224,143,173,.36);cursor:pointer}
+#food-pin-view .yx-pdfoot .yx-pfself b,#food-pin-view .yx-pdfoot .yx-pfjoin b{display:block;font-size:15px;font-weight:800;letter-spacing:-.5px}
+#food-pin-view .yx-pdfoot .yx-pfjoin b{font-size:16px;color:#fff}
+#food-pinpick-view{overflow:hidden!important}
+#food-pinpick-view>.yx-phlist{flex:1 1 auto;min-height:0;overflow-y:auto!important}
+#food-pin-view .yx-pdprice .yx-pdp{gap:9px}
 </style>
 
 <div id="time-mail-screen" class="screen tp-screen">
