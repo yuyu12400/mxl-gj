@@ -15972,7 +15972,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.17.0";
+  const APP_VERSION = "v6.18.0";
   let db = {
     characters: [],
     groups: [],
@@ -40092,19 +40092,23 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if ((l2.city || "") !== (loc.city || "") || (l2.addr || "") !== (loc.addr || "")) return;
     const key = foodWorldKeyOf(loc);
     if (!force && fd2.appliedWorldKey === key) return;
-    const cur = fd2.homeCache || [];
-    const merged = gen.concat(cur.filter(function (x) { return !gen.some(function (g) { return g.name === x.name; }); })).slice(0, 8);
+    let merged = gen.slice(0, 8);
+    if (merged.length < 5) {
+      const extra = foodLocalShops(loc).filter(function (x) { return !merged.some(function (g) { return g.name === x.name; }); });
+      merged = merged.concat(extra.slice(0, 5 - merged.length));
+    }
     fd2.homeCache = merged;
     fd2.appliedWorldKey = key;
+    fd2.genShownKey = key;
     fd2.lastKeyword = (loc.city || "附近") + " · 世界书生成";
     foodPoolAdd(fd2, gen);
     try { saveData(); } catch (e) {}
     renderFoodHome();
-    showToast("已按世界书生成附近店铺");
+    const hitBook = (foodWorldShopNames(foodWorldText() || "", [loc.city, loc.addr].filter(Boolean)) || []).length > 0;
+    showToast(hitBook ? "已按世界书生成附近店铺" : "已生成 " + merged.length + " 家附近店铺");
   }
   async function foodGenWorldShops(loc, force) {
-    const text = foodWorldText();
-    if (!text) return null;
+    const text = foodWorldText() || "";
     const fd0 = getFood();
     const key = foodWorldKeyOf(loc);
     const store = fd0.worldCaches || (fd0.worldCaches = {});
@@ -40113,6 +40117,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       if (fd0.worldCache && fd0.worldCache.key === key) fd0.worldCache = null;
       fd0.worldGenFailAt = 0;
       fd0.appliedWorldKey = "";
+      fd0.genShownKey = "";
     }
     if (Array.isArray(store[key]) && store[key].length) return store[key];
     if (fd0.worldCache && fd0.worldCache.key === key && (fd0.worldCache.shops || []).length) return fd0.worldCache.shops;
@@ -40123,9 +40128,10 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     try {
       const city = (loc && loc.city) || "";
       const addr = (loc && loc.addr) || "";
-      const names = foodWorldShopNames(text, [city, addr].filter(Boolean));
-      const nameHint = names.length ? "世界书里明确提到的这一带店铺：" + names.join("、") + "。" : "";
-      const sys = "你是外卖平台的商家库。当前收货地址：" + city + (addr ? " · " + addr : "") + "。\n" +
+      const names = text ? foodWorldShopNames(text, [city, addr].filter(Boolean)) : [];
+      const bookHit = names.length > 0;
+      const nameHint = bookHit ? "世界书里明确提到的这一带店铺：" + names.join("、") + "。" : "";
+      const sysBook = "你是外卖平台的商家库。当前收货地址：" + city + (addr ? " · " + addr : "") + "。\n" +
         "下面是这部作品的世界观 / 世界书资料（世界观优先，不得违背）：\n" + text.slice(0, 12000) + "\n\n" +
         nameHint +
         "请严格按这个世界观生成 5 家外卖店：" +
@@ -40134,6 +40140,12 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         "若世界观里有某家店的主打、老板、开门时间等描述，必须落到店铺数据里。\n" +
         '严格只输出一个 JSON 数组，不要任何多余文字、不要 markdown 代码块：\n[{"name":"店铺名","rating":4.6,"monthlySales":899,"deliveryFee":2,"minOrder":20,"tags":["品类标签","招牌标签"],"notice":"一句话店铺公告","dishes":[{"name":"菜品名","price":18,"desc":"一句话描述","tag":"招牌|热销|新品|留空"}],"reviews":[{"dishName":"菜名","star":4,"text":"25-50字"}]}]\n' +
         "要求：每家 6-9 个菜品；每家 reviews 3-6 条，dishName 必须来自该店 dishes，写真实的口味、口感、分量、新鲜度、配送。";
+      const sysPlain = "你是外卖平台的商家库。当前收货地址：" + city + (addr ? " · " + addr : "") + "。\n" +
+        "请生成 5 家这一带真实会有的外卖店：店名要有本地烟火气（可带路名、姓氏、招牌词），5 家至少覆盖 3 种不同品类，菜品与价格符合该地日常消费水平，不要堆砌外地连锁品牌，公告写成老板口吻，评价写得像真吃过。" +
+        (text ? "\n这部作品另有世界观设定：若该地址属于其中某个地点，请贴合其时代与风味；若不属于，就按现实当地情况生成，不要强行套用古代设定。世界观摘要：\n" + text.slice(0, 6000) + "\n" : "") +
+        '\n严格只输出一个 JSON 数组，不要任何多余文字、不要 markdown 代码块：\n[{"name":"店铺名","rating":4.6,"monthlySales":899,"deliveryFee":2,"minOrder":20,"tags":["品类标签","招牌标签"],"notice":"一句话店铺公告","dishes":[{"name":"菜品名","price":18,"desc":"一句话描述","tag":"招牌|热销|新品|留空"}],"reviews":[{"dishName":"菜名","star":4,"text":"25-50字"}]}]\n' +
+        "要求：每家 6-9 个菜品；每家 reviews 3-6 条，dishName 必须来自该店 dishes。";
+      const sys = bookHit ? sysBook : sysPlain;
       const raw = await offlineRequest(sys, [{ role: "user", content: "请输出 JSON 数组。" }], 1e4, true);
       if (!raw) return null;
       let t2 = String(raw).trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
@@ -40342,7 +40354,6 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       if (out.some(function (x) { return x.name === s.name; })) return;
       out.push(s);
     };
-    (foodWorldShops(fd.location) || []).forEach(push);
     (fd.pool || []).forEach(push);
     (fd.cache || []).forEach(push);
     return out;
@@ -40448,40 +40459,29 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const fd = getFood();
     const locEl = document.getElementById("food-loc-text");
     if (locEl) locEl.textContent = foodLocText(fd);
-    if (!(fd.homeCache || []).length) {
-      const city = (fd.location && fd.location.city) || "";
-      const ws = foodWorldShops(fd.location);
-      if (ws && ws.length) {
-        let list = ws.slice();
-        if (list.length < 5) {
-          const extra = foodLocalShops(fd.location).filter(function (x) {
-            return !list.some(function (y) { return y.name === x.name; });
-          });
-          list = list.concat(extra.slice(0, 5 - list.length));
-        }
-        fd.homeCache = list;
-        fd.lastKeyword = (city || "附近") + (ws.length < 5 ? " · 世界书与附近" : " · 世界书里的店");
-        /* 云盒：先用本地版店铺占位，再用 API 读世界书生成更贴合的版本 */
-        foodGenWorldShops(fd.location).then(function (gen) { foodApplyGenShops(fd.location, gen); });
-      } else {
-        fd.homeCache = foodLocalShops(fd.location);
-        fd.lastKeyword = (city || "附近") + " · 按地点生成的店";
-      }
-      foodPoolAdd(fd, fd.homeCache);
-      saveData();
-    }
-    /* 老数据没有世界书生成结果时补一次：该地点有缓存就直接用缓存，绝不重复调 API */
+    const city = (fd.location && fd.location.city) || "附近";
     const fdKey = foodWorldKeyOf(fd.location);
     const fdCached = (fd.worldCaches || {})[fdKey];
-    const fdHasBook = (fd.homeCache || []).some(function (x) { return x.fromBook; });
-    if (fdCached && fdCached.length && !fdHasBook) {
-      fd.homeCache = fdCached.concat((fd.homeCache || []).filter(function (x) {
-        return !fdCached.some(function (g) { return g.name === x.name; });
-      })).slice(0, 8);
-      fd.cache = fd.homeCache.slice();
-      saveData();
-    } else if ((fd.homeCache || []).length && !fdCached && !fdHasBook && foodWorldShops(fd.location)) {
-      foodGenWorldShops(fd.location).then(function (gen) { foodApplyGenShops(fd.location, gen); });
+    if (fdCached && fdCached.length) {
+      /* 这个地点已经生成过：直接用本地缓存，一次 API 都不调 */
+      if (fd.genShownKey !== fdKey) {
+        fd.homeCache = fdCached.slice(0, 8);
+        fd.genShownKey = fdKey;
+        foodPoolAdd(fd, fd.homeCache);
+        saveData();
+      }
+      fd.lastKeyword = city + " · 已生成";
+    } else {
+      if (!(fd.homeCache || []).length) {
+        /* 等 API 期间先用本地占位，避免空白页 */
+        fd.homeCache = foodLocalShops(fd.location);
+        fd.lastKeyword = city + " · 生成中";
+      }
+      if (!window.__foodSkipGen) {
+        foodGenWorldShops(fd.location).then(function (gen) {
+          if (gen && gen.length) foodApplyGenShops(fd.location, gen);
+        });
+      }
     }
     fd.cache = fd.homeCache.slice();
     foodRefreshDeliveryFees();
@@ -43141,21 +43141,28 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         fd.pool = [];
         fd.poolLoc = "";
         fd.appliedWorldKey = "";
+        fd.genShownKey = "";
         fd.lastKeyword = "美食";
         ov.remove();
         const loc = document.getElementById("food-loc-text");
         if (loc) loc.textContent = foodLocText(fd);
         foodView("food-home-view");
+        /* 用户手动输入/切换地点 = 手动刷新一次：丢掉该地点旧缓存，让首页重新调 API 生成 */
+        try { if (fd.worldCaches) delete fd.worldCaches[foodWorldKeyOf(fd.location)]; } catch (e0) {}
+        const apiOnNow = !!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model);
+        if (apiOnNow) showToast("正在生成「" + (cur.addr || cur.city) + "」的附近店铺…");
+        else showToast("已切换至 " + selectedCountry + " · " + cur.city + " · " + cur.addr);
+        window.__foodSkipGen = 1;
         renderFoodHome();
-        if (foodWorldShops(fd.location)) {
-          /* 用户手动输入/切换地点 = 手动刷新一次：强制重新读世界书生成 */
-          showToast("正在按世界书生成「" + (cur.addr || cur.city) + "」的店铺…");
+        window.__foodSkipGen = 0;
+        if (apiOnNow) {
           foodGenWorldShops(fd.location, true).then(function (gen) {
             if (gen && gen.length) foodApplyGenShops(fd.location, gen, true);
-            else showToast("世界书生成失败，先用附近店铺顶上");
+            else {
+              try { delete fd.worldCaches[foodWorldKeyOf(fd.location)]; } catch (e1) {}
+              renderFoodHome();
+            }
           });
-        } else {
-          showToast("\u5DF2\u5207\u6362\u81F3 " + selectedCountry + " \xB7 " + cur.city + " \xB7 " + cur.addr);
         }
       };
       const saveBtn = ov.querySelector("[data-loc-save]");
@@ -43238,6 +43245,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         };
       }).filter(function (s) { return s.dishes.length && foodScoreShop(s, keyword) > 0; }).slice(0, need);
     } catch (e) {
+      try { const g = getFood(); g.aiFailAt = Date.now(); saveData(); } catch (e2) {}
       return [];
     }
   }
@@ -43260,7 +43268,10 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const target = 5;
     let gen = [];
     if (hits.length < target) gen = await foodSearchAi(keyword, target - hits.length, fd);
-    if (hits.length + gen.length < target) {
+    if (gen && gen.length) { try { fd.aiFailAt = 0; } catch (e) {} }
+    const apiOn = !!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model);
+    const aiDown = !!(fd.aiFailAt && Date.now() - fd.aiFailAt < 120000);
+    if (hits.length + gen.length < target && (!apiOn || aiDown)) {
       const kwKind = foodKindOfKw(keyword);
       const extra = foodLocalShops(fd.location, keyword, kwKind, keyword).filter(function (s) {
         return !hits.concat(gen).some(function (x) { return x.name === s.name; });
