@@ -15972,7 +15972,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.15.0";
+  const APP_VERSION = "v6.15.1";
   let db = {
     characters: [],
     groups: [],
@@ -41800,6 +41800,19 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const d = new Date(Date.now() + m * 60000);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }
+  function foodHistTime(ts) {
+    const d = new Date(ts), n = new Date();
+    const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    if (foodRealTime()) return (d.getMonth() + 1) + " 月 " + d.getDate() + " 日 " + hm;
+    const a = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+    const b = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const diff = Math.round((a - b) / 864e5);
+    if (diff <= 0) return "今天 " + hm;
+    if (diff === 1) return "昨天 " + hm;
+    if (diff < 7) return diff + " 天前";
+    if (diff < 30) return Math.floor(diff / 7) + " 周前";
+    return Math.floor(diff / 30) + " 个月前";
+  }
   function foodEtaTextBy(o, clockMode) {
     if (!o || !o.estimatedArrivalTs) return "";
     if (!foodRealTime()) {
@@ -42075,8 +42088,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       if (!history.length) html = '<div class="yx-empty" style="padding:48px 0;text-align:center;color:#B7BFCE;font-size:11px;">还没有历史订单</div>';
       html += history.map(function (o, i) {
         const st = foodOrderStatus(o, nowTs);
-        const t = new Date(o.ts);
-        const ts = (t.getMonth() + 1) + " 月 " + t.getDate() + " 日 " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+        const ts = foodHistTime(o.ts);
         const payL = o.payType === "daifu" ? "代付" : o.payType === "give" ? "帮买" : o.payType === "charOrder" ? "TA请客" : "钱包";
         return '<div class="yx-orow" data-food-order-id="' + o.id + '"><div class="yx-th" style="' + picOf(o, i) + '"></div>' +
           '<div class="yx-oi"><b>' + escapeHtml(o.shop) + "</b><p>" + escapeHtml((o.itemsText || "").slice(0, 26)) + "</p><span>" + ts + " · " + st.label + "</span></div>" +
