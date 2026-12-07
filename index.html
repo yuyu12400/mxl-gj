@@ -16172,7 +16172,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.28.0";
+  const APP_VERSION = "v6.29.0";
   let db = {
     characters: [],
     groups: [],
@@ -40242,6 +40242,51 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     });
     return out.join("\n");
   }
+  function foodBooksAll() {
+    const out = [];
+    const seen = {};
+    const push = function (arr) {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function (b, i) {
+        if (!b) return;
+        const nm = String(b.name || b.title || "").trim();
+        const ct = String(b.content || b.text || b.desc || b.description || "").trim();
+        const en = b.entries && b.entries.length ? "E" : "";
+        if (!nm && !ct && !en) return;
+        const k = nm + "|" + ct.slice(0, 30) + "|" + String(b.id || b.uid || "");
+        if (seen[k]) return;
+        seen[k] = 1;
+        out.push(b);
+      });
+    };
+    push(db.worldBooks);
+    push(db.worldbooks);
+    push(db.books);
+    push(db.lorebooks);
+    push(db.lore);
+    push(db.worlds);
+    (db.characters || []).forEach(function (c) {
+      const arr = (c && (c.worldBooks || c.books || c.lorebooks)) || null;
+      if (Array.isArray(arr)) arr.forEach(function (b) { if (b) { try { b.__foodOwner = c.realName || c.name || ""; } catch (e) {} } });
+      push(arr);
+    });
+    if (!out.length) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || "";
+          if (!/world|book|lore|setting/i.test(k)) continue;
+          const v = localStorage.getItem(k) || "";
+          if (v.length < 30 || v.length > 4e6) continue;
+          try {
+            const j = JSON.parse(v);
+            const arr = Array.isArray(j) ? j : (j && (Array.isArray(j.worldBooks) ? j.worldBooks : (Array.isArray(j.books) ? j.books : null)));
+            if (arr) push(arr);
+          } catch (e2) {}
+        }
+      } catch (e3) {}
+    }
+    return out;
+  }
   function foodBookKey(b, i) {
     if (!b) return "wb#" + i;
     return String(b.id || b.uid || b.key || b.name || ("wb#" + i));
@@ -40255,7 +40300,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   }
   function foodWorldText() {
     const m0 = foodMount();
-    const all = (db.worldBooks || []).filter(function (b) { return b && b.enabled !== false; });
+    const all = foodBooksAll().filter(function (b) { return b && b.enabled !== false; });
     if (m0.bookId) {
       const b0 = all.find(function (b, i) { return foodBookKey(b, i) === m0.bookId; });
       const t0 = b0 ? foodBookRaw(b0) : "";
@@ -40318,7 +40363,11 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   function foodEnvSpots(lines, loc) {
     const out = [];
     const push = function (v) {
-      const x = String(v || "").replace(/^[的地在于为从到和与及]+/, "").trim();
+      const x = String(v || "")
+        .replace(/^[的地在于为从到和与及]+/, "")
+        .replace(/^(一|两|三|四|五|六|几|数|这|那|每|各)?[个家条段间座片只根块处]/, "")
+        .replace(/^[一|两|三|四|五|六|几|数|这|那|每|各]/, "")
+        .trim();
       if (x.length >= 2 && x.length <= 8 && out.indexOf(x) < 0) out.push(x);
     };
     (lines || []).forEach(function (seg) {
@@ -40378,7 +40427,9 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const hash = function (t) { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 997; return h; };
     const envLines = foodEnvLines(text, loc);
     const spots = foodEnvSpots(envLines, loc);
-    const names = level ? foodWorldShopNames(text, keys) : [];
+    const names = level ? foodWorldShopNames(text, keys).filter(function (nm) {
+      return !foodBooksAll().some(function (b) { return String((b && b.name) || "").trim() === nm; });
+    }) : [];
     const out = [];
     names.forEach(function (nm, i) {
       const kind = foodWorldKind(nm);
@@ -43864,7 +43915,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const m = foodMount();
     const parts = [];
     if (m.bookId) {
-      const b = (db.worldBooks || []).find(function (x, i) { return x && foodBookKey(x, i) === m.bookId; });
+      const b = foodBooksAll().find(function (x, i) { return x && foodBookKey(x, i) === m.bookId; });
       parts.push(b ? (b.name || "世界书") : "世界书");
     }
     if (m.charId) {
@@ -43881,7 +43932,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     ov.className = "modal-overlay visible yx-mnt";
     ov.style.zIndex = "400";
     const paint = function () {
-      const books = (db.worldBooks || []).filter(function (b) { return !!b; });
+      const books = foodBooksAll().filter(function (b) { return !!b; });
       const chars = (db.characters || []);
       ov.innerHTML = '<style>' +
         '.yx-mnt .modal-window{width:88%;max-width:358px;padding:0 !important;border:0 !important;border-radius:26px !important;overflow:hidden;background:#fff;box-shadow:0 20px 48px rgba(92,120,160,.24);}' +
