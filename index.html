@@ -6465,7 +6465,8 @@
 
 .yx-greet{padding:6px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between}
 .yx-greet>div{flex:1;min-width:0}
-#food-home-view .yx-rdot{margin-right:44px}
+#food-home-view .food-head-btns{display:flex;gap:8px;flex:none;margin-right:46px}
+        #food-home-view .food-head-btns .yx-rdot{margin-right:0}
 #food-home-view .food-exit{top:14px;right:14px}
 #food-home-view{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:96px}
 .yx-guess{display:none;margin:4px 0 18px}
@@ -6642,7 +6643,8 @@
 /* ---------- 屏1 首页 ---------- */
 .yx-greet{padding:6px 20px 14px;display:flex;align-items:flex-start;justify-content:space-between}
 .yx-greet>div{flex:1;min-width:0}
-#food-home-view .yx-rdot{margin-right:44px}
+#food-home-view .food-head-btns{display:flex;gap:8px;flex:none;margin-right:46px}
+        #food-home-view .food-head-btns .yx-rdot{margin-right:0}
 #food-home-view .food-exit{top:14px;right:14px}
 #food-home-view{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:72px}
 #food-home-view .food-tabbar{position:fixed!important;left:0;right:0;bottom:0}
@@ -14848,7 +14850,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     <h1><svg width="26" height="26" viewBox="0 0 26 26"><rect x="3" y="11.5" width="20" height="10.5" rx="3.4" fill="#E1ECF7"/><rect x="4.6" y="7.2" width="16.8" height="4.6" rx="2.3" fill="#F7E1EC"/><rect x="12.2" y="13.6" width="1.3" height="6.4" rx=".6" fill="#C5D9EF"/><circle cx="8.4" cy="16.4" r="1.6" fill="#C5D9EF"/><circle cx="16.2" cy="16.4" r="1.6" fill="#F5D3E2"/></svg><span id="food-greet-word">午饭时间</span><i></i></h1>
                     <p><span id="food-loc-text" data-food-loc>成都 · 某小区</span> · 附近 <b id="food-greet-count">5</b> 家 · <b id="food-open-count">5</b> 家营业中</p>
                 </div>
-                <button class="yx-rdot" id="food-search-toggle" title="搜索"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FAAD9" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></button>
+                <div class="food-head-btns"><button class="yx-rdot food-refresh" id="food-refresh-btn" title="刷新附近店铺"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8FAAD9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4.5V10h-5.5"/></svg></button><button class="yx-rdot" id="food-search-toggle" title="搜索"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FAAD9" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></button></div>
             </div>
             <div class="yx-search-row" id="food-search-panel">
                 <div class="yx-sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex:none"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input id="food-search-input" placeholder="搜索 奶茶 / 炸鸡 / 咖啡…"><button class="food-search-clear" id="food-search-clear">×</button></div>
@@ -16176,7 +16178,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.31.0";
+  const APP_VERSION = "v6.32.0";
   let db = {
     characters: [],
     groups: [],
@@ -44632,6 +44634,31 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         if (gw) gw.textContent = kw;
         foodSearch(kw);
       }
+      return;
+    }
+    const refreshHome = e.target.closest("#food-refresh-btn");
+    if (refreshHome) {
+      e.preventDefault();
+      e.stopPropagation();
+      const fdR = getFood();
+      fdR.mountPending = false;
+      fdR.homeCache = null; fdR.worldCaches = {}; fdR.cache = null;
+      fdR.appliedWorldKey = null; fdR.genShownKey = "";
+      fdR.pool = []; fdR.poolLoc = "";
+      fdR.lastKeyword = "美食";
+      saveData();
+      const cityR = (fdR.location && (fdR.location.addr || fdR.location.city)) || "附近";
+      const apiOnR = !!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model);
+      renderFoodHome();
+      if (!apiOnR) { showToast("已刷新（本地生成，未配 API）", 4000); return; }
+      showToast("正在按「" + cityR + "」重新生成附近店铺…", 15000);
+      const areaR = document.getElementById("food-shop-area");
+      if (areaR) areaR.innerHTML = '<div class="food-loading"><div class="food-spinner"></div><div>正在按「' + escapeHtml(cityR) + "」生成…</div></div>";
+      window.__foodWorldGen = null;
+      foodGenWorldShops(fdR.location, true).then(function (gen) {
+        if (gen && gen.length) { foodApplyGenShops(fdR.location, gen, true); showToast("已刷新 · " + gen.length + " 家", 4000); }
+        else { try { delete fdR.worldCaches[foodWorldKeyOf(fdR.location)]; } catch (e2) {} renderFoodHome(); showToast("刷新没成功，检查一下 API 设置", 5000); }
+      });
       return;
     }
     const searchToggle = e.target.closest("#food-search-toggle");
