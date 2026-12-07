@@ -16172,7 +16172,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.27.0";
+  const APP_VERSION = "v6.28.0";
   let db = {
     characters: [],
     groups: [],
@@ -40242,6 +40242,10 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     });
     return out.join("\n");
   }
+  function foodBookKey(b, i) {
+    if (!b) return "wb#" + i;
+    return String(b.id || b.uid || b.key || b.name || ("wb#" + i));
+  }
   function foodBookRaw(b) {
     let t = String(b.name || "") + "\n" + String(b.content || "");
     if (Array.isArray(b.entries)) {
@@ -40253,7 +40257,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const m0 = foodMount();
     const all = (db.worldBooks || []).filter(function (b) { return b && b.enabled !== false; });
     if (m0.bookId) {
-      const b0 = all.find(function (b) { return b.id === m0.bookId; });
+      const b0 = all.find(function (b, i) { return foodBookKey(b, i) === m0.bookId; });
       const t0 = b0 ? foodBookRaw(b0) : "";
       const t1 = foodCharText(m0.charId);
       if (t0 || t1) return (t0 + "\n" + t1).trim();
@@ -40837,8 +40841,9 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         const wb0 = foodWorldShops(fd.location) || [];
         const loc0 = foodLocalShops(fd.location);
         if (wb0.length) {
-          const rest0 = loc0.filter(function (x) { return !wb0.some(function (w) { return w.name === x.name; }); });
-          fd.homeCache = wb0.concat(rest0).slice(0, 8);
+          const seeds0 = wb0.slice(0, 3);
+          const rest0 = loc0.filter(function (x) { return !seeds0.some(function (w) { return w.name === x.name; }); });
+          fd.homeCache = seeds0.concat(rest0).slice(0, 8);
         } else {
           fd.homeCache = loc0;
         }
@@ -42389,7 +42394,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     el.innerHTML = '<div class="gx-t"><b>猜你想吃</b><span>换个口味试试</span></div><div class="gx-row">' +
       list.map(function (s, i) {
         const bg = foodShopBg(s, i + 1, used, true);
-        const p = (s.dishes && s.dishes[0] && s.dishes[0].price) || s.minOrder || 18;
+        const p = s.minOrder || 18;
         return '<div class="gx-c" data-food-shop-id="' + escapeHtml(s.id) + '"><div class="gx-p" style="' + bg + '"></div>' +
           '<div class="gx-b"><b>' + escapeHtml(s.name) + '</b><span>¥' + p + ' 起</span></div></div>';
       }).join("") + "</div>";
@@ -42406,18 +42411,18 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const top = shops.slice(0, 3);
     if (!top.length) { el.innerHTML = ""; return; }
     const big = top[0];
-    const price0 = (big.dishes && big.dishes[0] && big.dishes[0].price) || big.minOrder || 22;
+    const price0 = big.minOrder || 20;
     const used = [];
     let html = '<div class="yx-cell big" data-food-shop-id="' + big.id + '">' +
       '<div class="picture" style="' + foodShopBg(big, 0, used, false, true) + '"></div><div class="veil"></div><span class="corner"></span>' +
       '<span class="yx-badge">\u4ECA\u65E5\u4E3B\u63A8</span>' +
       (foodShopOpen(big) ? '' : '<span style="position:absolute;right:10px;top:10px;z-index:3;font-size:9px;color:#8E8C96;background:rgba(255,255,255,.92);border:1px dashed #E3E0E8;border-radius:6px;padding:2px 6px;">\u4F11\u606F\u4E2D</span>') +
-      '<div class="cap"><b>' + escapeHtml(big.name) + '</b><span>' + escapeHtml((big.tags && big.tags[0]) || "\u62DB\u724C") + ' \xB7 \xA5' + price0 + ' \u8D77 \xB7 ' + foodMins(big) + ' \u5206\u949F</span></div></div>';
+      '<div class="cap"><b>' + escapeHtml(big.name) + '</b><span>' + escapeHtml((big.tags && big.tags[0]) || "\u62DB\u724C") + ' \xB7 \xA5' + price0 + ' \u8D77\u9000 \xB7 ' + foodMins(big) + ' \u5206\u949F</span></div></div>';
     html += top.slice(1, 3).map((s, idx) => {
-      const p = (s.dishes && s.dishes[0] && s.dishes[0].price) || s.minOrder || 18;
+      const p = s.minOrder || 18;
       return '<div class="yx-cell mid" data-food-shop-id="' + s.id + '">' +
         '<div class="picture" style="' + foodShopBg(s, idx + 1, used, false, true) + '"></div><div class="veil"></div><span class="corner"></span>' +
-        '<div class="cap"><b>' + escapeHtml(s.name) + '</b><span>\xA5' + p + ' \u8D77</span></div>' +
+        '<div class="cap"><b>' + escapeHtml(s.name) + '</b><span>\xA5' + p + ' \u8D77\u9000</span></div>' +
         (foodShopOpen(s) ? '' : '<span style="position:absolute;right:8px;top:8px;z-index:3;font-size:9px;color:#8E8C96;background:rgba(255,255,255,.92);border:1px dashed #E3E0E8;border-radius:6px;padding:2px 5px;">\u4F11\u606F\u4E2D</span>') + '</div>';
     }).join("");
     html += '<div class="yx-cell flat" data-food-pin><div class="ft"><b>\u62FC\u597D\u996D \xB7 \u4E09\u83DC\u4E00\u6C64</b><span>\u4E00\u4E2A\u4EBA\u4E5F\u80FD\u51D1\u9F4A\u4E00\u684C</span></div><div class="go">\xA55.9 \u8D77</div></div>';
@@ -43859,7 +43864,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const m = foodMount();
     const parts = [];
     if (m.bookId) {
-      const b = (db.worldBooks || []).find(function (x) { return x && x.id === m.bookId; });
+      const b = (db.worldBooks || []).find(function (x, i) { return x && foodBookKey(x, i) === m.bookId; });
       parts.push(b ? (b.name || "世界书") : "世界书");
     }
     if (m.charId) {
@@ -43876,7 +43881,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     ov.className = "modal-overlay visible yx-mnt";
     ov.style.zIndex = "400";
     const paint = function () {
-      const books = (db.worldBooks || []).filter(function (b) { return b && b.id; });
+      const books = (db.worldBooks || []).filter(function (b) { return !!b; });
       const chars = (db.characters || []);
       ov.innerHTML = '<style>' +
         '.yx-mnt .modal-window{width:88%;max-width:358px;padding:0 !important;border:0 !important;border-radius:26px !important;overflow:hidden;background:#fff;box-shadow:0 20px 48px rgba(92,120,160,.24);}' +
@@ -43901,7 +43906,10 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         '<div style="flex:1;overflow-y:auto;padding:12px 14px;">' +
         '<div class="yx-loc-lb">世界书</div><div class="yx-loc-chips">' +
         '<button class="m-chip ' + (!bookId ? "on" : "") + '" data-m-book="">不挂 · 自动</button>' +
-        books.map(function (b) { return '<button class="m-chip ' + (bookId === b.id ? "on" : "") + (b.enabled === false ? " off" : "") + '" data-m-book="' + escapeHtml(b.id) + '">' + escapeHtml(b.name || "未命名") + (b.enabled === false ? '<i class="m-off">未启用</i>' : "") + '</button>'; }).join("") +
+        books.map(function (b, i) {
+          const bk = foodBookKey(b, i);
+          return '<button class="m-chip ' + (bookId === bk ? "on" : "") + (b.enabled === false ? " off" : "") + '" data-m-book="' + escapeHtml(bk) + '">' + escapeHtml(b.name || "未命名") + (b.enabled === false ? '<i class="m-off">未启用</i>' : "") + '</button>';
+        }).join("") +
         '</div><div class="yx-loc-lb">人设</div><div class="yx-loc-chips">' +
         '<button class="m-chip ' + (!charId ? "on" : "") + '" data-m-char="">不挂</button>' +
         chars.map(function (c) { return '<button class="m-chip ' + (charId === c.id ? "on" : "") + '" data-m-char="' + escapeHtml(c.id) + '">' + escapeHtml(c.realName || c.name || "角色") + '</button>'; }).join("") +
