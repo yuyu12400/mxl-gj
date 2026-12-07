@@ -16171,7 +16171,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.22.0";
+  const APP_VERSION = "v6.23.0";
   let db = {
     characters: [],
     groups: [],
@@ -41816,13 +41816,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   function pinShops() {
     const fd = getFood();
     const key = foodWorldKeyOf(fd.location);
+    const pc = (fd.pinCaches || {})[key] || [];
     const wc = (fd.worldCaches || {})[key] || [];
     let arr = null;
-    if (fd.homeCache && fd.homeCache.length) arr = fd.homeCache.slice();
+    if (pc.length) arr = pc.slice();
+    else if (fd.homeCache && fd.homeCache.length) arr = fd.homeCache.slice();
     else if (wc.length) arr = wc.slice();
     else arr = foodLocalShops(fd.location).slice();
-    const foods = arr.filter(function (x) { return x && x.dishes && x.dishes.length; });
-    const list = foods.length >= 3 ? foods : arr;
+    const eatOnly = arr.filter(function (x) { return x && x.dishes && x.dishes.length && foodShopKindOf(x); });
+    const list = eatOnly.length >= 3 ? eatOnly : arr;
     if (!(wc.length || (fd.homeCache && fd.homeCache.length))) {
       try {
         foodGenWorldShops(fd.location).then(function () {
@@ -42028,17 +42030,27 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         window.__pinRefreshing = 1;
         if (btn) btn.classList.add("spin");
         showToast("\u6b63\u5728\u6309 " + addr + " \u91cd\u65b0\u751f\u6210\u5e97\u94fa\u4e0e\u5957\u9910\u2026");
+        const wKey = foodWorldKeyOf(fd0.location);
+        const bakWorld = (fd0.worldCaches || {})[wKey];
+        const bakHome = fd0.homeCache;
         foodGenWorldShops(fd0.location, true).then(function (list) {
           window.__pinRefreshing = 0;
           if (btn) btn.classList.remove("spin");
           if (!list || !list.length) { showToast("\u751f\u6210\u6ca1\u6210\u529f\uff0c\u7a0d\u540e\u518d\u8bd5"); return; }
-          fd0.homeCache = list.slice(0, 8);
+          /* 拼好饭自己留一批，首页那批原样还回去，两边互不干扰 */
+          fd0.pinCaches = fd0.pinCaches || {};
+          fd0.pinCaches[wKey] = list.slice();
+          fd0.worldCaches = fd0.worldCaches || {};
+          if (bakWorld) fd0.worldCaches[wKey] = bakWorld;
+          else delete fd0.worldCaches[wKey];
+          fd0.homeCache = bakHome || null;
+          fd0.genShownKey = wKey;
           window.__pinSeed = Math.random();
           window.__pinFlt = "all";
           window.__pinCat = "\u63a8\u8350";
           paintPinHome();
           const n = document.querySelectorAll(".yx-phcard").length;
-          showToast("\u5df2\u91cd\u65b0\u751f\u6210 " + addr + " \u7684 " + n + " \u7ec4\u5957\u9910");
+          showToast("\u5df2\u53e6\u751f\u6210 " + addr + " \u7684 " + n + " \u7ec4\u5957\u9910\uff0c\u9996\u9875\u5e97\u94fa\u4e0d\u53d8");
         }).catch(function () {
           window.__pinRefreshing = 0;
           if (btn) btn.classList.remove("spin");
