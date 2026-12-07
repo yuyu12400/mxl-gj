@@ -16199,7 +16199,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.33.0";
+  const APP_VERSION = "v6.34.0";
   let db = {
     characters: [],
     groups: [],
@@ -40451,6 +40451,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     return list;
   }
   function foodWorldShops(loc) {
+    /* 不再本地拼店名：只读已经由 API 生成、且挂载时带书标的店 */
+    const fdW = getFood();
+    const kW = foodWorldKeyOf(loc);
+    const pickW = function (arr) { return (arr || []).filter(function (x) { return x && x.fromBook; }); };
+    const hitW = pickW(fdW.homeCache).concat(pickW((fdW.worldCaches || {})[kW]));
+    if (hitW.length) return hitW;
+    return null;
+  }
+  function foodWorldShopsLegacy(loc) {
     const m0 = foodMount();
     const text = foodWorldText();
     const bookText = foodBookTextOnly();
@@ -40533,6 +40542,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const key = foodWorldKeyOf(loc);
     if (!force && fd2.appliedWorldKey === key) return;
     let merged = gen.slice(0, 8);
+    try { if (foodMount().bookId) merged.forEach(function (x) { x.fromBook = true; }); } catch (eFB) {}
     if (merged.length < 5) {
       const extra = foodLocalShops(loc).filter(function (x) { return !merged.some(function (g) { return g.name === x.name; }); });
       merged = merged.concat(extra.slice(0, 5 - merged.length));
@@ -40577,14 +40587,13 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     try {
       const city = (loc && loc.city) || "";
       const addr = (loc && loc.addr) || "";
-      const names = text ? foodWorldShopNames(text, [city, addr].filter(Boolean)) : [];
-      const bookHit = names.length > 0;
-      const nameHint = bookHit ? "世界书里明确提到的这一带店铺：" + names.join("、") + "。" : "";
+      const nameHint = "";
       const sysBook = "你是外卖平台的商家库。当前收货地址：" + city + (addr ? " · " + addr : "") + "。\n" +
         "下面是这部作品的世界观 / 世界书资料（世界观优先，不得违背）：\n" + text.slice(0, 12000) + "\n\n" +
         nameHint +
         "请严格按这个世界观生成 5 家外卖店（其中至少 1 家是非餐饮店：药铺、杂货铺、酒肆、花铺、书肆之类，这种店的 dishes 写它卖的商品）：" +
-        "店名优先用上面列出的店铺（有几家用几家），不足的按该世界观里上述地点的风味自行补足；" +
+        "店名由你按这个世界观和这个地址自己起，必须是该地址附近真会存在的小店名（可用姓氏、街巷、招牌词）；" +
+        "不要拿世界观里的人名、物品名、衣饰名硬拼店名（例如「工装裤居」这种不许出现）；" +
         "菜品、价格、公告、评价必须符合世界观的时代、地域、食材与人物关系，不要出现与设定冲突的现代连锁品牌；" +
         "若世界观里有某家店的主打、老板、开门时间等描述，必须落到店铺数据里。\n" +
         '严格只输出一个 JSON 数组，不要任何多余文字、不要 markdown 代码块：\n[{"name":"店铺名","rating":4.6,"monthlySales":899,"deliveryFee":2,"minOrder":20,"tags":["品类标签","招牌标签"],"notice":"一句话店铺公告","dishes":[{"name":"菜品名","price":18,"desc":"一句话描述","tag":"招牌|热销|新品|留空"}],"reviews":[{"dishName":"菜名","star":4,"text":"25-50字"}]}]\n' +
@@ -40594,7 +40603,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         (text ? "\n这部作品另有世界观设定：若该地址属于其中某个地点，请贴合其时代与风味；若不属于，就按现实当地情况生成，不要强行套用古代设定。世界观摘要：\n" + text.slice(0, 6000) + "\n" : "") +
         '\n严格只输出一个 JSON 数组，不要任何多余文字、不要 markdown 代码块：\n[{"name":"店铺名","rating":4.6,"monthlySales":899,"deliveryFee":2,"minOrder":20,"tags":["品类标签","招牌标签"],"notice":"一句话店铺公告","dishes":[{"name":"菜品名","price":18,"desc":"一句话描述","tag":"招牌|热销|新品|留空"}],"reviews":[{"dishName":"菜名","star":4,"text":"25-50字"}]}]\n' +
         "要求：每家 6-9 个菜品；每家 reviews 3-6 条，dishName 必须来自该店 dishes。";
-      const sys = bookHit ? sysBook : sysPlain;
+      const sys = text ? sysBook : sysPlain;
       const raw = await offlineRequest(sys, [{ role: "user", content: "请输出 JSON 数组。" }], 1e4, true);
       if (!raw) return null;
       let t2 = String(raw).trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
