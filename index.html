@@ -6675,6 +6675,7 @@
 .yx-phtitle span{font-size:9.5px;color:#B08296;letter-spacing:.5px}
 .yx-phsh{width:30px;height:30px;border:none;border-radius:50%;background:#fff;color:#A9B6C8;font-size:14px;font-family:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(143,170,217,.16);flex:none}
 .yx-phstrip{flex:none;display:flex;align-items:center;gap:8px;padding:7px 14px;background:rgba(255,255,255,.6);font-size:10px;color:#8C9CB6}
+.yx-phwb{font-style:normal;font-size:8px;color:#7D99BC;background:#EDF4FC;border:1px solid rgba(143,170,217,.35);border-radius:5px;padding:0 3px;margin-left:3px;letter-spacing:.5px;vertical-align:1px}
 .yx-phsh.spin{animation:yxphspin .9s linear infinite}
 @keyframes yxphspin{to{transform:rotate(360deg)}}
 .yx-phloc{flex:none;display:flex;align-items:center;gap:6px;padding:7px 14px 2px;font-size:10.5px;color:#8C9CB6}
@@ -16171,7 +16172,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.23.0";
+  const APP_VERSION = "v6.24.0";
   let db = {
     characters: [],
     groups: [],
@@ -21152,11 +21153,11 @@ function parsePipes(txt, tree) {
     return Promise.resolve();
   };
   let __toastTimer = 0;
-  const showToast = (message) => {
+  const showToast = (message, ms) => {
     toastElement.textContent = message;
     toastElement.classList.add("show");
     if (__toastTimer) clearTimeout(__toastTimer);
-    __toastTimer = setTimeout(() => { toastElement.classList.remove("show"); __toastTimer = 0; }, 3e3);
+    __toastTimer = setTimeout(() => { toastElement.classList.remove("show"); __toastTimer = 0; }, ms || 3e3);
   };
   function importTxtFile(input, targetId, nameId) {
     const f = input && input.files && input.files[0];
@@ -40245,8 +40246,10 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const hash = function (t) { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 997; return h; };
     return names.map(function (nm, i) {
       const kind = foodWorldKind(nm);
-      const menu = FOOD_WORLD_MENUS[kind] || FOOD_WORLD_MENUS.rice;
+      const menuRaw = FOOD_WORLD_MENUS[kind] || FOOD_WORLD_MENUS.rice;
       const h = hash(nm);
+      const rot0 = h % menuRaw.length;
+      const menu = menuRaw.slice(rot0).concat(menuRaw.slice(0, rot0));
       const rating = Number((4.3 + (h % 7) / 10).toFixed(1));
       const sales = 260 + (h % 18) * 100;
       const fee = 2 + (h % 4);
@@ -41753,6 +41756,31 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     else if (flt === "quality") arr = arr.filter(function (m) { return m.rating >= 4.6; });
     return arr;
   }
+  const FOOD_MONEY = {
+    "中国": { sym: "\u00a5", coef: 1, dec: 1, unit: "元" },
+    "日本": { sym: "\u00a5", coef: 100, dec: 0, unit: "日元" },
+    "韩国": { sym: "\u20a9", coef: 650, dec: 0, unit: "韩元" },
+    "泰国": { sym: "\u0e3f", coef: 13, dec: 0, unit: "泰铢" },
+    "法国": { sym: "\u20ac", coef: 0.72, dec: 1, unit: "欧元" },
+    "意大利": { sym: "\u20ac", coef: 0.68, dec: 1, unit: "欧元" },
+    "美国": { sym: "$", coef: 1.07, dec: 1, unit: "美元" },
+    "英国": { sym: "\u00a3", coef: 0.83, dec: 1, unit: "英镑" }
+  };
+  function foodMoneyCfg() {
+    const c = (getFood().location || {}).country || "中国";
+    return FOOD_MONEY[c] || FOOD_MONEY["中国"];
+  }
+  function foodMoneyVal(rmb) {
+    const cfg = foodMoneyCfg();
+    const v = Number(rmb || 0) * cfg.coef;
+    return cfg.dec ? Math.round(v * 10) / 10 : Math.round(v);
+  }
+  function foodMoneyParts(rmb) {
+    const cfg = foodMoneyCfg();
+    const v = foodMoneyVal(rmb);
+    return { sym: cfg.sym, num: cfg.dec ? v.toFixed(1) : String(v) };
+  }
+  function foodMoneyUnit() { return foodMoneyCfg().unit; }
   function pinCatOfText(t) {
     const x = String(t || "");
     if (/\u5821|\u70b8|\u9e21|\u85af|\u6c49\u5821/.test(x)) return "\u6c49\u5821\u70b8\u7269";
@@ -41770,6 +41798,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (!shops.length) return fallback();
     const out = [];
     shops.forEach(function (st, si) {
+      const isBook = !!(st.fromBook || (st.tags || []).indexOf("世界书") >= 0);
       const ds = (st.dishes || []).slice();
       if (ds.length < 2) return;
       const sorted = ds.slice().sort(function (a, b) { return Number(b.price || 0) - Number(a.price || 0); });
@@ -41781,7 +41810,10 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         const origin = items.reduce(function (a, x) { return a + Number(x.price || 0); }, 0);
         if (!(origin > 0)) return;
         const h = foodHash(String(st.name) + "|" + ci + "|" + seed);
-        const nm = items.map(function (x) { return String(x.name || "").slice(0, 7); }).join("+") + (items.length >= 3 ? "\uff08" + items.length + "\u4ef6\u5957\uff09" : "");
+        const nm = items.map(function (x) {
+          const raw = String(x.name || "").replace(/\uff08[^\uff09]*$/, "").replace(/\([^)]*$/, "");
+          return raw.slice(0, 8);
+        }).join("+") + (items.length >= 3 ? "\uff08" + items.length + "\u4ef6\u5957\uff09" : "");
         const cat0 = pinCatOfText(nm + "|" + (st.tags || []).join("|"));
         const rate = cat0 === "\u996e\u54c1\u751c\u70b9" ? 0.4 : 0.55;
         const band = ({"\u996e\u54c1\u751c\u70b9": [5.9, 9.9], "\u6c49\u5821\u70b8\u7269": [9.9, 15.9], "\u5c0f\u98df": [6.9, 11.9], "\u9762\u98df": [8.9, 13.9], "\u76d6\u996d\u5957\u9910": [9.9, 14.9]})[cat0] || [8.9, 13.9];
@@ -41805,6 +41837,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
           mins: 22 + (h % 16),
           tag: ["\u8d85\u503c\u8865\u8d34", "\u54c1\u724c", "\u65b0\u4eba\u7279\u4ef7", "\u9644\u8fd1\u5728\u62fc"][h % 4],
           cat: cat0,
+          fromBook: isBook,
           pic: nm.slice(0, 1)
         });
       });
@@ -41824,7 +41857,20 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     else if (wc.length) arr = wc.slice();
     else arr = foodLocalShops(fd.location).slice();
     const eatOnly = arr.filter(function (x) { return x && x.dishes && x.dishes.length && foodShopKindOf(x); });
-    const list = eatOnly.length >= 3 ? eatOnly : arr;
+    let list = (eatOnly.length >= 3 ? eatOnly : arr).slice();
+    /* 世界书里这一带有名字的铺子，也让它进拼好饭 */
+    try {
+      const ck = foodWorldKeyOf(fd.location);
+      if (!window.__pinWb || window.__pinWb.key !== ck) window.__pinWb = { key: ck, list: foodWorldShops(fd.location) || [] };
+      const wbList = window.__pinWb.list || [];
+      const seeds = wbList.filter(function (w) { return w && w.dishes && w.dishes.length; }).slice(0, 4);
+      if (seeds.length) {
+        const rest = list.filter(function (x) {
+          return !seeds.some(function (s2) { return s2.name === x.name; });
+        });
+        list = seeds.concat(rest).slice(0, 7);
+      }
+    } catch (e0) {}
     if (!(wc.length || (fd.homeCache && fd.homeCache.length))) {
       try {
         foodGenWorldShops(fd.location).then(function () {
@@ -41859,13 +41905,14 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       const hnum = foodHash(String(m.shop) + "|" + m.name);
       const glyph = foodGlyphOf(m.pic || m.name);
       const gimg = foodGlyphImg(glyph, hnum, false);
+      const pp = foodMoneyParts(m.price), po = foodMoneyParts(m.origin);
       return '<div class="yx-phcard" data-pin-card="' + oid + '">' +
         '<div class="yx-phthumb" style="background-image:url(' + gimg + ')"><span class="yx-phbadge">' + escapeHtml(m.tag) + '</span></div>' +
         '<div class="yx-phmain">' +
         '<div class="yx-phname">' + escapeHtml(m.name) + '</div>' +
-        '<div class="yx-phshop"><b>' + escapeHtml(m.shop) + '</b><i>\u2605 ' + m.rating + '</i><span>\u5df2\u62fc ' + m.sales + '+ \u4efd</span><span>\u00b7 ' + m.mins + '\u5206\u949f \u00b7 ' + m.dist + 'km</span></div>' +
-        '<div class="yx-phsold"><span>\u{1F465} ' + (2 + hnum % 3) + ' \u4eba\u6b63\u5728\u62fc</span><span>\u00b7 已省 ' + (m.origin - m.price).toFixed(1) + ' 元</span></div>' +
-        '<div class="yx-phrow"><div class="yx-phprice"><i>\u00a5</i>' + m.price.toFixed(1) + '</div><div class="yx-phorig">\u00a5' + m.origin.toFixed(1) + '</div>' +
+        '<div class="yx-phshop"><b>' + escapeHtml(m.shop) + '</b>' + (m.fromBook ? '<em class="yx-phwb">书</em>' : '') + '<i>\u2605 ' + m.rating + '</i><span>\u5df2\u62fc ' + m.sales + '+ \u4efd</span><span>\u00b7 ' + m.mins + '\u5206\u949f \u00b7 ' + m.dist + 'km</span></div>' +
+        '<div class="yx-phsold"><span>\u{1F465} ' + (2 + hnum % 3) + ' \u4eba\u6b63\u5728\u62fc</span><span>\u00b7 已省 ' + foodMoneyVal(m.origin - m.price) + ' ' + foodMoneyUnit() + '</span></div>' +
+        '<div class="yx-phrow"><div class="yx-phprice"><i>' + pp.sym + '</i>' + pp.num + '</div><div class="yx-phorig">' + po.sym + po.num + '</div>' +
         '<button class="yx-phgo" data-pin-card-go="' + oid + '">\u76f4\u63a5\u62fc\u6210</button></div>' +
         '</div></div>';
     }).join("");
@@ -41905,6 +41952,8 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const det = document.getElementById("food-pin-detail");
     if (!det) return;
     const pickers = pinPickers(oid);
+    const pp = foodMoneyParts(m.price), po = foodMoneyParts(m.origin);
+    const ps = foodMoneyParts(m.price - 1.5);
     const rows = pickers.map(function (p, i) {
       const av = PIN_AVA[(hidx + i) % PIN_AVA.length];
       return '<div class="yx-pdrow"><div class="yx-pdava" style="background:' + av[0] + ';color:' + av[1] + '">' + escapeHtml(p.name[0]) + '</div>' +
@@ -41912,8 +41961,8 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         '<button class="yx-pdjoinbtn" data-pin-join="' + oid + '">\u76f4\u63a5\u62fc\u6210</button></div>';
     }).join("");
     det.innerHTML =
-      '<div class="yx-pdprice"><div class="yx-pdp"><b><i>\u00a5</i>' + m.price.toFixed(1) + '</b><s>\u00a5' + m.origin.toFixed(1) + '</s><em>\u5df2\u62fc ' + m.sales + ' 份</em></div>' +
-      '<div class="yx-pdsub"><span>\u5230\u5e97\u81ea\u53d6\u518d\u51cf ' + (m.origin - m.price).toFixed(1) + ' \u5143</span><span>\u514d\u914d\u9001\u8d39</span><span>\u514d\u5305\u88c5\u8d39</span></div></div>' +
+      '<div class="yx-pdprice"><div class="yx-pdp"><b><i>' + pp.sym + '</i>' + pp.num + '</b><s>' + po.sym + po.num + '</s><em>\u5df2\u62fc ' + m.sales + ' 份</em></div>' +
+      '<div class="yx-pdsub"><span>\u5230\u5e97\u81ea\u53d6\u518d\u51cf ' + foodMoneyVal(m.origin - m.price) + ' ' + foodMoneyUnit() + '</span><span>\u514d\u914d\u9001\u8d39</span><span>\u514d\u5305\u88c5\u8d39</span></div></div>' +
       '<div class="yx-pdwhy"><b>\u62fc\u597d饭\u4e3a\u4ec0\u4e48\u4fbf\u5b9c</b><span>\u56fa\u5b9a\u5957\u9910 \u00b7 \u8584\u5229\u591a\u9500 \u00b7 \u96c6\u4e2d\u914d\u9001</span></div>' +
       '<div class="yx-pdsec"><div class="yx-pdname">' + escapeHtml(m.name) + '</div>' +
       '<div class="yx-pdtags"><span>\u62fc\u5355\u514d\u914d\u9001\u8d39</span><span>\u51c6\u65f6\u8fbe</span><span class="rose">\u653e\u5fc3\u5403</span></div>' +
@@ -41921,12 +41970,12 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       '<div class="yx-pdjoin"><div class="yx-pdjhead"><b><em>' + (pickers.length + 1) + '</em>\u4eba\u5728\u62fc</b><span>\u53c2\u4e0e\u7acb\u5373\u62fc\u6210</span><span class="yx-pdjt">\u62fc\u5355\u4e2d</span></div>' + rows +
       '<div class="yx-pdrow" style="background:#FCFDFF"><div class="yx-pdava" style="background:#E8F1FA;color:#5F7794">你</div><div class="yx-pdinfo"><b>你（待加入）</b><span>加入后立刻成团</span></div><span class="yx-pdjt" style="background:#FDF2F7;color:#B57F8F">还差 1 人</span></div></div>' +
       '<div class="yx-pdsec" style="padding:0"><div class="yx-pdself">\u5957\u9910\u5185\u5bb9<b>' + escapeHtml(m.name) + '</b></div>' +
-      '<div class="yx-pdself">\u914d\u9001\u8d39<b>\u00a5 0</b></div>' +
+      '<div class="yx-pdself">\u914d\u9001\u8d39<b>' + pp.sym + ' 0</b></div>' +
       '<div class="yx-pdself">\u9884\u8ba1\u9001\u8fbe<b>\u7ea6 ' + m.mins + ' \u5206\u949f</b></div></div>';
     const foot = document.getElementById("food-pin-foot");
     if (foot) foot.innerHTML =
-      '<button class="yx-pfself" data-pin-self="' + oid + '">\u81ea\u53d6<b>\u00a5' + (m.price - 1.5).toFixed(1) + '</b></button>' +
-      '<button class="yx-pfjoin" data-pin-join="' + oid + '">\u76f4\u63a5\u62fc\u6210<b>\u00a5' + m.price.toFixed(1) + '</b></button>';
+      '<button class="yx-pfself" data-pin-self="' + oid + '">\u81ea\u53d6<b>' + ps.sym + ps.num + '</b></button>' +
+      '<button class="yx-pfjoin" data-pin-join="' + oid + '">\u76f4\u63a5\u62fc\u6210<b>' + pp.sym + pp.num + '</b></button>';
     foodView("food-pin-view");
     if (det) det.scrollTop = 0;
   }
@@ -41934,7 +41983,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     const m = PIN_LIST().filter(function (x) { return x.oid === oid; })[0];
     if (!m) return;
     window.__pinJoined = { idx: oid, ts: Date.now() };
-    showToast("\u62fc\u5355\u6210\u529f\uff0c" + m.name.slice(0, 10) + "\u2026 \u5df2\u9501\u5b9a \u00a5" + m.price.toFixed(1));
+    showToast("\u62fc\u5355\u6210\u529f\uff0c" + m.name.slice(0, 10) + "\u2026 \u5df2\u9501\u5b9a " + foodMoney(m.price));
     const det = document.getElementById("food-pin-detail");
     if (det) {
       const rowsAll = det.querySelectorAll(".yx-pdrow");
@@ -41953,7 +42002,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     }
     const foot = document.getElementById("food-pin-foot");
     if (foot) foot.innerHTML =
-      '<button class="yx-pfself" data-pin-order="1">\u5df2\u62fc\u5355<b>\u00a5' + m.price.toFixed(1) + '</b></button>' +
+      '<button class="yx-pfself" data-pin-order="1">\u5df2\u62fc\u5355<b>' + foodMoney(m.price) + '</b></button>' +
       '<button class="yx-pfjoin" data-pin-order="1">\u67e5\u770b\u62fc\u5355<b>\u5df2\u5230\u8d26</b></button>';
     if (det) {
       det.insertAdjacentHTML("afterbegin", '<div class="yx-pdjoin" style="margin:12px 13px 0;border-color:rgba(134,194,164,.4)"><div class="yx-pdjhead" style="background:linear-gradient(120deg,#EAF7F1,#F4F9FE);border-bottom:none"><b style="color:#4E9C7A">\u5df2\u62fc\u6210\u529f</b><span>\u7b49\u5f85\u5e97\u5bb6\u63a5\u5355 \u00b7 \u9884\u8ba1 ' + m.mins + ' \u5206\u949f\u9001\u8fbe</span><span class="yx-pdjt" style="background:#E3F5EE;color:#4E9C7A">\u6210\u56e2</span></div></div>');
@@ -42029,7 +42078,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         if (window.__pinRefreshing) return;
         window.__pinRefreshing = 1;
         if (btn) btn.classList.add("spin");
-        showToast("\u6b63\u5728\u6309 " + addr + " \u91cd\u65b0\u751f\u6210\u5e97\u94fa\u4e0e\u5957\u9910\u2026");
+        showToast("正在按 " + addr + " 重新生成店铺与套餐，需要十几秒钟…", 15000);
         const wKey = foodWorldKeyOf(fd0.location);
         const bakWorld = (fd0.worldCaches || {})[wKey];
         const bakHome = fd0.homeCache;
@@ -42501,6 +42550,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     }
     window.__foodRefreshing = true;
     try {
+      showToast(keepName ? "正在生成这家店的菜品与评价…" : "正在刷新本店的菜单…", 12000);
       const keepTxt = keepName ? "必须保留店铺名『" + cur.name + "』，只更换菜单与评价内容。" : "请基于真实存在的外卖店铺与菜品，重新生成一家店铺（可以换一家同品类、同价位的真实店铺，也可以保留原店但更换菜单）。";
       const sys = "你是一家外卖平台的商家数据生成器。" + keepTxt + "请严格输出JSON，不要任何多余文字或代码块：{\"shop\":{\"name\":\"店铺名\",\"notice\":\"公告\",\"rating\":4.5,\"monthlySales\":数字,\"deliveryFee\":数字,\"minOrder\":数字,\"color\":\"#十六进制色\",\"dishes\":[{\"name\":\"菜名\",\"price\":数字,\"desc\":\"菜品介绍\",\"tag\":\"招牌或热销或新品或空\"}]},\"reviews\":[{\"dishName\":\"菜名\",\"star\":1-5,\"text\":\"25-50字，紧扣这道菜的口味口感分量新鲜度配送，严禁套用其他菜的评价，不要编造\"}]}。reviews 里的菜名必须来自 dishes。价格真实合理，不写多余文字。";
       const rep = await offlineRequest(sys, [{ role: "user", content: "重新生成这家店铺及其全部菜品与顾客评价。" }], 1400, true);
