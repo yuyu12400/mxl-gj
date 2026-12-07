@@ -1884,8 +1884,9 @@
         }
 
         .toast {
-            position: absolute;
-            bottom: 80px;
+            position: fixed;
+            z-index: 99999;
+            bottom: 96px;
             left: 50%;
             transform: translateX(-50%);
             background-color: rgba(0, 0, 0, 0.7);
@@ -16172,7 +16173,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.29.0";
+  const APP_VERSION = "v6.30.0";
   let db = {
     characters: [],
     groups: [],
@@ -40670,6 +40671,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     return d;
   }
   function foodShopOpen(shop) {
+    if (!foodRealTime()) return true;
     const h = foodShopHours(shop);
     if (!h) return true;
     const st = h[0][0] * 60 + h[0][1], en = h[1][0] * 60 + h[1][1];
