@@ -1271,6 +1271,75 @@
             flex-shrink: 0;
         }
 
+        .pv-save {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            z-index: 4;
+            padding: 4px 9px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #222;
+            font-size: calc(var(--app-fs, 1) * 10.5px);
+            letter-spacing: 1px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            cursor: pointer;
+        }
+
+        .img-viewer {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            background: rgba(0, 0, 0, 0.94);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .img-viewer.show { display: flex; }
+
+        .img-viewer img {
+            max-width: 100%;
+            max-height: 80%;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .iv-bar {
+            position: absolute;
+            bottom: 26px;
+            left: 0;
+            right: 0;
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        .iv-bar button {
+            border: none;
+            padding: 10px 22px;
+            border-radius: 100px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+        }
+
+        .iv-bar button.primary { background: #fff; color: #111; }
+
+        .iv-tip {
+            position: absolute;
+            top: 30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+        }
+
         .transfer-card {
             width: 240px;
             height: auto;
@@ -16169,7 +16238,7 @@ function __mxgMain() {
         <em class="ve">MODEL /<br>ACCESS</em>
       </div>
       <div class="api404-kicker"><span class="o404-label">CONNECTION</span><span class="api404-script">make it work.</span></div>
-      <form id="api-form"><div class="form-group"><label for="api-provider">API \u670D\u52A1\u5546</label><select id="api-provider" name="provider"><option value="newapi">NewAPI (\u81EA\u5B9A\u4E49)</option><option value="deepseek">DeepSeek</option><option value="claude">Claude</option><option value="gemini">Gemini</option></select></div><div class="form-group" style="border:1px solid #e8eaed;border-radius:12px;padding:12px;margin-bottom:14px;"><label style="font-weight:600;display:block;margin-bottom:8px;">API \u9884\u8BBE\uFF08\u4FDD\u5B58\u6574\u5957\u914D\u7F6E\uFF0C\u9009\u4E2D\u5373\u5207\u6362\uFF09</label><select id="api-preset-select" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #e0e3e8;border-radius:8px;font-size:13px;background:#fafafa;"></select><input type="text" id="api-preset-name" placeholder="\u9884\u8BBE\u540D\u79F0" style="width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid #e0e3e8;border-radius:8px;font-size:13px;"><div style="display:flex;gap:8px;margin-top:8px;"><button type="button" class="btn btn-secondary" id="api-preset-save" style="flex:1;padding:7px 10px;font-size:12px;">\u5B58\u4E3A\u9884\u8BBE</button><button type="button" class="btn btn-secondary" id="api-preset-del" style="flex:1;padding:7px 10px;font-size:12px;">\u5220\u9664</button></div></div><div class="form-group"><label for="api-url">API \u5730\u5740\uFF08\u540E\u7F00\u4E0D\u7528\u6DFB\u52A0/v1\uFF09</label><input type="url" id="api-url" name="url" placeholder="\u9009\u62E9\u670D\u52A1\u5546\u53EF\u81EA\u52A8\u586B\u5199" required></div><div class="form-group"><label for="api-key">\u5BC6\u94A5 (Key)</label><input type="password" id="api-key" name="key" placeholder="\u8BF7\u8F93\u5165\u4F60\u7684API\u5BC6\u94A5" required></div><button type="button" class="btn btn-secondary" id="fetch-models-btn"><span class="btn-text">\u70B9\u51FB\u62C9\u53D6\u6A21\u578B</span><div class="spinner"></div></button><div class="form-group"><label for="api-model">\u9009\u62E9\u6A21\u578B</label><select id="api-model" name="model" required><option value="">\u8BF7\u5148\u62C9\u53D6\u6A21\u578B\u5217\u8868</option></select></div><div class="form-group"><label style="display:flex; justify-content:space-between; align-items:center;">\u8BC6\u56FE\uFF08\u5F00\u542F\u540EAPI\u4F1A\u8BC6\u522B\u56FE\u7247\u5185\u5BB9\uFF0C\u5168\u5C40\u751F\u6548\uFF09<div class="switch-wrap"><input type="checkbox" id="api-vision-enabled" class="ios-sw"></div></label></div><div class="form-group"><label for="api-stream-mode">\u6D41\u5F0F\u6A21\u5F0F\uFF08\u5168\u5C40\u8F93\u51FA\uFF09</label><select id="api-stream-mode"><option value="auto">\u81EA\u52A8\u68C0\u6D4B\uFF08\u4F18\u5148\u6D41\u5F0F\uFF0C\u5931\u8D25\u81EA\u52A8\u56DE\u9000\u975E\u6D41\u5F0F\uFF09</option><option value="stream">\u4EC5\u6D41\u5F0F</option><option value="nonstream">\u4EC5\u975E\u6D41\u5F0F</option></select></div><div class="form-group"><label>\u6E29\u5EA6\uFF080~2\uFF0C\u8D8A\u4F4E\u8D8A\u7A33\u5B9A\uFF0C\u8D8A\u9AD8\u8D8A\u6709\u60F3\u8C61\u529B\uFF09<span id="api-temp-val" style="color:#9aa0a6;">1.0</span></label><input type="range" id="api-temperature" min="0" max="2" step="0.1" value="1.0" style="width:100%;"></div><div class="form-group" style="border-top:1px dashed #e8eaed; padding-top:12px; margin-top:12px;"><label style="font-weight:600; display:flex; justify-content:space-between; align-items:center;">AI \u751F\u56FE\uFF08\u89D2\u8272\u53D1\u56FE\u65F6\u4F7F\u7528\uFF0C\u4F5C\u7528\u4E8E\u7EBF\u4E0A\uFF09<div class="switch-wrap"><input type="checkbox" id="img-gen-enabled" class="ios-sw"></div></label><div style="font-size:11px;color:#999;margin:4px 0 10px;">\u624B\u52A8\u5F00\u542F\u540E\uFF0C\u89D2\u8272\u53D1\u56FE\u4F1A\u8C03\u7528\u751F\u56FE API\uFF0C\u6309\u5267\u60C5\u3001\u4EBA\u8BBE\u548C\u804A\u5929\u5185\u5BB9\u751F\u6210\u5BF9\u5E94\u56FE\u7247\uFF1B\u672A\u5F00\u542F\u5219\u4ECD\u53D1\u9001\u6A21\u62DF\u56FE\u7247\u3002</div></div><div class="form-group"><label for="img-gen-url">\u751F\u56FE API \u5730\u5740\uFF08OpenAI \u517C\u5BB9\uFF0C\u542B /v1\uFF09</label><input type="url" id="img-gen-url" placeholder="https://api.openai.com/v1"></div><div class="form-group"><label for="img-gen-key">\u751F\u56FE API \u5BC6\u94A5</label><input type="password" id="img-gen-key" placeholder="\u7559\u7A7A\u5219\u4F7F\u7528\u4E3B API \u5BC6\u94A5"></div><button type="button" class="btn btn-secondary" id="fetch-img-models-btn"><span class="btn-text">\u70B9\u51FB\u62C9\u53D6\u751F\u56FE\u6A21\u578B</span><div class="spinner"></div></button><div class="form-group"><label for="img-gen-model">\u751F\u56FE\u6A21\u578B</label><select id="img-gen-model"><option value="">\u8BF7\u5148\u62C9\u53D6\u751F\u56FE\u6A21\u578B</option></select></div><div class="form-group"><label for="img-gen-size">\u751F\u6210\u5C3A\u5BF8</label><select id="img-gen-size"><option value="1024x1024">1024\xD71024\uFF08\u65B9\u5F62\uFF09</option><option value="1024x1792">1024\xD71792\uFF08\u7AD6\u7248\uFF09</option><option value="1792x1024">1792\xD71024\uFF08\u6A2A\u7248\uFF09</option><option value="512x512">512\xD7512\uFF08\u5FEB\u901F\uFF09</option></select></div>\n<div class="form-group"><label for="img-gen-pos-prompt">\u6B63\u5411\u63D0\u793A\u8BCD\uFF08AI\u4F1A\u81EA\u52A8\u878D\u5165\u5267\u60C5\u3001\u4EBA\u8BBE\u3001\u804A\u5929\u5185\u5BB9\u540E\u8FFD\u52A0\uFF09</label><textarea id="img-gen-pos-prompt" rows="3" placeholder="\u9ED8\u8BA4\uFF1A\u7CBE\u81F4\u97E9\u7CFB/\u5199\u5B9E\u98CE\uFF0C\u5149\u5F71\u67D4\u548C\uFF0C\u6784\u56FE\u9AD8\u7EA7\uFF0C\u8D28\u611F\u7EC6\u817B"></textarea></div>\n<div class="form-group"><label for="img-gen-neg-prompt">\u53CD\u5411\u63D0\u793A\u8BCD\uFF08\u4E0D\u5E0C\u671B\u51FA\u73B0\u7684\u5143\u7D20\uFF09</label><textarea id="img-gen-neg-prompt" rows="2" placeholder="\u4F8B\u5982\uFF1A\u4F4E\u8D28\u91CF\u3001\u6A21\u7CCA\u3001\u7578\u53D8\u3001\u591A\u4F59\u80A2\u4F53\u3001\u6587\u5B57\u3001\u6C34\u5370"></textarea></div>\n<div class="form-group" style="border-top:1px dashed #e8eaed;padding-top:12px;"><label style="font-weight:600;">\u751F\u56FE\u63D0\u793A\u8BCD\u9884\u8BBE</label><select id="img-gen-preset-select" style="width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid #e0e3e8;border-radius:8px;font-size:13px;background:#fafafa;"></select><input type="text" id="img-gen-preset-name" placeholder="\u9884\u8BBE\u540D\u79F0" style="width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid #e0e3e8;border-radius:8px;font-size:13px;"><div style="display:flex;gap:8px;margin-top:8px;"><button type="button" class="btn btn-secondary" id="img-gen-preset-save" style="flex:1;padding:7px 10px;font-size:12px;">\u5B58\u4E3A\u9884\u8BBE</button><button type="button" class="btn btn-secondary" id="img-gen-preset-del" style="flex:1;padding:7px 10px;font-size:12px;">\u5220\u9664</button></div></div><div class="form-group" style="border-top:1px dashed #e8eaed; padding-top:12px; margin-top:12px;"><label style="font-weight:600;">\u603B\u7ED3 API\uFF08\u7559\u7A7A\u5219\u4F7F\u7528\u4E3B API\uFF09</label></div><div class="form-group"><label for="api-summary-url">\u603B\u7ED3 API \u5730\u5740</label><input type="url" id="api-summary-url" placeholder="\u7559\u7A7A\u5219\u4F7F\u7528\u4E3BAPI"></div><div class="form-group"><label for="api-summary-key">\u603B\u7ED3 API \u5BC6\u94A5</label><input type="password" id="api-summary-key" placeholder="\u7559\u7A7A\u5219\u4F7F\u7528\u4E3BAPI"></div><div class="form-group"><label for="api-summary-model">\u603B\u7ED3 API \u6A21\u578B</label><select id="api-summary-model"><option value="">\u8BF7\u5148\u62C9\u53D6\u603B\u7ED3\u6A21\u578B</option></select></div><button type="button" class="btn btn-secondary" id="fetch-summary-models-btn"><span class="btn-text">\u70B9\u51FB\u62C9\u53D6\u603B\u7ED3\u6A21\u578B</span><div class="spinner"></div></button><button type="submit" class="btn btn-primary" id="save-btn"><span class="btn-text">\u4FDD \u5B58</span><div class="spinner"></div></button></form>
+      <form id="api-form"><div class="form-group"><label for="api-provider">API \u670D\u52A1\u5546</label><select id="api-provider" name="provider"><option value="newapi">NewAPI (\u81EA\u5B9A\u4E49)</option><option value="deepseek">DeepSeek</option><option value="claude">Claude</option><option value="gemini">Gemini</option></select></div><div class="form-group" style="border:1px solid #e8eaed;border-radius:12px;padding:12px;margin-bottom:14px;"><label style="font-weight:600;display:block;margin-bottom:8px;">API \u9884\u8BBE\uFF08\u4FDD\u5B58\u6574\u5957\u914D\u7F6E\uFF0C\u9009\u4E2D\u5373\u5207\u6362\uFF09</label><select id="api-preset-select" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #e0e3e8;border-radius:8px;font-size:13px;background:#fafafa;"></select><input type="text" id="api-preset-name" placeholder="\u9884\u8BBE\u540D\u79F0" style="width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid #e0e3e8;border-radius:8px;font-size:13px;"><div style="display:flex;gap:8px;margin-top:8px;"><button type="button" class="btn btn-secondary" id="api-preset-save" style="flex:1;padding:7px 10px;font-size:12px;">\u5B58\u4E3A\u9884\u8BBE</button><button type="button" class="btn btn-secondary" id="api-preset-del" style="flex:1;padding:7px 10px;font-size:12px;">\u5220\u9664</button></div></div><div class="form-group"><label for="api-url">API \u5730\u5740\uFF08\u540E\u7F00\u4E0D\u7528\u6DFB\u52A0/v1\uFF09</label><input type="url" id="api-url" name="url" placeholder="\u9009\u62E9\u670D\u52A1\u5546\u53EF\u81EA\u52A8\u586B\u5199" required></div><div class="form-group"><label for="api-key">\u5BC6\u94A5 (Key)</label><input type="password" id="api-key" name="key" placeholder="\u8BF7\u8F93\u5165\u4F60\u7684API\u5BC6\u94A5" required></div><button type="button" class="btn btn-secondary" id="fetch-models-btn"><span class="btn-text">\u70B9\u51FB\u62C9\u53D6\u6A21\u578B</span><div class="spinner"></div></button><div class="form-group"><label for="api-model">\u9009\u62E9\u6A21\u578B</label><select id="api-model" name="model" required><option value="">\u8BF7\u5148\u62C9\u53D6\u6A21\u578B\u5217\u8868</option></select></div><div class="form-group"><label style="display:flex; justify-content:space-between; align-items:center;">\u8BC6\u56FE\uFF08\u5F00\u542F\u540EAPI\u4F1A\u8BC6\u522B\u56FE\u7247\u5185\u5BB9\uFF0C\u5168\u5C40\u751F\u6548\uFF09<div class="switch-wrap"><input type="checkbox" id="api-vision-enabled" class="ios-sw"></div></label></div><div class="form-group"><label for="api-stream-mode">\u6D41\u5F0F\u6A21\u5F0F\uFF08\u5168\u5C40\u8F93\u51FA\uFF09</label><select id="api-stream-mode"><option value="auto">\u81EA\u52A8\u68C0\u6D4B\uFF08\u4F18\u5148\u6D41\u5F0F\uFF0C\u5931\u8D25\u81EA\u52A8\u56DE\u9000\u975E\u6D41\u5F0F\uFF09</option><option value="stream">\u4EC5\u6D41\u5F0F</option><option value="nonstream">\u4EC5\u975E\u6D41\u5F0F</option></select></div><div class="form-group"><label>\u6E29\u5EA6\uFF080~2\uFF0C\u8D8A\u4F4E\u8D8A\u7A33\u5B9A\uFF0C\u8D8A\u9AD8\u8D8A\u6709\u60F3\u8C61\u529B\uFF09<span id="api-temp-val" style="color:#9aa0a6;">1.0</span></label><input type="range" id="api-temperature" min="0" max="2" step="0.1" value="1.0" style="width:100%;"></div><div class="form-group" style="border-top:1px dashed #e8eaed; padding-top:12px; margin-top:12px;"><label style="font-weight:600; display:flex; justify-content:space-between; align-items:center;">AI \u751F\u56FE\uFF08\u89D2\u8272\u53D1\u56FE\u65F6\u4F7F\u7528\uFF0C\u4F5C\u7528\u4E8E\u7EBF\u4E0A\uFF09<div class="switch-wrap"><input type="checkbox" id="img-gen-enabled" class="ios-sw"></div></label><div style="font-size:11px;color:#999;margin:4px 0 10px;">\u624B\u52A8\u5F00\u542F\u540E\uFF0C\u89D2\u8272\u53D1\u56FE\u4F1A\u8C03\u7528\u751F\u56FE API\uFF0C\u6309\u5267\u60C5\u3001\u4EBA\u8BBE\u548C\u804A\u5929\u5185\u5BB9\u751F\u6210\u5BF9\u5E94\u56FE\u7247\uFF1B\u672A\u5F00\u542F\u5219\u4ECD\u53D1\u9001\u6A21\u62DF\u56FE\u7247\u3002</div></div><div class="form-group"><label for="img-gen-url">\u751F\u56FE API \u5730\u5740\uFF08OpenAI \u517C\u5BB9\uFF0C\u542B /v1\uFF09</label><input type="url" id="img-gen-url" placeholder="https://api.openai.com/v1"></div><div class="form-group"><label for="img-gen-key">\u751F\u56FE API \u5BC6\u94A5</label><input type="password" id="img-gen-key" placeholder="\u7559\u7A7A\u5219\u4F7F\u7528\u4E3B API \u5BC6\u94A5"></div><button type="button" class="btn btn-secondary" id="fetch-img-models-btn"><span class="btn-text">\u70B9\u51FB\u62C9\u53D6\u751F\u56FE\u6A21\u578B</span><div class="spinner"></div></button><div class="form-group"><label for="img-gen-model">\u751F\u56FE\u6A21\u578B</label><select id="img-gen-model"><option value="">\u8BF7\u5148\u62C9\u53D6\u751F\u56FE\u6A21\u578B</option></select></div><div class="form-group"><label for="img-gen-size">\u751F\u6210\u5C3A\u5BF8\uFF08\u9009\u6BD4\u4F8B\uFF0C\u6A2A\u7AD6\u771F\u7684\u4F1A\u53D8\uFF09</label><select id="img-gen-size"><option value="1024x1024">1024\xD71024\uFF081 : 1 \u65B9\uFF09</option><option value="1024x1536">1024\xD71536\uFF082 : 3 \u7AD6\uFF09</option><option value="1536x1024">1536\xD71024\uFF083 : 2 \u6A2A\uFF09</option><option value="1024x1365">1024\xD71365\uFF083 : 4 \u7AD6\uFF09</option><option value="1365x1024">1365\xD71024\uFF084 : 3 \u6A2A\uFF09</option><option value="720x1280">720\xD71280\uFF089 : 16 \u7AD6\uFF09</option><option value="1280x720">1280\xD7720\uFF0816 : 9 \u6A2A\uFF09</option><option value="1024x1792">1024\xD71792\uFF084 : 7 \u7AD6\u957F\uFF09</option><option value="1792x1024">1792\xD71024\uFF087 : 4 \u6A2A\u957F\uFF09</option><option value="512x512">512\xD7512\uFF08\u5FEB\u901F\uFF09</option></select></div>\n<div class="form-group"><label for="img-gen-pos-prompt">\u6B63\u5411\u63D0\u793A\u8BCD\uFF08AI\u4F1A\u81EA\u52A8\u878D\u5165\u5267\u60C5\u3001\u4EBA\u8BBE\u3001\u804A\u5929\u5185\u5BB9\u540E\u8FFD\u52A0\uFF09</label><textarea id="img-gen-pos-prompt" rows="3" placeholder="\u9ED8\u8BA4\uFF1A\u7CBE\u81F4\u97E9\u7CFB/\u5199\u5B9E\u98CE\uFF0C\u5149\u5F71\u67D4\u548C\uFF0C\u6784\u56FE\u9AD8\u7EA7\uFF0C\u8D28\u611F\u7EC6\u817B"></textarea></div>\n<div class="form-group"><label for="img-gen-neg-prompt">\u53CD\u5411\u63D0\u793A\u8BCD\uFF08\u4E0D\u5E0C\u671B\u51FA\u73B0\u7684\u5143\u7D20\uFF09</label><textarea id="img-gen-neg-prompt" rows="2" placeholder="\u4F8B\u5982\uFF1A\u4F4E\u8D28\u91CF\u3001\u6A21\u7CCA\u3001\u7578\u53D8\u3001\u591A\u4F59\u80A2\u4F53\u3001\u6587\u5B57\u3001\u6C34\u5370"></textarea></div>\n<div class="form-group" style="border-top:1px dashed #e8eaed;padding-top:12px;"><label style="font-weight:600;">\u751F\u56FE\u63D0\u793A\u8BCD\u9884\u8BBE</label><select id="img-gen-preset-select" style="width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid #e0e3e8;border-radius:8px;font-size:13px;background:#fafafa;"></select><input type="text" id="img-gen-preset-name" placeholder="\u9884\u8BBE\u540D\u79F0" style="width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border:1px solid #e0e3e8;border-radius:8px;font-size:13px;"><div style="display:flex;gap:8px;margin-top:8px;"><button type="button" class="btn btn-secondary" id="img-gen-preset-save" style="flex:1;padding:7px 10px;font-size:12px;">\u5B58\u4E3A\u9884\u8BBE</button><button type="button" class="btn btn-secondary" id="img-gen-preset-del" style="flex:1;padding:7px 10px;font-size:12px;">\u5220\u9664</button></div></div><div class="form-group" style="border-top:1px dashed #e8eaed; padding-top:12px; margin-top:12px;"><label style="font-weight:600;">\u603B\u7ED3 API\uFF08\u7559\u7A7A\u5219\u4F7F\u7528\u4E3B API\uFF09</label></div><div class="form-group"><label for="api-summary-url">\u603B\u7ED3 API \u5730\u5740</label><input type="url" id="api-summary-url" placeholder="\u7559\u7A7A\u5219\u4F7F\u7528\u4E3BAPI"></div><div class="form-group"><label for="api-summary-key">\u603B\u7ED3 API \u5BC6\u94A5</label><input type="password" id="api-summary-key" placeholder="\u7559\u7A7A\u5219\u4F7F\u7528\u4E3BAPI"></div><div class="form-group"><label for="api-summary-model">\u603B\u7ED3 API \u6A21\u578B</label><select id="api-summary-model"><option value="">\u8BF7\u5148\u62C9\u53D6\u603B\u7ED3\u6A21\u578B</option></select></div><button type="button" class="btn btn-secondary" id="fetch-summary-models-btn"><span class="btn-text">\u70B9\u51FB\u62C9\u53D6\u603B\u7ED3\u6A21\u578B</span><div class="spinner"></div></button><button type="submit" class="btn btn-primary" id="save-btn"><span class="btn-text">\u4FDD \u5B58</span><div class="spinner"></div></button></form>
       <div class="api404-foot"><div class="api404-foot-note">SAVED LOCALLY / 只在当前设备保存</div></div>
     </section>
 
@@ -16377,7 +16446,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.37.0";
+  const APP_VERSION = "v6.37.1";
   let db = {
     characters: [],
     groups: [],
@@ -26110,6 +26179,16 @@ function parsePipes(txt, tree) {
       bubbleElement = document.createElement("div");
       bubbleElement.className = "pv-card" + (pvWillGen ? " pv-gen" : "");
       bubbleElement.innerHTML = '<div class="pv-card-content">'.concat(pvDesc2, '</div><div class="pv-card-image-overlay" style="background-image: url(\'').concat(pvImgSrc, "');\"></div>").concat(pvWillGen ? '<div class="pv-gen-tip">AI \u751F\u6210\u4E2D\u2026</div>' : "", '<div class="pv-card-footer"><svg viewBox="0 0 24 24"><path d="M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M4,6V18H20V6H4M10,9A1,1 0 0,1 11,10A1,1 0 0,1 10,11A1,1 0 0,1 9,10A1,1 0 0,1 10,9M8,17L11,13L13,15L17,10L20,14V17H8Z"></path></svg><span>\u7167\u7247/\u89C6\u9891\u30FB\u70B9\u51FB\u67E5\u770B</span></div>');
+      if ((pvHasImg || isSent) && pvImgSrc) {
+        const __r = window.__lastGenSize && window.__lastGenSize.w ? window.__lastGenSize.w / window.__lastGenSize.h : 0;
+        if (__r) window.__setCardRatio(bubbleElement, __r);
+        else {
+          const probe = new Image();
+          probe.onload = function () { window.__setCardRatio(bubbleElement, probe.naturalWidth / probe.naturalHeight); };
+          probe.src = pvImgSrc;
+        }
+        if (pvHasImg) window.__attachSave(bubbleElement, pvImgSrc);
+      }
       if (pvWillGen) {
         (async () => {
           try {
@@ -26118,6 +26197,8 @@ function parsePipes(txt, tree) {
             if (imgU && ov) {
               ov.style.backgroundImage = "url('".concat(imgU, "')");
               bubbleElement.classList.remove("pv-gen");
+              window.__setCardRatio(bubbleElement, window.__lastGenSize && window.__lastGenSize.w ? window.__lastGenSize.w / window.__lastGenSize.h : 0);
+              window.__attachSave(bubbleElement, imgU);
               const tip = bubbleElement.querySelector(".pv-gen-tip");
               if (tip) tip.remove();
               if (message) {
@@ -30235,6 +30316,106 @@ function parsePipes(txt, tree) {
         fimg.disabled = false;
       }
     });
+    window.__parseSize = function(size) {
+      var m = String(size || "").match(/(\d+)\s*x\s*(\d+)/i);
+      var w = m ? parseInt(m[1], 10) : 1024, h = m ? parseInt(m[2], 10) : 1024;
+      var a = w, b = h;
+      while (b) { var t = a % b; a = b; b = t; }
+      var r = (w / a) + ":" + (h / a);
+      return { w: w, h: h, r: r };
+    };
+    window.__loadImgCORS = function(src) {
+      return new Promise(function(ok, no) {
+        var im = new Image();
+        if (src.indexOf("data:") !== 0) im.crossOrigin = "anonymous";
+        im.onload = function() { ok(im); };
+        im.onerror = function() { no(new Error("image load failed")); };
+        im.src = src;
+      });
+    };
+    window.__fitRatio = async function(src, ratio) {
+      try {
+        var im = await window.__loadImgCORS(src);
+        var nat = im.naturalWidth / im.naturalHeight;
+        if (Math.abs(nat - ratio) / ratio < 0.05) return src;
+        var tw = Math.round(Math.min(im.naturalWidth, im.naturalHeight * ratio));
+        var th = Math.round(tw / ratio);
+        if (tw < 8 || th < 8) return src;
+        var c = document.createElement("canvas");
+        c.width = tw; c.height = th;
+        c.getContext("2d").drawImage(im, Math.round((im.naturalWidth - tw) / 2), Math.round((im.naturalHeight - th) / 2), tw, th, 0, 0, tw, th);
+        return c.toDataURL("image/jpeg", 0.9);
+      } catch (e) { return src; }
+    };
+    window.__setCardRatio = function(card, ratio) {
+      if (!card || !ratio || !isFinite(ratio) || ratio <= 0) return;
+      var w = 230, h = Math.round(w / ratio);
+      if (h > 360) { h = 360; w = Math.round(h * ratio); }
+      if (w > 300) { w = 300; h = Math.round(w / ratio); }
+      if (h < 84) { h = 84; w = Math.round(h * ratio); }
+      card.style.width = w + "px";
+      card.style.height = h + "px";
+      card.style.aspectRatio = "auto";
+    };
+    window.__attachSave = function(card, src) {
+      if (!card || !src) return;
+      var b = card.querySelector(".pv-save");
+      if (!b) {
+        b = document.createElement("div");
+        b.className = "pv-save";
+        b.textContent = "\u4FDD\u5B58";
+        b.addEventListener("click", function(ev) {
+          ev.stopPropagation();
+          window.saveImage(b.dataset.src || src);
+        });
+        card.appendChild(b);
+        if (card.dataset.ratio) window.__setCardRatio(card, parseFloat(card.dataset.ratio));
+      }
+      b.dataset.src = src;
+    };
+    window.showImageViewer = function(src) {
+      var v = document.getElementById("img-viewer");
+      if (!v) {
+        v = document.createElement("div");
+        v.id = "img-viewer";
+        v.className = "img-viewer";
+        v.innerHTML = '<div class="iv-tip">\u957F\u6309\u56FE\u7247\u4E5F\u53EF\u4FDD\u5B58</div><img alt=""><div class="iv-bar"><button type="button" class="primary" data-iv-save>\u4FDD\u5B58\u5230\u76F8\u518C</button><button type="button" data-iv-close>\u5173\u95ED</button></div>';
+        document.body.appendChild(v);
+        v.addEventListener("click", function(ev) {
+          var t = ev.target;
+          if (t.hasAttribute("data-iv-close") || t === v) v.classList.remove("show");
+          if (t.hasAttribute("data-iv-save")) window.saveImage(v.querySelector("img").src);
+        });
+      }
+      v.querySelector("img").src = src;
+      v.classList.add("show");
+    };
+    window.saveImage = async function(src, name) {
+      if (!src) return;
+      var fileName = name || ("uuchat-" + Date.now() + ".jpg");
+      try {
+        var href = src, blobUrl = null;
+        if (src.indexOf("data:") !== 0) {
+          var r = await fetch(src, { mode: "cors" });
+          if (!r.ok) throw new Error("fetch " + r.status);
+          var blob = await r.blob();
+          blobUrl = URL.createObjectURL(blob);
+          href = blobUrl;
+        }
+        var a = document.createElement("a");
+        a.href = href;
+        a.download = fileName;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (blobUrl) setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 5000);
+        showToast("\u5DF2\u4FDD\u5B58\u56FE\u7247");
+      } catch (e) {
+        window.showImageViewer(src);
+        showToast("\u5DF2\u6253\u5F00\u539F\u56FE\uFF0C\u957F\u6309\u53EF\u4FDD\u5B58\u5230\u76F8\u518C");
+      }
+    };
     window.aiGenerateImage = async function(promptText, optSize) {
       const st = db.apiSettings || {};
       if (!st.imgGenEnabled) return null;
@@ -30249,32 +30430,54 @@ function parsePipes(txt, tree) {
       base = base.replace(/\/$/, "");
       if (!base.endsWith("/v1")) base = base + "/v1";
       const size = optSize || st.imgGenSize || "1024x1024";
-      try {
-        const res = await fetch(base + "/images/generations", {
+      const dim = window.__parseSize(size);
+      let prompt = promptText;
+      const pos = (st.imgPosPrompt || "").trim();
+      const neg = (st.imgNegPrompt || "").trim();
+      if (pos) prompt = pos + "\n\n" + promptText;
+      const mkBody = function(full) {
+        const body = { model: model, prompt: prompt, n: 1, size: size };
+        if (full) {
+          body.width = dim.w;
+          body.height = dim.h;
+          body.aspect_ratio = dim.r;
+          body.aspectRatio = dim.r;
+          body.quality = "high";
+        }
+        if (neg) body.negative_prompt = neg;
+        return JSON.stringify(body);
+      };
+      const post = function(bodyStr) {
+        return fetch(base + "/images/generations", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-          body: (function() {
-            const body = { model, prompt: promptText, n: 1, size };
-            const pos = (st.imgPosPrompt || "").trim();
-            const neg = (st.imgNegPrompt || "").trim();
-            if (pos) body.prompt = pos + "\n\n" + promptText;
-            if (neg) body.negative_prompt = neg;
-            return JSON.stringify(body);
-          })()
+          body: bodyStr
         });
+      };
+      try {
+        let res = await post(mkBody(true));
+        if (!res.ok && (res.status === 400 || res.status === 422)) {
+          res = await post(mkBody(false));
+        }
         if (!res.ok) {
           let t2 = "";
-          try {
-            t2 = await res.text();
-          } catch (e2) {
-          }
+          try { t2 = await res.text(); } catch (e2) {}
           throw new Error("\u751F\u56FE\u5931\u8D25 " + res.status + (t2 ? " " + String(t2).slice(0, 90) : ""));
         }
         const j = await res.json();
-        const item = j.data && j.data[0] || {};
-        if (item.url) return item.url;
-        if (item.b64_json) return "data:image/png;base64," + item.b64_json;
-        throw new Error("\u751F\u56FE\u8FD4\u56DE\u5F02\u5E38\uFF08\u65E0\u56FE\u7247\u6570\u636E\uFF09");
+        const d0 = (j.data && j.data[0]) || {};
+        let src = d0.url || (d0.b64_json ? "data:image/png;base64," + d0.b64_json : "");
+        if (!src && j.images && j.images[0]) {
+          src = (typeof j.images[0] === "string") ? j.images[0] : (j.images[0].url || "");
+        }
+        if (!src && j.image_url) src = j.image_url;
+        if (!src) throw new Error("\u751F\u56FE\u8FD4\u56DE\u5F02\u5E38\uFF08\u65E0\u56FE\u7247\u6570\u636E\uFF09");
+        window.__lastGenSize = dim;
+        src = await window.__fitRatio(src, dim.w / dim.h);
+        if (src.indexOf("data:") === 0 && src.length > 900000) {
+          try { src = await window.__fitRatio(src, dim.w / dim.h); } catch (e6) {}
+        }
+        return src;
       } catch (err) {
         showToast("\u751F\u56FE\u5931\u8D25\uFF1A" + (err.message || "\u7F51\u7EDC\u9519\u8BEF"));
         return null;
