@@ -10105,6 +10105,171 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 #phone-app-body .pf-priv2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;position:relative;}
 #phone-app-body .pf-privcorner{position:absolute;right:-2px;top:-6px;width:12px;height:12px;border-top:1px solid rgba(17,17,20,.5);border-right:1px solid rgba(17,17,20,.5);}
 </style>
+
+<style id="music-v2-skin">
+/* ===== 音乐 App V2 · 浅雾紫玻璃（独立设计语言，只作用于音乐模块） ===== */
+#music-app-screen{background:#F7F5FD;}
+#music-app-screen .music-shell{background:linear-gradient(180deg,#F9F7FE 0%,#F3EFFC 55%,#FAF2FA 100%);}
+#music-app-screen .music-topbar{padding:15px 18px 8px;gap:10px;}
+#music-app-screen .music-topbar .mt-back,
+#music-app-screen .music-topbar .mt-act{width:36px;height:36px;border-radius:50%;background:#FFFFFF;border:1px solid #EEE9FB;box-shadow:0 6px 16px rgba(110,90,220,.10);color:#7565C9;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none;}
+#music-app-screen .music-topbar .mt-title{flex:1;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;font-size:19px;font-weight:800;letter-spacing:.4px;color:#2B2642;line-height:1.15;}
+#music-app-screen .music-topbar .mt-title small{display:block;font-size:8.5px;letter-spacing:5px;color:#AEA6CE;font-weight:700;margin-top:2px;font-family:inherit;}
+#music-app-screen .music-body{padding:0 18px 18px;}
+
+/* —— Hero —— */
+#music-app-screen .mu-mag-head{position:relative;margin:6px 0 0;padding:22px 22px 20px;background:linear-gradient(135deg,#E9E2FD 0%,#F2E5F8 52%,#FDE7F2 100%);border-radius:26px;box-shadow:0 18px 38px rgba(114,92,214,.16);overflow:hidden;}
+#music-app-screen .mu-mag-head::after{content:"";position:absolute;right:-34px;top:-46px;width:168px;height:168px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 42%,rgba(255,255,255,0) 72%);}
+#music-app-screen .mu-mag-head .mag-kicker{font-size:9.5px;font-weight:800;letter-spacing:4px;color:#8E7ECF;opacity:1;}
+#music-app-screen .mu-mag-head .mag-title{font-family:-apple-system,"PingFang SC",sans-serif;font-size:34px;font-weight:900;letter-spacing:2px;color:#2E2850;margin-top:9px;line-height:1.12;}
+#music-app-screen .mu-mag-head .mag-title em{font-style:normal;color:#E878A8;}
+#music-app-screen .mu-mag-head .mag-sub{font-size:11.5px;color:#8A7FB6;margin-top:8px;letter-spacing:1px;font-weight:600;}
+#music-app-screen .mu-mag-head .mag-fm{position:relative;z-index:2;margin-top:16px;border:none;background:#6F5BD8;color:#FFF;font-size:12px;font-weight:800;padding:10px 24px;border-radius:24px;letter-spacing:1.5px;box-shadow:0 10px 22px rgba(111,91,216,.32);cursor:pointer;}
+#music-app-screen .mu-mag-head .mag-note{position:absolute;right:22px;bottom:16px;color:#6F5BD8;opacity:.35;transform:rotate(-12deg);font-size:26px;}
+
+/* —— 区块标题 —— */
+#music-app-screen .mag-sec{display:flex;align-items:baseline;gap:9px;margin:22px 2px 11px;}
+#music-app-screen .mag-sec .mag-en{font-size:8.5px;font-weight:800;letter-spacing:3px;color:#B7ADDB;}
+#music-app-screen .mag-sec h3{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;font-size:17px;font-weight:800;color:#2E2850;letter-spacing:.5px;}
+#music-app-screen .mag-sec .mag-more{margin-left:auto;font-size:10px;color:#A79FCC;letter-spacing:.5px;}
+
+/* —— 今日主打 —— */
+#music-app-screen .mag-hot{padding:0;}
+#music-app-screen .mag-feat{display:flex;align-items:center;gap:14px;padding:12px;background:#FFFFFF;border:none;border-radius:22px;box-shadow:0 12px 28px rgba(111,91,216,.10);margin-bottom:10px;}
+#music-app-screen .mag-feat .mfeat-cov{width:104px;height:104px;border-radius:18px;overflow:hidden;background:#F1ECFB;flex:none;}
+#music-app-screen .mag-feat .mfeat-cov{position:relative;}
+#music-app-screen .mag-feat .mfeat-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+#music-app-screen .mag-feat .mfeat-cov .mfeat-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#9C90D6;background:linear-gradient(145deg,#EDE7FD,#FBE8F2);}
+#music-app-screen .mag-feat .mfeat-info{gap:5px;}
+#music-app-screen .mag-feat .mfeat-info .mfeat-k{font-size:8.5px;font-weight:800;letter-spacing:2.5px;color:#E878A8;}
+#music-app-screen .mag-feat .mfeat-info b{font-family:-apple-system,"PingFang SC",sans-serif;font-size:16.5px;font-weight:800;color:#2E2850;letter-spacing:.3px;}
+#music-app-screen .mag-feat .mfeat-info i{font-size:11px;color:#8F86B4;}
+#music-app-screen .mag-feat .mfeat-info .mfeat-cta{margin-top:8px;background:#6F5BD8;color:#FFF;padding:7px 16px;border-radius:20px;font-size:11px;font-weight:700;box-shadow:0 8px 18px rgba(111,91,216,.26);}
+
+/* —— 两列歌卡：去倾斜、统一方形 —— */
+#music-app-screen .mag-masonry{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;}
+#music-app-screen .mag-masonry > *{min-width:0!important;grid-column:auto!important;}
+#music-app-screen .mag-pl{grid-template-columns:1fr 1fr!important;}
+#music-app-screen .mag-song{display:flex;flex-direction:column;gap:8px;background:#FFFFFF;border:none;border-radius:20px;padding:10px;box-shadow:0 10px 24px rgba(111,91,216,.09);transform:none!important;}
+#music-app-screen .mag-song.playing{background:#F7F3FF;box-shadow:0 10px 24px rgba(111,91,216,.18);}
+#music-app-screen .mag-song .mag-cov{position:relative;display:block;width:100%!important;aspect-ratio:1/1;border-radius:15px;overflow:hidden;background:#F1ECFB;line-height:0;}
+#music-app-screen .mag-song .mag-cov img{position:absolute!important;left:0;top:0;width:100%!important;height:100%!important;object-fit:cover;display:block;}
+#music-app-screen .mag-song .mag-cov .mag-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#9C90D6;background:linear-gradient(145deg,#EDE7FD,#FBE8F2);}
+#music-app-screen .mag-song .mag-info b{font-family:-apple-system,"PingFang SC",sans-serif;font-size:13px;font-weight:800;color:#2E2850;}
+#music-app-screen .mag-song .mag-info i{font-size:10.5px;color:#9790BE;margin-top:3px;}
+#music-app-screen .mag-song .mag-act{gap:10px;}
+#music-app-screen .mag-song .mag-listen,
+#music-app-screen .mag-song .mag-fav{color:#8B7BD8;padding:1px;}
+
+/* —— 歌单卡 —— */
+#music-app-screen .mag-pl{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0;}
+#music-app-screen .mag-pl-card{display:flex;flex-direction:column;gap:8px;background:#FFFFFF;border:none;border-radius:20px;padding:10px;box-shadow:0 10px 24px rgba(111,91,216,.09);transform:none!important;}
+#music-app-screen .mag-pl-card.lg{border-radius:20px;grid-column:span 2;}
+#music-app-screen .mag-pl-card .mpc-cov{position:relative;width:100%;aspect-ratio:2.2/1;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#8B7BD8;overflow:hidden;}
+#music-app-screen .mag-pl-card .mpc-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+#music-app-screen .mag-pl-card.lg .mpc-cov{aspect-ratio:2.9/1;}
+#music-app-screen .mag-pl-card .mpc-name{font-size:13px;font-weight:800;color:#2E2850;}
+#music-app-screen .mag-pl-card .mpc-sub{font-size:10px;color:#A79FCC;}
+
+/* —— 歌曲行 —— */
+#music-app-screen .mag-recent{padding:0;}
+#music-app-screen .mu-song{gap:12px;background:#FFFFFF;border:none;border-radius:18px;padding:10px;margin-bottom:9px;box-shadow:0 8px 20px rgba(111,91,216,.08);}
+#music-app-screen .mu-song .ms-cover{width:46px;height:46px;border-radius:13px;background:#F1ECFB;}
+#music-app-screen .mu-song .ms-t{font-size:13.5px;font-weight:800;color:#2E2850;}
+#music-app-screen .mu-song .ms-a{font-size:10.5px;color:#9790BE;}
+#music-app-screen .mu-song .ms-r{color:#6F5BD8;}
+#music-app-screen .mu-song.playing{background:#F7F3FF;box-shadow:0 8px 20px rgba(111,91,216,.16);}
+#music-app-screen .mu-song.playing .ms-t{color:#6F5BD8;}
+#music-app-screen .mu-search{background:#FFFFFF;border:1px solid #EEE9FB;border-radius:18px;padding:4px 6px 4px 14px;box-shadow:0 8px 20px rgba(111,91,216,.08);}
+#music-app-screen .mu-search input{font-size:13px;color:#2E2850;}
+#music-app-screen .mu-search .ms-btn{background:#6F5BD8;border-radius:16px;padding:9px 16px;font-size:11.5px;box-shadow:0 8px 18px rgba(111,91,216,.26);}
+#music-app-screen .mu-hint{color:#A79FCC;font-size:11px;}
+#music-app-screen .mu-block-title{font-family:-apple-system,"PingFang SC",sans-serif;color:#2E2850;font-size:15px;font-weight:800;letter-spacing:.5px;}
+#music-app-screen .mu-block-title::before{background:#6F5BD8;}
+#music-app-screen .mu-block-title .mu-more{color:#A79FCC;letter-spacing:1px;}
+#music-app-screen .mu-playlist{background:#FFFFFF;border:none;border-radius:18px;padding:11px;box-shadow:0 8px 20px rgba(111,91,216,.08);}
+#music-app-screen .mu-playlist .mp-cov{border-radius:13px;background:linear-gradient(145deg,#EDE7FD,#FBE8F2);color:#6F5BD8;}
+#music-app-screen .mu-playlist .mp-t{font-size:13.5px;color:#2E2850;}
+#music-app-screen .mu-playlist .mp-s{color:#9790BE;}
+#music-app-screen .mu-playlist .mp-x{color:#C9C2E6;}
+
+/* —— 底栏 —— */
+#music-app-screen .mu-btabs{padding:9px 8px calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.86);border-top:1px solid #F1ECFB;border-radius:24px 24px 0 0;box-shadow:0 -10px 26px rgba(111,91,216,.08);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-around;gap:2px;flex:none;}
+#music-app-screen .mu-btabs .mbtab{border:none;background:transparent;color:#A79FCC;font-size:10.5px;font-weight:700;letter-spacing:.5px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px;border-radius:14px;cursor:pointer;}
+#music-app-screen .mu-btabs .mbtab .mbt-ic{color:#B7ADDB;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;}
+#music-app-screen .mu-btabs .mbtab.on{color:#5C49CC;}
+#music-app-screen .mu-btabs .mbtab.on .mbt-ic{background:#6F5BD8;color:#FFF;box-shadow:0 8px 16px rgba(111,91,216,.30);}
+
+/* —— 迷你播放条 —— */
+#music-app-screen .mu-mini{background:#FFFFFF;border:1px solid #F1ECFB;border-radius:18px;padding:8px 10px;margin:10px 0 6px;box-shadow:0 10px 24px rgba(111,91,216,.12);}
+#music-app-screen .mu-mini .mm-cov{border-radius:12px;background:linear-gradient(145deg,#EDE7FD,#FBE8F2);color:#6F5BD8;}
+#music-app-screen .mu-mini .mm-t{font-size:12.5px;color:#2E2850;font-weight:800;}
+#music-app-screen .mu-mini .mm-a{font-size:10px;color:#9790BE;}
+#music-app-screen .mu-mini .mm-ctl{color:#8B7BD8;gap:14px;}
+#music-app-screen .mu-mini .mm-ctl button{color:#8B7BD8;}
+
+/* —— 播放器 —— */
+#music-player-screen{background:linear-gradient(178deg,#F7F4FE 0%,#F1EAFC 46%,#FBEAF3 100%);color:#2E2850;}
+#music-player-screen::before{background:radial-gradient(circle at 18% 8%,rgba(255,255,255,.85) 0,transparent 42%),radial-gradient(circle at 86% 92%,rgba(250,226,240,.9) 0,transparent 46%);}
+#music-player-screen .mp-top .mt-back,
+#music-player-screen .mp-top .mt-act{width:36px;height:36px;background:#FFFFFF;border:1px solid #F0EAFC;box-shadow:0 6px 16px rgba(111,91,216,.10);color:#7565C9;}
+#music-player-screen .mp-top .mt-tit{font-size:10px;letter-spacing:3px;color:#A79FCC;font-weight:800;}
+#music-player-screen .mp-listen{background:rgba(111,91,216,.10);}
+#music-player-screen .mp-listen .l-t{color:#5F4FA8;}
+#music-player-screen .mp-listen .l-m{background:#6F5BD8;}
+#music-player-screen .mp-vinyl{background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.10) 0 1.5px,rgba(255,255,255,0) 1.5px 7px),radial-gradient(circle at 34% 28%,#C6BCF6 0%,#A493E6 32%,#7E6BDA 62%,#6A55CE 100%);box-shadow:0 26px 56px rgba(111,91,216,.30),0 0 0 1px rgba(255,255,255,.28) inset,0 -18px 40px rgba(255,255,255,.28) inset;}
+#music-player-screen .mp-vinyl .mv-art{box-shadow:0 0 0 4px rgba(255,255,255,.55),0 0 28px rgba(70,50,160,.18);}
+#music-player-screen .mp-vinyl .mv-art .mv-fallback{background:linear-gradient(145deg,#EDE7FD,#FBE8F2);color:#8B7BD8;}
+#music-player-screen .mp-vinyl .mv-hole{background:#F4EEFF;box-shadow:0 0 0 3px rgba(80,60,160,.28);}
+#music-player-screen .mp-vinyl .mv-tip{color:#FFF;opacity:.5;}
+#music-player-screen .mp-vinyl-hint{color:#A79FCC;letter-spacing:1.5px;}
+#music-player-screen .mp-ttl .t1{font-family:-apple-system,"PingFang SC",sans-serif;font-size:20px;font-weight:800;letter-spacing:.5px;color:#241F3D;}
+#music-player-screen .mp-ttl .t2{color:#8F86B4;letter-spacing:.5px;}
+#music-player-screen .mp-meta .mm-chip{background:rgba(111,91,216,.10);color:#6F5BD8;border-radius:14px;padding:4px 11px;}
+#music-player-screen .mp-meta .mm-chip.q{background:rgba(232,120,168,.14);color:#C85E8A;}
+#music-player-screen .mp-meta .mm-chip.n{background:rgba(111,91,216,.08);color:#8F86B4;}
+#music-player-screen .mp-prog .pp-time{color:#A79FCC;}
+#music-player-screen .mp-prog .pp-bar{height:4px;background:rgba(111,91,216,.14);}
+#music-player-screen .mp-prog .pp-fill{background:linear-gradient(90deg,#8B7BD8,#E878A8);}
+#music-player-screen .mp-ctrl{gap:30px;}
+#music-player-screen .mp-ctrl button{color:#8F86B4;}
+#music-player-screen .mp-ctrl .c-play{width:64px;height:64px;background:#6F5BD8;box-shadow:0 14px 30px rgba(111,91,216,.34);color:#FFF;}
+#music-player-screen .mp-openchat{background:rgba(255,255,255,.9);border:1px solid #F0EAFC;color:#6F5BD8;border-radius:22px;box-shadow:0 8px 20px rgba(111,91,216,.10);}
+#music-player-screen .ml-line{color:#B0A8D2;}
+#music-player-screen .ml-line.on{color:#4A3B94;}
+#music-player-screen .ml-none,#music-player-screen .ml-loading{color:#A79FCC;}
+#music-player-screen .mp-lyric-scroll{background:transparent;}
+#music-player-screen .mp-cue{color:#6F5BD8;}
+/* 补充：上传按钮 / 迷你条播放键 / 我喜欢的卡 / 行内文字 */
+#music-app-screen .mu-upload button{background:#EFEAFF;color:#5C49CC;border-radius:16px;font-weight:800;letter-spacing:.5px;box-shadow:0 8px 18px rgba(111,91,216,.10);}
+#music-app-screen .mu-upload button.gray{background:#FDEBF3;color:#C4648E;box-shadow:0 8px 18px rgba(232,120,168,.12);}
+#music-app-screen .mu-mini .mm-play{background:#6F5BD8;color:#FFF;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(111,91,216,.26);}
+#music-app-screen .mu-mini .mm-ctl > button{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:none;background:transparent;}
+#music-app-screen .mu-fav{background:linear-gradient(135deg,#F2ECFE,#FDE9F2);border:none;border-radius:20px;padding:13px;box-shadow:0 12px 26px rgba(111,91,216,.12);}
+#music-app-screen .mu-fav .mf-cov{border-radius:14px;background:linear-gradient(145deg,#8B7BD8,#E878A8);font-size:19px;box-shadow:0 8px 18px rgba(111,91,216,.24);}
+#music-app-screen .mu-fav .mf-t{font-family:-apple-system,"PingFang SC",sans-serif;color:#2E2850;font-size:14.5px;font-weight:800;}
+#music-app-screen .mu-fav .mf-s{color:#8F86B4;}
+#music-app-screen .mu-fav > span{color:#8B7BD8;}
+#music-app-screen .mu-song .ms-t{display:block;}
+#music-app-screen .mu-song .ms-a{display:block;}
+#music-app-screen .mu-song .ms-r{display:flex;align-items:center;}
+#music-app-screen .music-tabs .mtab{color:#A79FCC;}
+#music-app-screen .music-tabs .mtab.on{color:#5C49CC;}
+#music-app-screen .music-tabs .mtab.on::after{background:#6F5BD8;}
+#music-app-screen .music-tabs{border-bottom:1px solid #F1ECFB;}
+#music-app-screen #music-body .mu-song{padding:11px 14px;border-radius:18px;margin-bottom:10px;}
+#music-app-screen #music-body .mu-song .ms-cov{width:46px;height:46px;border-radius:13px;background:linear-gradient(145deg,#F1EBFF,#FDEAF3);box-shadow:0 6px 14px rgba(111,91,216,.10);}
+#music-app-screen #music-body .mu-song .ms-t{font-size:14.5px;font-weight:700;color:#2A2447;letter-spacing:.2px;}
+#music-app-screen #music-body .mu-song .ms-a{font-size:11.5px;color:#918AB2;margin-top:3px;}
+#music-app-screen .mu-search input{border-radius:18px;background:#FFFFFF;box-shadow:0 8px 20px rgba(111,91,216,.10);border:1px solid #EFEAFC;height:46px;}
+#music-app-screen .mu-search .ms-btn{background:#6F5BD8;color:#FFF;border-radius:15px;font-weight:800;letter-spacing:1px;box-shadow:0 10px 22px rgba(111,91,216,.28);}
+#music-app-screen .mu-search{background:transparent!important;border:none!important;box-shadow:none!important;padding:2px 14px 8px!important;display:flex!important;align-items:center!important;gap:10px!important;}
+#music-app-screen .mu-search input{flex:1;min-width:0;}
+#music-app-screen .mu-search .ms-btn{flex:0 0 auto;height:44px;padding:0 18px;}
+#music-app-screen #music-body .mu-song{min-height:0!important;}
+#music-app-screen #music-body .mu-song .ms-cov svg,#music-app-screen #music-body .mu-song .ms-cov i{color:#B0A2E8;}
+</style>
+
 </head>
 
 <body>
@@ -16212,7 +16377,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.36.0";
+  const APP_VERSION = "v6.37.0";
   let db = {
     characters: [],
     groups: [],
