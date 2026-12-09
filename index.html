@@ -10641,6 +10641,18 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 #mxg-crate .listento span b{font-weight:500;color:#16181C}
 #mxg-crate .notelink{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 0;width:fit-content;padding:10px 18px;font-size:8.5px;letter-spacing:.24em;color:#7D838C;background:#fff;border:1px solid rgba(22,24,28,.08);border-radius:30px}
 #mxg-crate .noterow{display:flex;gap:10px;justify-content:center;padding:6px 24px 0}
+#mxg-crate .paper{position:relative;margin:22px 20px 0;padding:26px 22px 30px;background:#fff;border:1px solid rgba(22,24,28,.06);border-radius:18px;box-shadow:0 18px 42px rgba(22,24,28,.07)}
+#mxg-crate .paper .paperno{font-size:8px;letter-spacing:.24em;color:#AEB3BC;margin-bottom:16px}
+#mxg-crate .paper .pn{font-size:12px;line-height:2.05;color:#33363C;letter-spacing:.03em}
+#mxg-crate .paper .pn+.pn{margin-top:14px}
+#mxg-crate .paper .tl{margin-top:22px;border-top:1px solid rgba(22,24,28,.10);padding-top:12px}
+#mxg-crate .paper .tl .row{display:flex;align-items:baseline;gap:10px;padding:6px 0;font-size:10.5px;color:#4A4E56;letter-spacing:.03em}
+#mxg-crate .paper .tl .row .i{width:20px;font-size:8px;letter-spacing:.16em;color:#AEB3BC;flex:none}
+#mxg-crate .paper .tl .row .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mxg-crate .paper .tl .row.now{color:#16181C}
+#mxg-crate .paper .tl .row.now .n{font-weight:600}
+#mxg-crate .paper .tl .row .d{font-size:9px;color:#AEB3BC;font-variant-numeric:tabular-nums}
+#mxg-crate .paper .cr{margin-top:20px;padding-top:14px;border-top:1px solid rgba(22,24,28,.10);font-size:8px;letter-spacing:.18em;line-height:1.9;color:#B0B5BE}
 
 /* 歌词 */
 #mxg-crate .lywrap{flex:1;overflow:auto;padding:26px 24px 40px;scrollbar-width:none}
@@ -16791,7 +16803,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.37.4";
+  const APP_VERSION = "v6.37.5";
   let db = {
     characters: [],
     groups: [],
@@ -51461,7 +51473,13 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       '  <div class="chips"><button class="chip on" id="crQual">极高音质</button><button class="chip" id="crFavBtn">♡ 收藏</button><button class="chip" id="crLyricBtn">↗ 歌词</button><button class="chip" id="crMoreBtn">⋯ 更多</button></div>' +
       '  <div class="listento" id="crListen"><img src="' + charAvatar + '" alt=""><span>独享此刻的旋律 · <b>点这里请 TA 一起听</b></span><span style="flex:none;color:#A9AFB8">›</span></div>' +
       '  <div class="noterow"><button class="notelink" id="crOpenChat">CHAT ROOM · 打开聊天室</button></div>' +
-      '  <button class="notelink" id="crNotes">LINER NOTES · 内页</button>' +
+      '<div class="noterow"><button class="notelink" id="crNotes">LINER NOTES · 内页</button></div>' +
+      '</section>' +
+      '<section data-cs="notes">' +
+      '  <div class="pbar2"><button class="backbtn" data-cr="player">‹</button><span class="idx" id="crNotesIdx">SIDE A · 01</span><span style="width:32px"></span></div>' +
+      '  <div class="lead2"><div class="k">LINER NOTES · PRIVATE PRESSING</div><h1 class="serif">内页</h1></div>' +
+      '  <div class="paper" id="crPaper"></div>' +
+      '  <div class="catalog"><span id="crNotesFoot">℗ 2026 · 内页</span><span>PRIVATE PRESSING</span></div>' +
       '</section>' +
       '<section data-cs="lyric">' +
       '  <div class="pbar2"><button class="backbtn" data-cr="player">‹</button><span class="idx" id="crLyIdx">LYRICS</span><span style="width:32px"></span></div>' +
@@ -51730,7 +51748,40 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     muSongLrc(song.wyId).then(function (txt) {
       CRATE.lrc = txt ? _parseLrc(txt) : [];
       if (CRATE.tab === "lyric" && MS.cur && MS.cur.id === song.id) crateRenderLyric(song);
+      if (CRATE.tab === "notes") crateRenderNotes(song);
     })["catch"](function () { });
+  }
+  function crateRenderNotes(song) {
+    song = song || MS.cur;
+    var idxEl = document.getElementById("crNotesIdx");
+    var paper = document.getElementById("crPaper");
+    if (!paper || !idxEl) return;
+    var queue = (CRATE.queue && CRATE.queue.length) ? CRATE.queue.slice() : (CRATE.list || []).slice();
+    if (!song) {
+      idxEl.textContent = "SIDE · —";
+      paper.innerHTML = '<div class="paperno">NO. —</div><div class="pn">还没有放唱片。先去首页抽一张，内页才有东西可写。</div>';
+      return;
+    }
+    var seen = {};
+    queue = queue.filter(function (x) { if (!x || seen[x.id]) return false; seen[x.id] = 1; return true; });
+    var i = queue.findIndex(function (x) { return x.id === song.id; });
+    if (i < 0) { queue = queue.concat([song]); i = queue.length - 1; }
+    idxEl.textContent = (i < 5 ? "SIDE A · " : "SIDE B · ") + String(i + 1).padStart(2, "0");
+    var foot = document.getElementById("crNotesFoot");
+    if (foot) foot.textContent = "℗ 2026 · 内页 " + String(i + 1).padStart(2, "0") + " / " + String(queue.length).padStart(2, "0");
+    var skip = /^(作词|作曲|编曲|制作人|监制|混音|母带|录音|和声|吉他|贝斯|键盘|鼓|发行|出品|统筹|演唱|词|曲|OP|SP)/i;
+    var lines = (CRATE.lrc || []).map(function (x) { return String(x.text || "").trim(); }).filter(function (t) { return t && !skip.test(t); }).slice(0, 6);
+    var para = lines.length ? lines.join("，") + "。" : ("《" + (song.title || "这首") + "》" + (song.artist ? "，" + song.artist : "") + "。录音地点不详，母带只有一份，压进这张唱片时没做任何修饰。");
+    var rows = queue.slice(0, 12).map(function (x, k) {
+      var on = x.id === song.id;
+      return '<div class="row' + (on ? " now" : "") + '"><span class="i">' + String(k + 1).padStart(2, "0") + '</span><span class="n">' + (on ? "● " : "") + muEsc(x.title || "—") + '</span><span class="d">' + (x.dur ? crateFmt(x.dur) : "—") + '</span></div>';
+    }).join("");
+    paper.innerHTML = '<div class="paperno">NO. ' + String(i + 1).padStart(3, "0") + ' / ' + String(queue.length).padStart(3, "0") + '</div>' +
+      '<div class="pn">' + muEsc(para) + '</div>' +
+      '<div class="pn">这张唱片是从曲库里直接抽出来的，封面是它自己带的。纸盒是手裁的，边缘不齐，正好卡住唱片不下滑。</div>' +
+      '<div class="tl">' + rows + '</div>' +
+      '<div class="cr">MOUNTED IN THE CLOUD · ONE TAKE · CUT BY HAND</div>';
+    if (!CRATE.lrc || !CRATE.lrc.length) crateFetchLrc(song);
   }
   function crateRenderLyric(song) {
     song = song || MS.cur;
@@ -51912,7 +51963,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     };
     document.getElementById("crLyricBtn").onclick = function () { if (!MS.cur) { crateToast("先放一张唱片"); return; } crateShow("lyric"); crateRenderLyric(MS.cur); };
     document.getElementById("crMoreBtn").onclick = function () { crateSheet("more"); };
-    document.getElementById("crNotes").onclick = function () { crateShow("lyric"); crateRenderLyric(MS.cur); };
+    document.getElementById("crNotes").onclick = function () { crateShow("notes"); crateRenderNotes(MS.cur); };
     document.getElementById("crListen").onclick = function () { crateSheet("invite"); };
     document.getElementById("crOpenChat").onclick = function () { try { muOpenChatDrawer(); } catch (e) { crateToast("先在「一起听」里邀请一个人"); } };
     document.getElementById("crMoreQual").onclick = function () {
@@ -51990,7 +52041,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       if (!moved && hitEl) {
         var hit = hitEl; hitEl = null;
         hit.classList.add("flip");
-        setTimeout(function () { hit.classList.remove("flip"); cratePlay(CRATE.list[Number(hit.dataset.idx)]); }, 240);
+        setTimeout(function () { hit.classList.remove("flip"); cratePlay(CRATE.list[Number(hit.dataset.idx)], CRATE.list); }, 240);
       }
     }
     strip.addEventListener("pointerup", endDrag);
