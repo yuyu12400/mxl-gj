@@ -51622,7 +51622,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
   }
   function cratePrefetchCharts() {
     CRATE._pre = CRATE._pre || {};
-    CRATE_CHARTS.forEach(function (c) {
+    CRATE_CHARTS.slice(0, 2).forEach(function (c) {
       if (CRATE.charts[c.id] || CRATE._pre[c.id]) return;
       CRATE._pre[c.id] = 1;
       muFetchListById(c.id).then(function (arr) {
