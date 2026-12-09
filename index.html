@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.37.6";
+  const APP_VERSION = "v6.37.7";
   let db = {
     characters: [],
     groups: [],
@@ -62123,6 +62123,700 @@ function wb2DeleteEntry() {
   window.addEventListener("load", boot);
   setTimeout(boot, 1200);
 })();
+</script>
+
+<script>
+/* v6.37.7 生活记事 */
+/* LIFE LOG · 生活记事（拍照记餐 / 贴纸墙 / 角色便利贴） */
+(function () {
+  var LS = "mxg_life_v1";
+  var LIFE = null;
+  try { LIFE = JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { }
+  if (!LIFE || typeof LIFE !== "object") LIFE = { days: {}, charId: null };
+  if (!LIFE.days) LIFE.days = {};
+  if (!LIFE.pos) LIFE.pos = {};
+
+  function saveL() { try { localStorage.setItem(LS, JSON.stringify(LIFE)); } catch (e) { } }
+  function reloadL() {
+    try {
+      var x = JSON.parse(localStorage.getItem(LS) || "null");
+      if (x && typeof x === "object") { LIFE = x; if (!LIFE.days) LIFE.days = {}; if (!LIFE.pos) LIFE.pos = {}; }
+    } catch (e) { }
+  }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function dkey(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function mid(a, b) { return Math.round(((Number(a) || 0) + (Number(b) || 0)) / 2); }
+
+  var IDB = null;
+  function idbOpen() {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open("mxg-life-db", 1);
+        r.onupgradeneeded = function () { try { r.result.createObjectStore("img"); } catch (e) { } };
+        r.onsuccess = function () { IDB = r.result; res(IDB); };
+        r.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function imgPut(k, v) {
+    return new Promise(function (res) {
+      if (!IDB) return res("");
+      try {
+        var t = IDB.transaction("img", "readwrite");
+        t.objectStore("img").put(v, k);
+        t.oncomplete = function () { res(k); };
+        t.onerror = function () { res(""); };
+      } catch (e) { res(""); }
+    });
+  }
+  function imgGet(k) {
+    return new Promise(function (res) {
+      if (!IDB) return res("");
+      try {
+        var t = IDB.transaction("img", "readonly");
+        var q = t.objectStore("img").get(k);
+        q.onsuccess = function () { res(q.result || ""); };
+        q.onerror = function () { res(""); };
+      } catch (e) { res(""); }
+    });
+  }
+
+  var root = null;
+  var day = dkey();
+  var cache = {};
+
+  var CSS = [
+    '#mxg-life{position:fixed;inset:0;z-index:9300;background:#F7F8FA;display:flex;flex-direction:column;color:#16181C;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow:hidden}',
+    '#mxg-life.on{display:flex}',
+    '#mxg-life.off{display:none}',
+    '.lf-top{display:flex;align-items:center;gap:11px;padding:22px 18px 4px;flex:none}',
+    '.lf-back{width:34px;height:34px;border-radius:50%;border:1px solid rgba(22,24,28,.10);background:#fff;font-size:16px;color:#16181C;display:grid;place-items:center;flex:none}',
+    '.lf-head{flex:1;min-width:0}',
+    '.lf-kicker{font-size:8px;letter-spacing:.30em;color:#A0A5AD}',
+    '.lf-day{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:18px;margin-top:4px;letter-spacing:.01em}',
+    '.lf-sum{text-align:right;flex:none}',
+    '.lf-sum b{font-family:"Noto Serif SC",Georgia,serif;font-size:26px;font-weight:600;line-height:1}',
+    '.lf-sum span{display:block;font-size:8px;letter-spacing:.2em;color:#A0A5AD;margin-top:3px}',
+    '.lf-sub{display:flex;justify-content:space-between;align-items:center;padding:0 18px 8px;flex:none;font-size:9.5px;color:#8A8E96;letter-spacing:.08em}',
+    '.lf-sub button{font-size:9.5px;letter-spacing:.1em;color:#4A4E56;background:#fff;border:1px solid rgba(22,24,28,.09);border-radius:20px;padding:5px 10px}',
+    '.lf-wall{position:relative;flex:none;height:42vh;min-height:220px;margin:0 14px;background:#fff;border-radius:20px;border:1px solid rgba(22,24,28,.06);box-shadow:0 14px 32px rgba(22,24,28,.06);overflow:hidden;touch-action:none}',
+    '.lf-wall .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#B0B5BD;font-size:10px;letter-spacing:.14em}',
+    '.lf-wall .empty i{font-family:"Noto Serif SC",Georgia,serif;font-style:normal;font-size:15px;color:#C6CBD3}',
+    '.stk{position:absolute;width:118px;padding:7px 7px 22px;background:#fff;border:1.5px dashed rgba(22,24,28,.17);border-radius:12px;box-shadow:0 10px 22px rgba(22,24,28,.09);cursor:grab;touch-action:none;will-change:transform}',
+    '.stk.ghost{pointer-events:none;opacity:.55;border-color:rgba(22,24,28,.10)}',
+    '.stk img{width:100%;display:block;border-radius:8px;background:#F4F5F7}',
+    '.stk b{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:8.5px;font-weight:500;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}',
+    '.lf-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 0 8px}',
+    '.lf-list::-webkit-scrollbar{width:0}',
+    '.lf-card{margin:0 14px 12px;background:#fff;border-radius:18px;border:1px solid rgba(22,24,28,.06);box-shadow:0 10px 26px rgba(22,24,28,.05);padding:14px 16px 12px}',
+    '.lf-card .lt{display:flex;align-items:baseline;gap:8px}',
+    '.lf-card h2{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:19px;font-weight:500;letter-spacing:.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.lf-card .conf{font-size:8px;letter-spacing:.1em;color:#8A8E96;border:1px solid rgba(22,24,28,.10);border-radius:10px;padding:2px 5px;flex:none}',
+    '.lf-k{display:flex;align-items:baseline;gap:5px;margin-top:8px}',
+    '.lf-k em{font-family:"Noto Serif SC",Georgia,serif;font-style:normal;font-size:30px;font-weight:600}',
+    '.lf-k span{font-size:9px;letter-spacing:.16em;color:#A0A5AD}',
+    '.lf-k i{font-size:9px;letter-spacing:.06em;color:#A9AFB8;font-style:normal;margin-left:6px}',
+    '.lf-mac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 4px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(22,24,28,.07)}',
+    '.lf-mac div small{display:block;font-size:8px;letter-spacing:.16em;color:#A0A5AD}',
+    '.lf-mac div b{font-size:16px;font-weight:600;font-family:"Noto Serif SC",Georgia,serif}',
+    '.lf-mac div u{font-size:8px;color:#A9AFB8;text-decoration:none;margin-left:2px}',
+    '.lf-note{margin:12px 0 0;background:#EDF1F5;border-radius:3px 12px 12px 12px;padding:10px 12px;font-size:11.5px;line-height:1.75;color:#2C2F35;transform:rotate(-1.2deg);box-shadow:0 6px 16px rgba(22,24,28,.07);position:relative}',
+    '.lf-note::before{content:"";position:absolute;right:0;bottom:0;border-width:0 0 12px 12px;border-style:solid;border-color:transparent transparent rgba(22,24,28,.06) transparent}',
+    '.lf-note .who{display:block;font-size:8px;letter-spacing:.2em;color:#8A8E96;margin-bottom:4px}',
+    '.lf-note.pending{color:#8A8E96}',
+    '.lf-note.err{color:#8A8E96}',
+    '.lf-bar{flex:none;display:flex;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,#F7F8FA 60%,rgba(247,248,250,0))}',
+    '.lf-shot{flex:1;height:48px;border-radius:24px;border:none;background:#16181C;color:#fff;font-size:12px;letter-spacing:.16em}',
+    '.lf-shot:active{transform:scale(.98)}',
+    '.lf-menses{width:96px;height:48px;border-radius:24px;border:1px solid rgba(22,24,28,.12);background:#fff;font-size:11px;letter-spacing:.12em;color:#4A4E56}',
+    '.lf-think{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;border:1px solid rgba(22,24,28,.08);border-radius:24px;padding:9px 15px;font-size:11px;letter-spacing:.06em;box-shadow:0 10px 24px rgba(22,24,28,.10);display:none;z-index:5}',
+    '.lf-think.on{display:block}',
+    '.lf-think i{font-style:normal;color:#A0A5AD}',
+    '.lf-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#16181C;color:#fff;font-size:11.5px;padding:10px 16px;border-radius:20px;z-index:9350;opacity:0;transition:opacity .2s;pointer-events:none}',
+    '.lf-toast.on{opacity:1}',
+    '.lf-pick{position:fixed;inset:0;z-index:9400;display:none;align-items:flex-end;background:rgba(22,24,28,.3)}',
+    '.lf-pick.on{display:flex}',
+    '.lf-pick .sh{width:100%;background:#FCFDFE;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:64vh;overflow-y:auto}',
+    '.lf-pick .sh h3{font-family:"Noto Serif SC",Georgia,serif;font-weight:500;font-size:15px;margin:0 0 12px}',
+    '.lf-pick .row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border-bottom:1px solid rgba(22,24,28,.06);font-size:12px;color:#33363C;background:none;border-left:0;border-right:0;border-top:0;text-align:left}',
+    '.lf-pick .row img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#F1F3F6}',
+    '.lf-pick .row.on b{font-weight:600}',
+    '.lf-pick .row b{font-weight:500}'
+  ].join("\n");
+
+  function injectCSS() {
+    if (document.getElementById("mxg-life-css")) return;
+    var st = document.createElement("style");
+    st.id = "mxg-life-css";
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  function toast(t) {
+    var n = document.getElementById("lfToast");
+    if (!n) return;
+    n.textContent = t; n.classList.add("on");
+    clearTimeout(n.__t);
+    n.__t = setTimeout(function () { n.classList.remove("on"); }, 2200);
+  }
+
+  function build() {
+    if (root) return;
+    injectCSS();
+    root = document.createElement("div");
+    root.id = "mxg-life";
+    root.className = "off";
+    root.innerHTML = '' +
+      '<div class="lf-top"><button class="lf-back" id="lfBack">‹</button>' +
+      '<div class="lf-head"><div class="lf-kicker">LIFE LOG · 手账</div><div class="lf-day" id="lfDay">—</div></div>' +
+      '<div class="lf-sum"><b id="lfSum">0</b><span>KCAL</span></div></div>' +
+      '<div class="lf-sub"><button id="lfChar">点评：— ›</button><span id="lfCount">0 顿</span></div>' +
+      '<div class="lf-wall" id="lfWall"><div class="lf-think" id="lfThink"><i>正在认这盘是什么…</i></div></div>' +
+      '<div class="lf-list" id="lfList"></div>' +
+      '<div class="lf-bar"><button class="lf-shot" id="lfShot">＋ 拍一餐</button><button class="lf-menses" id="lfMenses">月经</button></div>' +
+      '<input type="file" accept="image/*" capture="environment" id="lfFile" style="display:none">' +
+      '<div class="lf-pick" id="lfPick"><div class="sh"><h3>谁来看这顿</h3><div id="lfPickList"></div></div></div>' +
+      '<div class="lf-toast" id="lfToast"></div>';
+    document.body.appendChild(root);
+
+    root.querySelector("#lfBack").onclick = close;
+    root.querySelector("#lfShot").onclick = function () { root.querySelector("#lfFile").click(); };
+    root.querySelector("#lfFile").onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (f) shoot(f);
+    };
+    root.querySelector("#lfChar").onclick = openPick;
+    root.querySelector("#lfPick").onclick = function (e) { if (e.target.id === "lfPick") closePick(); };
+    idbOpen().then(function () { render(); });
+  }
+
+  function open() {
+    build();
+    reloadL();
+    day = dkey();
+    root.classList.remove("off");
+    root.classList.add("on");
+    render();
+    try { if (window.MS && MS.playing !== undefined) { } } catch (e) { }
+  }
+  function close() { if (root) { root.classList.remove("on"); root.classList.add("off"); } }
+
+  function mealsOfDay() {
+    var d = LIFE.days[day] || { meals: [] };
+    if (!d.meals) d.meals = [];
+    return d.meals;
+  }
+  function sumKcal() {
+    var s = 0;
+    mealsOfDay().forEach(function (m) { (m.items || []).forEach(function (it) { s += mid(it.kcalMin, it.kcalMax); }); });
+    return s;
+  }
+  function pickChar() {
+    var cs = (window.db && db.characters) || [];
+    if (!cs.length) return null;
+    var id = LIFE.charId;
+    for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i];
+    return cs[0];
+  }
+  function charName(c) { return c ? (c.remarkName || c.realName || "TA") : "—"; }
+
+  function render() {
+    if (!root) return;
+    var dd = new Date(day.replace(/-/g, "/"));
+    var wk = ["日", "一", "二", "三", "四", "五", "六"][dd.getDay()];
+    root.querySelector("#lfDay").textContent = (dd.getMonth() + 1) + " 月 " + dd.getDate() + " 日 · 周" + wk;
+    root.querySelector("#lfSum").textContent = sumKcal();
+    root.querySelector("#lfCount").textContent = mealsOfDay().length + " 顿";
+    var c = pickChar();
+    root.querySelector("#lfChar").textContent = "点评：" + charName(c) + " ›";
+
+    var wall = root.querySelector("#lfWall");
+    var think = root.querySelector("#lfThink");
+    var items = [];
+    mealsOfDay().forEach(function (m) { (m.items || []).forEach(function (it) { items.push(it); }); });
+    var nodes = wall.querySelectorAll(".stk");
+    for (var i = 0; i < nodes.length; i++) nodes[i].remove();
+
+    if (!items.length) {
+      if (!wall.querySelector(".empty")) {
+        var e = document.createElement("div");
+        e.className = "empty";
+        e.innerHTML = '<i>今天还是白纸</i><span>拍一张，让它变厚</span>';
+        wall.appendChild(e);
+      }
+    } else {
+      var e2 = wall.querySelector(".empty");
+      if (e2) e2.remove();
+      items.forEach(function (it, idx) { wall.appendChild(sticker(it, idx)); });
+    }
+
+    var list = root.querySelector("#lfList");
+    var ms = mealsOfDay();
+    if (!ms.length) {
+      list.innerHTML = '<div style="padding:6px 22px 10px;font-size:10.5px;line-height:1.8;color:#A9AFB8;letter-spacing:.06em">拍完一餐，这里会出现这一顿的热量与营养，还有一句 TA 的评价。</div>';
+    } else {
+      list.innerHTML = ms.slice().reverse().map(cardHtml).join("");
+      Array.prototype.forEach.call(list.querySelectorAll("[data-retry]"), function (b) {
+        b.onclick = function () { var id = b.getAttribute("data-retry"); var m = findMeal(id); if (m) askNote(m); };
+      });
+    }
+  }
+
+  function findMeal(id) {
+    var ms = mealsOfDay();
+    for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i];
+    return null;
+  }
+
+  function sticker(it, idx) {
+    var n = document.createElement("div");
+    n.className = "stk";
+    var p = LIFE.pos[it.id] || autoPos(idx);
+    n.style.left = (p.x * 100) + "%";
+    n.style.top = (p.y * 100) + "%";
+    n.style.transform = "rotate(" + p.r + "deg)";
+    n.style.zIndex = 10 + idx;
+    var img = cache[it.id] ? cache[it.id] : "";
+    n.innerHTML = '<img src="' + img + '" alt=""><b>' + esc(it.name) + '</b>';
+    if (!img) imgLoad(it.id, n);
+    bindDrag(n, it.id);
+    return n;
+  }
+
+  function imgLoad(id, node) {
+    imgGet(id).then(function (u) {
+      if (!u) return;
+      cache[id] = u;
+      var im = node.querySelector("img");
+      if (im) im.src = u;
+    });
+  }
+
+  function autoPos(idx) {
+    var col = idx % 3, row = Math.floor(idx / 3) % 2;
+    return { x: 0.06 + col * 0.30 + (Math.random() * 0.02), y: 0.06 + row * 0.42 + (Math.random() * 0.02), r: (Math.random() * 16 - 8) };
+  }
+
+  function bindDrag(n, id) {
+    var sx = 0, sy = 0, ox = 0, oy = 0, box = null, dragging = false;
+    n.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button")) return;
+      dragging = true;
+      box = root.querySelector("#lfWall").getBoundingClientRect();
+      var p = LIFE.pos[id] || autoPos(0);
+      ox = p.x; oy = p.y;
+      sx = e.clientX; sy = e.clientY;
+      try { n.setPointerCapture(e.pointerId); } catch (er) { }
+      n.style.transition = "none";
+      n.style.zIndex = 60;
+    });
+    n.addEventListener("pointermove", function (e) {
+      if (!dragging || !box) return;
+      var dx = (e.clientX - sx) / box.width, dy = (e.clientY - sy) / box.height;
+      var p = LIFE.pos[id] || autoPos(0);
+      p.x = Math.max(0, Math.min(0.72, ox + dx));
+      p.y = Math.max(0, Math.min(0.80, oy + dy));
+      LIFE.pos[id] = p;
+      n.style.left = (p.x * 100) + "%";
+      n.style.top = (p.y * 100) + "%";
+    });
+    n.addEventListener("pointerup", function () {
+      if (!dragging) return;
+      dragging = false; box = null;
+      saveL();
+      var p = LIFE.pos[id];
+      n.style.zIndex = 10;
+      if (p) n.style.transform = "rotate(" + p.r + "deg)";
+    });
+  }
+
+  function cardHtml(m) {
+    var items = m.items || [];
+    var name = items.length === 1 ? items[0].name : (items.length + " 样：" + items.map(function (x) { return x.name; }).join("、"));
+    var kcalLo = 0, kcalHi = 0, carb = 0, pro = 0, fat = 0, fib = 0, sug = 0, salt = 0;
+    items.forEach(function (x) {
+      kcalLo += Number(x.kcalMin) || 0; kcalHi += Number(x.kcalMax) || 0;
+      carb += Number(x.carb) || 0; pro += Number(x.protein) || 0; fat += Number(x.fat) || 0;
+      fib += Number(x.fiber) || 0; sug += Number(x.sugar) || 0; salt += Number(x.salt) || 0;
+    });
+    var conf = items.length ? Math.round((Number(items[0].conf) || 0.9) * 100) : 0;
+    var t = new Date(m.ts);
+    var note;
+    if (!m.note) {
+      note = '<div class="lf-note pending"><span class="who">' + esc(charName(pickChar())) + ' 正在看</span>还没开口。</div>';
+    } else if (m.note.err) {
+      note = '<div class="lf-note err"><span class="who">' + esc(charName(pickChar())) + '</span>评价没送达 <button data-retry="' + m.id + '" style="border:none;background:none;color:#16181C;text-decoration:underline;font-size:11px;padding:0">再试</button></div>';
+    } else {
+      note = '<div class="lf-note"><span class="who">' + esc(m.note.name || charName(pickChar())) + ' 说</span>' + esc(m.note.text) + '</div>';
+    }
+    var row = function (k, v, u) { return '<div><small>' + k + '</small><b>' + v + '</b><u>' + u + '</u></div>'; };
+    return '<div class="lf-card" id="' + m.id + '">' +
+      '<div class="lt"><h2>' + esc(name) + '</h2><span class="conf">' + conf + '%</span></div>' +
+      '<div class="lf-k"><em>' + Math.round(kcalLo) + '–' + Math.round(kcalHi) + '</em><span>KCAL</span><i>' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '</i></div>' +
+      '<div class="lf-mac">' + row("碳水", Math.round(carb), "g") + row("蛋白质", Math.round(pro), "g") + row("脂肪", Math.round(fat), "g") +
+      row("纤维", Math.round(fib), "g") + row("糖", Math.round(sug), "g") + row("盐", Math.round(salt), "mg") + '</div>' +
+      note + '</div>';
+  }
+
+  function openPick() {
+    var box = root.querySelector("#lfPick");
+    var list = root.querySelector("#lfPickList");
+    var cs = (window.db && db.characters) || [];
+    var cur = pickChar();
+    if (!cs.length) { toast("还没有角色，先去建一个"); return; }
+    list.innerHTML = cs.map(function (c) {
+      var av = c.avatar || c.avatarUrl || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
+      return '<button class="row' + (cur && c.id === cur.id ? " on" : "") + '" data-cid="' + esc(c.id) + '"><img src="' + esc(av) + '" alt=""><b>' + esc(c.remarkName || c.realName || "TA") + '</b></button>';
+    }).join("");
+    Array.prototype.forEach.call(list.querySelectorAll("[data-cid]"), function (b) {
+      b.onclick = function () { LIFE.charId = b.getAttribute("data-cid"); saveL(); closePick(); render(); };
+    });
+    box.classList.add("on");
+  }
+  function closePick() { if (root) root.querySelector("#lfPick").classList.remove("on"); }
+
+  function think(on, text) {
+    var n = root && root.querySelector("#lfThink");
+    if (!n) return;
+    if (text) n.innerHTML = '<i>' + esc(text) + '</i>';
+    n.classList.toggle("on", !!on);
+  }
+
+  function shrink(file, max) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var s = Math.min(1, max / Math.max(im.width, im.height));
+          var c = document.createElement("canvas");
+          c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          res({ url: c.toDataURL("image/jpeg", 0.85), img: im });
+        };
+        im.onerror = rej;
+        im.src = fr.result;
+      };
+      fr.onerror = rej;
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function cropTo(im, box, tw) {
+    var W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+    var x = 0, y = 0, w = W, h = H;
+    if (box && Number(box.w) > 0.06 && Number(box.h) > 0.06) {
+      w = W * Number(box.w); h = H * Number(box.h);
+      x = W * Number(box.x); y = H * Number(box.y);
+    }
+    var size = Math.max(w, h) * 1.06;
+    var cx = x + w / 2, cy = y + h / 2;
+    var sx = cx - size / 2, sy = cy - size / 2;
+    var c = document.createElement("canvas");
+    c.width = tw; c.height = tw;
+    var g = c.getContext("2d");
+    g.fillStyle = "#F4F5F7";
+    g.fillRect(0, 0, tw, tw);
+    g.drawImage(im, sx, sy, size, size, 0, 0, tw, tw);
+    return c.toDataURL("image/jpeg", 0.78);
+  }
+
+  function stripJson(raw) {
+    var t = String(raw || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    var a = t.search(/\[/), b = t.lastIndexOf("]");
+    if (a >= 0 && b > a) t = t.slice(a, b + 1);
+    return t;
+  }
+
+  var SYS_REC = '你是食物营养识别器。看这张照片，识别出这顿饭里每一件能吃的东西。\n' +
+    '严格只输出一个 JSON 数组，不要任何多余文字、不要 markdown 代码块：\n' +
+    '[{"name":"菜名（中文，尽量具体，如「蓝莓巧克力蛋糕」「番茄牛腩盖饭」）","portion":"份量描述（如「一块约 120g」）","kcalMin":380,"kcalMax":450,"carb":47,"protein":5,"fat":23,"fiber":2,"sugar":32,"salt":178,"conf":0.95,"box":{"x":0.10,"y":0.18,"w":0.72,"h":0.62}}]\n' +
+    '规则：\n' +
+    '1) 最多 4 项；如果是一整份混合的菜（盖饭、火锅、沙拉碗），只写 1 项，不要拆成米和菜。\n' +
+    '2) carb/protein/fat/fiber/sugar 单位是克，salt 单位是毫克，都是这一份的量。\n' +
+    '3) kcalMin/kcalMax 要按份量估，给区间而不是单一数字，区间不要超过中值的 ±15%。\n' +
+    '4) box 是这件食物在照片里的归一化边界框（左上角为原点，x/y 是左上角，w/h 是宽高，都按图片宽高的比例），用于把它裁成贴纸；尽量框准。\n' +
+    '5) conf 是 0-1 的把握程度。\n' +
+    '6) 照片里没有食物、或看不懂，就输出 []。\n' +
+    '7) 名称不要写「食物」「菜品」这种空话，要能让人一眼认出来。';
+
+  async function analyze(dataUrl) {
+    var messages = [{ role: "user", content: [{ type: "text", text: "识别这顿饭。" }, { type: "image_url", image_url: { url: dataUrl } }] }];
+    var raw = null;
+    try { raw = await window.offlineRequest(SYS_REC, messages, 900, true); } catch (e) { }
+    if (!raw) return null;
+    var arr = null;
+    try { arr = JSON.parse(stripJson(raw)); } catch (e) { arr = null; }
+    if (!Array.isArray(arr)) return null;
+    return arr.filter(function (x) { return x && x.name; }).slice(0, 4).map(function (x) {
+      return {
+        name: String(x.name).slice(0, 14),
+        portion: String(x.portion || "").slice(0, 20),
+        kcalMin: Math.max(0, Math.round(Number(x.kcalMin) || 0)),
+        kcalMax: Math.max(0, Math.round(Number(x.kcalMax) || 0)),
+        carb: Math.round(Number(x.carb) || 0), protein: Math.round(Number(x.protein) || 0),
+        fat: Math.round(Number(x.fat) || 0), fiber: Math.round(Number(x.fiber) || 0),
+        sugar: Math.round(Number(x.sugar) || 0), salt: Math.round(Number(x.salt) || 0),
+        conf: Math.max(0, Math.min(1, Number(x.conf) || 0.9)),
+        box: x.box || null
+      };
+    }).filter(function (x) { return x.kcalMax > 0; });
+  }
+
+  async function shoot(file) {
+    think(true, "正在认这盘是什么…");
+    var o = null;
+    try { o = await shrink(file, 900); } catch (e) { }
+    if (!o) { think(false); toast("这张图读不出来，换一张"); return; }
+    var items = await analyze(o.url);
+    if (items === null) { think(false); toast("接口没接通，先检查 API 设置"); return; }
+    if (!items.length) { think(false); toast("没认出食物，换个角度或离近点"); return; }
+
+    var meal = { id: "lf_" + Date.now(), ts: Date.now(), items: [] };
+    if (!LIFE.days[day]) LIFE.days[day] = { meals: [] };
+    if (!LIFE.days[day].meals) LIFE.days[day].meals = [];
+    var base = LIFE.days[day].meals.length;
+
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      it.id = meal.id + "_" + i;
+      var url = cropTo(o.img, it.box, 320);
+      await imgPut(it.id, url);
+      cache[it.id] = url;
+      LIFE.pos[it.id] = autoPos(base + i + items.length * 0);
+      meal.items.push(it);
+    }
+    LIFE.days[day].meals.push(meal);
+    saveL();
+    think(false);
+    render();
+    askNote(meal);
+  }
+
+  function pickTone(c) {
+    var nm = c.remarkName || c.realName || "TA";
+    var p = String(c.persona || "").slice(0, 1500);
+    return '你是「' + nm + '」。下面是你的人设与说话方式，必须完全照它说话，不要变成另一个人：\n' + (p || "（没有详细人设，就按你名字给人的感觉说话）") + '\n' +
+      '现在对方刚吃完饭，把你看到这顿饭的第一反应说出来。\n' +
+      '要求：\n1) 只说一句话，40 字以内，不要分点、不要括号补充、不要解释营养学。\n2) 口吻必须是人设里的那个人，可以偏心、可以嫌弃、可以哄，但不要客服腔，不要「建议你」「注意饮食」这种。\n3) 不要复述热量数字，除非那正是你会说的话。\n4) 只输出这句话本身。';
+  }
+
+  async function askNote(meal) {
+    var c = pickChar();
+    if (!c) { meal.note = { text: "还没有角色可以点评。", err: 0, name: "记录" }; saveL(); render(); return; }
+    var items = meal.items || [];
+    var name = items.length === 1 ? items[0].name : items.map(function (x) { return x.name; }).join("、");
+    var kcal = 0, carb = 0, pro = 0, fat = 0;
+    items.forEach(function (x) {
+      kcal += mid(x.kcalMin, x.kcalMax); carb += Number(x.carb) || 0;
+      pro += Number(x.protein) || 0; fat += Number(x.fat) || 0;
+    });
+    var hh = new Date(meal.ts).getHours();
+    var when = hh < 10 ? "早上" : (hh < 14 ? "中午" : (hh < 18 ? "下午" : (hh < 22 ? "晚上" : "深夜")));
+    var txt = "TA" + when + "吃了：" + name + "（合计约 " + kcal + " kcal，碳水 " + carb + "g、蛋白质 " + pro + "g、脂肪 " + fat + "g）。说一句你的反应。";
+    var raw = null;
+    try { raw = await window.offlineRequest(pickTone(c), [{ role: "user", content: txt }], 260, true); } catch (e) { }
+    if (!raw) { meal.note = { err: 1, text: "" }; saveL(); render(); return; }
+    var out = String(raw).replace(/^["「『]|["」』]$/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
+    meal.note = { text: out, ts: Date.now(), name: (c.remarkName || c.realName || "TA"), err: 0 };
+    saveL();
+    render();
+  }
+
+  function injectIcon() {
+    var home = document.getElementById("home-screen");
+    if (!home || home.querySelector("[data-lf-icon]")) return;
+    var beacon = home.querySelector(".app-icon");
+    if (!beacon || !beacon.parentNode) return;
+    var a = document.createElement("a");
+    a.href = "#";
+    a.className = "app-icon";
+    a.setAttribute("data-lf-icon", "1");
+    a.innerHTML = '<span class="icon-default"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8.5h8"/><path d="M8 12h5.5"/><path d="M8 15.5h3"/><circle cx="16" cy="17" r="2.1"/></svg></span><span class="app-name">生活记事</span>';
+    a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); open(); };
+    beacon.parentNode.appendChild(a);
+  }
+
+  function boot() {
+    injectIcon();
+    build();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  setTimeout(boot, 1000);
+  setTimeout(boot, 2500);
+  window.__mxgLifeOpen = open;
+})();
+
+</script>
+
+<script>
+/* v6.37.7 月经记录 */
+/* 月经记录：轻量日历（记录开始/结束 + 周期推算） */
+(function () {
+  var LS = "mxg_life_v1";
+  function read() { try { return JSON.parse(localStorage.getItem(LS) || "null") || {}; } catch (e) { return {}; } }
+  function write(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { } }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function key(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parse(s) { return new Date(String(s).replace(/-/g, "/") + " 00:00:00"); }
+  function diff(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+
+  var root = null;
+
+  var CSS = [
+    '.lf-per{position:fixed;inset:0;z-index:9400;display:none;align-items:flex-end;background:rgba(22,24,28,.3)}',
+    '.lf-per.on{display:flex}',
+    '.lf-per .sh{width:100%;background:#FCFDFE;border-radius:22px 22px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));max-height:74vh;overflow-y:auto}',
+    '.lf-per h3{font-family:"Noto Serif SC",Georgia,serif;font-weight:500;font-size:16px;margin:0 0 4px}',
+    '.lf-per .sub{font-size:9px;letter-spacing:.2em;color:#A0A5AD;margin-bottom:14px}',
+    '.lf-per .stat{display:flex;gap:14px;margin-bottom:14px}',
+    '.lf-per .stat div{flex:1}',
+    '.lf-per .stat small{display:block;font-size:8px;letter-spacing:.16em;color:#A0A5AD}',
+    '.lf-per .stat b{font-family:"Noto Serif SC",Georgia,serif;font-size:17px;font-weight:600}',
+    '.lf-per .stat b i{font-style:normal;font-size:9px;letter-spacing:.1em;color:#A0A5AD;margin-left:3px}',
+    '.lf-per .cells{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin-bottom:14px}',
+    '.lf-per .cells i{display:block;padding-top:100%;border-radius:5px;background:#F1F3F6}',
+    '.lf-per .cells i.on{background:#16181C}',
+    '.lf-per .cells i.today{box-shadow:0 0 0 1.5px #16181C inset;background:#fff}',
+    '.lf-per .acts{display:flex;gap:9px;margin-bottom:16px}',
+    '.lf-per .acts button{flex:1;height:42px;border-radius:21px;font-size:11px;letter-spacing:.12em}',
+    '.lf-per .acts .a1{background:#16181C;color:#fff;border:none}',
+    '.lf-per .acts .a2{background:#fff;color:#4A4E56;border:1px solid rgba(22,24,28,.12)}',
+    '.lf-per .acts .a2[disabled]{opacity:.4}',
+    '.lf-per .hist{border-top:1px solid rgba(22,24,28,.08);padding-top:10px}',
+    '.lf-per .hist .row{display:flex;align-items:center;gap:8px;font-size:11px;color:#4A4E56;padding:7px 0;border-bottom:1px solid rgba(22,24,28,.05)}',
+    '.lf-per .hist .row span{flex:1}',
+    '.lf-per .hist .row em{font-style:normal;font-size:9px;color:#A0A5AD;letter-spacing:.1em}',
+    '.lf-per .hist .row button{border:none;background:none;color:#A9AFB8;font-size:11px;padding:0 4px}',
+    '.lf-per .hint{font-size:9.5px;line-height:1.8;color:#A9AFB8;letter-spacing:.04em;margin-top:10px}'
+  ].join("\n");
+
+  function injectCSS() {
+    if (document.getElementById("lf-per-css")) return;
+    var st = document.createElement("style");
+    st.id = "lf-per-css";
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  function build() {
+    if (root) return;
+    injectCSS();
+    root = document.createElement("div");
+    root.id = "mxg-lf-per";
+    root.className = "lf-per";
+    root.innerHTML = '<div class="sh" id="lfPerSh"></div>';
+    document.body.appendChild(root);
+    root.onclick = function (e) { if (e.target === root) closePer(); };
+  }
+
+  function openPer() {
+    build();
+    renderPer();
+    root.classList.add("on");
+  }
+  function closePer() { if (root) root.classList.remove("on"); }
+
+  function renderPer() {
+    if (!root) return;
+    var st = read();
+    var per = Array.isArray(st.per) ? st.per : [];
+    var t = key(new Date());
+    var sh = root.querySelector("#lfPerSh");
+    var last = per.length ? per[per.length - 1] : null;
+    var ongoing = last && !last.end;
+    var avg = 0;
+    if (per.length >= 2) {
+      var sum = 0, n = 0;
+      for (var i = 1; i < per.length; i++) { var d = diff(per[i - 1].start, per[i].start); if (d > 15 && d < 60) { sum += d; n++; } }
+      if (n) avg = Math.round(sum / n);
+    }
+    var nextTxt = "—", dayN = "—";
+    if (last) {
+      dayN = diff(last.start, t) + 1;
+      if (ongoing) nextTxt = "第 " + (diff(last.start, t) + 1) + " 天";
+      else if (avg) {
+        var nx = new Date(parse(last.start).getTime() + avg * 86400000);
+        nextTxt = (nx.getMonth() + 1) + "/" + nx.getDate();
+      }
+    }
+    var cells = "";
+    var base = new Date();
+    for (var k = 89; k >= 0; k--) {
+      var d0 = new Date(base.getTime() - k * 86400000);
+      var kk = key(d0);
+      var on = false;
+      per.forEach(function (p) {
+        var s = p.start, e = p.end || key(new Date());
+        if (kk >= s && kk <= e) on = true;
+      });
+      cells += '<i class="' + (on ? "on" : "") + (kk === t ? " today" : "") + '" title="' + kk + '"></i>';
+    }
+    var rows = per.slice().reverse().slice(0, 6).map(function (p, idx) {
+      var i = per.length - 1 - idx;
+      return '<div class="row"><span>' + p.start + " → " + (p.end || "进行中") + '</span><em>' + (p.end ? diff(p.start, p.end) + 1 + " 天" : "") + '</em><button data-del="' + i + '">删</button></div>';
+    }).join("");
+
+    sh.innerHTML = '<h3>月经</h3><div class="sub">MENSTRUAL LOG · 只存在这台手机上</div>' +
+      '<div class="stat"><div><small>上次开始</small><b>' + (last ? dayN + '<i>天前</i>' : "—") + '</b></div>' +
+      '<div><small>周期</small><b>' + (avg ? avg + '<i>天</i>' : "—") + '</b></div>' +
+      '<div><small>' + (ongoing ? "当前" : "下次约") + '</small><b style="font-size:15px">' + nextTxt + '</b></div></div>' +
+      '<div class="cells">' + cells + '</div>' +
+      '<div class="acts"><button class="a1" id="lfPerStart">今天来了</button><button class="a2" id="lfPerEnd"' + (ongoing ? "" : " disabled") + '>今天结束</button></div>' +
+      '<div class="hist">' + (rows || '<div class="row"><span style="color:#A9AFB8">还没有记录</span></div>') + '</div>' +
+      '<div class="hint">周期按你最近几次的平均算，只做参考，不做预测承诺。数据不上传。</div>';
+
+    sh.querySelector("#lfPerStart").onclick = function () {
+      var s2 = read();
+      if (!Array.isArray(s2.per)) s2.per = [];
+      var last2 = s2.per[s2.per.length - 1];
+      var daysSince = last2 ? diff(last2.start, key(new Date())) + 1 : 0;
+      if (last2 && !last2.end && daysSince > 10) {
+        last2.end = key(new Date(new Date().getTime() - 86400000));
+      }
+      if (last2 && !last2.end) {
+        var tb = document.getElementById("lfToast");
+        if (tb) { tb.textContent = "上一次还没结束"; tb.classList.add("on"); clearTimeout(tb.__pt); tb.__pt = setTimeout(function () { tb.classList.remove("on"); }, 2000); }
+        return;
+      }
+      s2.per.push({ start: key(new Date()) });
+      write(s2);
+      renderPer();
+    };
+    sh.querySelector("#lfPerEnd").onclick = function () {
+      var s2 = read();
+      var last2 = s2.per && s2.per[s2.per.length - 1];
+      if (!last2 || last2.end) return;
+      last2.end = key(new Date());
+      write(s2);
+      renderPer();
+    };
+    Array.prototype.forEach.call(sh.querySelectorAll("[data-del]"), function (b) {
+      b.onclick = function () {
+        var s2 = read();
+        var i = Number(b.getAttribute("data-del"));
+        if (s2.per && s2.per[i]) { s2.per.splice(i, 1); write(s2); renderPer(); }
+      };
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindBtn);
+  else bindBtn();
+  setTimeout(bindBtn, 1000);
+  setTimeout(bindBtn, 2500);
+  window.addEventListener("load", bindBtn);
+
+  function bindBtn() {
+    var b = document.getElementById("lfMenses");
+    if (!b || b.__per) return;
+    b.__per = 1;
+    b.onclick = openPer;
+  }
+})();
+
 </script>
 </body>
 
