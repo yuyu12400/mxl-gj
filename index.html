@@ -16515,7 +16515,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.37.2";
+  const APP_VERSION = "v6.37.3";
   let db = {
     characters: [],
     groups: [],
@@ -49645,18 +49645,15 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
         audio.play().catch(function () { if (MS.cur === song) muNext(true); });
         return;
       }
-      fetch("https://api.7boe.top/song/url/v1?id=" + song.wyId + "&level=standard")
-        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (d) {
-          const u = d && d.data && d.data[0] && d.data[0].url;
-          if (!u) throw 0;
-          const uu = String(u).replace(/^http:\/\//i, "https://");
+      muSongUrl(song.wyId)
+        .then(function (uu) {
+          if (!uu) throw 0;
           MS.urlCache[song.wyId] = { url: uu, exp: Date.now() + 15 * 60000 };
           audio.src = uu;
           audio.play().catch(function () { if (MS.cur === song) muNext(true); });
         })
-        .catch(function () {
-          showToast("《" + (song.title || "") + "》受版权保护暂不可播，自动切下一首");
+        ["catch"](function () {
+          showToast("《" + (song.title || "") + "》暂时取不到播放地址，自动切下一首");
           if (MS.cur === song) muNext(true);
         });
       return;
@@ -49819,18 +49816,122 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     else if (tab === "my") muRenderMy();
     try { if (typeof muTogBarUpdate === "function") muTogBarUpdate(tab === "player" ? "music-player-screen" : "music-app-screen"); } catch (e) { }
   }
+  /* ---------- 曲库 API 层（多源：GD Studio / Meting / VKeys，带超时与自动回退） ---------- */
+  const MU_API = {
+    gd: "https://music-api.gdstudio.xyz/api.php",
+    meting: "https://api.injahow.cn/meting/",
+    vk: "https://api.vkeys.cn/v2/music/netease"
+  };
+  function muJson(url, ms) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var tm = setTimeout(function () {
+        if (settled) return; settled = true;
+        try { if (ctl) ctl.abort(); } catch (e) { }
+        reject(new Error("timeout"));
+      }, ms || 8000);
+      fetch(url, ctl ? { signal: ctl.signal, cache: "no-store" } : { cache: "no-store" })
+        .then(function (r) { return r.text(); })
+        .then(function (t) {
+          if (settled) return; settled = true; clearTimeout(tm);
+          var j; try { j = JSON.parse(t); } catch (e) { j = t; }
+          resolve(j);
+        })["catch"](function (e) {
+          if (settled) return; settled = true; clearTimeout(tm);
+          reject(e);
+        });
+    });
+  }
+  function muPicUrl(u) {
+    u = String(u || "").replace(/^http:\/\//i, "https://");
+    if (!u) return "";
+    if (/music\.126\.net/.test(u)) return u.split("?")[0] + "?param=300y300";
+    return u;
+  }
+  function muMapGdTracks(data) {
+    var tr = (data && data.playlist && data.playlist.tracks) || (Array.isArray(data) ? data : []);
+    return tr.map(function (x) {
+      return {
+        id: "wy_" + x.id, wyId: x.id, title: x.name || "",
+        artist: (x.ar || x.artists || []).map(function (a) { return a.name; }).join(" / "),
+        album: (x.al && x.al.name) || (x.album && x.album.name) || "",
+        art: muPicUrl((x.al && x.al.picUrl) || (x.album && x.album.picUrl) || ""),
+        dur: (x.dt || x.duration || 0) / 1000, url: "", source: "云村"
+      };
+    }).filter(function (x) { return x.title && x.wyId; });
+  }
+  function muMapMeting(arr) {
+    return (arr || []).map(function (x) {
+      var m = /id=(\d+)/.exec(String(x.url || ""));
+      var wid = m ? m[1] : "";
+      return { id: "wy_" + wid, wyId: wid, title: x.name || "", artist: x.artist || "", album: "", art: (x.pic || "").replace(/^http:\/\//i, "https://"), dur: 0, url: x.url || "", source: "云村" };
+    }).filter(function (x) { return x.title; });
+  }
+  function muFetchTopList() {
+    var picks = ["3778678", "19723756", "2884035"];
+    var id = picks[Math.floor(Math.random() * picks.length)];
+    return muJson(MU_API.gd + "?types=playlist&id=" + id, 8000)
+      .then(function (d) {
+        var arr = muMapGdTracks(d);
+        if (arr.length) return arr;
+        throw new Error("empty");
+      })
+      ["catch"](function () {
+        return muJson(MU_API.meting + "?server=netease&type=playlist&id=" + id, 9500).then(muMapMeting);
+      });
+  }
+  function muSearchVk(kw) {
+    return muJson(MU_API.vk + "?word=" + encodeURIComponent(kw) + "&num=30", 9000).then(function (d) {
+      var arr = (d && d.data) || [];
+      return arr.map(function (x) {
+        return { id: "wy_" + x.id, wyId: x.id, title: x.song || "", artist: String(x.singer || "").replace(/\s*\/\s*/g, " / "), album: x.album || "", art: muPicUrl(x.cover), dur: 0, url: "", source: "云村" };
+      }).filter(function (x) { return x.title && x.wyId; });
+    });
+  }
+  function muSearchGd(kw) {
+    return muJson(MU_API.gd + "?types=search&source=netease&name=" + encodeURIComponent(kw) + "&count=30", 9000).then(function (d) {
+      return muMapGdTracks(Array.isArray(d) ? d : []);
+    });
+  }
+  function muSearchSongs(kw) {
+    return muSearchVk(kw)["catch"](function () { return muSearchGd(kw); });
+  }
+  function muSongUrl(wyId) {
+    return muJson(MU_API.gd + "?types=url&id=" + wyId + "&source=netease&br=320", 8000)
+      .then(function (d) {
+        var u = d && d.url;
+        if (!u) throw new Error("nourl");
+        return String(u).replace(/^http:\/\//i, "https://");
+      })
+      ["catch"](function () {
+        return MU_API.meting + "?server=netease&type=url&id=" + wyId;
+      });
+  }
+  function muSongLrc(wyId) {
+    return muJson(MU_API.meting + "?server=netease&type=lrc&id=" + wyId, 9000)
+      .then(function (t) { return (typeof t === "string" && /\[\d{1,2}:\d{2}/.test(t)) ? t : ""; })
+      ["catch"](function () { return ""; });
+  }
   /* ---------- 发现 ---------- */
   function muFetchHot() {
     if (MS.hotFetched) return;
     MS.hotFetched = true;
-    fetch("https://api.7boe.top/top/song?idx=1&limit=24").then(function (r) { return r.json(); }).then(function (data) {
-      const arr = ((data.data) || []).map(function (x) {
-        return { id: "wy_" + x.id, wyId: x.id, title: x.name || "", artist: (x.artists || []).map(function (a) { return a.name; }).join(" / "), album: (x.album && x.album.name) || "", art: ((x.album && x.album.picUrl) || "").replace(/^http:\/\//i, "https://"), dur: (x.duration || 0) / 1000, url: "", source: "云村" };
-      }).filter(function (x) { return x.title && x.wyId; });
-      if (!arr.length) return;
-      MS.hot = arr;
-      if (MS.tab === "discover") muRenderDiscover();
-    })["catch"](function () { });
+    muFetchTopList()
+      .then(function (arr) {
+        if (!arr || !arr.length) throw new Error("empty");
+        MS.hot = arr.slice(0, 24);
+        if (MS.tab === "discover") muRenderDiscover();
+      })
+      ["catch"](function () {
+        MS.hotFetched = false;
+        if (MS.hot && MS.hot.length) return;
+        var hb = document.getElementById("mu-hot");
+        if (!hb) return;
+        hb.innerHTML = '<div class="mu-hint">曲库接口暂时没有响应，<span id="mu-hot-retry" style="text-decoration:underline;cursor:pointer">点这里重试</span></div>';
+        var rb = document.getElementById("mu-hot-retry");
+        if (rb) rb.onclick = function () { hb.innerHTML = '<div class="mu-hint">正在重新拉取今日推荐…</div>'; muFetchHot(); };
+      });
   }
   function muRenderDiscover() {
     const body = document.getElementById("music-body");
@@ -49913,13 +50014,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     MS.searching = true;
     res.innerHTML = '<div class="mu-hint">正在调用网易云搜索 API，查找真实歌曲…</div>';
     try {
-      const url = "https://api.7boe.top/search?keywords=" + encodeURIComponent(kw) + "&limit=30";
-      const r = await fetch(url);
-      const data = await r.json();
-      const arr = ((data.result && data.result.songs) || []).map(function (x) {
-        const art = ((x.album && x.album.picUrl) || "").replace(/^http:\/\//i, "https://");
-        return { id: "wy_" + x.id, wyId: x.id, title: x.name || "", artist: (x.artists || []).map(function (a) { return a.name; }).join(" / "), album: (x.album && x.album.name) || "", art: art, dur: (x.duration || 0) / 1000, url: "", source: "云村" };
-      }).filter(function (x) { return x.title && x.wyId; });
+      const arr = await muSearchSongs(kw);
       if (!arr.length) {
         hint.textContent = "没搜到这首歌，换个关键词试试。";
         res.innerHTML = '<div class="mu-hint">未找到相关歌曲，换个关键词试试。</div>';
@@ -50179,14 +50274,9 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       if (MS.lyricView && MS.cur && (song.id === MS.cur.id || song.title === MS.cur.title)) renderPlayer();
     };
     if (song.wyId) {
-      fetch("https://api.7boe.top/lyric?id=" + song.wyId)
-        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (d) {
-          const lrcText = d && d.lrc && d.lrc.lyric;
-          if (!lrcText) throw 0;
-          done(_parseLrc(lrcText));
-        })
-        .catch(function () { done([]); });
+      muSongLrc(song.wyId)
+        .then(function (txt) { done(txt ? _parseLrc(txt) : []); })
+        ["catch"](function () { done([]); });
       return;
     }
     let nm = String(song.title || "").replace(/\(.*?\)/g, "").replace(/【.*?】/g, "").trim();
