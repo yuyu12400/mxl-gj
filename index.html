@@ -10635,12 +10635,29 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 #mxg-crate .chips{display:flex;gap:7px;padding:14px 24px 0;flex-wrap:wrap}
 #mxg-crate .chip{border:1px solid rgba(22,24,28,.08);background:#fff;padding:5px 11px;border-radius:999px;font-size:8.5px;letter-spacing:.14em;color:#6C7178}
 #mxg-crate .chip.on{border-color:rgba(22,24,28,.5);color:#16181C}
-#mxg-crate .listento{margin:14px 24px 64px;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid rgba(22,24,28,.07);background:#fff;border-radius:40px}
+#mxg-crate .listento{margin:14px 24px 18px;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid rgba(22,24,28,.07);background:#fff;border-radius:40px}
 #mxg-crate .listento img{width:26px;height:26px;border-radius:50%;object-fit:cover}
 #mxg-crate .listento span{flex:1;font-size:10px;letter-spacing:.08em;color:#6C7178}
 #mxg-crate .listento span b{font-weight:500;color:#16181C}
 #mxg-crate .notelink{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 0;width:fit-content;padding:10px 18px;font-size:8.5px;letter-spacing:.24em;color:#7D838C;background:#fff;border:1px solid rgba(22,24,28,.08);border-radius:30px}
 #mxg-crate .noterow{display:flex;gap:10px;justify-content:center;padding:6px 24px 0}
+#mxg-crate [data-cs="notes"] .catalog{padding-bottom:96px}
+#mxg-crate [data-cs="lyric"] .catalog{padding-bottom:96px}
+#mxg-crate [data-cs="player"] .stage{height:352px}
+#mxg-crate [data-cs="player"] .rec{top:calc(100% - 314px)}
+#mxg-crate .tline{margin-top:8px}
+#mxg-crate .chips{padding:10px 24px 0}
+#mxg-crate .listento{margin:10px 24px 10px}
+#mxg-crate .notelink{margin:6px auto 0}
+#mxg-crate .sheet.qs{max-height:74vh;display:flex;flex-direction:column}
+#mxg-crate .qlist{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 0 16px;flex:1}
+#mxg-crate .qlist .qrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border-bottom:1px solid rgba(22,24,28,.06);text-align:left}
+#mxg-crate .qlist .qrow .qi{width:18px;font-size:8px;letter-spacing:.14em;color:#AEB3BC;flex:none}
+#mxg-crate .qlist .qrow .qm{flex:1;min-width:0}
+#mxg-crate .qlist .qrow b{display:block;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mxg-crate .qlist .qrow i{display:block;font-style:normal;font-size:9px;letter-spacing:.1em;color:#A9AFB8;margin-top:3px}
+#mxg-crate .qlist .qrow.on .qi{color:#16181C}
+#mxg-crate .qlist .qrow.on b::before{content:"● ";font-size:8px;color:#16181C}
 #mxg-crate .paper{position:relative;margin:22px 20px 0;padding:26px 22px 30px;background:#fff;border:1px solid rgba(22,24,28,.06);border-radius:18px;box-shadow:0 18px 42px rgba(22,24,28,.07)}
 #mxg-crate .paper .paperno{font-size:8px;letter-spacing:.24em;color:#AEB3BC;margin-bottom:16px}
 #mxg-crate .paper .pn{font-size:12px;line-height:2.05;color:#33363C;letter-spacing:.03em}
@@ -10727,7 +10744,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 #mxg-crate .sheet .ox{font-size:16px;color:#9AA0A8;padding:0 2px}
 #mxg-crate .who{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 #mxg-crate .who .w{flex:1;min-width:90px;padding:14px 8px;border:1px solid rgba(22,24,28,.07);border-radius:16px;background:#FAFBFC}
-#mxg-crate .who .w .av{width:46px;height:46px;border-radius:50%;margin:0 auto;background:#F4F5F7 center/cover;border:1px solid rgba(22,24,28,.07)}
+#mxg-crate .who .w .av{width:46px;height:46px;border-radius:50%;margin:0 auto;background:#F4F5F7;border:1px solid rgba(22,24,28,.07);overflow:hidden;display:block}
+#mxg-crate .who .w .av img{width:100%;height:100%;object-fit:cover;display:block}
 #mxg-crate .who .w b{display:block;font-size:11px;font-weight:500;margin-top:8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mxg-crate .who .w.on{border-color:rgba(22,24,28,.22);background:#F2F3F5;box-shadow:0 10px 24px rgba(22,24,28,.07)}
 #mxg-crate .prim{width:100%;background:#1A1C20;color:#fff;border-radius:999px;padding:15px;font-size:10px;letter-spacing:.26em;text-align:center}
@@ -10746,6 +10764,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .mu-drawer{background:#FCFDFE!important;border-radius:22px 22px 0 0!important;box-shadow:0 -10px 40px rgba(22,24,28,.16)!important}
 .mu-drawer-head{border-bottom:1px solid rgba(22,24,28,.07)!important;padding:15px 18px 11px!important}
 .mu-drawer-head .mdh-tit{font-family:"Noto Serif SC","Songti SC",Georgia,serif!important;font-weight:500!important;letter-spacing:.14em!important;font-size:13px!important;color:#16181C!important}
+.mu-drawer-head .mdh-close{font-size:20px!important;line-height:1!important;color:#AEB3BC!important;padding:0 4px!important}
 .mu-drawer-body{padding:14px 16px 6px!important;gap:10px!important}
 .mdc-bubble{background:#F1F3F6!important;color:#4A4F57!important;border-radius:15px 15px 15px 4px!important;box-shadow:none!important}
 .mdc-row.mine .mdc-bubble{background:#16181C!important;color:#fff!important;border-radius:15px 15px 4px 15px!important}
@@ -16803,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.37.5";
+  const APP_VERSION = "v6.37.6";
   let db = {
     characters: [],
     groups: [],
@@ -51123,7 +51142,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     ov.className = "mu-drawer-ov";
     const dr = document.createElement("div");
     dr.className = "mu-drawer";
-    dr.innerHTML = '<div class="mu-drawer-head"><span class="mdh-tit">和 ' + muEsc(c.remarkName || c.realName) + ' 的聊天</span><button class="mdh-close" data-md-close>' + muIcon("more", 14) + '</button></div><div class="mu-drawer-body" id="md-body"></div><div class="mu-drawer-foot"><input id="md-input" placeholder="说点什么…" maxlength="2000"><button class="mdf-send" data-md-send title="发送">' + MU_SEND_ICON + '</button><button class="mdf-trigger" data-md-trigger title="触发 AI 回复">' + MU_TRIGGER_ICON + '</button></div>';
+    dr.innerHTML = '<div class="mu-drawer-head"><span class="mdh-tit">和 ' + muEsc(c.remarkName || c.realName) + ' 的聊天</span><button class="mdh-close" data-md-close>×</button></div><div class="mu-drawer-body" id="md-body"></div><div class="mu-drawer-foot"><input id="md-input" placeholder="说点什么…" maxlength="2000"><button class="mdf-send" data-md-send title="发送">' + MU_SEND_ICON + '</button><button class="mdf-trigger" data-md-trigger title="触发 AI 回复">' + MU_TRIGGER_ICON + '</button></div>';
     document.body.appendChild(ov);
     document.body.appendChild(dr);
     _chatDrawer = { ov: ov, dr: dr };
@@ -51472,8 +51491,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       '  <div class="tline"><span id="crTcur">0:00</span><span id="crTdur">0:00</span></div>' +
       '  <div class="chips"><button class="chip on" id="crQual">极高音质</button><button class="chip" id="crFavBtn">♡ 收藏</button><button class="chip" id="crLyricBtn">↗ 歌词</button><button class="chip" id="crMoreBtn">⋯ 更多</button></div>' +
       '  <div class="listento" id="crListen"><img src="' + charAvatar + '" alt=""><span>独享此刻的旋律 · <b>点这里请 TA 一起听</b></span><span style="flex:none;color:#A9AFB8">›</span></div>' +
-      '  <div class="noterow"><button class="notelink" id="crOpenChat">CHAT ROOM · 打开聊天室</button></div>' +
-      '<div class="noterow"><button class="notelink" id="crNotes">LINER NOTES · 内页</button></div>' +
+      '  <div class="noterow"><button class="notelink" id="crOpenChat">CHAT ROOM · 聊天室</button><button class="notelink" id="crNotes">LINER NOTES · 内页</button></div>' +
       '</section>' +
       '<section data-cs="notes">' +
       '  <div class="pbar2"><button class="backbtn" data-cr="player">‹</button><span class="idx" id="crNotesIdx">SIDE A · 01</span><span style="width:32px"></span></div>' +
@@ -51529,6 +51547,8 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
       '  <div class="who" id="crWho"></div><button class="prim" id="crInviteGo">发出邀请</button></div></div>' +
       '<div class="ov" data-ov="newpl"><div class="sheet np"><div class="sh"><div><b>新建歌单</b><i>给这一叠纸套起个名字</i></div><button class="ox" data-close="newpl">×</button></div>' +
       '  <input class="inp" id="crNpName" placeholder="例如：冬天屋里放的那些" autocomplete="off"><button class="prim" style="margin-top:16px" id="crNpGo">创建</button></div></div>' +
+      '<div class="ov" data-ov="queue"><div class="sheet qs"><div class="sh"><div><b>播放队列</b><i id="crQMeta">—</i></div><button class="ox" data-close="queue">×</button></div>' +
+      '  <div class="qlist" id="crQList"></div></div></div>' +
       '<div class="toast2" id="crToast"></div>';
   }
   function crateOpen() {
@@ -51899,10 +51919,27 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     CRATE.root.querySelectorAll(".ov").forEach(function (o) { if (o !== ov) o.classList.remove("on"); });
     ov.classList.toggle("on", show);
     if (show && name === "invite") crateFillWho();
+    if (show && name === "queue") crateFillQueue();
     if (show && name === "more") {
       var v = document.getElementById("crMoreQualV");
       if (v) v.textContent = ["极高音质", "高品音质", "标准音质"][CRATE.qual] + " ›";
     }
+  }
+  function crateFillQueue() {
+    var box = document.getElementById("crQList");
+    if (!box) return;
+    var q = (CRATE.queue && CRATE.queue.length) ? CRATE.queue.slice() : (CRATE.list || []).slice();
+    var seen = {};
+    q = q.filter(function (x) { if (!x || seen[x.id]) return false; seen[x.id] = 1; return true; });
+    var meta = document.getElementById("crQMeta");
+    if (meta) meta.textContent = q.length + " 首 · " + ((MS.cur && MS.playing) ? "正在放" : "待放");
+    box.innerHTML = q.length ? q.map(function (s, k) {
+      var on = !!(MS.cur && MS.cur.id === s.id);
+      return '<button class="qrow' + (on ? " on" : "") + '" data-qi="' + k + '"><span class="qi">' + String(k + 1).padStart(2, "0") + '</span><span class="qm"><b>' + muEsc(s.title || "—") + '</b><i>' + muEsc(s.artist || "—") + '</i></span></button>';
+    }).join("") : '<div class="empty">队列还是空的，先抽一张</div>';
+    box.querySelectorAll("[data-qi]").forEach(function (b) {
+      b.onclick = function () { var sg = q[Number(b.dataset.qi)]; if (sg) { cratePlay(sg, q); crateSheet("queue", false); } };
+    });
   }
   function crateFillWho() {
     var chars = (db.characters || []).slice(0, 8);
@@ -51910,8 +51947,9 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     if (!chars.length) { box.innerHTML = '<div class="empty">还没创建角色</div>'; return; }
     CRATE.selChar = CRATE.selChar || chars[0].id;
     box.innerHTML = chars.map(function (c) {
-      var av = c.avatar || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
-      return '<button class="w' + (c.id === CRATE.selChar ? " on" : "") + '" data-cid="' + c.id + '"><span class="av" style="background-image:url(\'' + muEsc(av) + '\')"></span><b>' + muEsc(c.name || "TA") + '</b></button>';
+      var av = c.avatar || c.avatarUrl || c.headImage || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
+      var nm = c.remarkName || c.realName || c.name || "TA";
+      return '<button class="w' + (c.id === CRATE.selChar ? " on" : "") + '" data-cid="' + muEsc(c.id) + '"><span class="av"><img src="' + muEsc(av) + '" alt=""></span><b>' + muEsc(nm) + '</b></button>';
     }).join("");
     box.querySelectorAll("[data-cid]").forEach(function (b) {
       b.onclick = function () {
@@ -51937,7 +51975,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     document.getElementById("crPlay").onclick = function () { try { muToggle(); } catch (e) { } };
     document.getElementById("crPrev").onclick = function () { try { muPrev(); } catch (e) { } };
     document.getElementById("crNext").onclick = function () { try { muNext(false); } catch (e) { } };
-    document.getElementById("crQueue").onclick = function () { try { muShowQueue(); } catch (e) { } };
+    document.getElementById("crQueue").onclick = function () { crateSheet("queue"); };
     document.getElementById("crLoop").onclick = function () {
       CRATE.loop = (CRATE.loop + 1) % 4;
       document.getElementById("crLoop").textContent = ["↺ 关", "↺ 单", "↺ 全", "⇄ 随"][CRATE.loop];
@@ -51965,7 +52003,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     document.getElementById("crMoreBtn").onclick = function () { crateSheet("more"); };
     document.getElementById("crNotes").onclick = function () { crateShow("notes"); crateRenderNotes(MS.cur); };
     document.getElementById("crListen").onclick = function () { crateSheet("invite"); };
-    document.getElementById("crOpenChat").onclick = function () { try { muOpenChatDrawer(); } catch (e) { crateToast("先在「一起听」里邀请一个人"); } };
+    document.getElementById("crOpenChat").onclick = function () { if (!MS.listenChar) { crateSheet("invite", true); return; } try { muOpenChatDrawer(); } catch (e) { crateToast("先在「一起听」里邀请一个人"); } };
     document.getElementById("crMoreQual").onclick = function () {
       CRATE.qual = (CRATE.qual + 1) % 3;
       document.getElementById("crMoreQualV").textContent = ["极高音质", "高品音质", "标准音质"][CRATE.qual] + " ›";
@@ -52116,7 +52154,7 @@ async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal,
     var mini = document.getElementById("mini2");
     if (mini) {
       var on = !!(MS.cur && (MS.cur.title));
-      mini.classList.toggle("on", on);
+      mini.classList.toggle("on", on && CRATE.tab !== "player");
       if (on) {
         document.getElementById("crMvName").textContent = MS.cur.title || "";
         document.getElementById("crMvArt").textContent = MS.cur.artist || ""
