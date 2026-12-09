@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.37.7";
+  const APP_VERSION = "v6.37.8";
   let db = {
     characters: [],
     groups: [],
@@ -62203,9 +62203,10 @@ function wb2DeleteEntry() {
     '.lf-wall{position:relative;flex:none;height:42vh;min-height:220px;margin:0 14px;background:#fff;border-radius:20px;border:1px solid rgba(22,24,28,.06);box-shadow:0 14px 32px rgba(22,24,28,.06);overflow:hidden;touch-action:none}',
     '.lf-wall .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#B0B5BD;font-size:10px;letter-spacing:.14em}',
     '.lf-wall .empty i{font-family:"Noto Serif SC",Georgia,serif;font-style:normal;font-size:15px;color:#C6CBD3}',
-    '.stk{position:absolute;width:118px;padding:7px 7px 22px;background:#fff;border:1.5px dashed rgba(22,24,28,.17);border-radius:12px;box-shadow:0 10px 22px rgba(22,24,28,.09);cursor:grab;touch-action:none;will-change:transform}',
+    '.stk{position:absolute;width:138px;background:none;border:none;box-shadow:none;padding:0;cursor:grab;touch-action:none;will-change:transform}',
     '.stk.ghost{pointer-events:none;opacity:.55;border-color:rgba(22,24,28,.10)}',
-    '.stk img{width:100%;display:block;border-radius:8px;background:#F4F5F7}',
+    '.stk img{width:100%;display:block;filter:drop-shadow(0 10px 18px rgba(22,24,28,.18))}',
+'.stk b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);max-width:118px;background:#fff;border:1px dashed rgba(22,24,28,.20);border-radius:9px;padding:3px 7px;font-size:8.5px;font-weight:500;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 10px rgba(22,24,28,.06)}',
     '.stk b{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:8.5px;font-weight:500;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}',
     '.lf-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 0 8px}',
     '.lf-list::-webkit-scrollbar{width:0}',
@@ -62504,23 +62505,165 @@ function wb2DeleteEntry() {
     });
   }
 
-  function cropTo(im, box, tw) {
+  function cropTo(im, box, poly, tw) {
     var W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
     var x = 0, y = 0, w = W, h = H;
     if (box && Number(box.w) > 0.06 && Number(box.h) > 0.06) {
       w = W * Number(box.w); h = H * Number(box.h);
       x = W * Number(box.x); y = H * Number(box.y);
     }
+    if (poly && poly.length) {
+      var minx = 1, miny = 1, maxx = 0, maxy = 0;
+      poly.forEach(function (q) { if (q[0] < minx) minx = q[0]; if (q[0] > maxx) maxx = q[0]; if (q[1] < miny) miny = q[1]; if (q[1] > maxy) maxy = q[1]; });
+      if (maxx > minx && maxy > miny) {
+        x = W * minx; y = H * miny; w = W * (maxx - minx); h = H * (maxy - miny);
+      }
+    }
     var size = Math.max(w, h) * 1.06;
     var cx = x + w / 2, cy = y + h / 2;
     var sx = cx - size / 2, sy = cy - size / 2;
     var c = document.createElement("canvas");
     c.width = tw; c.height = tw;
-    var g = c.getContext("2d");
-    g.fillStyle = "#F4F5F7";
-    g.fillRect(0, 0, tw, tw);
+    var g = c.getContext("2d", { willReadFrequently: true });
+    var k = tw / size;
+    if (poly && poly.length) {
+      var pts = poly.map(function (q) { return [ (q[0] * W - sx) * k, (q[1] * H - sy) * k ]; });
+      g.save();
+      g.beginPath();
+      var mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+      var m0 = mid(pts[pts.length - 1], pts[0]);
+      g.moveTo(m0[0], m0[1]);
+      for (var pi = 0; pi < pts.length; pi++) {
+        var cur = pts[pi], nx = pts[(pi + 1) % pts.length], mm = mid(cur, nx);
+        g.quadraticCurveTo(cur[0], cur[1], mm[0], mm[1]);
+      }
+      g.closePath();
+      g.lineJoin = "round";
+      g.lineCap = "round";
+      g.strokeStyle = "#FFFFFF";
+      g.lineWidth = 6;
+      g.stroke();
+      g.clip();
+      g.drawImage(im, sx, sy, size, size, 0, 0, tw, tw);
+      g.restore();
+      return trimCanvas(c).toDataURL("image/png");
+    }
+    g.save();
+    g.beginPath();
+    g.ellipse(tw / 2, tw / 2, tw * 0.420, tw * 0.420, 0, 0, Math.PI * 2);
+    g.closePath();
+    g.lineJoin = "round";
+    g.strokeStyle = "#FFFFFF";
+    g.lineWidth = 6;
+    g.stroke();
+    g.clip();
     g.drawImage(im, sx, sy, size, size, 0, 0, tw, tw);
-    return c.toDataURL("image/jpeg", 0.78);
+    g.restore();
+    return trimCanvas(c).toDataURL("image/png");
+  }
+
+  function trimCanvas(c) {
+    try {
+      var w = c.width, h = c.height;
+      var d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h);
+      var px = d.data;
+      var minx = w, miny = h, maxx = 0, maxy = 0, found = 0;
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          if (px[(y * w + x) * 4 + 3] > 20) {
+            found = 1;
+            if (x < minx) minx = x; if (x > maxx) maxx = x;
+            if (y < miny) miny = y; if (y > maxy) maxy = y;
+          }
+        }
+      }
+      if (!found) return c;
+      var pad = 4;
+      minx = Math.max(0, minx - pad); miny = Math.max(0, miny - pad);
+      maxx = Math.min(w - 1, maxx + pad); maxy = Math.min(h - 1, maxy + pad);
+      var nw = maxx - minx + 1, nh = maxy - miny + 1;
+      var nc = document.createElement("canvas");
+      nc.width = nw; nc.height = nh;
+      nc.getContext("2d").drawImage(c, minx, miny, nw, nh, 0, 0, nw, nh);
+      return nc;
+    } catch (e) { return c; }
+  }
+
+  function cutBg(d, w, h) {
+    var px = d.data, N = w * h;
+    var buckets = {}, keys = [];
+    function sample(i) {
+      var r = px[i * 4] >> 5, g2 = px[i * 4 + 1] >> 5, b = px[i * 4 + 2] >> 5;
+      var k = r + "," + g2 + "," + b;
+      var o = buckets[k];
+      if (!o) { o = buckets[k] = { n: 0, r: 0, g: 0, b: 0 }; keys.push(k); }
+      o.n++; o.r += px[i * 4]; o.g += px[i * 4 + 1]; o.b += px[i * 4 + 2];
+    }
+    var x, y, i;
+    for (x = 0; x < w; x += 2) { sample(x); sample((h - 1) * w + x); }
+    for (y = 0; y < h; y += 2) { sample(y * w); sample(y * w + w - 1); }
+    keys.sort(function (a, b) { return buckets[b].n - buckets[a].n; });
+    var refs = keys.slice(0, 3).map(function (k) {
+      var o = buckets[k];
+      return [o.r / o.n, o.g / o.n, o.b / o.n];
+    });
+    if (!refs.length) return;
+    var T = 58;
+    function near(j) {
+      var r = px[j * 4], g2 = px[j * 4 + 1], b = px[j * 4 + 2];
+      for (var k = 0; k < refs.length; k++) {
+        var dr = r - refs[k][0], dg = g2 - refs[k][1], db = b - refs[k][2];
+        if (dr * dr + dg * dg + db * db < T * T) return true;
+      }
+      return false;
+    }
+    var bg = new Uint8Array(N);
+    var q = new Int32Array(N + 16), qh = 0, qt = 0;
+    function seed(j) { if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
+    for (x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+    for (y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+    while (qh < qt) {
+      i = q[qh++];
+      var ix = i % w, iy = (i - ix) / w;
+      var j;
+      if (iy > 0) { j = i - w; if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
+      if (iy < h - 1) { j = i + w; if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
+      if (ix > 0) { j = i - 1; if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
+      if (ix < w - 1) { j = i + 1; if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
+    }
+    var counted = 0;
+    for (i = 0; i < N; i++) if (bg[i]) counted++;
+    if (counted > N * 0.62) return;
+    for (i = 0; i < N; i++) {
+      if (bg[i]) { px[i * 4 + 3] = 0; continue; }
+      var edge = 0;
+      var ix2 = i % w, iy2 = (i - ix2) / w;
+      if (ix2 > 0 && bg[i - 1]) edge++;
+      if (ix2 < w - 1 && bg[i + 1]) edge++;
+      if (iy2 > 0 && bg[i - w]) edge++;
+      if (iy2 < h - 1 && bg[i + w]) edge++;
+      if (edge) px[i * 4 + 3] = Math.min(px[i * 4 + 3], 175);
+    }
+    var tmp = new Uint8ClampedArray(px);
+    for (i = 0; i < N; i++) {
+      if (bg[i] || px[i * 4 + 3] < 200) continue;
+      var ix3 = i % w, iy3 = (i - ix3) / w;
+      for (var oy = -2; oy <= 2; oy++) {
+        for (var ox = -2; ox <= 2; ox++) {
+          if (ox * ox + oy * oy > 5) continue;
+          var nx = ix3 + ox, ny = iy3 + oy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          var ni = ny * w + nx;
+          if (bg[ni] || px[ni * 4 + 3] < 200) {
+            tmp[ni * 4] = 255; tmp[ni * 4 + 1] = 255; tmp[ni * 4 + 2] = 255; tmp[ni * 4 + 3] = 255;
+          }
+        }
+      }
+    }
+    for (i = 0; i < N; i++) {
+      px[i * 4] = tmp[i * 4]; px[i * 4 + 1] = tmp[i * 4 + 1]; px[i * 4 + 2] = tmp[i * 4 + 2];
+      if (tmp[i * 4 + 3] === 255 && px[i * 4 + 3] < 200) px[i * 4 + 3] = 255;
+    }
   }
 
   function stripJson(raw) {
@@ -62537,7 +62680,8 @@ function wb2DeleteEntry() {
     '1) 最多 4 项；如果是一整份混合的菜（盖饭、火锅、沙拉碗），只写 1 项，不要拆成米和菜。\n' +
     '2) carb/protein/fat/fiber/sugar 单位是克，salt 单位是毫克，都是这一份的量。\n' +
     '3) kcalMin/kcalMax 要按份量估，给区间而不是单一数字，区间不要超过中值的 ±15%。\n' +
-    '4) box 是这件食物在照片里的归一化边界框（左上角为原点，x/y 是左上角，w/h 是宽高，都按图片宽高的比例），用于把它裁成贴纸；尽量框准。\n' +
+    '4) box 是这件食物在照片里的归一化边界框（左上角为原点，x/y 是左上角，w/h 是宽高，都按图片宽高的比例）。\n' +
+    '5) poly 是这件食物外轮廓的多边形顶点数组，顺时针，20-26 个点，每个点是 [x,y] 且同样归一化到整张照片。要沿着食物真实的外沿走（凹凸都要跟），宁可略大一点也不要把食物切掉；如果食物盛在盘子或碗里，把器皿外沿也算进去。\n' +
     '5) conf 是 0-1 的把握程度。\n' +
     '6) 照片里没有食物、或看不懂，就输出 []。\n' +
     '7) 名称不要写「食物」「菜品」这种空话，要能让人一眼认出来。';
@@ -62560,7 +62704,18 @@ function wb2DeleteEntry() {
         fat: Math.round(Number(x.fat) || 0), fiber: Math.round(Number(x.fiber) || 0),
         sugar: Math.round(Number(x.sugar) || 0), salt: Math.round(Number(x.salt) || 0),
         conf: Math.max(0, Math.min(1, Number(x.conf) || 0.9)),
-        box: x.box || null
+        box: x.box || null,
+        poly: (function () {
+          var pp = x.poly;
+          if (!Array.isArray(pp) || pp.length < 6) return null;
+          var out = pp.map(function (q) {
+            if (!Array.isArray(q) || q.length < 2) return null;
+            var a = Number(q[0]), b = Number(q[1]);
+            if (!isFinite(a) || !isFinite(b)) return null;
+            return [Math.max(0, Math.min(1, a)), Math.max(0, Math.min(1, b))];
+          }).filter(function (q) { return !!q; });
+          return out.length >= 6 ? out : null;
+        })()
       };
     }).filter(function (x) { return x.kcalMax > 0; });
   }
@@ -62582,7 +62737,7 @@ function wb2DeleteEntry() {
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       it.id = meal.id + "_" + i;
-      var url = cropTo(o.img, it.box, 320);
+      var url = cropTo(o.img, it.box, it.poly, 320);
       await imgPut(it.id, url);
       cache[it.id] = url;
       LIFE.pos[it.id] = autoPos(base + i + items.length * 0);
