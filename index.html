@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.39.2";
+  const APP_VERSION = "v6.39.3";
   let db = {
     characters: [],
     groups: [],
@@ -62412,6 +62412,21 @@ function wb2DeleteEntry() {
     '.hm-hero .rg{flex:none;width:44px;height:44px;border-radius:50%;background:conic-gradient(#D8A8B7 var(--p),#F3E6EA 0);display:grid;place-items:center}',
     '.hm-hero .rg b{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:8.5px;font-weight:900;color:#9E6E7E;line-height:1}',
     '.hm-hero .rg i{display:none}',
+    '.hm-nav{display:flex;gap:6px;padding:2px 16px 9px;overflow-x:auto;flex:none;position:relative;z-index:2}',
+    '.hm-nav::-webkit-scrollbar{display:none}',
+    '.hm-navb{flex:none;height:30px;padding:0 14px;border-radius:15px;border:1px solid rgba(214,168,183,.35);background:rgba(255,255,255,.92);font-size:10.5px;font-weight:800;color:#B08D99;letter-spacing:.02em}',
+    '.hm-navb.on{background:#FBEAEF;border-color:rgba(216,168,183,.8);color:#9E6E7E;box-shadow:0 2px 0 rgba(216,168,183,.18)}',
+    '.hm-card.pad0{padding:4px 0;overflow:hidden}',
+    '.hm-board-hd{padding:10px 14px 5px;font-size:8px;letter-spacing:.14em;color:#A98893}',
+    '.hm-row{display:flex;align-items:center;gap:11px;width:100%;padding:12px 14px;background:none;border:none;border-bottom:1px dotted rgba(214,168,183,.26);text-align:left}',
+    '.hm-row:last-child{border-bottom:none}',
+    '.hm-row i{width:26px;height:26px;border-radius:8px;background:#FBEAEF;color:#9E6E7E;font-style:normal;font-size:10px;font-weight:800;display:grid;place-items:center;flex:none}',
+    '.hm-row i.mint{background:#E8F3EC;color:#5F8A72}',
+    '.hm-row .tx{flex:1;min-width:0}',
+    '.hm-row .tx b{display:block;font-size:11.5px;font-weight:800;color:#3F4147}',
+    '.hm-row .tx span{display:block;font-size:8px;color:#B7A3AC;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.hm-row em{font-style:normal;font-size:11px;font-weight:900;color:#9E6E7E}',
+    '.hm-row u{font-style:normal;text-decoration:none;font-size:11px;color:#D8C3CA}',
     '.hm-quad{display:flex;gap:7px;margin-bottom:4px}',
     '.hm-quad .q{flex:1;background:#fff;border:1px solid rgba(214,168,183,.3);border-radius:14px;box-shadow:0 3px 0 rgba(214,168,183,.12);padding:8px 9px;text-align:left}',
     '.hm-quad .q i{display:block;font-style:normal;font-size:7.5px;color:#B7A3AC;letter-spacing:.1em}',
@@ -62474,8 +62489,9 @@ function wb2DeleteEntry() {
     root.innerHTML = '' +
       '<div class="hm-line"></div>' +
       '<div class="hm-top"><button class="hm-back" id="hmBack">☰</button>' +
-      '<div class="hm-h"><span class="hm-k">LIFE · 生活记事</span><div class="hm-t" id="hmTitle">首页</div></div>' +
+      '<div class="hm-h"><span class="hm-k">LIFE · 生活记事</span><div class="hm-t" id="hmTitle">今天</div></div>' +
       '<button class="hm-prof" id="hmProf">档案</button></div>' +
+      '<div class="hm-nav" id="hmNav"></div>' +
       '<div class="hm-body" id="hmBody"></div>' +
       '<div class="hm-mask" id="hmMask"></div>' +
       '<aside class="hm-draw" id="hmDraw">' +
@@ -62487,7 +62503,14 @@ function wb2DeleteEntry() {
       '<div class="hm-sheet" id="hmSheet"><div class="bx" id="hmSheetBox"></div></div>' +
       '<div class="hm-toast" id="hmToast"></div>';
     document.body.appendChild(root);
-    root.querySelector("#hmBack").onclick = function () { if (PAGE === "home") openDraw(); else go("home"); };
+    root.querySelector("#hmBack").onclick = function () {
+      var bd = BOARD[PAGE];
+      if (bd === PAGE) openDraw(); else go(bd);
+    };
+    root.querySelector("#hmNav").addEventListener("click", function (e) {
+      var n = e.target.closest ? e.target.closest("[data-board]") : null;
+      if (n) go(n.getAttribute("data-board"));
+    });
     root.querySelector("#hmFile2").onchange = function (e) {
       var f = e.target.files && e.target.files[0];
       e.target.value = "";
@@ -62526,7 +62549,9 @@ function wb2DeleteEntry() {
     idbOpen().then(function () { if (LIFE) render(); });
   }
 
-  var PAGE_TITLES = { home: "首页", plan: "他的安排", meal: "手账 · 吃", month: "整月", week: "周报", weight: "体重", bg: "血糖", sleep: "睡眠", water: "喝水", meds: "用药", period: "经期", mood: "心情", note: "随手记", ann: "纪念日", mem: "他记得", led: "账本" };
+  var BOARD = { plan: "plan", meal: "meal", month: "meal", week: "meal", body: "body", weight: "body", bg: "body", sleep: "body", water: "body", meds: "body", period: "body", life: "life", mood: "life", note: "life", ann: "life", mem: "life", led: "led" };
+  var BOARDS = [["plan", "今天"], ["meal", "吃"], ["body", "身体"], ["life", "生活"], ["led", "钱"]];
+  var PAGE_TITLES = { plan: "今天", body: "身体", life: "生活", meal: "手账 · 吃", month: "整月", week: "周报", weight: "体重", bg: "血糖", sleep: "睡眠", water: "喝水", meds: "用药", period: "经期", mood: "心情", note: "随手记", ann: "纪念日", mem: "他记得", led: "账本" };
 
   function go(p) {
     PAGE = p;
@@ -62549,7 +62574,7 @@ function wb2DeleteEntry() {
   function open() {
     build();
     load();
-    day = dkey(); viewD = day; PAGE = "home";
+    day = dkey(); viewD = day; PAGE = "plan";
     root.classList.remove("off"); root.classList.add("on");
     render();
     if (!LIFE.charId) openPickChar(true);
@@ -62607,9 +62632,13 @@ function wb2DeleteEntry() {
 
   function render() {
     if (!root) return;
-    root.querySelector("#hmTitle").textContent = PAGE_TITLES[PAGE] || "首页";
+    root.querySelector("#hmTitle").textContent = PAGE_TITLES[PAGE] || "今天";
     var bk = root.querySelector("#hmBack");
-    bk.textContent = PAGE === "home" ? "☰" : "‹";
+    bk.textContent = BOARD[PAGE] === PAGE ? "☰" : "‹";
+    var bd = BOARD[PAGE];
+    root.querySelector("#hmNav").innerHTML = BOARDS.map(function (x) {
+      return '<button class="hm-navb' + (x[0] === bd ? " on" : "") + '" data-board="' + x[0] + '">' + x[1] + '</button>';
+    }).join("");
     var body = root.querySelector("#hmBody");
     body.innerHTML = viewOf(PAGE);
     bind(body);
@@ -62665,8 +62694,9 @@ function wb2DeleteEntry() {
 
 
   function viewOf(p) {
-    if (p === "home") return viewHome();
     if (p === "plan") return viewPlan();
+    if (p === "body") return viewBodyBoard();
+    if (p === "life") return viewLifeBoard();
     if (p === "meal") return viewMeal();
     if (p === "month") return viewMonth();
     if (p === "week") return viewWeek();
@@ -62681,7 +62711,7 @@ function wb2DeleteEntry() {
     if (p === "ann") return viewAnn();
     if (p === "mem") return viewMem();
     if (p === "led") return viewLed();
-    return viewHome();
+    return viewPlan();
   }
 
   function feat(p, ic, name, sub, tone) {
@@ -62768,8 +62798,7 @@ function wb2DeleteEntry() {
     var total = sumKcal(day), b = bodyOf(day), mk = day.slice(0, 7);
     var md = moodOf(day);
     var g1 = [
-      ["home", "首", "首页", "今天一眼看完"],
-      ["plan", "排", "他的安排", (planOf(day).items || []).length + " 件 · 按人设排"],
+      ["plan", "今", "今天", (planOf(day).items || []).length + " 件安排"],
       ["meal", "碗", "手账 · 吃", total + " kcal"],
       ["month", "月", "整月", "热力格 + 最油一天"],
       ["week", "页", "周报", "他写一页"]
@@ -62965,10 +62994,59 @@ function wb2DeleteEntry() {
       nutRows("碳水", mac.carb, 130, "#D8A8B7") + nutRows("蛋白", mac.pro, 90, "#9CC3AC") + nutRows("脂肪", mac.fat, 90, "#C9B6DE") +
       '</div></div>' +
       '<button class="hm-btn" id="hmShoot">＋ 拍一餐 · 贴进这天</button>' +
+      '<div class="hm-row2" style="margin-top:8px"><button class="hm-btn l" style="height:36px;font-size:10px" data-go="month">整月热力</button>' +
+      '<button class="hm-btn l" style="height:36px;font-size:10px" data-go="week">这周周报</button></div>' +
       '<div style="text-align:center;font-size:8px;color:#C0AEB6;letter-spacing:.06em;margin-top:7px">一天记一两顿也行，别为了补而补</div>';
   }
 
   /* ---------- 身体 ---------- */
+
+  function hmRow(page, ic, name, val, sub, tone) {
+    return '<button class="hm-row" data-go="' + page + '"><i class="' + (tone || "") + '">' + ic + '</i>' +
+      '<div class="tx"><b>' + name + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>' +
+      '<em>' + val + '</em><u>›</u></button>';
+  }
+
+  function viewBodyBoard() {
+    var b = bodyOf(day);
+    var sl = b.sleep || {};
+    var wl = LIFE.wlog || [];
+    var w = wl.length ? wl[wl.length - 1].w : ((LIFE.profile && LIFE.profile.weight) || "—");
+    var per = LIFE.per || [], lastP = per.length ? per[per.length - 1] : null;
+    var perTxt = "—";
+    if (lastP) {
+      if (!lastP.end) perTxt = "第 " + (diffDays(lastP.start, day) + 1) + " 天";
+      else { var avg = perAvg(); if (avg) { var nx = new Date(parseD(lastP.start).getTime() + avg * 86400000); perTxt = (nx.getMonth() + 1) + "." + pad(nx.getDate()); } }
+    }
+    var meds = medList();
+    var doneMed = meds.filter(function (m) { return (b.meds || {})[m]; }).length;
+    var lastBg = (b.bg || []).length ? b.bg[b.bg.length - 1] : null;
+    return '' +
+      '<div class="hm-card pad0"><div class="hm-board-hd">身体 · 各记一个子页</div>' +
+      hmRow("weight", "秤", "体重", (w === "—" ? "—" : w + " kg"), wl.length + " 次记录", "mint") +
+      hmRow("bg", "滴", "血糖", (lastBg ? bgValOf(lastBg) : "—"), (lastBg ? bgTagOf(lastBg) + " · 只记不判" : "今天还没记"), "mint") +
+      hmRow("sleep", "睡", "睡眠", (sl.h ? Number(sl.h).toFixed(1) + " h" : "—"), (sl.bed ? sl.bed + " → " + (sl.wake || "") : "记入睡和起床"), "mint") +
+      hmRow("water", "水", "喝水", (b.water || 0) + "/4", "按 300ml 一杯", "mint") +
+      hmRow("meds", "药", "用药", (meds.length ? doneMed + "/" + meds.length : "—"), (meds.length ? "今天的打卡" : "档案里填药名"), "mint") +
+      hmRow("period", "期", "经期", perTxt, (lastP ? "上次 " + lastP.start.slice(5) : "还没记"), "mint") +
+      '</div>' +
+      '<div class="hm-card mint"><div class="hm-hand" style="font-size:9.5px;color:#6E8A7B">身体的数据只记不判；哪一项都不想记，就空着，他不会催。</div></div>';
+  }
+
+  function viewLifeBoard() {
+    var md = moodOf(day);
+    var anns = annList();
+    var annTxt = anns.length ? Math.abs(countTo(anns[0].d)) + " 天" : "还没加";
+    return '' +
+      '<div class="hm-card pad0"><div class="hm-board-hd">生活 · 各记一个子页</div>' +
+      hmRow("mood", "心", "心情", (md ? md.label : "没选"), "一天一格，月历留色点") +
+      hmRow("note", "记", "随手记", (((LIFE.days[day] || {}).txt) ? "已写" : "没写"), "他会读，不评判") +
+      hmRow("ann", "日", "纪念日", annTxt, (anns.length ? anns[0].title + " · " + anns[0].d.slice(5) : "加一个") ) +
+      hmRow("mem", "忘", "他记得", (LIFE.mem || []).length + " 条", "写进他排计划时的记忆") +
+      '</div>' +
+      '<div class="hm-card"><div class="hm-hand" style="font-size:9.5px;color:#7A6670">这些都进他的手账本，不是单独的小工具。</div></div>';
+  }
+
   function viewWeight() {
     var wl = LIFE.wlog || [];
     var last = wl.length ? wl[wl.length - 1] : null;
