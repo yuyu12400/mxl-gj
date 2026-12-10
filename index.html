@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.38.2";
+  const APP_VERSION = "v6.39.0";
   let db = {
     characters: [],
     groups: [],
@@ -62142,6 +62142,9 @@ function wb2DeleteEntry() {
     if (!LIFE.wlog) LIFE.wlog = [];
     if (!LIFE.plan) LIFE.plan = {};
     if (!LIFE.per) LIFE.per = [];
+    if (!Array.isArray(LIFE.mem)) LIFE.mem = [];
+    if (!Array.isArray(LIFE.ann)) LIFE.ann = [];
+    if (!LIFE.week) LIFE.week = {};
   }
   function saveL() {
     try {
@@ -62191,7 +62194,7 @@ function wb2DeleteEntry() {
     });
   }
 
-  var root = null, TAB = "log", day = dkey(), viewD = day;
+  var root = null, TAB = "today", day = dkey(), viewD = day;
   var cache = {};
 
   var CSS = [
@@ -62312,7 +62315,63 @@ function wb2DeleteEntry() {
     '.hm-tag b{font-size:9px;font-weight:700;color:#8E9299;background:#fff;border:1px dashed rgba(214,168,183,.55);border-radius:7px;padding:4px 9px}',
     '.hm-tag b.on{background:#FBEAEF;border:1px solid rgba(216,168,183,.75);color:#9E6E7E}',
     '.hm-toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#7A6670;color:#fff;font-size:11px;padding:9px 15px;border-radius:18px;z-index:9460;opacity:0;transition:opacity .2s;pointer-events:none}',
-    '.hm-toast.on{opacity:1}'
+    '.hm-toast.on{opacity:1}',
+    '.hm-seg{display:flex;gap:6px;margin-bottom:8px}',
+    '.hm-seg{display:flex;gap:6px;margin-bottom:8px}',
+    '.hm-segb{flex:1;height:30px;border-radius:10px;border:1px solid rgba(214,168,183,.35);background:#fff;color:#A98893;font-size:9.5px;font-weight:700}',
+    '.hm-segb.on{background:#FBEAEF;border-color:rgba(216,168,183,.75);color:#9E6E7E}',
+    '.hm-monthbar{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:9px}',
+    '.hm-monthbar button{width:28px;height:28px;border-radius:50%;border:1px solid rgba(214,168,183,.45);background:#fff;color:#9E6E7E;font-size:13px}',
+    '.hm-monthbar .d{text-align:center;font-size:12px;font-weight:800;color:#3F4147}',
+    '.hm-monthbar .d i{display:block;font-style:normal;font-size:8px;color:#B7A3AC;margin-top:2px}',
+    '.hm-heatgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}',
+    '.hm-heatgrid .wk2{font-size:6.5px;color:#C0AEB6;text-align:center;padding-bottom:2px}',
+    '.hm-heatcell{position:relative;aspect-ratio:1;border-radius:7px;background:#FBFBFC;border:1px solid rgba(214,168,183,.18);display:grid;place-items:center;font-size:7px;color:#B0B2B8}',
+    '.hm-heatcell.h1{background:#FDF1F5;color:#C793A6}',
+    '.hm-heatcell.h2{background:#F8DEE6;color:#9E6E7E}',
+    '.hm-heatcell.h3{background:#EBC1CF;color:#7A5000}',
+    '.hm-heatcell.h4{background:#D8A8B7;color:#fff}',
+    '.hm-heatcell.today{border:1.5px solid #9CC3AC;font-weight:900}',
+    '.hm-heatcell.blank{background:none;border:none}',
+    '.hm-heatcell .md{position:absolute;right:2px;bottom:2px;width:4px;height:4px;border-radius:50%}',
+    '.hm-legs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:7px;color:#B7A3AC}',
+    '.hm-legs .lg{display:flex;align-items:center;gap:3px}',
+    '.hm-legs .lg i{width:8px;height:8px;border-radius:3px;display:inline-block;border:1px solid rgba(214,168,183,.3)}',
+    '.hm-legs .lg i.h1{background:#FDF1F5}.hm-legs .lg i.h2{background:#F8DEE6}.hm-legs .lg i.h3{background:#EBC1CF}.hm-legs .lg i.h4{background:#D8A8B7}',
+    '.hm-legs .lg i.md2{background:#9CC3AC;border-radius:50%}',
+    '.hm-curve svg{width:100%;height:62px;display:block;margin:4px 0 0}',
+    '.hm-bgrow{display:flex;align-items:baseline;gap:5px;padding:5px 0;border-bottom:1px dotted rgba(214,168,183,.35)}',
+    '.hm-bgrow:last-of-type{border-bottom:none}',
+    '.hm-bgrow b{font-size:13px;font-weight:900;color:#3F4147}',
+    '.hm-bgrow i{font-size:7.5px;color:#B7A3AC;font-style:normal}',
+    '.hm-bgrow .tag{margin-left:auto;font-size:7.5px;color:#6E9C82;background:#E8F3EC;border-radius:5px;padding:2px 6px}',
+    '.hm-bgrow em{font-style:normal;font-size:7px;color:#C0AEB6;margin-left:5px}',
+    '.hm-med{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dotted rgba(214,168,183,.35)}',
+    '.hm-med:last-child{border-bottom:none}',
+    '.hm-med .ck{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(156,195,172,.6);display:grid;place-items:center;font-size:10px;color:transparent;flex:none}',
+    '.hm-med .ck.on{background:#9CC3AC;border-color:#9CC3AC;color:#fff}',
+    '.hm-med span{font-size:9.5px;color:#4A4C52}',
+    '.hm-sym{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}',
+    '.hm-sym b{font-size:8.5px;font-weight:700;color:#8E9299;background:#fff;border:1px dashed rgba(156,195,172,.6);border-radius:7px;padding:3px 8px}',
+    '.hm-sym b.on{background:#E8F3EC;border:1px solid rgba(156,195,172,.8);color:#5F8A72}',
+    '.hm-chars{display:flex;flex-direction:column;gap:7px}',
+    '.hm-char{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(214,168,183,.35);border-radius:14px;padding:9px 11px}',
+    '.hm-char.on{border-color:rgba(156,195,172,.8);background:#F7FBF8}',
+    '.hm-char .av{width:38px;height:38px;border-radius:50%;overflow:hidden;background:#F7DCE4;flex:none;display:grid;place-items:center;font-size:11px;color:#9E6E7E;font-weight:800}',
+    '.hm-char .av img{width:100%;height:100%;object-fit:cover}',
+    '.hm-char .tx{flex:1;min-width:0}',
+    '.hm-char .tx b{display:block;font-size:11px;font-weight:800;color:#3F4147}',
+    '.hm-char .tx i{display:block;font-style:normal;font-size:8px;color:#B7A3AC;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.hm-char .ck{font-size:11px;color:#5F8A72;font-weight:800}',
+    '.hm-moods{display:flex;gap:5px}',
+    '.hm-mood{flex:1;border:1px solid rgba(214,168,183,.35);background:#fff;border-radius:11px;padding:7px 0 5px;display:flex;flex-direction:column;align-items:center;gap:4px}',
+    '.hm-mood i{width:11px;height:11px;border-radius:50%;display:block}',
+    '.hm-mood span{font-size:8px;color:#8E9299}',
+    '.hm-mood.on{border-color:var(--c);background:#FBF7F8}',
+    '.hm-mood.on span{color:#3F4147;font-weight:800}',
+    '.hm-mooddots{display:flex;gap:3px;margin-top:9px;flex-wrap:wrap}',
+    '.hm-mooddots .dot{width:11px;height:11px;border-radius:4px;display:block}',
+    '.hm-ta{width:100%;min-height:64px;border:1px solid rgba(214,168,183,.4);background:#FFFDFD;border-radius:11px;padding:9px 10px;font-size:10.5px;line-height:1.8;color:#4A4C52;font-family:"Kaiti SC","STKaiti","KaiTi",serif;resize:none;outline:none}'
   ].join("\n");
 
   function injectCSS() {
@@ -62345,7 +62404,8 @@ function wb2DeleteEntry() {
       '<div class="hm-body" id="hmBody"></div>' +
       '<div class="hm-tabs"><button class="hm-tab" data-tab="today">今天</button>' +
       '<button class="hm-tab on" data-tab="log">手账</button>' +
-      '<button class="hm-tab mint" data-tab="body">身体</button></div>' +
+      '<button class="hm-tab mint" data-tab="body">身体</button>' +
+      '<button class="hm-tab" data-tab="life">生活</button></div>' +
       '<input type="file" accept="image/*" capture="environment" id="hmFile" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1"><input type="file" accept="image/*" id="hmFile2" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1">' +
       '<div class="hm-sheet" id="hmSheet"><div class="bx" id="hmSheetBox"></div></div>' +
       '<div class="hm-toast" id="hmToast"></div>';
@@ -62386,7 +62446,8 @@ function wb2DeleteEntry() {
     day = dkey(); viewD = day;
     root.classList.remove("off"); root.classList.add("on");
     render();
-    ensurePlan();
+    if (!LIFE.charId) openPickChar(true);
+    else ensurePlan();
   }
   function close() {
     if (root) { root.classList.remove("on"); root.classList.add("off"); }
@@ -62398,7 +62459,7 @@ function wb2DeleteEntry() {
     if (!cs.length) return null;
     var id = LIFE.charId;
     for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i];
-    return cs[0];
+    return null;
   }
   function cname(c) { return c ? (c.remarkName || c.realName || "TA") : "TA"; }
 
@@ -62426,6 +62487,8 @@ function wb2DeleteEntry() {
     if (!LIFE.body[d]) LIFE.body[d] = { sleep: 0, water: 0, bg: [] };
     var b = LIFE.body[d];
     if (!b.bg) b.bg = [];
+    if (typeof b.sleep === "number") b.sleep = { h: b.sleep, bed: "", wake: "" };
+    if (!b.meds) b.meds = {};
     return b;
   }
 
@@ -62438,12 +62501,26 @@ function wb2DeleteEntry() {
 
   function render() {
     if (!root) return;
-    root.querySelector("#hmTitle").textContent = TAB === "today" ? "今天" : (TAB === "log" ? "手账" : "身体");
+    var titles = { today: "今天", log: "手账", body: "身体", life: "生活" };
+    root.querySelector("#hmTitle").textContent = titles[TAB] || "手账";
+    Array.prototype.forEach.call(root.querySelectorAll("[data-tab]"), function (tb) {
+      tb.classList.toggle("on", tb.getAttribute("data-tab") === TAB);
+    });
     var body = root.querySelector("#hmBody");
     if (TAB === "today") body.innerHTML = viewToday();
-    else if (TAB === "log") body.innerHTML = viewLog();
-    else body.innerHTML = viewBody();
+    else if (TAB === "log") body.innerHTML = LOGMODE === "month" ? viewMonth() : viewLog();
+    else if (TAB === "body") body.innerHTML = viewBody();
+    else body.innerHTML = viewLife();
     bind(body);
+    loadImgs(body);
+  }
+  function loadImgs(body) {
+    Array.prototype.forEach.call(body.querySelectorAll("[data-img]"), function (im) {
+      var id = im.getAttribute("data-img");
+      if (!id) return;
+      if (cache[id]) { im.src = cache[id]; return; }
+      imgGet(id).then(function (u) { if (u) { cache[id] = u; im.src = u; } });
+    });
   }
 
   /* ---------- 今天 ---------- */
@@ -62459,28 +62536,58 @@ function wb2DeleteEntry() {
     var done = items.filter(function (x) { return x.on; }).length;
     var pct = items.length ? Math.round(done / items.length * 100) : 0;
     var b = bodyOf(day);
-    var w = LIFE.wlog.length ? LIFE.wlog[LIFE.wlog.length - 1].w : num(LIFE.profile && LIFE.profile.weight, 0);
+    var wlog = LIFE.wlog || [];
+    var w = wlog.length ? wlog[wlog.length - 1].w : num(LIFE.profile && LIFE.profile.weight, 0);
     var c = pickChar();
+    var total = sumKcal(day);
+    var g = goal();
+
+    if (!c) {
+      return '<div class="hm-card pink" style="text-align:center;padding:22px 16px">' +
+        '<div class="hm-hand" style="font-size:12px;color:#9E6E7E">还没选是谁管你</div>' +
+        '<div style="font-size:9px;color:#B7A3AC;margin:6px 0 12px">从你已有的角色里挑一个，他的人设会真的用上</div>' +
+        '<button class="hm-btn" id="hmPickChar">选一个角色</button></div>';
+    }
 
     var tasks = items.map(function (x, i) {
       return '<div class="hm-task" data-t="' + i + '"><div class="ck' + (x.on ? " on" : "") + '">✓</div>' +
         '<div class="tx' + (x.on ? " done" : "") + '">' + esc(x.tit) + '</div>' +
         '<div class="tm">' + esc(x.t || "") + '</div></div>';
-    }).join("") || '<div class="hm-mini"><span class="k">·</span><span>还没有安排，点下面让他排一版</span></div>';
+    }).join("");
+
+    var planCard;
+    if (!items.length) {
+      planCard = '<div class="hm-card pink"><div class="hm-cl">' + esc(cname(c)) + ' 的今天</div>' +
+        (p.needApi
+          ? '<div class="hm-hand" style="font-size:11px;color:#9E6E7E;margin:6px 0 4px">他还没接到 API，排不出来。</div>' +
+          '<div style="font-size:8.5px;color:#B7A3AC;line-height:1.7">排计划是真让他写，不是本地套模板。</div>' +
+          '<div class="hm-row2" style="margin-top:10px"><button class="hm-btn l" style="height:36px;font-size:10px" id="hmPlanRetry">再试一次</button>' +
+          '<button class="hm-btn m" style="height:36px;font-size:10px" id="hmGoApi">去 API 设置</button></div>'
+          : '<div class="hm-hand" style="font-size:11px;color:#9E6E7E;margin:6px 0 4px">他正在按你的档案排今天…</div>' +
+          '<div class="hm-bar" style="margin-top:8px"><b style="width:40%"></b></div>') +
+        '</div>';
+    } else {
+      planCard = '<div class="hm-card pink">' +
+        '<div class="hm-hd"><div><div class="hm-cl">' + esc(cname(c)) + '给你排的今天</div>' +
+        '<div class="hm-hand" style="font-size:10px;color:#9E6E7E;margin-top:2px">「' + esc(p.q || "先把这三件做了，剩下两件都不难。") + '」</div></div>' +
+        '<div class="hm-ring" style="--p:' + pct + '%"><span>' + done + '/' + items.length + '<i>今天</i></span></div></div>' +
+        '<div style="margin-top:8px">' + tasks + '</div></div>';
+    }
+
+    var adj = p.adj ? '<div class="hm-note" style="margin-bottom:9px"><div class="w">' + esc(p.adj.name || cname(c)) + ' · 他拦了一下</div><div class="t">「' + esc(p.adj.text) + '」</div></div>' : "";
+
+    var mem = memLast(1)[0];
+    var memCard = mem ? '<div class="hm-mini" style="justify-content:center;color:#A98893;font-size:8px">他记得：' + esc(mem.t) + '</div>' : "";
 
     return '' +
-      '<div class="hm-card pink">' +
-      '<div class="hm-hd"><div><div class="hm-cl">' + esc(cname(c)) + '给你排的今天</div>' +
-      '<div class="hm-hand" style="font-size:10px;color:#9E6E7E;margin-top:2px">「' + esc(p.q || "先把这三件做了，剩下两件都不难。") + '」</div></div>' +
-      '<div class="hm-ring" style="--p:' + pct + '%"><span>' + done + '/' + items.length + '<i>今天</i></span></div></div>' +
-      '<div style="margin-top:8px">' + tasks + '</div>' +
-      '</div>' +
-
+      (p.note ? '' : '') +
+      planCard + adj +
       '<div class="hm-three">' +
-      '<div><small>睡</small><b>' + (b.sleep ? b.sleep : "—") + '<i>h</i></b></div>' +
+      '<div><small>吃</small><b>' + total + '<i>kcal</i></b></div>' +
       '<div><small>水</small><b>' + b.water + '<i>/4</i></b></div>' +
-      '<div><small>血糖</small><b>' + (b.bg.length ? b.bg[b.bg.length - 1] : "—") + '<i>mmol</i></b></div>' +
+      '<div><small>血糖</small><b>' + (b.bg.length ? bgValOf(b.bg[b.bg.length - 1]) : "—") + '<i>mmol</i></b></div>' +
       '</div>' +
+      '<div class="hm-mini" style="justify-content:center;margin:-2px 0 8px"><span style="color:#B7A3AC">今天还剩 ' + Math.max(0, g - total) + ' kcal / 目标 ' + g + '</span></div>' +
 
       (p.note ? '<div class="hm-card"><div class="hm-note"><div class="w">' + esc(cname(c)) + ' · 他记的</div><div class="t">' + esc(p.note) + '</div></div></div>' : '') +
 
@@ -62488,9 +62595,9 @@ function wb2DeleteEntry() {
       '<button class="hm-btn l" id="hmReplan">换一版安排</button>' +
       '<button class="hm-btn m" id="hmDone">今天就这样</button>' +
       '</div>' +
-
+      memCard +
       '<div class="hm-card mint"><div class="hm-hd"><div><div class="hm-cl m">明天</div>' +
-      '<div style="font-size:9.5px;color:#5F8A72;font-weight:700;margin-top:2px">' + esc((LIFE.profile && LIFE.profile.wake) || "07:30") + ' · 起床，他已经记好了</div></div>' +
+      '<div style="font-size:9.5px;color:#5F8A72;font-weight:700;margin-top:2px">' + esc((LIFE.profile && LIFE.profile.wake) || "07:30") + ' · 起床，他记着</div></div>' +
       '<span class="hm-seal" style="border-color:rgba(156,195,172,.85);color:#6E9C82">第 ' + planDayNo() + ' 天</span></div></div>';
   }
 
@@ -62500,7 +62607,7 @@ function wb2DeleteEntry() {
     return keys.indexOf(day) >= 0 ? keys.indexOf(day) + 1 : keys.length + 1;
   }
 
-  /* ---------- 手账（按天 · 分餐） ---------- */
+  /* ---------- 手账 · 按天 / 整月 ---------- */
   function viewLog() {
     var d = viewD;
     var total = sumKcal(d);
@@ -62535,17 +62642,20 @@ function wb2DeleteEntry() {
           '<span style="display:block;font-size:8px;color:#B7A3AC;font-weight:500;margin-top:2px">还没记，拍一张贴进来</span></div>' +
           '<div class="go">去拍 ›</div></div></div>';
       }
-      var kcal = 0, its = "", note = "";
+      var kcal = 0, its = "", note = "", cost = 0;
       group.forEach(function (m) {
-        (m.items || []).forEach(function (it, i) {
+        (m.items || []).forEach(function (it) {
           kcal += mid(it.kcalMin, it.kcalMax);
-          its += '<div class="hm-it"><div class="dp">' + (cache[it.id] ? '<img src="' + cache[it.id] + '">' : '<img data-img="' + esc(it.id) + '" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">') + '</div>' +
-            '<div><div class="nm">' + esc(it.name) + '</div><div class="kc">' + mid(it.kcalMin, it.kcalMax) + ' kcal</div></div></div>';
+          its += '<div class="hm-it" data-mid="' + esc(m.id) + '" data-iid="' + esc(it.id) + '">' +
+            '<div class="dp">' + (cache[it.id] ? '<img src="' + cache[it.id] + '">' : '<img data-img="' + esc(it.id) + '" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">') + '</div>' +
+            '<div><div class="nm">' + esc(it.name) + '</div><div class="kc">' + mid(it.kcalMin, it.kcalMax) + ' kcal · 改</div></div></div>';
         });
         if (!note && m.note && m.note.text) note = m.note;
+        cost += costOfMeal(m);
       });
       var t0 = new Date(group[0].ts);
-      return '<div class="hm-slot"><div class="sh"><b>' + s.k + '<i>' + pad(t0.getHours()) + ':' + pad(t0.getMinutes()) + ' · ' + group.length + ' 份</i></b><em>' + kcal + '</em></div>' +
+      return '<div class="hm-slot"><div class="sh"><b>' + s.k + '<i>' + pad(t0.getHours()) + ':' + pad(t0.getMinutes()) + ' · ' + group.length + ' 份</i></b>' +
+        '<em>' + kcal + '</em><button class="hm-tab" data-costsl="' + esc(group[0].id) + '" style="flex:none;width:34px;height:22px;font-size:8px;margin-left:6px">¥' + (cost ? cost : "") + '</button></div>' +
         '<div class="items">' + its + '</div>' +
         (note ? '<div class="hm-note"><div class="w">' + esc(note.name || cname(c)) + ' 说</div><div class="t">「' + esc(note.text) + '」</div></div>' : '') +
         '<div class="hm-add" data-slot="' + s.k + '"><div class="pl">+</div><div class="tt">再加一样</div><div class="go">去拍 ›</div></div>' +
@@ -62558,13 +62668,16 @@ function wb2DeleteEntry() {
     };
 
     return '' +
-      '<div class="hm-datebar"><button id="hmPrev">‹</button><div class="d">' + (dd.getMonth() + 1) + '.' + pad(dd.getDate()) + '<i>周' + wk + (d === day ? " · 今天" : "") + '</i></div><button id="hmNext">›</button></div>' +
+      '<div class="hm-seg"><button class="hm-segb on" id="hmSegDay">按天</button><button class="hm-segb" id="hmSegMon">整月</button></div>' +
+      '<div class="hm-datebar"><button id="hmPrev">‹</button><div class="d" data-pickday="1">' + (dd.getMonth() + 1) + '.' + pad(dd.getDate()) + '<i>周' + wk + (d === day ? " · 今天" : "") + '</i></div><button id="hmNext">›</button></div>' +
 
       '<div class="hm-card pink">' +
       '<div class="hm-hd"><div><div class="hm-cl">今天一共</div><div class="hm-num">' + total + '<i>kcal</i></div></div>' +
       '<div style="text-align:right;font-size:8px;color:#9E6E7E;line-height:1.75"><b>' + cnt + ' 顿</b> · 目标 ' + g + '<br>还剩 ' + Math.max(0, left) + '</div></div>' +
       '<div class="hm-bar"><b style="width:' + Math.min(100, Math.round(total / g * 100)) + '%"></b></div>' +
-      '<div class="hm-chips">' + chips + '</div></div>' +
+      '<div class="hm-chips">' + chips + '</div>' +
+      (costOfDay(d) ? '<div style="font-size:7.5px;color:#B7A3AC;margin-top:6px">这天花了 ' + costOfDay(d) + ' 元</div>' : '') +
+      '</div>' +
 
       slotCards +
 
@@ -62573,13 +62686,15 @@ function wb2DeleteEntry() {
       nutRows("碳水", mac.carb, 130, "#D8A8B7") + nutRows("蛋白", mac.pro, 90, "#9CC3AC") + nutRows("脂肪", mac.fat, 90, "#C9B6DE") +
       '</div></div>' +
 
+      weekCard() +
+
       '<button class="hm-btn" id="hmShoot">＋ 拍一餐 · 贴进今天</button>' +
       '<div style="text-align:center;font-size:8px;color:#C0AEB6;letter-spacing:.06em;margin-top:7px">一天记一两顿也行，别为了补而补</div>';
   }
 
   /* ---------- 身体 ---------- */
   function viewBody() {
-    var b = bodyOf(day);
+    var b = bodyOf(viewD);
     var wlog = LIFE.wlog || [];
     var w = wlog.length ? wlog[wlog.length - 1] : null;
     var per = LIFE.per || [];
@@ -62594,38 +62709,63 @@ function wb2DeleteEntry() {
         nextTxt = (nx.getMonth() + 1) + "." + pad(nx.getDate());
       }
     }
+    var sl = b.sleep;
+    var slTxt = sl && sl.h ? (Number(sl.h).toFixed(1) + "h") : "—";
+    var slSub = sl && sl.bed ? (sl.bed + " → " + (sl.wake || "")) : "";
 
-    var cells = calCells(per);
+    var meds = medList();
+    var medRows = meds.map(function (m) {
+      var on = !!(b.meds && b.meds[m]);
+      return '<div class="hm-med" data-med="' + esc(m) + '"><div class="ck' + (on ? " on" : "") + '">✓</div><span>' + esc(m) + '</span></div>';
+    }).join("");
+    var medDone = meds.filter(function (m) { return b.meds && b.meds[m]; }).length;
+
+    var bgRows = (b.bg || []).slice(-4).reverse().map(function (x) {
+      var t = bgTagOf(x);
+      return '<div class="hm-bgrow"><b>' + bgValOf(x) + '</b><i>mmol/L</i><span class="tag">' + esc(t) + '</span>' +
+        (x.ts ? '<em>' + pad(new Date(x.ts).getHours()) + ':' + pad(new Date(x.ts).getMinutes()) + '</em>' : '') + '</div>';
+    }).join("") || '<div class="hm-mini"><span style="color:#B7A3AC">今天还没记</span></div>';
+
+    var syms = ongoing ? '<div class="hm-sym">' + SYMS.map(function (s) {
+      var on = (last.sym || []).indexOf(s) >= 0;
+      return '<b data-sym="' + s + '" class="' + (on ? "on" : "") + '">' + s + '</b>';
+    }).join("") + '</div>' : "";
 
     return '' +
       '<div class="hm-card"><div class="hm-hd" style="margin-bottom:3px"><span class="hm-cl">体重</span><span style="font-size:7.5px;color:#B7A3AC">' + (w ? wlog.length + ' 次记录' : "还没有记录") + '</span></div>' +
       '<div class="hm-hd"><div class="hm-num">' + (w ? w.w : (LIFE.profile && LIFE.profile.weight ? LIFE.profile.weight : "—")) + '<i>kg</i></div>' +
-      '<button class="hm-tab" style="flex:none;width:74px;height:30px;font-size:9px" id="hmWeigh">记一笔</button></div></div>' +
+      '<button class="hm-tab" style="flex:none;width:74px;height:30px;font-size:9px" id="hmWeigh">记一笔</button></div>' +
+      weightCurve() + '</div>' +
 
-      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:3px"><span class="hm-cl">血糖 · 只记不判</span><span style="font-size:7.5px;color:#B7A3AC">' + b.bg.length + ' 次</span></div>' +
-      (b.bg.length ? b.bg.map(function (v, i) {
-        return '<div class="hm-mini"><span class="k">' + (i + 1) + '</span><span style="font-size:11px;font-weight:800;color:#3F4147">' + v + '</span><span style="font-size:8px;color:#B7A3AC">mmol/L</span></div>';
-      }).join("") : '<div class="hm-mini"><span class="k">—</span><span style="color:#B7A3AC">今天还没记</span></div>') +
+      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:4px"><span class="hm-cl">血糖 · 只记不判</span><span style="font-size:7.5px;color:#B7A3AC">' + (b.bg || []).length + ' 次</span></div>' +
+      bgRows +
       '<button class="hm-btn l" style="height:34px;margin-top:8px;font-size:10px" id="hmBg">记一个血糖</button></div>' +
 
       '<div class="hm-row2" style="margin-bottom:9px">' +
-      '<div class="hm-cell"><small>睡</small><b>' + (b.sleep ? b.sleep + "h" : "—") + '</b><button class="hm-tab" style="width:100%;height:26px;margin-top:6px;font-size:8px" id="hmSleep">记</button></div>' +
-      '<div class="hm-cell"><small>水</small><b>' + b.water + '<span style="font-size:9px;color:#B7A3AC">/4</span></b><button class="hm-tab" style="width:100%;height:26px;margin-top:6px;font-size:8px" id="hmWater">+1</button></div>' +
+      '<div class="hm-cell"><small>睡</small><b>' + slTxt + '</b>' + (slSub ? '<div style="font-size:7.5px;color:#B7A3AC;margin-top:1px">' + esc(slSub) + '</div>' : "") +
+      '<button class="hm-tab" style="width:100%;height:26px;margin-top:6px;font-size:8px" id="hmSleep">记</button></div>' +
+      '<div class="hm-cell"><small>水</small><b>' + b.water + '<span style="font-size:9px;color:#B7A3AC">/4</span></b><div style="font-size:7.5px;color:#B7A3AC;margin-top:1px">&nbsp;</div>' +
+      '<button class="hm-tab" style="width:100%;height:26px;margin-top:6px;font-size:8px" id="hmWater">+1</button></div>' +
       '</div>' +
 
-      '<div class="hm-card mint"><div class="hm-hd" style="margin-bottom:2px"><span class="hm-cl m">月经 · 这个月</span>' +
+      (meds.length ? '<div class="hm-card"><div class="hm-hd" style="margin-bottom:5px"><span class="hm-cl">吃药打卡</span>' +
+        '<span style="font-size:7.5px;color:#B7A3AC">' + medDone + '/' + meds.length + '</span></div>' + medRows + '</div>'
+        : '<div class="hm-card"><div class="hm-mini"><span style="color:#B7A3AC">档案里填在吃的药，这里每天能打勾</span></div></div>') +
+
+      '<div class="hm-card mint"><div class="hm-hd" style="margin-bottom:2px"><span class="hm-cl m">月经 · ' + viewD.slice(5, 7) + ' 月</span>' +
       '<span style="font-size:8px;color:#6E9C82">' + (avg ? "周期 " + avg + " 天" : "还没记") + '</span></div>' +
-      '<div class="hm-cal">' + cells + '</div>' +
+      '<div class="hm-cal">' + calCells(per) + '</div>' +
+      syms +
       '<div class="hm-hd" style="margin-top:8px"><div><div style="font-size:8px;color:#6E9C82">' + (ongoing ? "正在" : "下次大概") + '</div>' +
       '<div style="font-size:15px;font-weight:900;color:#3F4147;margin-top:1px">' + nextTxt + '</div></div>' +
       '<div class="hm-row2" style="flex:none;gap:6px"><button class="hm-tab" id="hmPerStart" style="flex:none;width:70px;height:30px;font-size:8.5px">今天来了</button>' +
       '<button class="hm-tab" id="hmPerEnd" style="flex:none;width:70px;height:30px;font-size:8.5px">结束了</button></div></div>' +
-      (last ? '<div style="font-size:8px;color:#8E9299;margin-top:6px">上次 ' + esc(last.start) + ' — ' + esc(last.end || "进行中") + '</div>' : '') +
+      (last ? '<div style="font-size:8px;color:#8E9299;margin-top:6px">上次 ' + esc(last.start) + ' — ' + esc(last.end || "进行中") +
+        (last.end ? "（" + (diffDays(last.start, last.end) + 1) + " 天）" : "") + '</div>' : '') +
       '</div>' +
 
       '<div class="hm-card" style="background:#F8FBF9;border:1px dashed rgba(156,195,172,.55)"><div class="hm-hand" style="font-size:9.5px;color:#6E8A7B">血糖只记不判，看到 6.4 也只写一句「记下了」。</div></div>';
   }
-
   function parseD(s) { return new Date(String(s).replace(/-/g, "/") + " 00:00:00"); }
   function diffDays(a, b) { return Math.round((parseD(b) - parseD(a)) / 86400000); }
   function perAvg() {
@@ -62666,36 +62806,151 @@ function wb2DeleteEntry() {
 
   /* ---------- 交互绑定 ---------- */
   function bind(body) {
-    var b;
-    b = body.querySelector("#hmShoot"); if (b) b.onclick = openSlotPick;
-    Array.prototype.forEach.call(body.querySelectorAll("[data-slot]"), function (n) {
-      n.onclick = function () { pendingSlot = n.getAttribute("data-slot"); openSheet(sheetSlot(pendingSlot)); };
-    });
-    Array.prototype.forEach.call(body.querySelectorAll("[data-t]"), function (n) {
+    var b, q = function (s) { return body.querySelector(s); };
+    var each = function (s, f) { Array.prototype.forEach.call(body.querySelectorAll(s), f); };
+
+    b = q("#hmShoot"); if (b) b.onclick = openSlotPick;
+    b = q("#hmPickChar"); if (b) b.onclick = function () { openPickChar(!LIFE.charId); };
+    b = q("#hmPlanRetry"); if (b) b.onclick = function () { var p = planOf(day); p.needApi = 0; p.__busy = 0; ensurePlan(true); };
+    b = q("#hmGoApi"); if (b) b.onclick = function () { close(); try { switchScreen("api-settings-screen"); } catch (e) { } };
+
+    each("[data-slot]", function (n) { n.onclick = function () { pendingSlot = n.getAttribute("data-slot"); openSheet(sheetSlot(pendingSlot)); }; });
+    each("[data-t]", function (n) {
       n.onclick = function () {
         var p = planOf(day), i = Number(n.getAttribute("data-t"));
         if (!p.items[i]) return;
-        p.items[i].on = !p.items[i].on; saveL(); render();
+        p.items[i].on = !p.items[i].on;
+        saveL(); render();
         if (p.items.every(function (x) { return x.on; })) askPlanNote();
       };
     });
-    b = body.querySelector("#hmReplan"); if (b) b.onclick = function () { LIFE.plan[day] = { items: [], q: "" }; saveL(); render(); ensurePlan(); toast("他重新排了"); };
-    b = body.querySelector("#hmDone"); if (b) b.onclick = function () { askPlanNote(); };
-    b = body.querySelector("#hmPrev"); if (b) b.onclick = function () { viewD = shiftDay(viewD, -1); render(); };
-    b = body.querySelector("#hmNext"); if (b) b.onclick = function () { viewD = shiftDay(viewD, 1); render(); };
-    b = body.querySelector("#hmWeigh"); if (b) b.onclick = function () { openWeigh(); };
-    b = body.querySelector("#hmBg"); if (b) b.onclick = function () { openBg(); };
-    b = body.querySelector("#hmSleep"); if (b) b.onclick = function () { openSleep(); };
-    b = body.querySelector("#hmWater"); if (b) b.onclick = function () { var bb = bodyOf(day); bb.water = Math.min(8, bb.water + 1); saveL(); render(); };
-    b = body.querySelector("#hmPerStart"); if (b) b.onclick = function () { perStart(); };
-    b = body.querySelector("#hmPerEnd"); if (b) b.onclick = function () { perEnd(); };
-    Array.prototype.forEach.call(body.querySelectorAll("[data-img]"), function (im) {
-      var id = im.getAttribute("data-img");
-      if (!id) return;
-      imgGet(id).then(function (u) { if (u) { cache[id] = u; im.src = u; } });
+    b = q("#hmReplan"); if (b) b.onclick = function () { LIFE.plan[day] = { items: [], q: "" }; saveL(); render(); ensurePlan(true); toast("他重新排了"); };
+    b = q("#hmDone"); if (b) b.onclick = function () { askPlanNote(); };
+
+    b = q("#hmPrev"); if (b) b.onclick = function () { viewD = shiftDay(viewD, -1); render(); };
+    b = q("#hmNext"); if (b) b.onclick = function () { viewD = shiftDay(viewD, 1); render(); };
+    b = q("#hmSegDay"); if (b) b.onclick = function () { LOGMODE = "day"; render(); };
+    b = q("#hmSegMon"); if (b) b.onclick = function () { LOGMODE = "month"; MONTHK = viewD.slice(0, 7); render(); };
+    b = q("#hmMPrev"); if (b) b.onclick = function () { MONTHK = shiftMonth(MONTHK || monthKey(new Date()), -1); render(); };
+    b = q("#hmMNext"); if (b) b.onclick = function () { MONTHK = shiftMonth(MONTHK || monthKey(new Date()), 1); render(); };
+    each("[data-md]", function (n) {
+      n.onclick = function () {
+        var k = n.getAttribute("data-md");
+        if (!k) return;
+        viewD = k; LOGMODE = "day"; render();
+      };
     });
+    each("[data-mid]", function (n) {
+      n.onclick = function () { openItemEdit(n.getAttribute("data-mid"), n.getAttribute("data-iid")); };
+    });
+    each("[data-costsl]", function (n) { n.onclick = function (e) { e.stopPropagation(); openCost(n.getAttribute("data-costsl")); }; });
+
+    b = q("#hmWeekGo"); if (b) b.onclick = askWeek;
+    b = q("#hmWeekAgain"); if (b) b.onclick = askWeek;
+    b = q("#hmMemAdd"); if (b) b.onclick = openMemAdd;
+    b = q("#hmMemAdd2"); if (b) b.onclick = openMemAdd;
+
+    b = q("#hmWeigh"); if (b) b.onclick = openWeigh;
+    b = q("#hmBg"); if (b) b.onclick = openBg;
+    b = q("#hmSleep"); if (b) b.onclick = openSleep;
+    b = q("#hmWater"); if (b) b.onclick = function () { var bb = bodyOf(viewD); bb.water = Math.min(8, bb.water + 1); saveL(); render(); };
+    b = q("#hmPerStart"); if (b) b.onclick = perStart;
+    b = q("#hmPerEnd"); if (b) b.onclick = perEnd;
+    each("[data-med]", function (n) {
+      n.onclick = function () {
+        var k = n.getAttribute("data-med");
+        var bb = bodyOf(viewD);
+        if (!bb.meds) bb.meds = {};
+        bb.meds[k] = !bb.meds[k];
+        saveL(); render();
+      };
+    });
+    each("[data-sym]", function (n) {
+      n.onclick = function () {
+        var per = LIFE.per || [];
+        var last = per[per.length - 1];
+        if (!last) return;
+        if (!last.sym) last.sym = [];
+        var s = n.getAttribute("data-sym"), ix = last.sym.indexOf(s);
+        if (ix >= 0) last.sym.splice(ix, 1); else last.sym.push(s);
+        saveL(); render();
+      };
+    });
+
+    each("[data-mood]", function (n) {
+      n.onclick = function () {
+        var k = n.getAttribute("data-mood");
+        var cur = moodOf(viewD);
+        if (cur && cur.k === k) { setMood(viewD, null); }
+        else {
+          var m = MOODS.filter(function (x) { return x.k === k; })[0];
+          setMood(viewD, k, m.t);
+          memPush("今天心情「" + m.t + "」");
+        }
+        render();
+      };
+    });
+    b = q("#hmTxtSave"); if (b) b.onclick = function () {
+      var t = q("#hmTxt").value.trim();
+      if (!LIFE.days[viewD]) LIFE.days[viewD] = { meals: [] };
+      LIFE.days[viewD].txt = t.slice(0, 400);
+      saveL(); render(); toast("存了");
+    };
+    b = q("#hmTxtAsk"); if (b) b.onclick = function () {
+      var t = q("#hmTxt").value.trim();
+      if (!LIFE.days[viewD]) LIFE.days[viewD] = { meals: [] };
+      LIFE.days[viewD].txt = t.slice(0, 400);
+      saveL(); askDailyReply();
+    };
+    b = q("#hmAnnAdd"); if (b) b.onclick = openAnn;
+    each("[data-ann]", function (n) {
+      n.onclick = function () {
+        var i = Number(n.getAttribute("data-ann"));
+        LIFE.ann = annList();
+        if (LIFE.ann[i] === undefined) return;
+        LIFE.ann.splice(i, 1); saveL(); render();
+      };
+    });
+    each("[data-cost]", function (n) { n.onclick = openCost; });
+    b = q("[data-pickday]"); if (b) b.onclick = openDateJump;
   }
 
+  function openMemAdd() {
+    openSheet('<h3>让他记住</h3><div class="sb">MEMORY · 写进他的记忆里</div>' +
+      '<div class="hm-field"><label>一句话</label><input id="mmT" placeholder="我不吃香菜"></div>' +
+      '<button class="hm-btn" id="mmSave">记下来</button>');
+    var box = root.querySelector("#hmSheetBox");
+    box.querySelector("#mmSave").onclick = function () {
+      var t = box.querySelector("#mmT").value.trim();
+      if (!t) return;
+      memPush(t.slice(0, 40));
+      saveL(); closeSheet(); render(); toast("记下了");
+    };
+  }
+
+  function openAnn() {
+    openSheet('<h3>加一个纪念日</h3><div class="sb">DATE · 到时候他会提</div>' +
+      '<div class="hm-field"><label>日子</label><input id="anD" type="date" value="' + day + '"></div>' +
+      '<div class="hm-field"><label>叫什么</label><input id="anT" placeholder="第一次见面"></div>' +
+      '<button class="hm-btn" id="anSave">加上</button>');
+    var box = root.querySelector("#hmSheetBox");
+    box.querySelector("#anSave").onclick = function () {
+      var t = box.querySelector("#anT").value.trim();
+      var d = box.querySelector("#anD").value;
+      if (!t || !d) { toast("先把日子和名字填上"); return; }
+      if (!Array.isArray(LIFE.ann)) LIFE.ann = [];
+      LIFE.ann.push({ d: d, title: t.slice(0, 16) });
+      saveL(); closeSheet(); render(); toast("加上了");
+    };
+  }
+
+  function openDateJump() {
+    openSheet('<h3>跳到哪一天</h3><div class="sb">JUMP · 补记也行</div>' +
+      '<div class="hm-field"><label>日期</label><input id="jdD" type="date" value="' + viewD + '"></div>' +
+      '<button class="hm-btn" id="jdSave">过去</button>');
+    var box = root.querySelector("#hmSheetBox");
+    box.querySelector("#jdSave").onclick = function () { viewD = box.querySelector("#jdD").value || viewD; closeSheet(); LOGMODE = "day"; render(); };
+  }
   function shiftDay(k, n) {
     var d = parseD(k);
     d.setDate(d.getDate() + n);
@@ -62778,7 +63033,9 @@ function wb2DeleteEntry() {
       '<div class="hm-field"><label>几点睡</label><input id="pfSleep" value="' + esc(p.sleep || "") + '" placeholder="02:30"></div></div>' +
       '<div class="hm-field"><label>每天热量目标 kcal</label><input id="pfGoal" type="number" value="' + num(p.goal, 1640) + '"></div>' +
       '<div class="hm-field"><label>舍不得戒的</label><input id="pfLike" value="' + esc(p.likes || "") + '" placeholder="麻辣香锅、蛋糕"></div>' +
+      '<div class="hm-field"><label>他不许忘的（一句话，可空）</label><input id="pfMem" placeholder="我不吃香菜 / 怕冷"></div>' +
       '<button class="hm-btn" id="pfSave">存下来</button>' +
+      '<button class="hm-btn l" id="pfChar" style="height:38px;margin-top:8px;font-size:10.5px">换一个角色</button>' +
       '<div style="text-align:center;font-size:8px;color:#C0AEB6;margin-top:7px">填错了随时改，不拿它当病历</div>');
     var box = root.querySelector("#hmSheetBox");
     var picked = (p.conds || []).slice();
@@ -62791,6 +63048,8 @@ function wb2DeleteEntry() {
         b.textContent = k + (ix < 0 ? " ✓" : "");
       };
     });
+    var bch = box.querySelector("#pfChar");
+    if (bch) bch.onclick = function () { openPickChar(false); };
     box.querySelector("#pfSave").onclick = function () {
       LIFE.profile = {
         height: num(box.querySelector("#pfH").value, 0),
@@ -62803,6 +63062,8 @@ function wb2DeleteEntry() {
         goal: num(box.querySelector("#pfGoal").value, 1640),
         likes: box.querySelector("#pfLike").value.trim()
       };
+      var mm = box.querySelector("#pfMem") ? box.querySelector("#pfMem").value.trim() : "";
+      if (mm) memPush(mm.slice(0, 40));
       saveL(); closeSheet(); render(); ensurePlan();
     };
   }
@@ -62822,27 +63083,53 @@ function wb2DeleteEntry() {
       saveL(); closeSheet(); render(); toast("记下了");
     };
   }
+  var BGTAGS = ["餐前", "餐后1h", "餐后2h", "睡前", "随机"];
   function openBg() {
     openSheet('<h3>记一个血糖</h3><div class="sb">GLUCOSE · 只记不判</div>' +
       '<div class="hm-field"><label>mmol/L</label><input id="bgV" type="number" step="0.1" placeholder="6.1"></div>' +
+      '<div class="hm-field"><label>什么时候</label><div class="hm-tag" id="bgTag">' +
+      BGTAGS.map(function (x, i) { return '<b data-gt="' + x + '" class="' + (i === 4 ? "on" : "") + '">' + x + '</b>'; }).join("") + '</div></div>' +
       '<button class="hm-btn m" id="bgSave">记下</button>');
     var box = root.querySelector("#hmSheetBox");
+    var tag = "随机";
+    Array.prototype.forEach.call(box.querySelectorAll("[data-gt]"), function (n) {
+      n.onclick = function () {
+        tag = n.getAttribute("data-gt");
+        Array.prototype.forEach.call(box.querySelectorAll("[data-gt]"), function (x) { x.classList.toggle("on", x === n); });
+      };
+    });
     box.querySelector("#bgSave").onclick = function () {
       var v = num(box.querySelector("#bgV").value, 0);
       if (!v) { toast("先填个数"); return; }
-      var b = bodyOf(day); b.bg.push(v);
+      var b = bodyOf(viewD); b.bg.push({ v: v, tag: tag, ts: Date.now() });
       saveL(); closeSheet(); render(); toast("记下了");
     };
   }
   function openSleep() {
-    openSheet('<h3>昨晚睡了多久</h3><div class="sb">SLEEP · 小时</div>' +
-      '<div class="hm-field"><label>小时</label><input id="slV" type="number" step="0.1" placeholder="7.2"></div>' +
+    var b = bodyOf(viewD);
+    var sl = b.sleep || {};
+    openSheet('<h3>昨晚睡了多久</h3><div class="sb">SLEEP · 几点睡、几点起</div>' +
+      '<div class="hm-row2" style="gap:8px"><div class="hm-field"><label>几点睡</label><input id="slBed" value="' + esc(sl.bed || "02:30") + '" placeholder="02:30"></div>' +
+      '<div class="hm-field"><label>几点起</label><input id="slWake" value="' + esc(sl.wake || (LIFE.profile && LIFE.profile.wake) || "07:30") + '" placeholder="07:30"></div></div>' +
+      '<div class="hm-field"><label>睡了几小时（自动算，可改）</label><input id="slV" type="number" step="0.1" value="' + num(sl.h, "") + '"></div>' +
       '<button class="hm-btn m" id="slSave">记下</button>');
     var box = root.querySelector("#hmSheetBox");
+    var calc = function () {
+      var bed = box.querySelector("#slBed").value.trim(), wk = box.querySelector("#slWake").value.trim();
+      var mb = bed.match(/^(\d{1,2}):(\d{2})$/), mw = wk.match(/^(\d{1,2}):(\d{2})$/);
+      if (!mb || !mw) return 0;
+      var tb = Number(mb[1]) * 60 + Number(mb[2]);
+      var tw = Number(mw[1]) * 60 + Number(mw[2]);
+      var d = tw - tb; if (d < 0) d += 1440;
+      return Math.round(d / 6) / 10;
+    };
+    box.querySelector("#slBed").oninput = function () { var h = calc(); if (h) box.querySelector("#slV").value = h; };
+    box.querySelector("#slWake").oninput = function () { var h = calc(); if (h) box.querySelector("#slV").value = h; };
     box.querySelector("#slSave").onclick = function () {
-      var v = num(box.querySelector("#slV").value, 0);
-      if (!v) { toast("先填个数"); return; }
-      var b = bodyOf(day); b.sleep = v;
+      var v = num(box.querySelector("#slV").value, 0) || calc();
+      if (!v) { toast("先填时间或小时"); return; }
+      var bb = bodyOf(viewD);
+      bb.sleep = { bed: box.querySelector("#slBed").value.trim(), wake: box.querySelector("#slWake").value.trim(), h: v };
       saveL(); closeSheet(); render(); toast("记下了");
     };
   }
@@ -62870,15 +63157,31 @@ function wb2DeleteEntry() {
       '只输出 JSON，不要多余文字：{"q":"一句话（15 字以内，他今天的状态）","items":[{"t":"07:30","tit":"起床 · 半杯温水"},...共 5 项]}';
   }
 
-  async function ensurePlan() {
+  async function ensurePlan(force) {
+    if (!LIFE.charId) return;
     var p = planOf(day);
-    if (p.items && p.items.length) return;
+    if (!force && p.items && p.items.length) return;
     if (p.__busy) return;
-    p.__busy = 1;
+    p.__busy = 1; p.needApi = 0;
     var c = pickChar();
+    var extra = "";
+    var per = LIFE.per || [];
+    var lastPer = per[per.length - 1];
+    if (lastPer) extra += "\n月经：" + (lastPer.end ? ("上次 " + lastPer.start + " → " + lastPer.end) : ("正在经期，第 " + (diffDays(lastPer.start, day) + 1) + " 天")) + "。";
+    var todayK = sumKcal(day);
+    var eaten = mealsOf(day).map(function (m) { return m.slot + "：" + (m.items || []).map(function (x) { return x.name; }).join("、"); }).join("；");
+    extra += "\n今天已经吃了 " + todayK + " kcal" + (eaten ? "（" + eaten + "）" : "（还没记）") + "，目标 " + goal() + " kcal。";
+    var hist = "";
+    for (var i = 1; i <= 3; i++) {
+      var k = shiftDay(day, -i);
+      if (sumKcal(k)) hist += k.slice(5) + "：" + sumKcal(k) + " kcal；";
+    }
+    if (hist) extra += "\n前三天：" + hist;
+    var mem = (LIFE.mem || []).slice(-6).map(function (x) { return x.t; }).join("；");
+    if (mem) extra += "\n你记得：" + mem;
     var raw = null;
     try {
-      raw = await window.offlineRequest(planPrompt(c, LIFE.profile || {}), [{ role: "user", content: "排今天的五件事。" }], 500, true);
+      raw = await window.offlineRequest(planPrompt(c, LIFE.profile || {}), [{ role: "user", content: "排今天的五件事。" + extra }], 500, true);
     } catch (e) { }
     var obj = null;
     if (raw) {
@@ -62893,16 +63196,9 @@ function wb2DeleteEntry() {
         return { t: String(x.t || "").slice(0, 6), tit: String(x.tit || "").slice(0, 24), on: 0 };
       });
       p.q = String(obj.q || "").slice(0, 40);
+      p.needApi = 0;
     } else {
-      var wake = (LIFE.profile && LIFE.profile.wake) || "07:30";
-      p.items = [
-        { t: wake, tit: "起床 · 半杯温水", on: 0 },
-        { t: "09:00", tit: "出门 · 兜里两颗糖", on: 0 },
-        { t: "12:30", tit: "午饭 · 先菜后饭", on: 0 },
-        { t: "15:00", tit: "甜食窗口 · 就现在", on: 0 },
-        { t: "23:30", tit: "关灯 · 手机放桌上", on: 0 }
-      ];
-      p.q = "三件做完了，剩两件都不难。";
+      p.items = []; p.q = ""; p.needApi = 1;
     }
     p.__busy = 0;
     saveL();
@@ -63148,6 +63444,393 @@ function wb2DeleteEntry() {
     meal.note = { text: out, ts: Date.now(), name: cname(c), err: 0 };
     saveL();
     render();
+  }
+
+  /* ==================== v6.39 扩展：角色选择 / 月历 / 周报 / 记忆 ==================== */
+
+  var LOGMODE = "day", MONTHK = "";
+
+  function monthKey(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
+  function parseM(k) { var a = String(k).split("-"); return new Date(Number(a[0]), Number(a[1]) - 1, 1); }
+  function shiftMonth(k, n) { var d = parseM(k); d.setMonth(d.getMonth() + n); return monthKey(d); }
+  function dayOfMonth(k, i) { var d = parseM(k); d.setDate(i); return dkey(d); }
+
+  function memPush(t) {
+    if (!t) return;
+    if (!Array.isArray(LIFE.mem)) LIFE.mem = [];
+    var last = LIFE.mem[LIFE.mem.length - 1];
+    if (last && last.t === t) return;
+    LIFE.mem.push({ ts: Date.now(), t: String(t).slice(0, 60) });
+    if (LIFE.mem.length > 40) LIFE.mem = LIFE.mem.slice(-40);
+  }
+  function memLast(n) { return (LIFE.mem || []).slice(-n).reverse(); }
+
+  function costOfMeal(m) { return num(m && m.cost, 0); }
+  function costOfDay(d) {
+    return mealsOf(d).reduce(function (s, m) { return s + costOfMeal(m); }, 0);
+  }
+  function costOfMonth(k) {
+    var t = 0;
+    Object.keys(LIFE.days || {}).forEach(function (d) { if (d.slice(0, 7) === k) t += costOfDay(d); });
+    return t;
+  }
+
+  function moodOf(d) { var x = LIFE.days[d]; return x && x.mood ? x.mood : null; }
+  function setMood(d, k, lab) {
+    if (!LIFE.days[d]) LIFE.days[d] = { meals: [] };
+    LIFE.days[d].mood = k ? { k: k, label: lab } : null;
+    saveL();
+  }
+
+  var MOODS = [
+    { k: "low", c: "#B9B4D6", t: "低落" },
+    { k: "meh", c: "#D7CFD4", t: "一般" },
+    { k: "ok", c: "#B9D7C6", t: "还行" },
+    { k: "good", c: "#F2C9D6", t: "不错" },
+    { k: "high", c: "#E9B98C", t: "很好" }
+  ];
+  var SYMS = ["痛", "腰酸", "情绪", "头痛", "困"];
+
+  function medList() {
+    var m = String((LIFE.profile && LIFE.profile.meds) || "");
+    return m.split(/[，,、;；]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
+  }
+
+  /* ---------- 角色选择 ---------- */
+  function charList() { return (window.db && db.characters) || []; }
+
+  function openPickChar(first) {
+    var cs = charList();
+    if (!cs.length) {
+      openSheet('<h3>还没有角色</h3><div class="sb">先去档案里建一个</div>' +
+        '<button class="hm-btn" id="chGoArch">去建档</button>');
+      var b0 = root.querySelector("#hmSheetBox").querySelector("#chGoArch");
+      if (b0) b0.onclick = function () { closeSheet(); close(); try { switchScreen("archive-screen"); renderArchiveList(); } catch (e) { } };
+      return;
+    }
+    var rows = cs.map(function (c, i) {
+      var nm = esc(cname(c));
+      var av = c.avatar ? '<img src="' + esc(c.avatar) + '">' : '<span>' + esc(nm.slice(0, 1)) + '</span>';
+      var on = LIFE.charId === c.id;
+      return '<div class="hm-char' + (on ? " on" : "") + '" data-cid="' + esc(c.id) + '">' +
+        '<div class="av">' + av + '</div>' +
+        '<div class="tx"><b>' + nm + '</b><i>' + esc(String(c.persona || c.status || "").replace(/\s+/g, " ").slice(0, 26) || "还没写人设") + '</i></div>' +
+        '<div class="ck">' + (on ? "✓" : "") + '</div></div>';
+    }).join("");
+    openSheet('<h3>' + (first ? "先选一个人" : "换一个人") + '</h3>' +
+      '<div class="sb">他之后管你的计划、认你的饭、记你的事</div>' +
+      '<div class="hm-chars">' + rows + '</div>' +
+      '<div style="text-align:center;font-size:8px;color:#C0AEB6;margin-top:8px">用的是他真实的人设，说话也走你自己的 API</div>');
+    var box = root.querySelector("#hmSheetBox");
+    Array.prototype.forEach.call(box.querySelectorAll("[data-cid]"), function (n) {
+      n.onclick = function () {
+        var id = n.getAttribute("data-cid");
+        var changed = LIFE.charId !== id;
+        LIFE.charId = id;
+        if (changed) { LIFE.plan = {}; LIFE.week = {}; }
+        var c = pickChar();
+        memPush("「" + cname(c) + "」开始管你的生活");
+        saveL();
+        closeSheet();
+        render();
+        if (!LIFE.profile || !LIFE.profile.height) { openProfile(); }
+        else if (changed) ensurePlan(true);
+      };
+    });
+  }
+
+  /* ---------- 月视图 / 热力 ---------- */
+  function kcalPct(d) { var k = sumKcal(d); return k ? k / goal() : 0; }
+
+  function heatCls(d) {
+    var k = sumKcal(d);
+    if (!k) return "";
+    var p = k / goal();
+    if (p < 0.45) return " h1";
+    if (p < 0.85) return " h2";
+    if (p <= 1.05) return " h3";
+    return " h4";
+  }
+
+  function viewMonth() {
+    var mk = MONTHK || monthKey(new Date());
+    var first = parseM(mk);
+    var lead = (first.getDay() + 6) % 7;
+    var days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    var cells = "";
+    for (var i = 0; i < lead; i++) cells += '<div class="hm-heatcell blank"></div>';
+    for (var d2 = 1; d2 <= days; d2++) {
+      var k2 = dayOfMonth(mk, d2);
+      var md = moodOf(k2);
+      var cls = "hm-heatcell" + heatCls(k2) + (k2 === day ? " today" : "");
+      var dot = md ? '<i class="md" style="background:' + (MOODS.filter(function (m) { return m.k === md.k; })[0] || {}).c + '"></i>' : "";
+      cells += '<div class="' + cls + '" data-md="' + k2 + '">' + d2 + dot + '</div>';
+    }
+    var ms = Object.keys(LIFE.days || {}).filter(function (x) { return x.slice(0, 7) === mk; });
+    var sum = ms.reduce(function (s, x) { return s + sumKcal(x); }, 0);
+    var nDay = ms.filter(function (x) { return sumKcal(x) > 0; }).length;
+    var maxD = "", maxV = 0;
+    ms.forEach(function (x) { var v = sumKcal(x); if (v > maxV) { maxV = v; maxD = x; } });
+    var pct = Math.min(100, Math.round(sum / (goal() * days) * 100));
+
+    var legs = [["", "没记"], ["h1", "轻"], ["h2", "正常"], ["h3", "到线"], ["h4", "超了"]].map(function (x) {
+      return '<span class="lg"><i class="' + x[0] + '"></i>' + x[1] + '</span>';
+    }).join("");
+
+    return '<div class="hm-monthbar"><button id="hmMPrev">‹</button>' +
+      '<div class="d">' + first.getFullYear() + '.' + pad(first.getMonth() + 1) + '<i>' + nDay + ' 天有记</i></div>' +
+      '<button id="hmMNext">›</button></div>' +
+      '<div class="hm-card pink"><div class="hm-hd"><div><div class="hm-cl">这个月一共</div><div class="hm-num">' + sum + '<i>kcal</i></div></div>' +
+      '<div style="text-align:right;font-size:8px;color:#9E6E7E;line-height:1.75">日均 ' + (nDay ? Math.round(sum / nDay) : 0) + '<br>占目标 ' + pct + '%</div></div>' +
+      '<div class="hm-heatgrid" style="margin-top:9px">' + ["一", "二", "三", "四", "五", "六", "日"].map(function (w) { return '<div class="wk2">' + w + '</div>'; }).join("") + cells + '</div>' +
+      '<div class="hm-legs">' + legs + '<span class="lg"><i class="md2"></i>心情</span></div></div>' +
+      (maxV ? '<div class="hm-card"><div class="hm-cl">最油的一天</div><div class="hm-mini" data-md="' + maxD + '"><span class="k">' + maxD.slice(5) + '</span><span style="font-weight:800">' + maxV + ' kcal</span><span style="margin-left:auto;color:#9E6E7E;font-size:8px">去看看 ›</span></div></div>' : '') +
+      weekCard() +
+      '<div class="hm-card mint"><div class="hm-hd"><span class="hm-cl m">他记得</span><button class="hm-tab" id="hmMemAdd" style="flex:none;width:58px;height:26px;font-size:8px">添一句</button></div>' +
+      (memLast(6).map(function (x) {
+        return '<div class="hm-mini"><span class="k">·</span><span style="color:#5F8A72">' + esc(x.t) + '</span></div>';
+      }).join("") || '<div class="hm-mini"><span style="color:#B7A3AC">还没有，记几天他就开始记得了</span></div>') +
+      '</div>';
+  }
+
+  function weekCard() {
+    var wk = LIFE.week || {};
+    var key = weekKey(viewD);
+    var st = weekStat(key);
+    var saved = wk[key];
+    return '<div class="hm-card"><div class="hm-hd" style="margin-bottom:4px"><span class="hm-cl">这一周 · ' + key.slice(5) + ' 起</span>' +
+      '<span style="font-size:7.5px;color:#B7A3AC">' + st.n + '/7 天有记</span></div>' +
+      (saved && saved.text
+        ? '<div class="hm-note" style="margin-top:4px"><div class="w">' + esc(saved.name || "TA") + ' 写的一页</div><div class="t">' + esc(saved.text) + '</div></div>' +
+        '<button class="hm-btn l" style="height:32px;margin-top:8px;font-size:9.5px" id="hmWeekAgain">让他再写一版</button>'
+        : '<div class="hm-mini"><span class="k">均</span><span>' + st.avg + ' kcal / 天</span></div>' +
+        '<div class="hm-mini"><span class="k">最油</span><span>' + (st.maxD ? st.maxD.slice(5) + ' · ' + st.max + ' kcal' : "—") + '</span></div>' +
+        '<div class="hm-mini"><span class="k">蛋白</span><span>' + st.pro + ' g / 天（目标 90）</span></div>' +
+        '<button class="hm-btn" style="height:36px;margin-top:8px;font-size:10.5px" id="hmWeekGo">让他写这一周</button>');
+  }
+
+  function weekKey(d) {
+    var dt = parseD(d);
+    var off = (dt.getDay() + 6) % 7;
+    dt.setDate(dt.getDate() - off);
+    return dkey(dt);
+  }
+  function weekStat(key) {
+    var out = { n: 0, avg: 0, max: 0, maxD: "", pro: 0 };
+    var tot = 0, cnt = 0, pro = 0;
+    for (var i = 0; i < 7; i++) {
+      var k = shiftDay(key, i);
+      var v = sumKcal(k);
+      if (v > 0) { out.n++; tot += v; cnt++; pro += sumMacro(k).pro; if (v > out.max) { out.max = v; out.maxD = k; } }
+    }
+    out.avg = cnt ? Math.round(tot / cnt) : 0;
+    out.pro = cnt ? Math.round(pro / cnt) : 0;
+    return out;
+  }
+
+  async function askWeek() {
+    var c = pickChar();
+    if (!c) { toast("先选一个角色"); return; }
+    var key = weekKey(viewD);
+    var st = weekStat(key);
+    var lines = "";
+    for (var i = 0; i < 7; i++) {
+      var k = shiftDay(key, i);
+      var v = sumKcal(k);
+      if (!v) continue;
+      var mac = sumMacro(k);
+      lines += k.slice(5) + "：" + v + " kcal（碳水 " + mac.carb + "g / 蛋白 " + mac.pro + "g / 脂肪 " + mac.fat + "g）" + (costOfDay(k) ? "，花了 " + costOfDay(k) + " 元" : "") + "\n";
+    }
+    if (!lines) { toast("这一周还没记东西"); return; }
+    var sys = '你是「' + cname(c) + '」。人设与说话方式：\n' + String(c.persona || "（按你名字给人的感觉说话）").slice(0, 1200) + '\n' +
+      '现在你要给她写「这一周」的一页。要求：\n1) 120 字以内，分成 2 段，不要小标题、不要列表。\n2) 第一段说你看到的这一周（点出最油的一天、蛋白够不够），第二段说下周你想怎么陪她调。\n3) 全程用你的口吻，可以偏心、可以凶一点、可以哄，不要客服腔，不要「建议您」。\n4) 只输出正文。';
+    toast("他在写这一周…");
+    var raw = null;
+    try { raw = await window.offlineRequest(sys, [{ role: "user", content: "这一周的记录：\n" + lines }], 500, true); } catch (e) { }
+    if (!raw) { toast("接口没接通，去 API 设置看看"); return; }
+    if (!LIFE.week) LIFE.week = {};
+    LIFE.week[key] = { text: String(raw).replace(/\s+/g, " ").trim().slice(0, 400), name: cname(c), ts: Date.now() };
+    saveL();
+    if (TAB === "log" && LOGMODE === "month") render(); else render();
+    toast("写好了");
+  }
+
+  /* ---------- 体重曲线 ---------- */
+  function weightCurve() {
+    var wl = (LIFE.wlog || []).slice(-10);
+    if (wl.length < 2) {
+      return '<div class="hm-mini"><span style="color:#B7A3AC">记两次以上，就有线了</span></div>';
+    }
+    var ws = wl.map(function (x) { return x.w; });
+    var mn = Math.min.apply(null, ws) - 0.4, mx = Math.max.apply(null, ws) + 0.4;
+    var W = 300, H = 62, pad0 = 8;
+    var pts = wl.map(function (x, i) {
+      var px = pad0 + i * (W - pad0 * 2) / (wl.length - 1);
+      var py = H - pad0 - (x.w - mn) / (mx - mn) * (H - pad0 * 2);
+      return [Math.round(px), Math.round(py)];
+    });
+    var d0 = pts.map(function (p, i) { return (i ? "L" : "") + p[0] + " " + p[1]; }).join(" ");
+    var dots = pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.6" fill="#D8A8B7"/>'; }).join("");
+    var first = wl[0].w, last = wl[wl.length - 1].w;
+    var dv = (last - first).toFixed(1);
+    return '<div class="hm-curve"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+      '<polyline points="' + pts.map(function (p) { return p[0] + "," + p[1]; }).join(" ") + '" fill="none" stroke="#EBD5DC" stroke-width="1.6"/>' +
+      dots + '</svg></div>' +
+      '<div class="hm-mini"><span class="k">首→今</span><span>' + first + ' → ' + last + ' kg</span>' +
+      '<span style="margin-left:auto;color:' + (dv <= 0 ? "#5F8A72" : "#C793A6") + ';font-size:8px">' + (dv > 0 ? "+" : "") + dv + ' kg</span></div>';
+  }
+
+  function bgTagOf(x) { return typeof x === "object" ? String(x.tag || "随机") : "随机"; }
+  function bgValOf(x) { return typeof x === "object" ? num(x.v, 0) : num(x, 0); }
+
+  /* ---------- 生活 tab ---------- */
+  function annList() { return (LIFE.ann || []).slice().sort(function (a, b) { return a.d < b.d ? -1 : 1; }); }
+
+  function viewLife() {
+    var d = viewD;
+    var md = moodOf(d);
+    var note = (LIFE.days[d] && LIFE.days[d].txt) || "";
+    var c = pickChar();
+    var mk = kindOfMonth(d);
+    var moods = MOODS.map(function (m) {
+      var on = md && md.k === m.k;
+      return '<button class="hm-mood' + (on ? " on" : "") + '" data-mood="' + m.k + '" style="--c:' + m.c + '"><i style="background:' + m.c + '"></i><span>' + m.t + '</span></button>';
+    }).join("");
+
+    var moodDots = "";
+    for (var i = 1; i <= 31; i++) {
+      var k = dayOfMonth(d.slice(0, 7), i);
+      if (i > new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)), 0).getDate()) break;
+      var mm = moodOf(k);
+      var col = mm ? (MOODS.filter(function (x) { return x.k === mm.k; })[0] || {}).c || "#EFE7EA" : "#F7F7F9";
+      moodDots += '<i class="dot' + (mm ? " on" : "") + '" style="background:' + col + '" title="' + i + '"></i>';
+    }
+
+    var anns = annList();
+    var annRows = anns.map(function (a, i) {
+      var dd = countTo(a.d);
+      return '<div class="hm-mini"><span class="k">' + (dd >= 0 ? "还有" : "过了") + '</span><span>' + esc(a.title) + ' · ' + a.d.slice(5) +
+        '<b style="margin-left:6px;color:' + (dd >= 0 ? "#C793A6" : "#9B9DA3") + '">' + Math.abs(dd) + ' 天</b></span>' +
+        '<button class="hm-tab" data-ann="' + i + '" style="flex:none;width:22px;height:22px;font-size:9px;margin-left:auto">✕</button></div>';
+    }).join("") || '<div class="hm-mini"><span style="color:#B7A3AC">还没有，加一个吧</span></div>';
+
+    return '' +
+      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:6px"><span class="hm-cl">心情 · ' + d.slice(5) + '</span>' +
+      '<span style="font-size:7.5px;color:#B7A3AC">一天一格</span></div>' +
+      '<div class="hm-moods">' + moods + '</div>' +
+      '<div class="hm-mooddots">' + moodDots + '</div></div>' +
+
+      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:5px"><span class="hm-cl">随手记</span><span style="font-size:7.5px;color:#B7A3AC">他自己会读，不用交代</span></div>' +
+      '<textarea class="hm-ta" id="hmTxt" placeholder="今天一句话……">' + esc(note) + '</textarea>' +
+      '<div class="hm-row2" style="margin-top:8px"><button class="hm-btn l" style="height:34px;font-size:9.5px" id="hmTxtSave">存到这一天</button>' +
+      '<button class="hm-btn l" style="height:34px;font-size:9.5px" id="hmTxtAsk">让他回一句</button></div>' +
+      ((LIFE.days[d] && LIFE.days[d].reply) ? '<div class="hm-note"><div class="w">' + esc((LIFE.days[d].reply || {}).name || cname(c)) + '</div><div class="t">「' + esc((LIFE.days[d].reply || {}).text) + '」</div></div>' : '') +
+      '</div>' +
+
+      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:5px"><span class="hm-cl">花销</span>' +
+      '<span style="font-size:8px;color:#9E6E7E">这个月 ' + costOfMonth(d.slice(0, 7)) + ' 元</span></div>' +
+      '<div class="hm-mini"><span class="k">今天</span><span style="font-weight:800">' + costOfDay(d) + ' 元</span>' +
+      '<button class="hm-tab" data-cost="1" style="flex:none;width:52px;height:24px;font-size:8px;margin-left:auto">记一笔</button></div>' +
+      '<div style="font-size:7.5px;color:#B7A3AC;margin-top:6px">一餐花多少，随手记在对应的那一顿里也能算进来</div></div>' +
+
+      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:5px"><span class="hm-cl">纪念日</span>' +
+      '<button class="hm-tab" id="hmAnnAdd" style="flex:none;width:52px;height:24px;font-size:8px">加一个</button></div>' +
+      annRows + '</div>' +
+
+      '<div class="hm-card mint"><div class="hm-hd" style="margin-bottom:3px"><span class="hm-cl m">他 / 她 记得</span>' +
+      '<span style="font-size:7.5px;color:#B7A3AC">' + (LIFE.mem || []).length + ' 条</span></div>' +
+      (memLast(8).map(function (x) { return '<div class="hm-mini"><span class="k">·</span><span style="color:#5F8A72">' + esc(x.t) + '</span></div>'; }).join("") || '<div class="hm-mini"><span style="color:#B7A3AC">一起记几天，他就开始记得了</span></div>') +
+      '<button class="hm-btn l" style="height:32px;margin-top:8px;font-size:9px" id="hmMemAdd2">告诉他一件不许忘的事</button></div>';
+  }
+
+  function kindOfMonth(d) { return d.slice(0, 7); }
+  function countTo(s) {
+    var t = parseD(s); var now = parseD(day);
+    return Math.round((t - now) / 86400000);
+  }
+
+  async function askDailyReply() {
+    var c = pickChar();
+    if (!c) { toast("先选一个角色"); return; }
+    var t = String(((LIFE.days[viewD] || {}).txt) || "").trim();
+    if (!t) { toast("先写一句"); return; }
+    var sys = '你是「' + cname(c) + '」。人设：' + String(c.persona || "（按你名字给人的感觉说话）").slice(0, 1200) +
+      '\n她今天随手写了一句话给你看。回一句 40 字以内的话，只输出这句话，不要分点，不要「建议你」。';
+    toast("他在想怎么回…");
+    var raw = null;
+    try { raw = await window.offlineRequest(sys, [{ role: "user", content: t }], 240, true); } catch (e) { }
+    if (!raw) { toast("接口没接通"); return; }
+    if (!LIFE.days[viewD]) LIFE.days[viewD] = { meals: [] };
+    LIFE.days[viewD].reply = { text: String(raw).replace(/^["「『]|["」』]$/g, "").replace(/\s+/g, " ").trim().slice(0, 80), name: cname(c) };
+    saveL(); render();
+  }
+
+  /* ---------- 单样编辑 ---------- */
+  function openItemEdit(mid0, iid) {
+    var meal = null, it = null;
+    mealsOf(viewD).forEach(function (m) { if (m.id === mid0) { meal = m; (m.items || []).forEach(function (x) { if (x.id === iid) it = x; }); } });
+    if (!it) return;
+    openSheet('<h3>改一下这样</h3><div class="sb">认错了就自己写，他下次会按你写的记</div>' +
+      '<div class="hm-field"><label>名字</label><input id="ieN" value="' + esc(it.name) + '"></div>' +
+      '<div class="hm-row2" style="gap:8px"><div class="hm-field"><label>份量</label><input id="ieP" value="' + esc(it.portion || "") + '" placeholder="一块约 120g"></div>' +
+      '<div class="hm-field"><label>热量 kcal</label><input id="ieK" type="number" value="' + mid(it.kcalMin, it.kcalMax) + '"></div></div>' +
+      '<div class="hm-row2" style="gap:8px"><div class="hm-field"><label>碳水 g</label><input id="ieC" type="number" value="' + num(it.carb, 0) + '"></div>' +
+      '<div class="hm-field"><label>蛋白 g</label><input id="iePro" type="number" value="' + num(it.protein, 0) + '"></div></div>' +
+      '<div class="hm-field"><label>脂肪 g</label><input id="ieF" type="number" value="' + num(it.fat, 0) + '"></div>' +
+      '<div class="hm-field"><label>这一顿花了多少（元，可不填）</label><input id="ieCost" type="number" value="' + costOfMeal(meal) + '" placeholder="28"></div>' +
+      '<div class="hm-row2"><button class="hm-btn l" id="ieDel" style="height:42px">删掉这樣</button><button class="hm-btn" id="ieSave" style="height:42px">保存</button></div>');
+    var box = root.querySelector("#hmSheetBox");
+    box.querySelector("#ieDel").onclick = function () {
+      meal.items = (meal.items || []).filter(function (x) { return x.id !== iid; });
+      if (!meal.items.length) LIFE.days[viewD].meals = mealsOf(viewD).filter(function (m) { return m !== meal; });
+      saveL(); closeSheet(); render(); toast("删了");
+    };
+    box.querySelector("#ieSave").onclick = function () {
+      var k = num(box.querySelector("#ieK").value, 0);
+      it.name = box.querySelector("#ieN").value.trim().slice(0, 20) || it.name;
+      it.portion = box.querySelector("#ieP").value.trim().slice(0, 24);
+      it.kcalMin = Math.round(k * 0.94); it.kcalMax = Math.round(k * 1.06);
+      it.carb = num(box.querySelector("#ieC").value, 0);
+      it.protein = num(box.querySelector("#iePro").value, 0);
+      it.fat = num(box.querySelector("#ieF").value, 0);
+      meal.cost = num(box.querySelector("#ieCost").value, 0);
+      saveL(); closeSheet(); render(); toast("改好了");
+      memPush("你改过「" + it.name + "」");
+    };
+  }
+
+  function openCost() {
+    openSheet('<h3>这顿花了多少</h3><div class="sb">COST · 会进这个月的花销</div>' +
+      '<div class="hm-field"><label>元</label><input id="ctV" type="number" placeholder="28"></div>' +
+      '<button class="hm-btn" id="ctSave">记下</button>');
+    var box = root.querySelector("#hmSheetBox");
+    box.querySelector("#ctSave").onclick = function () {
+      var v = num(box.querySelector("#ctV").value, 0);
+      if (!LIFE.days[viewD]) LIFE.days[viewD] = { meals: [] };
+      LIFE.days[viewD].cost = v;
+      saveL(); closeSheet(); render(); toast("记下了");
+    };
+  }
+
+  /* ---------- 起来拦一下：超标提醒 ---------- */
+  async function checkOver() {
+    var c = pickChar();
+    if (!c) return;
+    var p = planOf(day);
+    if (p.adj) return;
+    var total = sumKcal(day);
+    if (total <= goal() * 1.12) return;
+    var sys = '你是「' + cname(c) + '」。人设：' + String(c.persona || "（按你名字给人的感觉说话）").slice(0, 1200) +
+      '\n她今天已经吃超了。说一句 30 字以内的话，把明天晚餐怎么往下调说清楚，可以凶可以哄，只输出这句话。';
+    var ctx = "今天一共 " + total + " kcal，目标 " + goal() + " kcal。吃了：" +
+      mealsOf(day).map(function (m) { return (m.items || []).map(function (x) { return x.name; }).join("、"); }).join("；");
+    var raw = null;
+    try { raw = await window.offlineRequest(sys, [{ role: "user", content: ctx }], 240, true); } catch (e) { }
+    if (!raw) return;
+    p.adj = { text: String(raw).replace(/^["「『]|["」』]$/g, "").replace(/\s+/g, " ").trim().slice(0, 70), name: cname(c) };
+    saveL();
+    memPush("那天你吃超了，" + cname(c) + "拦了一下");
+    if (TAB === "today") render();
   }
 
   function injectIcon() {
