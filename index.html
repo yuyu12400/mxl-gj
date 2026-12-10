@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.40.0";
+  const APP_VERSION = "v6.40.1";
   let db = {
     characters: [],
     groups: [],
@@ -40269,7 +40269,9 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     if (wait > 0) await new Promise(function (r) { setTimeout(r, wait); });
     window.__mxgApiLast = Date.now();
   };
-async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal, onDelta, ov) {
+/* v6.40.1 · 主 API 调用暴露到 window，生活记事等独立脚本才能真的调用 */
+  try { window.offlineRequest = offlineRequest; } catch (eExp) {}
+  async function offlineRequest(systemPrompt, messages, maxTokens, silent, signal, onDelta, ov) {
     try { if (window.__mxgApiGate) await window.__mxgApiGate(); } catch (eG) {}
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u;
     window.__chatStreamAbort = false;
@@ -62217,6 +62219,7 @@ function wb2DeleteEntry() {
     '.hm-prof{flex:none;font-size:10px;font-weight:700;color:#5F8A72;background:#E8F3EC;border:1px solid rgba(156,195,172,.5);border-radius:12px;padding:5px 9px}',
     '.hm-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:2;padding:4px 16px 14px}',
     '.hm-body::-webkit-scrollbar{width:0}',
+    '.hm-err{margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px dashed rgba(214,168,183,.55);background:#FFF7F9;font-family:Kaiti,"STKaiti",serif;font-size:9.5px;line-height:1.65;color:#9E6E7E;word-break:break-all}',
     '.hm-tabs{flex:none;display:flex;gap:6px;padding:8px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px dotted rgba(214,168,183,.45);position:relative;z-index:3}',
     '.hm-tab{flex:1;height:42px;border-radius:13px;border:1px solid rgba(214,168,183,.35);background:#fff;color:#8E9299;font-size:11px;font-weight:700;letter-spacing:.06em}',
     '.hm-tab.on{background:#FBEAEF;border-color:rgba(216,168,183,.7);color:#9E6E7E}',
@@ -62951,10 +62954,12 @@ function wb2DeleteEntry() {
         '<div class="pg-s">目的：' + esc(pr.purpose || "还没写目的，先去填") + '</div></div>' +
         '<div class="hm-card">' +
         (busy ? '<div class="hm-hand" style="font-size:11px;color:#9E6E7E">他在写这一周，可能要一会儿…</div><div class="hm-bar" style="margin-top:8px"><b style="width:45%"></b></div>'
-          : (err ? '<div class="hm-hand" style="font-size:11px;color:#9E6E7E">他没接上 API，排不出来。</div><div style="font-size:8.5px;color:#B7A3AC;line-height:1.7">排计划是真让他写，不是本地模板。</div>'
+          : (err ? '<div class="hm-hand" style="font-size:11px;color:#9E6E7E">他没接上 API，排不出来。</div>' +
+              '<div class="hm-err">' + esc(p2.err || "接口没给回应") + '</div>'
             : '<div class="hm-hand" style="font-size:11px;color:#7A6670">一次调用，把饮食、运动、作息、用药、情绪五个板块一起写出来。</div>')) +
         '<div class="hm-row2" style="margin-top:10px"><button class="hm-btn m" style="height:38px;font-size:10.5px" id="hmPlanMake">' + (err || busy ? "再试一次" : "让他排这一周") + '</button>' +
-        '<button class="hm-btn l" style="height:38px;font-size:10.5px" id="hmGoProfile">去填目的</button></div></div>' +
+        (err ? '<button class="hm-btn l" style="height:38px;font-size:10.5px" id="hmGoApi">去 api 设置</button>'
+             : '<button class="hm-btn l" style="height:38px;font-size:10.5px" id="hmGoProfile">去填目的</button>') + '</div></div>' +
         '<div class="hm-card mint"><div class="hm-hand" style="font-size:9.5px;color:#6E8A7B">他会读你的身高体重、病、药、作息、这周吃过的、血糖和你说过的话，再按目的写。</div></div>';
     }
     var st = planStats();
@@ -63949,11 +63954,45 @@ function wb2DeleteEntry() {
     return { done: done, all: all, pct: all ? Math.round(done / all * 100) : 0 };
   }
 
+  function apiCfg() {
+    var a = null;
+    try { var w = rw(); a = (w.db && w.db.apiSettings) || null; } catch (e0) { a = null; }
+    var gk = function (o) { return o ? (o.key || o.apiKey || o.token || "") : ""; };
+    if (!gk(a)) { try { a = JSON.parse(localStorage.getItem("mxg_api") || localStorage.getItem("apiSettings") || "null") || a; } catch (e1) { } }
+    if (!gk(a)) {
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var v = localStorage.getItem(localStorage.key(i));
+          if (!v || v.indexOf("sk-") < 0) continue;
+          var o = JSON.parse(v), cd = o && (o.apiSettings || o.api || o);
+          if (cd && (cd.key || cd.apiKey || cd.token)) { a = cd; break; }
+        }
+      } catch (e2) { }
+    }
+    if (!a) return { url: "", key: "", model: "" };
+    return {
+      url: a.url || a.baseUrl || a.apiBase || a.endpoint || "",
+      key: a.key || a.apiKey || a.token || "",
+      model: a.model || a.chatModel || ""
+    };
+  }
+
   async function ensurePlan(force) {
     if (!LIFE.charId) return;
     var p2 = planNew();
     if (!force && p2 && p2.sections && p2.sections.length) return;
     if (LIFE.__pb) return;
+    var cfg = apiCfg();
+    LIFE.plan2 = LIFE.plan2 || planEmpty();
+    var miss = [];
+    if (!cfg.url) miss.push("接口地址");
+    if (!cfg.key) miss.push("密钥");
+    if (!cfg.model) miss.push("模型");
+    if (miss.length) {
+      LIFE.plan2.needApi = 1;
+      LIFE.plan2.err = "还差" + miss.join("、") + " 没填。去 api 应用里补上，模型要先「拉取」再选一个。";
+      saveL(); render(); toast(LIFE.plan2.err); return;
+    }
     LIFE.__pb = 1; saveL(); render();
     var c = pickChar();
     var extra = "";
@@ -63970,8 +64009,16 @@ function wb2DeleteEntry() {
     if (bg.length) extra += "\n今天血糖：" + bg.map(function (x) { return bgValOf(x) + "(" + bgTagOf(x) + ")"; }).join("、");
     var mem = (LIFE.mem || []).slice(-6).map(function (x) { return x.t; }).join("；");
     if (mem) extra += "\n你记得：" + mem;
-    var raw = null;
-    try { raw = await window.offlineRequest(planPrompt(c, LIFE.profile || {}), [{ role: "user", content: "排这一周的完整方案。" + extra }], 2400, true); } catch (e) { }
+    var raw = null, em = "";
+    var req = rw().offlineRequest || window.offlineRequest;
+    if (typeof req !== "function") em = "主 API 调用没挂上（window.offlineRequest 读不到）";
+    if (!em) {
+      try {
+        raw = await req(planPrompt(c, LIFE.profile || {}), [{ role: "user", content: "排这一周的完整方案。" + extra }], 2400, true, null, null, { url: cfg.url, key: cfg.key, model: cfg.model });
+      } catch (e) {
+        em = String((e && (e.message || e)) || "接口调用失败").slice(0, 160);
+      }
+    }
     var obj = null;
     if (raw) {
       try {
@@ -63980,10 +64027,17 @@ function wb2DeleteEntry() {
         if (a >= 0 && b2 > a) obj = JSON.parse(t.slice(a, b2 + 1));
       } catch (e) { obj = null; }
     }
+    if (!raw && !em) em = "接口没有回内容，可能模型名不对、余额用完、或者请求被拦了";
+    if (raw && !obj) em = "他写回来的不是一整段 JSON（多一半被截断了），再试一次";
     var p3 = obj ? planNorm(obj, cname(c)) : null;
     LIFE.__pb = 0;
-    if (p3) { LIFE.plan2 = p3; LIFE.plan2.needApi = 0; }
-    else { LIFE.plan2 = LIFE.plan2 || planEmpty(); LIFE.plan2.needApi = 1; }
+    if (p3) { LIFE.plan2 = p3; LIFE.plan2.needApi = 0; LIFE.plan2.err = ""; }
+    else {
+      LIFE.plan2 = LIFE.plan2 || planEmpty();
+      LIFE.plan2.needApi = 1;
+      LIFE.plan2.err = String(em || "没拿到东西").slice(0, 200);
+      LIFE.__perr = LIFE.plan2.err;
+    }
     LIFE.draft = null;
     saveL(); render();
     if (p3) toast("他把这一周排出来了");
