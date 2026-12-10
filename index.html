@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.38.1";
+  const APP_VERSION = "v6.38.2";
   let db = {
     characters: [],
     groups: [],
@@ -62277,6 +62277,9 @@ function wb2DeleteEntry() {
     '.hm-nut .r i b{display:block;height:100%;border-radius:3px;background:#D8A8B7}',
     '.hm-nut .r em{width:34px;text-align:right;font-size:7.5px;color:#9B9DA3;font-style:normal;flex:none}',
     '.hm-btn{width:100%;height:44px;border-radius:14px;border:none;background:#D8A8B7;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1em;box-shadow:0 3px 0 rgba(181,127,143,.28);margin-top:2px}',
+    '.hm-btn.hm-lb{display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '.hm-two{display:flex;gap:8px}',
+    '.hm-btn.ghost{background:#fff;color:#9E6E7E;border:1px solid rgba(214,168,183,.6);box-shadow:0 3px 0 rgba(214,168,183,.12)}',
     '.hm-btn.m{background:#9CC3AC;box-shadow:0 3px 0 rgba(95,138,114,.22)}',
     '.hm-btn.l{background:#fff;color:#9E6E7E;border:1.5px solid rgba(214,168,183,.55);box-shadow:0 3px 0 rgba(214,168,183,.14)}',
     '.hm-row2{display:flex;gap:8px}',
@@ -62343,15 +62346,22 @@ function wb2DeleteEntry() {
       '<div class="hm-tabs"><button class="hm-tab" data-tab="today">今天</button>' +
       '<button class="hm-tab on" data-tab="log">手账</button>' +
       '<button class="hm-tab mint" data-tab="body">身体</button></div>' +
-      '<input type="file" accept="image/*" capture="environment" id="hmFile" style="display:none">' +
+      '<input type="file" accept="image/*" capture="environment" id="hmFile" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1"><input type="file" accept="image/*" id="hmFile2" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:-1">' +
       '<div class="hm-sheet" id="hmSheet"><div class="bx" id="hmSheetBox"></div></div>' +
       '<div class="hm-toast" id="hmToast"></div>';
     document.body.appendChild(root);
     root.querySelector("#hmBack").onclick = close;
+    root.querySelector("#hmFile2").onchange = function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      closeSheet();
+      if (f) shoot(f, pendingSlot || guessSlot());
+    };
     root.querySelector("#hmFile").onchange = function (e) {
       var f = e.target.files && e.target.files[0];
       e.target.value = "";
-      if (f && pendingSlot) shoot(f, pendingSlot);
+      closeSheet();
+      if (f) shoot(f, pendingSlot || guessSlot());
     };
     root.querySelector("#hmProf").onclick = openProfile;
     root.querySelector("#hmSheet").onclick = function (e) { if (e.target.id === "hmSheet") closeSheet(); };
@@ -62723,7 +62733,8 @@ function wb2DeleteEntry() {
     }).join("");
     return '<h3>这一顿算在哪一格</h3><div class="sb">PICK A SLOT · 贴错随时能改</div>' +
       '<div class="hm-opt">' + opts + '</div>' +
-      '<button class="hm-btn" id="hmGoShot">去拍照</button>';
+      '<div class="hm-two"><label class="hm-btn hm-lb" for="hmFile" id="hmGoShot">拍 照</label>' +
+      '<label class="hm-btn hm-lb ghost" for="hmFile2" id="hmGoPick">从相册选</label></div>';
   }
 
   function openSlotPick() {
@@ -62732,10 +62743,15 @@ function wb2DeleteEntry() {
     setTimeout(function () {
       var box = root.querySelector("#hmSheetBox");
       Array.prototype.forEach.call(box.querySelectorAll("[data-o]"), function (b) {
-        b.onclick = function () { pendingSlot = b.getAttribute("data-o"); goShot(); };
+        b.onclick = function () {
+          pendingSlot = b.getAttribute("data-o");
+          Array.prototype.forEach.call(box.querySelectorAll("[data-o]"), function (x) { x.classList.toggle("on", x === b); });
+        };
       });
-      var g = box.querySelector("#hmGoShot");
-      if (g) g.onclick = function () { pendingSlot = pendingSlot || guessSlot(); goShot(); };
+      ["#hmGoShot", "#hmGoPick"].forEach(function (sel) {
+        var g = box.querySelector(sel);
+        if (g) g.addEventListener("click", function () { pendingSlot = pendingSlot || guessSlot(); });
+      });
     }, 0);
   }
   function guessSlot() {
