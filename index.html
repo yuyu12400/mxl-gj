@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.39.0";
+  const APP_VERSION = "v6.39.1";
   let db = {
     characters: [],
     groups: [],
@@ -62145,6 +62145,7 @@ function wb2DeleteEntry() {
     if (!Array.isArray(LIFE.mem)) LIFE.mem = [];
     if (!Array.isArray(LIFE.ann)) LIFE.ann = [];
     if (!LIFE.week) LIFE.week = {};
+    if (!Array.isArray(LIFE.led)) LIFE.led = [];
   }
   function saveL() {
     try {
@@ -62371,7 +62372,19 @@ function wb2DeleteEntry() {
     '.hm-mood.on span{color:#3F4147;font-weight:800}',
     '.hm-mooddots{display:flex;gap:3px;margin-top:9px;flex-wrap:wrap}',
     '.hm-mooddots .dot{width:11px;height:11px;border-radius:4px;display:block}',
-    '.hm-ta{width:100%;min-height:64px;border:1px solid rgba(214,168,183,.4);background:#FFFDFD;border-radius:11px;padding:9px 10px;font-size:10.5px;line-height:1.8;color:#4A4C52;font-family:"Kaiti SC","STKaiti","KaiTi",serif;resize:none;outline:none}'
+    '.hm-ta{width:100%;min-height:64px;border:1px solid rgba(214,168,183,.4);background:#FFFDFD;border-radius:11px;padding:9px 10px;font-size:10.5px;line-height:1.8;color:#4A4C52;font-family:"Kaiti SC","STKaiti","KaiTi",serif;resize:none;outline:none}',
+    '.hm-led{padding:8px 0;border-bottom:1px dotted rgba(214,168,183,.35)}',
+    '.hm-led:last-child{border-bottom:none}',
+    '.hm-led .ln{display:flex;align-items:baseline;gap:6px}',
+    '.hm-led .ln b{font-size:10px;font-weight:800;color:#3F4147}',
+    '.hm-led .ln .who{font-size:7.5px;color:#5F8A72;background:#E8F3EC;border-radius:5px;padding:1px 5px}',
+    '.hm-led .ln em{font-style:normal;font-size:7px;color:#C0AEB6}',
+    '.hm-led .ln i{margin-left:auto;font-style:normal;font-size:13px;font-weight:900;color:#9E6E7E}',
+    '.hm-led .ln i small{font-size:7.5px;font-weight:500;color:#B7A3AC;margin-left:1px}',
+    '.hm-led .nt{font-size:7.5px;color:#B7A3AC;margin-top:2px}',
+    '.hm-led .rp{display:flex;align-items:flex-start;gap:6px;margin-top:5px;background:#FDF3F6;border:1px dashed rgba(216,168,183,.55);border-radius:4px 11px 11px 11px;padding:6px 8px;font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:9.5px;line-height:1.7;color:#7A6670}',
+    '.hm-led .rp .av{width:16px;height:16px;border-radius:50%;background:#F7DCE4;color:#9E6E7E;display:grid;place-items:center;font-size:8px;font-weight:800;flex:none;font-family:inherit}',
+    '.hm-led .rp.err{background:#F8F8FA;border-color:rgba(200,200,208,.6);color:#B7A3AC}'
   ].join("\n");
 
   function injectCSS() {
@@ -62903,6 +62916,7 @@ function wb2DeleteEntry() {
       saveL(); askDailyReply();
     };
     b = q("#hmAnnAdd"); if (b) b.onclick = openAnn;
+    b = q("#hmLed"); if (b) b.onclick = openLedger;
     each("[data-ann]", function (n) {
       n.onclick = function () {
         var i = Number(n.getAttribute("data-ann"));
@@ -63649,6 +63663,7 @@ function wb2DeleteEntry() {
     try { raw = await window.offlineRequest(sys, [{ role: "user", content: "这一周的记录：\n" + lines }], 500, true); } catch (e) { }
     if (!raw) { toast("接口没接通，去 API 设置看看"); return; }
     if (!LIFE.week) LIFE.week = {};
+    if (!Array.isArray(LIFE.led)) LIFE.led = [];
     LIFE.week[key] = { text: String(raw).replace(/\s+/g, " ").trim().slice(0, 400), name: cname(c), ts: Date.now() };
     saveL();
     if (TAB === "log" && LOGMODE === "month") render(); else render();
@@ -63727,11 +63742,7 @@ function wb2DeleteEntry() {
       ((LIFE.days[d] && LIFE.days[d].reply) ? '<div class="hm-note"><div class="w">' + esc((LIFE.days[d].reply || {}).name || cname(c)) + '</div><div class="t">「' + esc((LIFE.days[d].reply || {}).text) + '」</div></div>' : '') +
       '</div>' +
 
-      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:5px"><span class="hm-cl">花销</span>' +
-      '<span style="font-size:8px;color:#9E6E7E">这个月 ' + costOfMonth(d.slice(0, 7)) + ' 元</span></div>' +
-      '<div class="hm-mini"><span class="k">今天</span><span style="font-weight:800">' + costOfDay(d) + ' 元</span>' +
-      '<button class="hm-tab" data-cost="1" style="flex:none;width:52px;height:24px;font-size:8px;margin-left:auto">记一笔</button></div>' +
-      '<div style="font-size:7.5px;color:#B7A3AC;margin-top:6px">一餐花多少，随手记在对应的那一顿里也能算进来</div></div>' +
+      ledBlock() +
 
       '<div class="hm-card"><div class="hm-hd" style="margin-bottom:5px"><span class="hm-cl">纪念日</span>' +
       '<button class="hm-tab" id="hmAnnAdd" style="flex:none;width:52px;height:24px;font-size:8px">加一个</button></div>' +
@@ -63747,6 +63758,133 @@ function wb2DeleteEntry() {
   function countTo(s) {
     var t = parseD(s); var now = parseD(day);
     return Math.round((t - now) / 86400000);
+  }
+
+  /* ---------- 记账（叨叨式：分类 + 花在谁 + 角色回一句） ---------- */
+  var CATS = [
+    { k: "食", subs: ["早餐", "午餐", "晚餐", "加餐", "奶茶", "水果", "零食"] },
+    { k: "衣", subs: ["衣服", "鞋", "护肤", "饰品"] },
+    { k: "住", subs: ["房租", "水电", "日用"] },
+    { k: "行", subs: ["打车", "公交地铁", "高铁"] },
+    { k: "玩", subs: ["电影", "游戏", "旅行", "演唱会"] },
+    { k: "医", subs: ["挂号", "药", "检查"] },
+    { k: "人情", subs: ["红包", "礼物", "请客"] },
+    { k: "其他", subs: ["其他"] }
+  ];
+  var WHOS = ["自己", "他", "家里", "朋友", "猫"];
+
+  function ledOfMonth(k) {
+    return (LIFE.led || []).filter(function (x) { return dkey(new Date(x.ts)).slice(0, 7) === k; });
+  }
+  function ledTotal(k) {
+    return ledOfMonth(k).reduce(function (s, x) { return s + num(x.amt, 0); }, 0);
+  }
+  function sortLed(k) { return true; }
+  function ledToday() {
+    return (LIFE.led || []).filter(function (x) { return dkey(new Date(x.ts)) === day; }).reduce(function (s, x) { return s + num(x.amt, 0); }, 0);
+  }
+
+  function openLedger() {
+    var st = { cat: "食", sub: "午餐", who: "自己" };
+    var html = '<h3>记一笔</h3><div class="sb">选了花在哪、花在谁身上，他会回你一句</div>' +
+      '<div class="hm-field"><label>花在哪</label><div class="hm-tag" id="ldCat">' +
+      CATS.map(function (c) { return '<b data-cat="' + c.k + '" class="' + (c.k === st.cat ? "on" : "") + '">' + c.k + '</b>'; }).join("") +
+      '</div><div class="hm-tag" id="ldSub" style="margin-top:6px">' +
+      CATS[0].subs.map(function (x) { return '<b data-sub="' + x + '" class="' + (x === st.sub ? "on" : "") + '">' + x + '</b>'; }).join("") +
+      '</div></div>' +
+      '<div class="hm-field"><label>多少钱</label><input id="ldAmt" type="number" step="0.1" placeholder="18"></div>' +
+      '<div class="hm-field"><label>花在谁身上</label><div class="hm-tag" id="ldWho">' +
+      WHOS.map(function (w) { return '<b data-who="' + w + '" class="' + (w === st.who ? "on" : "") + '">' + w + '</b>'; }).join("") +
+      '</div></div>' +
+      '<div class="hm-field"><label>备注（可空）</label><input id="ldNote" placeholder="下班路上买的"></div>' +
+      '<button class="hm-btn" id="ldSave">记上，让他说一句</button>';
+    openSheet(html);
+    var box = root.querySelector("#hmSheetBox");
+    var pickOne = function (sel, attr, cb) {
+      Array.prototype.forEach.call(box.querySelectorAll("[" + attr + "]"), function (n) {
+        n.onclick = function () {
+          Array.prototype.forEach.call(box.querySelectorAll("[" + attr + "]"), function (x) { x.classList.toggle("on", x === n); });
+          cb(n.getAttribute(attr));
+        };
+      });
+    };
+    pickOne("data-cat", "data-cat", function (k) {
+      st.cat = k;
+      var c = CATS.filter(function (x) { return x.k === k; })[0];
+      st.sub = c.subs[0];
+      box.querySelector("#ldSub").innerHTML = c.subs.map(function (x) {
+        return '<b data-sub="' + x + '" class="' + (x === st.sub ? "on" : "") + '">' + x + '</b>';
+      }).join("");
+      pickOne("data-sub", "data-sub", function (s) { st.sub = s; });
+    });
+    pickOne("data-sub", "data-sub", function (s) { st.sub = s; });
+    pickOne("data-who", "data-who", function (w) { st.who = w; });
+    box.querySelector("#ldSave").onclick = function () {
+      var amt = num(box.querySelector("#ldAmt").value, 0);
+      if (!amt) { toast("先把钱填上"); return; }
+      var note = box.querySelector("#ldNote").value.trim();
+      var rec = { id: "ld_" + Date.now(), ts: Date.now(), cat: st.cat, sub: st.sub, amt: amt, who: st.who, note: note };
+      if (!Array.isArray(LIFE.led)) LIFE.led = [];
+      LIFE.led.push(rec);
+      saveL(); closeSheet(); TAB = "life"; render();
+      askLedReply(rec);
+    };
+  }
+
+  async function askLedReply(rec) {
+    var c = pickChar();
+    if (!c) return;
+    var mk = dkey(new Date(rec.ts)).slice(0, 7);
+    var sys = '你是「' + cname(c) + '」。人设与说话方式：\n' + String(c.persona || "（按你名字给人的感觉说话）").slice(0, 1200) + '\n' +
+      '她刚刚记了一笔账，你看见了。回一句 30 字以内的话：可以心疼、可以管、可以嫌她乱花、也可以开心她给自己买了东西，但必须像你本人会说的话，不要客服腔、不要「建议你合理消费」。只输出这句话。';
+    var ctx = "这一笔：" + rec.cat + " · " + rec.sub + "，" + rec.amt + " 元，花在「" + rec.who + "」身上" +
+      (rec.note ? "，备注：" + rec.note : "") + "。\n今天累计：" + ledToday() + " 元；这个月：" + (ledTotal(mk) + costOfMonth(mk)) + " 元。";
+    var raw = null;
+    try { raw = await window.offlineRequest(sys, [{ role: "user", content: ctx }], 240, true); } catch (e) { }
+    if (!raw) { rec.reply = { err: 1, text: "" }; saveL(); render(); return; }
+    rec.reply = { text: String(raw).replace(/^["「『]|["」』]$/g, "").replace(/\s+/g, " ").trim().slice(0, 80), name: cname(c), ts: Date.now() };
+    saveL();
+    if (TAB === "life") render();
+  }
+
+  function ledBlock() {
+    var mk = viewD.slice(0, 7);
+    var rows = ledOfMonth(mk).slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 4);
+    var sum = ledTotal(mk);
+    var food = costOfMonth(mk);
+    var byCat = {};
+    ledOfMonth(mk).forEach(function (x) { byCat[x.cat] = (byCat[x.cat] || 0) + num(x.amt, 0); });
+    var cats = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; }).slice(0, 3);
+    var maxC = cats.length ? byCat[cats[0]] : 1;
+
+    var bar = cats.map(function (k) {
+      var w = Math.max(6, Math.round(byCat[k] / maxC * 100));
+      return '<div class="hm-nut .r" style="display:flex;align-items:center;gap:7px;padding:2px 0">' +
+        '<span style="width:26px;font-size:8.5px;color:#4A4C52">' + k + '</span>' +
+        '<i style="flex:1;height:5px;border-radius:3px;background:#F4E7EB;display:block;overflow:hidden"><b style="display:block;width:' + w + '%;height:100%;background:#D8A8B7;border-radius:3px"></b></i>' +
+        '<em style="font-size:7.5px;color:#9B9DA3;font-style:normal">' + byCat[k] + '</em></div>';
+    }).join("");
+
+    var items = rows.map(function (x) {
+      var time = new Date(x.ts);
+      return '<div class="hm-led">' +
+        '<div class="ln"><b>' + esc(x.cat) + ' · ' + esc(x.sub) + '</b>' +
+        '<span class="who">' + esc(x.who) + '</span>' +
+        '<em>' + pad(time.getHours()) + ':' + pad(time.getMinutes()) + '</em>' +
+        '<i>' + x.amt + '<small>元</small></i></div>' +
+        (x.note ? '<div class="nt">' + esc(x.note) + '</div>' : '') +
+        (x.reply && x.reply.text ? '<div class="rp"><span class="av">' + esc(String(x.reply.name || "TA").slice(0, 1)) + '</span>' + esc(x.reply.text) + '</div>'
+          : (x.reply && x.reply.err ? '<div class="rp err">他没回上来，可能是接口没接通</div>' : '')) +
+        '</div>';
+    }).join("") || '<div class="hm-mini"><span style="color:#B7A3AC">还没有账，记一笔他就有话说了</span></div>';
+
+    return '<div class="hm-card"><div class="hm-hd" style="margin-bottom:5px"><span class="hm-cl">账本 · ' + mk.slice(5) + ' 月</span>' +
+      '<span style="font-size:8px;color:#9E6E7E">共 ' + (sum + food) + ' 元</span></div>' +
+      '<div class="hm-mini" style="justify-content:space-between"><span style="color:#8E9299;font-size:8px">记账 ' + sum + '｜饭钱 ' + food + '</span>' +
+      '<span style="color:#8E9299;font-size:8px">今天 ' + ledToday() + ' 元</span></div>' +
+      (bar ? '<div style="margin-top:8px">' + bar + '</div>' : '') +
+      '<div style="margin-top:9px">' + items + '</div>' +
+      '<button class="hm-btn" style="height:38px;margin-top:10px;font-size:11px" id="hmLed">＋ 记一笔</button></div>';
   }
 
   async function askDailyReply() {
