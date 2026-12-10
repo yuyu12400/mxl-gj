@@ -16908,7 +16908,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.41.1";
+  const APP_VERSION = "v6.41.2";
   let db = {
     characters: [],
     groups: [],
@@ -43168,10 +43168,13 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         }
       }
     }
+    const footEl = document.getElementById("food-pin-foot");
+    if (footEl) footEl.innerHTML =
+      '<button class="yx-pfself" disabled style="opacity:.9">\u5f85\u652f\u4ed8</button>' +
+      '<button class="yx-pfjoin" data-pin-pay="1">\u53bb\u652f\u4ed8<b>' + foodMoneyStr(m.price) + '</b></button>';
     showToast("\u5df2\u62fc\u6210 " + foodMoneyStr(m.price) + "\uff0c\u53bb\u652f\u4ed8\u5c31\u80fd\u5f00\u9001\u4e86");
     currentFoodFee = 0;
     renderFoodCartbar();
-    renderFoodCheckout();
   }
   function setupPinFood() {
     window.openPinFood = openPinFood;
@@ -43212,7 +43215,9 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
       if (goB) {
         e.preventDefault();
         e.stopPropagation();
-        pinJoin(goB.dataset.pinCardGo);
+        var oid1 = goB.dataset.pinCardGo;
+        openPinDetail(oid1);
+        pinJoin(oid1);
         return;
       }
       const card = e.target.closest("[data-pin-card]");
@@ -43282,6 +43287,13 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         pinJoin(joinB.dataset.pinJoin);
         return;
       }
+      const payB = e.target.closest("[data-pin-pay]");
+      if (payB) {
+        e.preventDefault();
+        window.__foodCoPrev = "food-pin-view";
+        renderFoodCheckout();
+        return;
+      }
       const selfB = e.target.closest("[data-pin-self]");
       if (selfB) {
         e.preventDefault();
@@ -43303,7 +43315,20 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
       }
     });
   }
+  function foodSeedCoupons() {
+    const fd = getFood();
+    if (fd.__couponSeed) return;
+    fd.__couponSeed = 1;
+    fd.coupons = fd.coupons || [];
+    if (!fd.coupons.length) {
+      fd.coupons.unshift({ id: "fcp_w0", type: "cut", min: 10, cut: 2, title: "\u6EE110\u51CF2", ts: Date.now(), expiry: Date.now() + 7 * 864e5 });
+      fd.coupons.unshift({ id: "fcp_w1", type: "cut", min: 15, cut: 3, title: "\u6EE115\u51CF3", ts: Date.now(), expiry: Date.now() + 7 * 864e5 });
+      fd.coupons.unshift({ id: "fcp_w2", type: "cut", min: 30, cut: 6, title: "\u6EE130\u51CF6", ts: Date.now(), expiry: Date.now() + 7 * 864e5 });
+    }
+    saveData();
+  }
   function renderFoodApp() {
+    try { foodSeedCoupons(); } catch (e) {}
     const fd = getFood();
     const loc = document.getElementById("food-loc-text");
     if (loc) loc.textContent = foodLocText(fd);
@@ -43452,6 +43477,7 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
   let currentFoodShop = null;
   let currentFoodFee = null;
   function renderFoodShop(shop, reviews) {
+    if (!shop) { foodView("food-home-view"); return; }
     currentFoodShop = shop;
     try {
       const sv0 = document.getElementById("food-shop-view");
@@ -43948,6 +43974,10 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     updateFoodEtaLabel();
     const rb = document.getElementById("food-submit-btn");
     if (rb) rb.disabled = false;
+    if (!window.__foodCoPrev) {
+      const cur = document.querySelector(".food-view.food-view-active");
+      window.__foodCoPrev = cur && cur.id && cur.id !== "food-checkout-view" ? cur.id : "food-home-view";
+    }
     foodView("food-checkout-view");
   }
   function renderFoodCouponArea() {
@@ -43970,7 +44000,11 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     const finalTotal = Math.max(0, itemsTotal + fee - ruleCut - cut);
     const ruleCard = foodRuleHtml(shop, itemsTotal);
     if (!usable.length) {
-      area.innerHTML = ruleCard + '<div class="yx-coupon empty"><b>暂无可用优惠券</b><span>—</span></div>';
+      if (cps.length) {
+        area.innerHTML = ruleCard + '<div class="yx-coupon empty"><b>券包里有 ' + cps.length + ' 张券</b><span>本单未满门槛</span></div>';
+      } else {
+        area.innerHTML = ruleCard + '<div class="yx-coupon empty"><b>暂无可用优惠券</b><span>—</span></div>';
+      }
     } else {
       const selTxt = selected ? escapeHtml(selected.title || "优惠券") + " · 已自动使用" : "选择优惠券";
       area.innerHTML = ruleCard + '<div class="yx-coupon" id="food-coupon-toggle"><b>' + selTxt + '</b><span>' + (cut > 0 ? "−" + foodCurSym() + cut.toFixed(2) : "—") + "</span></div>";
@@ -44799,15 +44833,17 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     }
   };
   function foodRollCoupon() {
-    if (Math.random() > 0.2) return null;
     const fd = getFood();
+    const had = (fd.coupons || []).filter(function (c) { return !(c.expiry && c.expiry < Date.now()); }).length;
+    if (had >= 6) return null;
+    if (had > 0 && Math.random() > 0.45) return null;
     let cp;
     if (Math.random() < 0.18) {
       const disc = [9, 8.5, 8][Math.floor(Math.random() * 3)];
       cp = { id: "fcp_" + Date.now(), type: "discount", discount: disc, min: 0, title: "\u5168\u573A" + disc + "\u6298\u5238", ts: Date.now(), expiry: Date.now() + 7 * 864e5 };
     } else {
-      const mins = [20, 30, 40, 50];
-      const cutMap = { 20: 5, 30: 8, 40: 10, 50: 13 };
+      const mins = [10, 15, 20, 25, 30, 40];
+      const cutMap = { 10: 2, 15: 3, 20: 5, 25: 6, 30: 8, 40: 10 };
       const min = mins[Math.floor(Math.random() * mins.length)];
       cp = { id: "fcp_" + Date.now(), type: "cut", min, cut: cutMap[min], title: "\u6EE1" + min + "\u51CF" + cutMap[min], ts: Date.now(), expiry: Date.now() + 7 * 864e5 };
     }
@@ -45886,7 +45922,16 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         else foodView("food-home-view");
       }
       if (back.dataset.foodBack === "shop") {
-        renderFoodShop(currentFoodShop);
+        const prev = window.__foodCoPrev || "";
+        window.__foodCoPrev = "";
+        if (prev && prev !== "food-checkout-view" && document.getElementById(prev)) {
+          foodView(prev);
+          if (prev === "food-orders-view") renderFoodOrders();
+        } else if (currentFoodShop) {
+          renderFoodShop(currentFoodShop);
+        } else {
+          foodView("food-home-view");
+        }
       }
       if (back.dataset.foodBack === "orders") {
         foodView("food-orders-view");
