@@ -6083,13 +6083,15 @@
 }
 .food-receipt::before, .food-receipt::after,
 .food-receipt-detail::before, .food-receipt-detail::after {
-  content:''; display:block; position:absolute; left:0; right:0; height:7px; pointer-events:none;
+  content:''; display:block; position:absolute; left:0; right:0; height:7px; pointer-events:none; z-index:1;
 }
 .food-receipt::before, .food-receipt-detail::before {
-  top:-3px; background:radial-gradient(circle at 6px -2px, transparent 5px, #fff 6px) repeat-x; background-size:14px 10px;
+  top:-3px; background:radial-gradient(circle at 6px -1px, transparent 4.6px, #fff 5px) repeat-x; background-size:14px 7px;
+  filter:drop-shadow(0 -1.5px 1.2px rgba(122,138,168,.5));
 }
 .food-receipt::after, .food-receipt-detail::after {
-  bottom:-3px; background:radial-gradient(circle at 6px 7px, transparent 5px, #fff 6px) repeat-x; background-size:14px 10px;
+  bottom:-3px; background:radial-gradient(circle at 6px 8px, transparent 4.6px, #fff 5px) repeat-x; background-size:14px 7px;
+  filter:drop-shadow(0 1.5px 1.2px rgba(122,138,168,.5));
 }
 .food-receipt-detail { background:#fff; border:0; border-radius:3px; }
 .fr-shop { color:var(--yh-ink); letter-spacing:.2px; }
@@ -6357,8 +6359,8 @@
 /* —— 聊天里的外卖回执（保持白纸，去掉米黄）—— */
 .chat-food-receipt { background:#fff; border:0; border-radius:3px; box-shadow:0 3px 14px rgba(108,124,158,.16); }
 .chat-food-receipt::before, .chat-food-receipt::after { display:block; content:''; position:absolute; left:0; right:0; height:8px; pointer-events:none; }
-.chat-food-receipt::before { top:-4px; background:radial-gradient(circle at 6px -2px, transparent 5px, #fff 6px) repeat-x; background-size:14px 10px; }
-.chat-food-receipt::after { bottom:-4px; background:radial-gradient(circle at 6px 8px, transparent 5px, #fff 6px) repeat-x; background-size:14px 10px; }
+.chat-food-receipt::before { top:-4px; background:radial-gradient(circle at 7px -1px, transparent 4.6px, #fff 5px) repeat-x; background-size:14px 8px; filter:drop-shadow(0 -1.5px 1.2px rgba(122,138,168,.5)); }
+.chat-food-receipt::after { bottom:-4px; background:radial-gradient(circle at 7px 9px, transparent 4.6px, #fff 5px) repeat-x; background-size:14px 8px; filter:drop-shadow(0 1.5px 1.2px rgba(122,138,168,.5)); }
 .chat-food-receipt .cfr-head { color:var(--yh-skydeep); }
 .chat-food-receipt .cfr-shop { color:var(--yh-ink); }
 .chat-food-receipt .cfr-item b { color:var(--yh-ink); }
@@ -16906,7 +16908,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.40.9";
+  const APP_VERSION = "v6.41.1";
   let db = {
     characters: [],
     groups: [],
@@ -26539,7 +26541,8 @@ function parsePipes(txt, tree) {
           const fd = getFood();
           const payM2 = detail.match(/实付¥?([\d.]+)/);
           let pr2 = payM2 ? Number(payM2[1]) : priceM ? Number(price) : 0;
-          if (!(fd.orders || []).some((o) => o.srcMsgId === id)) {
+          const dupHit = (fd.orders || []).some((o) => o.payType === "charOrder" && o.shop === shopName && Math.abs(Date.now() - (o.ts || 0)) < 18e5 && Math.abs((Number(o.total) || 0) - pr2) < 2);
+          if (!dupHit && !(fd.orders || []).some((o) => o.srcMsgId === id)) {
             let cpCut2 = cpM ? Number(cpM[1]) : 0;
             let cpTitle2 = cpM ? cpM[0].replace(/[-\-]?¥?[\d.]+$/, "") || "\u4F18\u60E0\u5238" : "";
             if (!cpCut2 && Math.random() < 0.72) {
@@ -31921,7 +31924,12 @@ function parsePipes(txt, tree) {
     const hist = chat && Array.isArray(chat.history) ? chat.history : [];
     const _m = getCurrentMask();
     if (!_m) return hist;
-    return hist.filter((msg) => msgMaskKey(chat, msg) === _m.id);
+    return hist.filter(function (msg) {
+      if (msgMaskKey(chat, msg) === _m.id) return true;
+      /* 外卖代付 / 点单这类系统卡片不属于某个面具，换面具后也要照样显示 */
+      if (msg && msg.foodOrder) return true;
+      return /发起了代付请求：|给你点了外卖：|代付结果：/.test(String(msg && msg.content || ""));
+    });
   }
   window.chatHistoryView = chatHistoryView;
   function memMaskKey(mem) {
@@ -44001,7 +44009,23 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
       if (v && v.classList.contains("active")) renderFoodOrders();
     } catch (e) {}
   }, 20000);
+  function foodDedupeOrders() {
+    const fd = getFood();
+    if (!fd || !fd.orders || !fd.orders.length) return;
+    const seen = {};
+    let removed = 0;
+    fd.orders = fd.orders.filter(function (o) {
+      if (!o || o.payType !== "charOrder") return true;
+      const k = String(o.shop) + "|" + String(o.itemsText) + "|" + Math.round(Number(o.total) || 0);
+      const t = Number(o.ts) || 0;
+      if (seen[k] != null && Math.abs(t - seen[k]) < 18e5) { removed++; return false; }
+      seen[k] = t;
+      return true;
+    });
+    if (removed) { saveData(); }
+  }
   function renderFoodOrders() {
+    foodDedupeOrders();
     const el = document.getElementById("food-order-list");
     if (!el) return;
     const fd = getFood();
@@ -45381,6 +45405,13 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
       if (typeof renderMerchantChat === "function" && document.getElementById("food-merchant-view") && document.getElementById("food-merchant-view").classList.contains("food-view-active")) renderMerchantChat(shopName);
     })();
   }
+  function foodMaskIdFor(char) {
+    const cur = (db.masks || []).find(function (m) { return m.id === db.activeMaskId; }) || null;
+    const ids = (char && char.maskIds) || [];
+    if (cur && ids.indexOf(cur.id) >= 0) return cur.id;
+    if (ids.length) return ids[0];
+    return cur ? cur.id : "";
+  }
   async function foodPickChar() {
     const chars = db.characters || [];
     if (!chars.length) {
@@ -45492,7 +45523,7 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         const myRemark = (currentFoodRemark || "").trim();
         const msgText = "[" + (char.myName || "\u6211") + "\u53D1\u8D77\u4E86\u4EE3\u4ED8\u8BF7\u6C42\uFF1A" + shop.name + "\uFF0C" + itemsText + "\uFF0C\u914D\u9001\u8D39\xA5" + fee.toFixed(2) + (couponCut > 0 ? "\uFF0C\u4F18\u60E0\u5238-\xA5" + couponCut.toFixed(2) : "") + "\uFF0C\u5B9E\u4ED8\xA5" + total.toFixed(2) + "\u5143\uFF0C\u914D\u9001\u81F3\uFF1A" + (getFood().address || "") + (myRemark ? "\uFF1B\u5907\u6CE8\uFF1A" + myRemark : "") + "]";
         const daifuMsgId = "m_" + Date.now();
-        (char.history || (char.history = [])).push({ id: daifuMsgId, role: "user", content: msgText, timestamp: Date.now(), foodOrder: "pending" });
+        (char.history || (char.history = [])).push({ id: daifuMsgId, role: "user", content: msgText, timestamp: Date.now(), foodOrder: "pending", maskId: foodMaskIdFor(char) });
         fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total), status: "pending", payType: "daifu", ts: Date.now(), charId: char.id, deliveryFee: fee, addr: foodLocText(fd), estimatedArrivalTs: null, couponTitle: couponCut > 0 ? selectedCp ? selectedCp.title : "" : "", couponCut, ruleTitle, ruleCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim(), srcMsgId: daifuMsgId });
         saveData();
         clearFoodCart();
@@ -45508,7 +45539,7 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         const myRemarkP = (currentFoodRemark || "").trim();
         const msgText = "[" + (char.myName || "我") + "发起了代付请求：想让你请我吃" + shop.name + "，" + itemsText + "，配送费¥" + fee.toFixed(2) + (couponCut > 0 ? "，优惠券-¥" + couponCut.toFixed(2) : "") + "，实付¥" + total.toFixed(2) + "元，送到：" + (getFood().address || "") + (myRemarkP ? "；备注：" + myRemarkP : "") + "]";
         const pmId = "m_" + Date.now();
-        (char.history || (char.history = [])).push({ id: pmId, role: "user", content: msgText, timestamp: Date.now(), foodOrder: "pending" });
+        (char.history || (char.history = [])).push({ id: pmId, role: "user", content: msgText, timestamp: Date.now(), foodOrder: "pending", maskId: foodMaskIdFor(char) });
         fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total), status: "pending", payType: "daifu", gift: "please", ts: Date.now(), charId: char.id, deliveryFee: fee, addr: foodLocText(fd), estimatedArrivalTs: null, couponTitle: couponCut > 0 ? (selectedCp ? selectedCp.title : "") : "", couponCut, ruleTitle, ruleCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim(), srcMsgId: pmId });
         saveData();
         clearFoodCart();
@@ -45552,7 +45583,7 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         (db.wallet.tx || (db.wallet.tx = [])).unshift({ type: "out", label: "\u8BF7TA\u5403\u5916\u5356\xB7" + shop.name, amount: total2, ts: Date.now() });
         const giveRemark = (currentFoodRemark || "").trim();
         const msgText = "[" + (char.myName || "\u6211") + "\u7ED9\u4F60\u70B9\u4E86\u5916\u5356\uFF1A" + shop.name + "\uFF0C" + itemsText + "\uFF0C\u914D\u9001\u8D39\xA5" + fee.toFixed(2) + (cpCut > 0 ? "\uFF0C\u4F18\u60E0\u5238-\xA5" + cpCut.toFixed(2) : "") + "\uFF0C\u5B9E\u4ED8\xA5" + Math.max(0, total2).toFixed(2) + "\u5143" + (giveRemark ? "\uFF1B\u5907\u6CE8\uFF1A" + giveRemark : "") + "]";
-        (char.history || (char.history = [])).push({ id: "m_" + Date.now(), role: "user", content: msgText, timestamp: Date.now(), foodOrder: "give" });
+        (char.history || (char.history = [])).push({ id: "m_" + Date.now(), role: "user", content: msgText, timestamp: Date.now(), foodOrder: "give", maskId: foodMaskIdFor(char) });
         fd.orders.unshift({ id: "fod_" + Date.now(), shop: shop.name, itemsText, total: Math.max(0, total2), status: "delivering", payType: "give", ts: Date.now(), charId: char.id, deliveryFee: fee, addr: "送到 " + (char.realName || "TA") + " 那里", estimatedArrivalTs: Date.now() + etaMin * 6e4, etaOffsetMin: etaMin, invoice: inv, couponTitle: cpCut > 0 ? cpTitle : "", couponCut: cpCut, items: foodOrderItemsArr(shop), remark: (currentFoodRemark || "").trim() });
         saveData();
         clearFoodCart();
