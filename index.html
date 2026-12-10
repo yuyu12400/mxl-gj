@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.39.3";
+  const APP_VERSION = "v6.39.4";
   let db = {
     characters: [],
     groups: [],
@@ -62146,6 +62146,7 @@ function wb2DeleteEntry() {
     if (!Array.isArray(LIFE.ann)) LIFE.ann = [];
     if (!LIFE.week) LIFE.week = {};
     if (!Array.isArray(LIFE.led)) LIFE.led = [];
+    if (typeof LIFE.draft === "undefined") LIFE.draft = null;
   }
   function saveL() {
     try {
@@ -62156,6 +62157,10 @@ function wb2DeleteEntry() {
     } catch (e) { }
   }
   function pad(n) { return String(n).padStart(2, "0"); }
+  function tsFull(ts) {
+    var d = new Date(ts || Date.now());
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
   function dkey(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function mid(a, b) { return Math.round(((Number(a) || 0) + (Number(b) || 0)) / 2); }
@@ -62427,6 +62432,30 @@ function wb2DeleteEntry() {
     '.hm-row .tx span{display:block;font-size:8px;color:#B7A3AC;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.hm-row em{font-style:normal;font-size:11px;font-weight:900;color:#9E6E7E}',
     '.hm-row u{font-style:normal;text-decoration:none;font-size:11px;color:#D8C3CA}',
+    '.pl-rail{margin-top:6px;padding:2px 0 2px}',
+    '.pl-band{font-size:7px;letter-spacing:.2em;color:#B7A3AC;padding:7px 0 2px 2px}',
+    '.pl-sub{font-size:11px;font-weight:800;color:#3F4147;margin-top:4px;line-height:1.7;font-family:"Kaiti SC","STKaiti","KaiTi",serif}',
+    '.pl-r{display:flex;align-items:flex-start;gap:8px;padding:7px 0}',
+    '.pl-r .tt{width:37px;flex:none;font-size:9.5px;font-weight:800;color:#9E6E7E;padding-top:2px;font-variant-numeric:tabular-nums}',
+    '.pl-r .pt{width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px;background:#D8A8B7;box-shadow:0 0 0 2px #fff}',
+    '.pt起{background:#C9B6DE}',
+    '.pt吃{background:#D8A8B7}',
+    '.pt药{background:#9CC3AC}',
+    '.pt水{background:#A9C7DB}',
+    '.pt动{background:#E9B98C}',
+    '.pt测{background:#F2C9D6}',
+    '.pt事{background:#B9B4D6}',
+    '.pt睡{background:#9AA9C4}',
+    '.pl-r .bd{flex:1;min-width:0}',
+    '.pl-r .bd b{display:block;font-size:10.5px;font-weight:800;color:#3F4147;line-height:1.55}',
+    '.pl-r .bd em{display:block;font-style:normal;font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:9px;color:#A98893;margin-top:2px;line-height:1.65}',
+    '.pl-r u{flex:none;text-decoration:none;font-size:7px;color:#B08D99;background:#F8EFF2;border-radius:5px;padding:1px 5px;margin-top:2px}',
+    '.pl-r .ck{flex:none;width:17px;height:17px;border-radius:50%;border:1px solid rgba(216,168,183,.6);display:grid;place-items:center;font-size:9px;color:transparent;margin-top:2px}',
+    '.pl-r .ck.on{background:#FBEAEF;color:#9E6E7E;border-color:#D8A8B7}',
+    '.pl-r.done .bd b{color:#B7A3AC;text-decoration:line-through}',
+    '.hm-set .hm-row i{background:#FBF4F6}',
+    '.hm-set .ck2{width:16px;height:16px;border-radius:50%;border:1px solid rgba(216,168,183,.5);flex:none;display:grid;place-items:center;font-size:9px;color:transparent}',
+    '.hm-set .ck2.on{background:#FBEAEF;border-color:#D8A8B7;color:#9E6E7E}',
     '.hm-quad{display:flex;gap:7px;margin-bottom:4px}',
     '.hm-quad .q{flex:1;background:#fff;border:1px solid rgba(214,168,183,.3);border-radius:14px;box-shadow:0 3px 0 rgba(214,168,183,.12);padding:8px 9px;text-align:left}',
     '.hm-quad .q i{display:block;font-style:normal;font-size:7.5px;color:#B7A3AC;letter-spacing:.1em}',
@@ -62530,7 +62559,9 @@ function wb2DeleteEntry() {
     root.querySelector("#drList").addEventListener("click", function (e) {
       var n = e.target.closest ? e.target.closest("[data-dr]") : null;
       if (!n) return;
-      go(n.getAttribute("data-dr"));
+      var tg = n.getAttribute("data-dr");
+      if (tg === "profile") { closeDraw(); openProfile(); return; }
+      go(tg);
     });
     var sx = 0, sy = 0, moved = 0;
     root.addEventListener("touchstart", function (e) {
@@ -62549,9 +62580,9 @@ function wb2DeleteEntry() {
     idbOpen().then(function () { if (LIFE) render(); });
   }
 
-  var BOARD = { plan: "plan", meal: "meal", month: "meal", week: "meal", body: "body", weight: "body", bg: "body", sleep: "body", water: "body", meds: "body", period: "body", life: "life", mood: "life", note: "life", ann: "life", mem: "life", led: "led" };
+  var BOARD = { settings: "settings", draft: "plan", plan: "plan", meal: "meal", month: "meal", week: "meal", body: "body", weight: "body", bg: "body", sleep: "body", water: "body", meds: "body", period: "body", life: "life", mood: "life", note: "life", ann: "life", mem: "life", led: "led" };
   var BOARDS = [["plan", "今天"], ["meal", "吃"], ["body", "身体"], ["life", "生活"], ["led", "钱"]];
-  var PAGE_TITLES = { plan: "今天", body: "身体", life: "生活", meal: "手账 · 吃", month: "整月", week: "周报", weight: "体重", bg: "血糖", sleep: "睡眠", water: "喝水", meds: "用药", period: "经期", mood: "心情", note: "随手记", ann: "纪念日", mem: "他记得", led: "账本" };
+  var PAGE_TITLES = { settings: "设置", draft: "他排的一天", plan: "今天", body: "身体", life: "生活", meal: "手账 · 吃", month: "整月", week: "周报", weight: "体重", bg: "血糖", sleep: "睡眠", water: "喝水", meds: "用药", period: "经期", mood: "心情", note: "随手记", ann: "纪念日", mem: "他记得", led: "账本" };
 
   function go(p) {
     PAGE = p;
@@ -62695,6 +62726,8 @@ function wb2DeleteEntry() {
 
   function viewOf(p) {
     if (p === "plan") return viewPlan();
+    if (p === "draft") return viewDraft();
+    if (p === "settings") return viewSettings();
     if (p === "body") return viewBodyBoard();
     if (p === "life") return viewLifeBoard();
     if (p === "meal") return viewMeal();
@@ -62824,7 +62857,10 @@ function wb2DeleteEntry() {
     };
     return '<div class="dr-g">今天</div>' + g1.map(row).join("") +
       '<div class="dr-g">身体</div>' + g2.map(row).join("") +
-      '<div class="dr-g">心情与生活</div>' + g3.map(row).join("");
+      '<div class="dr-g">心情与生活</div>' + g3.map(row).join("") +
+      '<div class="dr-g">设置</div>' +
+      '<button class="dr-i" data-dr="settings"><i>设</i><b>设置</b><span>' + (pickChar() ? esc(cname(pickChar())) + " 在管你" : "选一个角色") + '</span></button>' +
+      '<button class="dr-i" data-dr="profile"><i>我</i><b>我的信息</b><span>身高体重 / 药</span></button>';
   }
 
   function loadImgs(body) {
@@ -62848,70 +62884,100 @@ function wb2DeleteEntry() {
     var items = p.items || [];
     var done = items.filter(function (x) { return x.on; }).length;
     var pct = items.length ? Math.round(done / items.length * 100) : 0;
-    var b = bodyOf(day);
-    var wlog = LIFE.wlog || [];
-    var w = wlog.length ? wlog[wlog.length - 1].w : num(LIFE.profile && LIFE.profile.weight, 0);
     var c = pickChar();
+    var b = bodyOf(day);
     var total = sumKcal(day);
-    var g = goal();
+    var dr = (LIFE.draft && LIFE.draft.d === day) ? LIFE.draft : null;
 
     if (!c) {
       return '<div class="hm-card pink" style="text-align:center;padding:22px 16px">' +
         '<div class="hm-hand" style="font-size:12px;color:#9E6E7E">还没选是谁管你</div>' +
-        '<div style="font-size:9px;color:#B7A3AC;margin:6px 0 12px">从你已有的角色里挑一个，他的人设会真的用上</div>' +
+        '<div style="font-size:9px;color:#B7A3AC;margin:6px 0 12px">选一个角色，他会用自己的人设给你排一天</div>' +
         '<button class="hm-btn" id="hmPickChar">选一个角色</button></div>';
     }
 
-    var tasks = items.map(function (x, i) {
-      return '<div class="hm-task" data-t="' + i + '"><div class="ck' + (x.on ? " on" : "") + '">✓</div>' +
-        '<div class="tx' + (x.on ? " done" : "") + '">' + esc(x.tit) + '</div>' +
-        '<div class="tm">' + esc(x.t || "") + '</div></div>';
-    }).join("");
+    var cur = items.length ? '<div class="hm-card"><div class="hm-hd"><div><div class="hm-cl">' + esc(cname(c)) + ' 给你排的今天</div>' +
+      (p.q ? '<div class="hm-hand" style="font-size:10px;color:#9E6E7E;margin-top:2px">「' + esc(p.q) + '」</div>' : '') +
+      '</div><div class="hm-ring" style="--p:' + pct + '%"><span>' + done + '/' + items.length + '<i>今天</i></span></div></div>' +
+      planRail(items, { check: 1 }) + '</div>' : "";
 
-    var planCard;
-    if (!items.length) {
-      planCard = '<div class="hm-card pink"><div class="hm-cl">' + esc(cname(c)) + ' 的今天</div>' +
-        (p.needApi
-          ? '<div class="hm-hand" style="font-size:11px;color:#9E6E7E;margin:6px 0 4px">他还没接到 API，排不出来。</div>' +
-          '<div style="font-size:8.5px;color:#B7A3AC;line-height:1.7">排计划是真让他写，不是本地套模板。</div>' +
-          '<div class="hm-row2" style="margin-top:10px"><button class="hm-btn l" style="height:36px;font-size:10px" id="hmPlanRetry">再试一次</button>' +
-          '<button class="hm-btn m" style="height:36px;font-size:10px" id="hmGoApi">去 API 设置</button></div>'
-          : '<div class="hm-hand" style="font-size:11px;color:#9E6E7E;margin:6px 0 4px">他正在按你的档案排今天…</div>' +
-          '<div class="hm-bar" style="margin-top:8px"><b style="width:40%"></b></div>') +
-        '</div>';
-    } else {
-      planCard = '<div class="hm-card pink">' +
-        '<div class="hm-hd"><div><div class="hm-cl">' + esc(cname(c)) + '给你排的今天</div>' +
-        '<div class="hm-hand" style="font-size:10px;color:#9E6E7E;margin-top:2px">「' + esc(p.q || "先把这三件做了，剩下两件都不难。") + '」</div></div>' +
-        '<div class="hm-ring" style="--p:' + pct + '%"><span>' + done + '/' + items.length + '<i>今天</i></span></div></div>' +
-        '<div style="margin-top:8px">' + tasks + '</div></div>';
-    }
+    var draftCard = (dr && dr.items && dr.items.length)
+      ? '<div class="hm-card pink pl-draft"><div class="hm-hd" style="margin-bottom:4px"><span class="hm-cl">他新排的一版</span>' +
+        '<span class="hm-seal" style="border-color:rgba(216,168,183,.8);color:#9E6E7E">未启用</span></div>' +
+        (dr.sub ? '<div class="pl-sub">' + esc(dr.sub) + '</div>' : '') +
+        (dr.q ? '<div class="hm-hand" style="font-size:10px;color:#9E6E7E;margin:4px 0 2px">「' + esc(dr.q) + '」</div>' : '') +
+        planRail(dr.items) +
+        '<div class="hm-row2" style="margin-top:9px"><button class="hm-btn m" style="height:36px;font-size:10.5px" id="hmPlanUse">照这份来</button>' +
+        '<button class="hm-btn l" style="height:36px;font-size:10.5px" id="hmPlanDrop">弃掉</button></div>' +
+        '<button class="hm-btn l" style="height:30px;margin-top:6px;font-size:9px" id="hmDraftFull">看完整版（含每条理由）</button></div>'
+      : "";
+
+    var banner = (items.length && dr && dr.items && dr.items.length)
+      ? '<div class="hm-mini" style="background:#FDF3F6;border:1px dashed rgba(216,168,183,.6);border-radius:12px;padding:8px 10px;margin-bottom:8px">' +
+        '<span style="color:#9E6E7E;font-size:9px">他又改了一版，还没启用</span>' +
+        '<button class="hm-tab" id="hmDraftFull" style="flex:none;width:44px;height:22px;font-size:8px;margin-left:auto">看看</button>' +
+        '<button class="hm-tab" id="hmPlanUse" style="flex:none;width:52px;height:22px;font-size:8px;margin-left:4px">启用</button></div>'
+      : "";
+
+    var empty;
+    if (items.length) empty = "";
+    else if (dr && dr.items && dr.items.length) empty = "";
+    else if (dr && dr.err) empty = '<div class="hm-card pink"><div class="hm-cl">' + esc(cname(c)) + ' 的今天</div>' +
+      '<div class="hm-hand" style="font-size:11px;color:#9E6E7E;margin:6px 0 4px">他没接上 API，排不出来。</div>' +
+      '<div style="font-size:8.5px;color:#B7A3AC;line-height:1.7">排计划是真让他写，不是本地套模板。</div>' +
+      '<div class="hm-row2" style="margin-top:10px"><button class="hm-btn l" style="height:36px;font-size:10px" id="hmPlanMake">再试一次</button>' +
+      '<button class="hm-btn m" style="height:36px;font-size:10px" id="hmGoApi">去 API 设置</button></div></div>';
+    else empty = '<div class="hm-card pink"><div class="hm-cl">' + esc(cname(c)) + ' 的今天</div>' +
+      '<div class="hm-hand" style="font-size:11px;color:#9E6E7E;margin:6px 0 4px">' + (p.__busy ? "他正在排这一天…" : "还没排。让他按你的人设排一整天。") + '</div>' +
+      (p.__busy ? '<div class="hm-bar" style="margin-top:8px"><b style="width:40%"></b></div>' :
+        '<button class="hm-btn" style="height:38px;margin-top:8px;font-size:11px" id="hmPlanMake">让他排一天</button>') + '</div>';
 
     var adj = p.adj ? '<div class="hm-note" style="margin-bottom:9px"><div class="w">' + esc(p.adj.name || cname(c)) + ' · 他拦了一下</div><div class="t">「' + esc(p.adj.text) + '」</div></div>' : "";
-
     var mem = memLast(1)[0];
-    var memCard = mem ? '<div class="hm-mini" style="justify-content:center;color:#A98893;font-size:8px">他记得：' + esc(mem.t) + '</div>' : "";
 
     return '' +
-      (p.note ? '' : '') +
-      planCard + adj +
+      banner + (items.length ? "" : draftCard) + empty + cur + adj +
       '<div class="hm-three">' +
       '<div><small>吃</small><b>' + total + '<i>kcal</i></b></div>' +
       '<div><small>水</small><b>' + b.water + '<i>/4</i></b></div>' +
-      '<div><small>血糖</small><b>' + (b.bg.length ? bgValOf(b.bg[b.bg.length - 1]) : "—") + '<i>mmol</i></b></div>' +
+      '<div><small>血糖</small><b>' + (b.bg && b.bg.length ? bgValOf(b.bg[b.bg.length - 1]) : "—") + '<i>mmol</i></b></div>' +
       '</div>' +
-      '<div class="hm-mini" style="justify-content:center;margin:-2px 0 8px"><span style="color:#B7A3AC">今天还剩 ' + Math.max(0, g - total) + ' kcal / 目标 ' + g + '</span></div>' +
-
-      (p.note ? '<div class="hm-card"><div class="hm-note"><div class="w">' + esc(cname(c)) + ' · 他记的</div><div class="t">' + esc(p.note) + '</div></div></div>' : '') +
-
-      '<div class="hm-row2" style="margin-bottom:9px">' +
-      '<button class="hm-btn l" id="hmReplan">换一版安排</button>' +
-      '<button class="hm-btn m" id="hmDone">今天就这样</button>' +
-      '</div>' +
-      memCard +
+      '<div class="hm-mini" style="justify-content:center;margin:-2px 0 8px"><span style="color:#B7A3AC">今天还剩 ' + Math.max(0, goal() - total) + ' kcal / 目标 ' + goal() + '</span></div>' +
+      (items.length ? '<div class="hm-row2" style="margin-bottom:9px"><button class="hm-btn l" id="hmReplan">让他再排一版</button>' +
+        '<button class="hm-btn m" id="hmDone">今天就这样</button></div>' : "") +
+      (p.note ? '<div class="hm-card"><div class="hm-note"><div class="w">' + esc(cname(c)) + ' · 他记的</div><div class="t">' + esc(p.note) + '</div></div></div>' : "") +
+      (mem ? '<div class="hm-mini" style="justify-content:center;color:#A98893;font-size:8px">他记得：' + esc(mem.t) + '</div>' : "") +
       '<div class="hm-card mint"><div class="hm-hd"><div><div class="hm-cl m">明天</div>' +
       '<div style="font-size:9.5px;color:#5F8A72;font-weight:700;margin-top:2px">' + esc((LIFE.profile && LIFE.profile.wake) || "07:30") + ' · 起床，他记着</div></div>' +
       '<span class="hm-seal" style="border-color:rgba(156,195,172,.85);color:#6E9C82">第 ' + planDayNo() + ' 天</span></div></div>';
+  }
+
+  function viewDraft() {
+    var dr = (LIFE.draft && LIFE.draft.d === day) ? LIFE.draft : null;
+    var c = pickChar();
+    if (!dr || !dr.items.length) return '<div class="hm-card"><div class="hm-hand" style="font-size:11px;color:#7A6670">现在没有待启用的方案。</div>' +
+      '<button class="hm-btn" style="height:36px;margin-top:8px;font-size:10.5px" id="hmPlanMake">让他排一天</button></div>';
+    return '<div class="hm-card pink"><div class="hm-hd"><div><div class="hm-cl">' + esc(dr.name || cname(c)) + ' 排的这一版</div>' +
+      '<div style="font-size:8px;color:#A98893;margin-top:2px">' + tsFull(dr.ts) + ' 生成 · ' + dr.items.length + ' 件</div></div>' +
+      '<span class="hm-seal" style="border-color:rgba(216,168,183,.8);color:#9E6E7E">未启用</span></div>' +
+      (dr.sub ? '<div class="pl-sub">' + esc(dr.sub) + '</div>' : '') +
+      (dr.q ? '<div class="hm-hand" style="font-size:10px;color:#9E6E7E;margin:5px 0 2px">「' + esc(dr.q) + '」</div>' : '') +
+      planRail(dr.items) + '</div>' +
+      '<div class="hm-row2" style="margin-bottom:8px"><button class="hm-btn m" id="hmPlanUse">照这份来</button>' +
+      '<button class="hm-btn l" id="hmPlanDrop">弃掉重排</button></div>' +
+      '<div class="hm-card"><div class="hm-hand" style="font-size:9px;color:#7A6670">启用后这份会写进今天的手账，可以逐条打勾；弃掉就作废，不会留痕。</div></div>';
+  }
+
+  function useDraft() {
+    var dr = LIFE.draft;
+    if (!dr || !dr.items || !dr.items.length) { toast("没有待启用的方案"); return; }
+    LIFE.plan[day] = { items: dr.items.map(function (x) { return { t: x.t, tit: x.tit, why: x.why, tag: x.tag, on: 0 }; }), q: dr.q || "", sub: dr.sub || "", note: "", ts: Date.now() };
+    LIFE.draft = null;
+    saveL(); go("plan"); toast("照这份来");
+  }
+
+  function dropDraft() {
+    LIFE.draft = null; saveL(); go("plan"); toast("弃掉了");
   }
 
   function planDayNo() {
@@ -63007,6 +63073,27 @@ function wb2DeleteEntry() {
       '<em>' + val + '</em><u>›</u></button>';
   }
 
+  function viewSettings() {
+    var cs = charList();
+    var c = pickChar();
+    var rows = cs.map(function (x) {
+      var on = c && x.id === c.id;
+      var nm = x.remarkName || x.realName || "没有名字";
+      return '<button class="hm-row" data-setchar="' + esc(x.id) + '">' +
+        '<i style="overflow:hidden">' + (x.avatar ? '<img src="' + esc(x.avatar) + '" style="width:100%;height:100%;object-fit:cover">' : esc(String(nm).slice(0, 1))) + '</i>' +
+        '<div class="tx"><b>' + esc(nm) + '</b><span>' + esc(String((x.persona || "没人设").replace(/\s+/g, " ")).slice(0, 46)) + '</span></div>' +
+        '<span class="ck2' + (on ? " on" : "") + '">✓</span></button>';
+    }).join("") || '<div class="hm-row"><div class="tx"><b>还没有角色</b><span>先去档案里建一个</span></div></div>';
+    return '' +
+      '<div class="hm-card pad0 hm-set"><div class="hm-board-hd">谁在管你 · 选一个就好</div>' + rows + '</div>' +
+      '<div class="hm-card mint"><div class="hm-hand" style="font-size:9.5px;color:#6E8A7B">选谁，排计划、评饭、记账回一句、写周报、拦你吃超，全都按他的人设说话，不是内置文案。换人会按新人设重排今天。</div></div>' +
+      '<div class="hm-card pad0"><div class="hm-board-hd">其他</div>' +
+      hmRow("profile", "我", "我的信息", ((LIFE.profile && LIFE.profile.height) ? LIFE.profile.height + "cm" : "没填"), "身高体重 / 药 / 作息 / 目标", "mint") +
+      '<button class="hm-row" id="hmGoApi2"><i class="mint">A</i><div class="tx"><b>API 设置</b><span>接口没接上时都在这儿配</span></div><em></em><u>›</u></button>' +
+      '</div>' +
+      '<div style="text-align:center;font-size:8px;color:#C0AEB6;margin-top:8px">生活记事 · 数据和照片只存在这台手机上</div>';
+  }
+
   function viewBodyBoard() {
     var b = bodyOf(day);
     var sl = b.sleep || {};
@@ -63021,7 +63108,17 @@ function wb2DeleteEntry() {
     var meds = medList();
     var doneMed = meds.filter(function (m) { return (b.meds || {})[m]; }).length;
     var lastBg = (b.bg || []).length ? b.bg[b.bg.length - 1] : null;
+    var pr = LIFE.profile || {};
+    var meSub = [];
+    if (pr.height) meSub.push(pr.height + "cm");
+    if (pr.weight) meSub.push(pr.weight + "kg");
+    if (pr.meds) meSub.push("在吃药");
+    if (pr.birth) meSub.push(pr.birth + " 年生");
     return '' +
+      '<div class="hm-card"><div class="hm-hd"><div><div class="hm-cl">我的信息</div>' +
+      '<div style="font-size:10px;color:#3F4147;font-weight:700;margin-top:3px">' + (meSub.join(" · ") || "还没填，他只按默认来") + '</div></div>' +
+      '<button class="hm-tab" id="hmProf3" style="flex:none;width:54px;height:26px;font-size:8.5px">填写</button></div>' +
+      '<div class="hm-mini" style="margin-top:2px"><span style="color:#B7A3AC;font-size:8px">身高体重、生日、基础病、药、起床睡觉、目标热量、舍不得戒的东西</span></div></div>' +
       '<div class="hm-card pad0"><div class="hm-board-hd">身体 · 各记一个子页</div>' +
       hmRow("weight", "秤", "体重", (w === "—" ? "—" : w + " kg"), wl.length + " 次记录", "mint") +
       hmRow("bg", "滴", "血糖", (lastBg ? bgValOf(lastBg) : "—"), (lastBg ? bgTagOf(lastBg) + " · 只记不判" : "今天还没记"), "mint") +
@@ -63279,8 +63376,8 @@ function wb2DeleteEntry() {
       var t = new Date(x.ts);
       return '<div class="hm-led"><div class="ln"><b>' + esc(x.cat) + ' · ' + esc(x.sub) + '</b>' +
         '<span class="who">' + esc(x.who) + '</span>' +
-        '<em>' + pad(t.getMonth() + 1) + '.' + pad(t.getDate()) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '</em>' +
         '<i>' + x.amt + '<small>元</small></i></div>' +
+        '<div class="nt" style="color:#C0AEB6">计入 ' + tsFull(x.ts) + '</div>' +
         (x.note ? '<div class="nt">' + esc(x.note) + '</div>' : '') +
         (x.reply && x.reply.text ? '<div class="rp"><span class="av">' + esc(String(x.reply.name || "TA").slice(0, 1)) + '</span>' + esc(x.reply.text) + '</div>'
           : (x.reply && x.reply.err ? '<div class="rp err">他没回上来，可能是接口没接通</div>' : '')) + '</div>';
@@ -63305,7 +63402,11 @@ function wb2DeleteEntry() {
 
     b = q("#hmShoot"); if (b) b.onclick = openSlotPick;
     b = q("#hmPickChar"); if (b) b.onclick = function () { openPickChar(!LIFE.charId); };
+    b = q("#hmPlanMake"); if (b) b.onclick = function () { var p = planOf(day); p.needApi = 0; p.__busy = 0; ensurePlan(true); };
     b = q("#hmPlanRetry"); if (b) b.onclick = function () { var p = planOf(day); p.needApi = 0; p.__busy = 0; ensurePlan(true); };
+    b = q("#hmPlanUse"); if (b) b.onclick = useDraft;
+    b = q("#hmPlanDrop"); if (b) b.onclick = dropDraft;
+    b = q("#hmDraftFull"); if (b) b.onclick = function () { PAGE = "draft"; render(); try { root.querySelector("#hmBody").scrollTop = 0; } catch (e) { } };
     b = q("#hmGoApi"); if (b) b.onclick = function () { close(); try { switchScreen("api-settings-screen"); } catch (e) { } };
 
     each("[data-slot]", function (n) { n.onclick = function () { pendingSlot = n.getAttribute("data-slot"); openSheet(sheetSlot(pendingSlot)); }; });
@@ -63318,7 +63419,7 @@ function wb2DeleteEntry() {
         if (p.items.every(function (x) { return x.on; })) askPlanNote();
       };
     });
-    b = q("#hmReplan"); if (b) b.onclick = function () { LIFE.plan[day] = { items: [], q: "" }; saveL(); render(); ensurePlan(true); toast("他重新排了"); };
+    b = q("#hmReplan"); if (b) b.onclick = function () { ensurePlan(true); };
     b = q("#hmDone"); if (b) b.onclick = function () { askPlanNote(); };
 
     b = q("#hmPrev"); if (b) b.onclick = function () { viewD = shiftDay(viewD, -1); render(); };
@@ -63408,10 +63509,24 @@ function wb2DeleteEntry() {
     });
     each("[data-cost]", function (n) { n.onclick = openCost; });
     b = q("[data-pickday]"); if (b) b.onclick = openDateJump;
+    b = q("[data-page='profile']"); if (b) b.onclick = openProfile;
     each("[data-go]", function (n) { n.onclick = function () { go(n.getAttribute("data-go")); }; });
+    each("[data-setchar]", function (n) {
+      n.onclick = function () {
+        var id = n.getAttribute("data-setchar");
+        if (!id || (LIFE.charId === id)) return;
+        LIFE.charId = id; saveL();
+        try { memPush("换成了「" + cname(pickChar()) + "」在管你的生活"); } catch (e) { }
+        LIFE.plan[day] = { items: [], q: "" }; LIFE.draft = null;
+        saveL(); render(); toast("换成 " + cname(pickChar()) + " 了");
+        ensurePlan(true);
+      };
+    });
+    b = q("#hmGoApi2"); if (b) b.onclick = function () { close(); try { switchScreen("api-settings-screen"); } catch (e) { } };
     b = q("#hmCatMgr"); if (b) b.onclick = openCatMgr;
     b = q("#hmWaterMinus"); if (b) b.onclick = function () { var bb = bodyOf(viewD); bb.water = Math.max(0, num(bb.water, 0) - 1); saveL(); render(); };
     b = q("#hmProf2"); if (b) b.onclick = openProfile;
+    b = q("#hmProf3"); if (b) b.onclick = openProfile;
   }
 
   function openMemAdd() {
@@ -63636,7 +63751,7 @@ function wb2DeleteEntry() {
   /* ---------- 计划：他排 ---------- */
   function planPrompt(c, p) {
     var nm = cname(c);
-    var persona = String((c && c.persona) || "").slice(0, 1200);
+    var persona = String((c && c.persona) || "").slice(0, 1400);
     var prof = [];
     if (p.height) prof.push("身高 " + p.height + "cm");
     if (p.weight) prof.push("体重 " + p.weight + "kg");
@@ -63648,18 +63763,24 @@ function wb2DeleteEntry() {
     if (p.likes) prof.push("舍不得戒：" + p.likes);
     return '你是「' + nm + '」。下面是你的人设与说话方式，必须完全照它说话：\n' + (persona || "（没有详细人设，就按你名字给人的感觉说话）") + '\n\n' +
       '对方的情况：' + (prof.join("；") || "还没填档案") + '。\n' +
-      '现在你要给他排「今天」的五件事。要求：\n' +
-      '1) 五件里要有起床、吃药或吃饭、一个跟血糖有关的动作、一个他允许自己的小甜头、一件睡前的事。\n' +
-      '2) 每件都要具体到能立刻做，不要写「多运动」「保持好心情」这种空话。\n' +
-      '3) 时间按他的作息排，别排在他起不来的时段。\n' +
-      '4) 用他的称呼口吻，可以偏心、可以管，但不要客服腔。\n' +
-      '只输出 JSON，不要多余文字：{"q":"一句话（15 字以内，他今天的状态）","items":[{"t":"07:30","tit":"起床 · 半杯温水"},...共 5 项]}';
+      '现在你要给他排「今天」的一整天。要求：\n' +
+      '1) 8 到 12 条，从起床到睡前，时间按他的作息，不要排在他起不来的时段。\n' +
+      '2) 必须落到具体动作、具体量（半碗、一杯、10 分钟、200 步），不要「多运动」「保持好心情」这种空话。\n' +
+      '3) 每条都要有你的一句理由，说明为什么此刻做这件事，20 字以内，语气就是你会说的话。\n' +
+      '4) 饮食要按目标热量分配，早中晚都要有，蛋白要够；今天已经吃过的别再排一遍。\n' +
+      '5) 带着病、在吃药、经期这些都要照顾到，药和测量要排进时间里。\n' +
+      '6) tag 只能从这几个词里选：起、吃、药、水、动、测、事、睡。\n' +
+      '只输出 JSON，不要多余文字：{"q":"一句话，他今天的状态（15 字内）","sub":"这一天的主线（20 字内）","items":[{"t":"07:30","tit":"起床 · 半杯温水","why":"先把胃叫醒，药才不刺激","tag":"起"}]}';
   }
+
+  var TAG_OK = ["起", "吃", "药", "水", "动", "测", "事", "睡"];
+  var TAG_W = { "起": "起床", "吃": "吃", "药": "药", "水": "水", "动": "动", "测": "测", "事": "事", "睡": "睡" };
 
   async function ensurePlan(force) {
     if (!LIFE.charId) return;
     var p = planOf(day);
-    if (!force && p.items && p.items.length) return;
+    var old = (LIFE.draft && LIFE.draft.d === day) ? LIFE.draft : null;
+    if (!force && ((p.items && p.items.length) || (old && old.items && old.items.length))) return;
     if (p.__busy) return;
     p.__busy = 1; p.needApi = 0;
     var c = pickChar();
@@ -63678,9 +63799,10 @@ function wb2DeleteEntry() {
     if (hist) extra += "\n前三天：" + hist;
     var mem = (LIFE.mem || []).slice(-6).map(function (x) { return x.t; }).join("；");
     if (mem) extra += "\n你记得：" + mem;
+    render();
     var raw = null;
     try {
-      raw = await window.offlineRequest(planPrompt(c, LIFE.profile || {}), [{ role: "user", content: "排今天的五件事。" + extra }], 500, true);
+      raw = await window.offlineRequest(planPrompt(c, LIFE.profile || {}), [{ role: "user", content: "排今天一整天。" + extra }], 900, true);
     } catch (e) { }
     var obj = null;
     if (raw) {
@@ -63690,18 +63812,47 @@ function wb2DeleteEntry() {
         if (a >= 0 && b > a) obj = JSON.parse(t.slice(a, b + 1));
       } catch (e) { obj = null; }
     }
-    if (obj && Array.isArray(obj.items) && obj.items.length) {
-      p.items = obj.items.slice(0, 5).map(function (x) {
-        return { t: String(x.t || "").slice(0, 6), tit: String(x.tit || "").slice(0, 24), on: 0 };
+    var got = [];
+    if (obj && Array.isArray(obj.items)) {
+      got = obj.items.slice(0, 12).map(function (x) {
+        var tg = String(x.tag || "事");
+        return {
+          t: String(x.t || "").slice(0, 5),
+          tit: String(x.tit || "").slice(0, 26),
+          why: String(x.why || "").slice(0, 34),
+          tag: TAG_OK.indexOf(tg) >= 0 ? tg : "事",
+          on: 0
+        };
       });
-      p.q = String(obj.q || "").slice(0, 40);
-      p.needApi = 0;
+    }
+    if (got.length) {
+      LIFE.draft = { d: day, q: String(obj.q || "").slice(0, 40), sub: String(obj.sub || "").slice(0, 50), items: got, name: cname(c), ts: Date.now() };
     } else {
-      p.items = []; p.q = ""; p.needApi = 1;
+      LIFE.draft = { d: day, q: "", sub: "", items: [], name: cname(c), ts: Date.now(), err: 1 };
+      p.needApi = 1;
     }
     p.__busy = 0;
-    saveL();
-    if (root && (PAGE === "plan" || PAGE === "home")) render();
+    saveL(); render();
+    if (got.length) toast("他排好了一版，等你点头");
+  }
+
+  function planRail(items, opt) {
+    opt = opt || {};
+    var out = "", prev = "";
+    for (var i = 0; i < items.length; i++) {
+      var x = items[i];
+      var hh = parseInt(String(x.t || "0").split(":")[0], 10) || 0;
+      var band = hh < 11 ? "早" : (hh < 17 ? "午" : "晚");
+      if (band !== prev) { out += '<div class="pl-band">' + band + '间</div>'; prev = band; }
+      out += '<div class="pl-r' + (x.on ? " done" : "") + '">' +
+        '<span class="tt">' + esc(x.t || "") + '</span>' +
+        '<i class="pt' + (x.tag || "事") + '"></i>' +
+        '<div class="bd"><b>' + esc(x.tit || "") + '</b>' + (x.why ? '<em>' + esc(x.why) + '</em>' : '') + '</div>' +
+        '<u>' + (TAG_W[x.tag] || "事") + '</u>' +
+        (opt.check ? '<s class="ck' + (x.on ? " on" : "") + '" data-t="' + i + '">✓</s>' : '') +
+        '</div>';
+    }
+    return '<div class="pl-rail">' + out + '</div>';
   }
 
   async function askPlanNote() {
