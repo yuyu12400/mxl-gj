@@ -16896,7 +16896,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.40.7";
+  const APP_VERSION = "v6.40.8";
   let db = {
     characters: [],
     groups: [],
@@ -43173,7 +43173,9 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
       if (goB) {
         e.preventDefault();
         e.stopPropagation();
-        pinJoin(goB.dataset.pinCardGo);
+        var oid = goB.dataset.pinCardGo;
+        openPinDetail(oid);
+        pinJoin(oid);
         return;
       }
       const card = e.target.closest("[data-pin-card]");
