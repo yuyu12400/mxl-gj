@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.38.0";
+  const APP_VERSION = "v6.38.1";
   let db = {
     characters: [],
     groups: [],
@@ -21908,6 +21908,7 @@ function parsePipes(txt, tree) {
     if (targetId === "offline-settings-screen") loadOfflineSettingsView();
     if (targetId === "profile-screen") renderProfile();
     if (targetId === "char-profile-screen") renderCharProfile();
+    if (targetId === "life-screen") { try { if (window.__mxgLifeOpen) window.__mxgLifeOpen(); } catch (e) {} }
     if (targetId === "vf-screen") { try { if (window.vfOpen) window.vfOpen(); } catch (e) {} }
     if (targetId === "mask-screen") renderMaskGrid();
     if (targetId === "dynamic-screen") renderFeeds();
@@ -23342,6 +23343,7 @@ function parsePipes(txt, tree) {
     "bookstore-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
     "podcast-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="11" rx="3"/><path d="M9 11h6M9 14h4"/><path d="M8 4.5 4.8 7M16 4.5 19.2 7" /></svg>'
   };
+  appIconSvgs["life-screen"] = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c4.6-2.2 7-5.6 7-9.4A4.2 4.2 0 0 0 12 7.8a4.2 4.2 0 0 0-7 2.8C5 14.4 7.4 17.8 12 20Z"/><path d="M12 20V8.6"/><path d="M9.4 11.6h5.2"/></svg>';
   appIconSvgs["vf-screen"] = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16"/><path d="M4 12h6l3-5 3 9 3-4h5"/><circle cx="14" cy="7" r="1.1"/></svg>';
   appIconSvgs["wb2-library-screen"] = appIconSvgs["world-book-screen"];
   function initPolaCarousel() {
@@ -23506,7 +23508,7 @@ function parsePipes(txt, tree) {
       + '<div class="hw-mom c2" data-photo-widget="home-photo-5" data-hw-block="p2-mom2">' + hwPh('home-photo-5') + hwCam('home-photo-5') + '<span class="hw-cband" data-edit-key="hw-mom2">' + hwTxt('hw-mom2', '02 · 陪伴') + '</span></div>'
       + '<div class="hw-mom c3" data-photo-widget="home-photo-6" data-hw-block="p2-mom3">' + hwPh('home-photo-6') + hwCam('home-photo-6') + '<span class="hw-cband" data-edit-key="hw-mom3">' + hwTxt('hw-mom3', '03 · 现在') + '</span></div>'
       + '<div class="hw-momtxt"><b data-edit-key="hw-momtitle">' + hwTxt('hw-momtitle', 'moments.') + '</b><span data-edit-key="hw-momdesc">' + hwTxt('hw-momdesc', '三张圆形照片，替换成回忆。') + '</span></div>'
-      + hwGrid('p2', [['phone-screen', '查手机', 'PHONE', true], ['food-app-screen', '外卖', 'FOOD'], ['couple-screen', '情侣空间', 'LOVE'], ['music-app-screen', '音乐', 'MUSIC', true]], 'hw-grid g5b')
+      + hwGrid('p2', [['life-screen', '生活记事', 'LIFE'], ['phone-screen', '查手机', 'PHONE', true], ['food-app-screen', '外卖', 'FOOD'], ['couple-screen', '情侣空间', 'LOVE'], ['music-app-screen', '音乐', 'MUSIC', true]], 'hw-grid g5b')
       + '<div class="hw-still" data-edit-key="hw-still">' + hwTxt('hw-still', '还是你。') + '</div>'
       + '<div class="hw-stillsub" data-edit-key="hw-stillsub">' + hwTxt('hw-stillsub', 'STILL MY FAVOURITE PERSON / 2026') + '</div>'
       + '</div>';
@@ -62376,7 +62378,10 @@ function wb2DeleteEntry() {
     render();
     ensurePlan();
   }
-  function close() { if (root) { root.classList.remove("on"); root.classList.add("off"); } }
+  function close() {
+    if (root) { root.classList.remove("on"); root.classList.add("off"); }
+    try { if (typeof switchScreen === "function") switchScreen("home-screen"); } catch (e) { }
+  }
 
   function pickChar() {
     var cs = (window.db && db.characters) || [];
@@ -63145,7 +63150,6 @@ function wb2DeleteEntry() {
 
   function boot() {
     load();
-    injectIcon();
     build();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
