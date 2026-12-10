@@ -16908,7 +16908,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.41.3";
+  const APP_VERSION = "v6.41.4";
   let db = {
     characters: [],
     groups: [],
@@ -42946,6 +42946,13 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     return function () { a = (a * 48271) % 2147483647; return a / 2147483647; };
   }
   function PIN_LIST(avoidSeen) {
+    try {
+      const pm0 = getFood().pinMeals;
+      if (pm0 && (pm0.list || []).length) {
+        const outP = pm0.list.filter(function (x) { return !(avoidSeen && window.__pinSeen && window.__pinSeen[x.name]); });
+        if (outP.length >= 4) return outP;
+      }
+    } catch (ePM) {}
     const shops = pinShops();
     const seed = window.__pinSeed || 0;
     const fallback = function () {
@@ -42959,14 +42966,7 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
       const ds = (st.dishes || []).filter(function (d) { return !PIN_BAD_RE.test(String(d && d.name || "")); });
       if (ds.length < 2) return;
       const sorted = ds.slice().sort(function (a, b) { return Number(b.price || 0) - Number(a.price || 0); });
-      const rnd = pinRnd(seed + si * 97);
-      const idxs = sorted.map(function (_, i) { return i; });
-      for (let ii = idxs.length - 1; ii > 0; ii--) { const jj = Math.floor(rnd() * (ii + 1)); const tt = idxs[ii]; idxs[ii] = idxs[jj]; idxs[jj] = tt; }
-      if (idxs.length >= 4 && rnd() < 0.6) idxs.reverse();
-      const cmbs = [];
-      if (idxs.length >= 2) cmbs.push([idxs[0], idxs[1]]);
-      if (idxs.length >= 4) cmbs.push([idxs[2], idxs[3]]);
-      if (idxs.length >= 3 && rnd() < 0.7) cmbs.push([idxs[0], idxs[2], idxs[1]]);
+      const cmbs = [[0, 1], [0, 2], [1, 2], [0, 1, 2]];
       const seen = {};
       cmbs.forEach(function (c, ci) {
         const items = c.map(function (k) { return sorted[k]; }).filter(Boolean);
@@ -43009,11 +43009,72 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     });
     if (out.length < 4) { if (avoidSeen) { window.__pinSeen = {}; return PIN_LIST(false); } return fallback(); }
     out.sort(function (a, b) { return (a.ord - b.ord) || 0; });
-    if (seed) {
-      const gr = pinRnd(seed + 17);
-      for (let gi = out.length - 1; gi > 0; gi--) { const gj = Math.floor(gr() * (gi + 1)); const gt = out[gi]; out[gi] = out[gj]; out[gj] = gt; }
-    }
     return out;
+  }
+  async function foodGenPinMeals(force) {
+    const fdP = getFood();
+    const locP = fdP.location || {};
+    const keyP = foodWorldKeyOf(locP);
+    if (!force && fdP.pinMeals && fdP.pinMeals.key === keyP && (fdP.pinMeals.list || []).length) return fdP.pinMeals.list;
+    if (!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model)) return null;
+    if (window.__pinMealGen) return null;
+    window.__pinMealGen = 1;
+    try {
+      const textP = String(foodWorldText() || "").slice(0, 9000);
+      const cityP = locP.city || "";
+      const addrP = locP.addr || "";
+      const sysP = "你是外卖平台「拼好饭」的套餐库。当前收货地址：" + cityP + (addrP ? " · " + addrP : "") + "。\n" +
+        (textP ? "下面是这部作品的世界观 / 世界书资料（优先遵守，不得违背）：\n" + textP + "\n\n" : "") +
+        "请生成 12 个拼好饭套餐，要求：\n" +
+        "1. 12 个套餐的店铺名、套餐名、菜品全部互不相同；不要靠换顺序、换价格、删减配料来凑数，同一道菜只能出现一次；\n" +
+        "2. 每个套餐 2-3 个菜，必须是同一家店里合理的一顿搭配（比如面+卤蛋、盖饭+汤、炸鸡+薯条+可乐），不要乱拼（奶茶配汉堡、甜点配辣菜这种不许出现）；\n" +
+        "3. 套餐名直接写菜名组合，例如「红烧牛肉面+卤蛋」，不许写「超值套餐A」这类空名；\n" +
+        "4. price 在 9.9-19.9 元，origin 是原价，比 price 高 3-8 元；\n" +
+        "5. cat 只能取：盖饭套餐 / 面食 / 汉堡炸物 / 饮品甜点 / 小食；\n" +
+        "6. tag 取：新人特价 / 附近在拼 / 超值补贴 / 品牌 之一；rating 4.4-4.9，mins 20-35，dist 0.2-2.4。\n" +
+        '严格只输出一个 JSON 数组，不要任何多余文字、不要 markdown：\n[{"shop":"店名","name":"套餐名","price":14.8,"origin":19.8,"sales":203,"rating":4.7,"mins":26,"dist":1.2,"tag":"新人特价","cat":"盖饭套餐"}]';
+      const rawP = await offlineRequest(sysP, [{ role: "user", content: "请输出 JSON 数组。" }], 1e4, true);
+      if (!rawP) return null;
+      let tP = String(rawP).trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+      const mP = tP.match(/\[[\s\S]*\]/);
+      if (mP) tP = mP[0];
+      const arrP = JSON.parse(tP);
+      if (!Array.isArray(arrP) || !arrP.length) return null;
+      const catOk = { "盖饭套餐": 1, "面食": 1, "汉堡炸物": 1, "饮品甜点": 1, "小食": 1 };
+      const used = {};
+      const listP = [];
+      arrP.forEach(function (x, i) {
+        if (!x || !x.name || !x.shop) return;
+        const nmP = String(x.name).replace(/\s+/g, "").slice(0, 24);
+        if (!nmP || used[nmP]) return;
+        used[nmP] = 1;
+        const catP = catOk[String(x.cat || "")] ? String(x.cat) : pinCatOfText(nmP + "|" + x.shop);
+        const priceP = Math.max(6, Math.min(30, Number(x.price) || 14.8));
+        listP.push({
+          oid: "m" + foodHash(String(x.shop) + "|" + nmP + "|" + i) + "_" + i,
+          ord: i,
+          name: nmP,
+          shop: String(x.shop).slice(0, 16),
+          price: Math.round(priceP * 10) / 10,
+          origin: Math.round((Number(x.origin) || priceP + 4) * 10) / 10,
+          sales: Number(x.sales) || (200 + i * 37),
+          rating: Math.max(4.0, Math.min(5, Number(x.rating) || 4.7)),
+          dist: Number(x.dist) || (0.4 + (i % 12) / 10),
+          mins: Number(x.mins) || (22 + (i % 10)),
+          tag: ["新人特价", "附近在拼", "超值补贴", "品牌"].indexOf(String(x.tag)) >= 0 ? String(x.tag) : "附近在拼",
+          cat: catP,
+          pic: nmP.slice(0, 1)
+        });
+      });
+      if (listP.length < 6) return null;
+      fdP.pinMeals = { key: keyP, list: listP, ts: Date.now() };
+      try { saveData(); } catch (eS) {}
+      return listP;
+    } catch (eP) {
+      return null;
+    } finally {
+      window.__pinMealGen = 0;
+    }
   }
   function pinShops() {
     const fd = getFood();
@@ -43027,19 +43088,6 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     else arr = foodLocalShops(fd.location).slice();
     const eatOnly = arr.filter(function (x) { return x && x.dishes && x.dishes.length && foodShopKindOf(x); });
     let list = (eatOnly.length >= 3 ? eatOnly : arr).slice();
-    /* 世界书里这一带有名字的铺子，也让它进拼好饭 */
-    try {
-      const ck = foodWorldKeyOf(fd.location);
-      if (!window.__pinWb || window.__pinWb.key !== ck) window.__pinWb = { key: ck, list: foodWorldShops(fd.location) || [] };
-      const wbList = window.__pinWb.list || [];
-      const seeds = wbList.filter(function (w) { return w && w.dishes && w.dishes.length; }).slice(0, 4);
-      if (seeds.length) {
-        const rest = list.filter(function (x) {
-          return !seeds.some(function (s2) { return s2.name === x.name; });
-        });
-        list = seeds.concat(rest).slice(0, 7);
-      }
-    } catch (e0) {}
     if (!(wc.length || (fd.homeCache && fd.homeCache.length))) {
       try {
         foodGenWorldShops(fd.location).then(function () {
@@ -43092,6 +43140,16 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
     window.__pinFlt = window.__pinFlt || "all";
     paintPinHome();
     foodView("food-pinpick-view");
+    try {
+      const fdOpen = getFood();
+      const keyOpen = foodWorldKeyOf(fdOpen.location);
+      const hasApiOpen = !!(db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model);
+      if (hasApiOpen && !(fdOpen.pinMeals && fdOpen.pinMeals.key === keyOpen && (fdOpen.pinMeals.list || []).length)) {
+        foodGenPinMeals(false).then(function (lm) {
+          if (lm && lm.length) { window.__pinWb = null; paintPinHome(); }
+        }).catch(function () {});
+      }
+    } catch (eO) {}
     const l = document.getElementById("food-pin-list");
     if (l) l.scrollTop = 0;
   }
@@ -43263,7 +43321,13 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         const btn = e.target.closest("[data-pin-pick-refresh]");
         if (!hasApi) {
           window.__pinSeed = Math.random();
+          window.__pinWb = null;
           fd0.localSeed = (Number(fd0.localSeed) || 0) + 1;
+          const k0 = foodWorldKeyOf(fd0.location);
+          const fresh0 = foodLocalShops(fd0.location, "L" + fd0.localSeed);
+          fd0.pinCaches = {};
+          fd0.pinCaches[k0] = fresh0;
+          fd0.pinMeals = null;
           saveData();
           window.__pinFlt = "all";
           window.__pinCat = "\u63a8\u8350";
@@ -43274,34 +43338,39 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         if (window.__pinRefreshing) return;
         window.__pinRefreshing = 1;
         if (btn) btn.classList.add("spin");
-        showToast("正在按 " + addr + " 重新生成店铺与套餐，需要十几秒钟…", 15000);
-        const wKey = foodWorldKeyOf(fd0.location);
-        const bakWorld = (fd0.worldCaches || {})[wKey];
-        const bakHome = fd0.homeCache;
-        foodGenWorldShops(fd0.location, true).then(function (list) {
+        showToast("正在按 " + addr + " 重新生成套餐，需要十几秒钟…", 15000);
+        foodGenPinMeals(true).then(function (list) {
           window.__pinRefreshing = 0;
           if (btn) btn.classList.remove("spin");
-          if (!list || !list.length) { showToast("\u751f\u6210\u6ca1\u6210\u529f\uff0c\u7a0d\u540e\u518d\u8bd5"); return; }
-          /* 拼好饭自己留一批，首页那批原样还回去，两边互不干扰 */
-          fd0.pinCaches = fd0.pinCaches || {};
-          fd0.pinCaches[wKey] = list.slice();
-          fd0.worldCaches = fd0.worldCaches || {};
-          if (bakWorld) fd0.worldCaches[wKey] = bakWorld;
-          else delete fd0.worldCaches[wKey];
-          fd0.homeCache = bakHome || null;
-          fd0.genShownKey = wKey;
-          window.__pinSeed = Math.random();
-          fd0.localSeed = (Number(fd0.localSeed) || 0) + 1;
-          saveData();
-          window.__pinFlt = "all";
-          window.__pinCat = "\u63a8\u8350";
-          paintPinHome();
-          const n = document.querySelectorAll(".yx-phcard").length;
-          showToast("\u5df2\u53e6\u751f\u6210 " + addr + " \u7684 " + n + " \u7ec4\u5957\u9910\uff0c\u9996\u9875\u5e97\u94fa\u4e0d\u53d8");
-        }).catch(function () {
-          window.__pinRefreshing = 0;
-          if (btn) btn.classList.remove("spin");
-          showToast("\u751f\u6210\u5931\u8d25\uff0c\u7a0d\u540e\u518d\u8bd5");
+          if (list && list.length) {
+            window.__pinSeed = Math.random();
+            window.__pinWb = null;
+            saveData();
+            window.__pinFlt = "all";
+            window.__pinCat = "\u63a8\u8350";
+            paintPinHome();
+            showToast("\u5df2\u91cd\u65b0\u751f\u6210 " + list.length + " \u4e2a\u5957\u9910");
+            return;
+          }
+          /* API 没给出结果时，退回按店铺重新生成 */
+          const wKey = foodWorldKeyOf(fd0.location);
+          const bakWorld = (fd0.worldCaches || {})[wKey];
+          const bakHome = fd0.homeCache;
+          foodGenWorldShops(fd0.location, true).then(function (list2) {
+            if (!list2 || !list2.length) { showToast("\u751f\u6210\u6ca1\u6210\u529f\uff0c\u7a0d\u540e\u518d\u8bd5"); return; }
+            fd0.pinCaches = fd0.pinCaches || {};
+            fd0.pinCaches[wKey] = list2.slice();
+            fd0.worldCaches = fd0.worldCaches || {};
+            if (bakWorld) fd0.worldCaches[wKey] = bakWorld; else delete fd0.worldCaches[wKey];
+            fd0.homeCache = bakHome || null;
+            window.__pinSeed = Math.random();
+            window.__pinWb = null;
+            saveData();
+            window.__pinFlt = "all";
+            window.__pinCat = "\u63a8\u8350";
+            paintPinHome();
+            showToast("\u5df2\u6362\u4e00\u6279\u5e97\u94fa\u4e0e\u5957\u9910");
+          });
         });
         return;
       }
