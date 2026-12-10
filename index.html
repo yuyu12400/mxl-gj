@@ -16822,7 +16822,7 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
   };
-  const APP_VERSION = "v6.37.8";
+  const APP_VERSION = "v6.38.0";
   let db = {
     characters: [],
     groups: [],
@@ -62127,26 +62127,33 @@ function wb2DeleteEntry() {
 
 <script>
 /* v6.37.7 生活记事 */
-/* LIFE LOG · 生活记事（拍照记餐 / 贴纸墙 / 角色便利贴） */
+/* LIFE LOG · 生活记事 v2 · 健康管理（樱粉 + 抹茶绿 · 低饱和） */
 (function () {
   var LS = "mxg_life_v1";
   var LIFE = null;
-  try { LIFE = JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { }
-  if (!LIFE || typeof LIFE !== "object") LIFE = { days: {}, charId: null };
-  if (!LIFE.days) LIFE.days = {};
-  if (!LIFE.pos) LIFE.pos = {};
-
-  function saveL() { try { localStorage.setItem(LS, JSON.stringify(LIFE)); } catch (e) { } }
-  function reloadL() {
+  function load() {
+    try { LIFE = JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { LIFE = null; }
+    if (!LIFE || typeof LIFE !== "object") LIFE = { days: {}, charId: null };
+    if (!LIFE.days) LIFE.days = {};
+    if (!LIFE.pos) LIFE.pos = {};
+    if (!LIFE.body) LIFE.body = {};
+    if (!LIFE.wlog) LIFE.wlog = [];
+    if (!LIFE.plan) LIFE.plan = {};
+    if (!LIFE.per) LIFE.per = [];
+  }
+  function saveL() {
     try {
-      var x = JSON.parse(localStorage.getItem(LS) || "null");
-      if (x && typeof x === "object") { LIFE = x; if (!LIFE.days) LIFE.days = {}; if (!LIFE.pos) LIFE.pos = {}; }
+      var f = null;
+      try { f = JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { }
+      if (f && Array.isArray(f.per)) LIFE.per = f.per;
+      localStorage.setItem(LS, JSON.stringify(LIFE));
     } catch (e) { }
   }
   function pad(n) { return String(n).padStart(2, "0"); }
   function dkey(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function mid(a, b) { return Math.round(((Number(a) || 0) + (Number(b) || 0)) / 2); }
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
 
   var IDB = null;
   function idbOpen() {
@@ -62182,68 +62189,125 @@ function wb2DeleteEntry() {
     });
   }
 
-  var root = null;
-  var day = dkey();
+  var root = null, TAB = "log", day = dkey(), viewD = day;
   var cache = {};
 
   var CSS = [
-    '#mxg-life{position:fixed;inset:0;z-index:9300;background:#F7F8FA;display:flex;flex-direction:column;color:#16181C;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow:hidden}',
+    '#mxg-life{position:fixed;inset:0;z-index:9300;display:none;flex-direction:column;overflow:hidden;color:#3F4147;font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;',
+    'background:repeating-linear-gradient(to right,rgba(214,168,183,.10) 0 1px,transparent 1px 21px),repeating-linear-gradient(to bottom,rgba(214,168,183,.10) 0 1px,transparent 1px 21px),linear-gradient(180deg,#FFFBFC,#FDFEFD)}',
     '#mxg-life.on{display:flex}',
-    '#mxg-life.off{display:none}',
-    '.lf-top{display:flex;align-items:center;gap:11px;padding:22px 18px 4px;flex:none}',
-    '.lf-back{width:34px;height:34px;border-radius:50%;border:1px solid rgba(22,24,28,.10);background:#fff;font-size:16px;color:#16181C;display:grid;place-items:center;flex:none}',
-    '.lf-head{flex:1;min-width:0}',
-    '.lf-kicker{font-size:8px;letter-spacing:.30em;color:#A0A5AD}',
-    '.lf-day{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:18px;margin-top:4px;letter-spacing:.01em}',
-    '.lf-sum{text-align:right;flex:none}',
-    '.lf-sum b{font-family:"Noto Serif SC",Georgia,serif;font-size:26px;font-weight:600;line-height:1}',
-    '.lf-sum span{display:block;font-size:8px;letter-spacing:.2em;color:#A0A5AD;margin-top:3px}',
-    '.lf-sub{display:flex;justify-content:space-between;align-items:center;padding:0 18px 8px;flex:none;font-size:9.5px;color:#8A8E96;letter-spacing:.08em}',
-    '.lf-sub button{font-size:9.5px;letter-spacing:.1em;color:#4A4E56;background:#fff;border:1px solid rgba(22,24,28,.09);border-radius:20px;padding:5px 10px}',
-    '.lf-wall{position:relative;flex:none;height:42vh;min-height:220px;margin:0 14px;background:#fff;border-radius:20px;border:1px solid rgba(22,24,28,.06);box-shadow:0 14px 32px rgba(22,24,28,.06);overflow:hidden;touch-action:none}',
-    '.lf-wall .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#B0B5BD;font-size:10px;letter-spacing:.14em}',
-    '.lf-wall .empty i{font-family:"Noto Serif SC",Georgia,serif;font-style:normal;font-size:15px;color:#C6CBD3}',
-    '.stk{position:absolute;width:138px;background:none;border:none;box-shadow:none;padding:0;cursor:grab;touch-action:none;will-change:transform}',
-    '.stk.ghost{pointer-events:none;opacity:.55;border-color:rgba(22,24,28,.10)}',
-    '.stk img{width:100%;display:block;filter:drop-shadow(0 10px 18px rgba(22,24,28,.18))}',
-'.stk b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);max-width:118px;background:#fff;border:1px dashed rgba(22,24,28,.20);border-radius:9px;padding:3px 7px;font-size:8.5px;font-weight:500;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 10px rgba(22,24,28,.06)}',
-    '.stk b{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:8.5px;font-weight:500;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}',
-    '.lf-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 0 8px}',
-    '.lf-list::-webkit-scrollbar{width:0}',
-    '.lf-card{margin:0 14px 12px;background:#fff;border-radius:18px;border:1px solid rgba(22,24,28,.06);box-shadow:0 10px 26px rgba(22,24,28,.05);padding:14px 16px 12px}',
-    '.lf-card .lt{display:flex;align-items:baseline;gap:8px}',
-    '.lf-card h2{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:19px;font-weight:500;letter-spacing:.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.lf-card .conf{font-size:8px;letter-spacing:.1em;color:#8A8E96;border:1px solid rgba(22,24,28,.10);border-radius:10px;padding:2px 5px;flex:none}',
-    '.lf-k{display:flex;align-items:baseline;gap:5px;margin-top:8px}',
-    '.lf-k em{font-family:"Noto Serif SC",Georgia,serif;font-style:normal;font-size:30px;font-weight:600}',
-    '.lf-k span{font-size:9px;letter-spacing:.16em;color:#A0A5AD}',
-    '.lf-k i{font-size:9px;letter-spacing:.06em;color:#A9AFB8;font-style:normal;margin-left:6px}',
-    '.lf-mac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 4px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(22,24,28,.07)}',
-    '.lf-mac div small{display:block;font-size:8px;letter-spacing:.16em;color:#A0A5AD}',
-    '.lf-mac div b{font-size:16px;font-weight:600;font-family:"Noto Serif SC",Georgia,serif}',
-    '.lf-mac div u{font-size:8px;color:#A9AFB8;text-decoration:none;margin-left:2px}',
-    '.lf-note{margin:12px 0 0;background:#EDF1F5;border-radius:3px 12px 12px 12px;padding:10px 12px;font-size:11.5px;line-height:1.75;color:#2C2F35;transform:rotate(-1.2deg);box-shadow:0 6px 16px rgba(22,24,28,.07);position:relative}',
-    '.lf-note::before{content:"";position:absolute;right:0;bottom:0;border-width:0 0 12px 12px;border-style:solid;border-color:transparent transparent rgba(22,24,28,.06) transparent}',
-    '.lf-note .who{display:block;font-size:8px;letter-spacing:.2em;color:#8A8E96;margin-bottom:4px}',
-    '.lf-note.pending{color:#8A8E96}',
-    '.lf-note.err{color:#8A8E96}',
-    '.lf-bar{flex:none;display:flex;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,#F7F8FA 60%,rgba(247,248,250,0))}',
-    '.lf-shot{flex:1;height:48px;border-radius:24px;border:none;background:#16181C;color:#fff;font-size:12px;letter-spacing:.16em}',
-    '.lf-shot:active{transform:scale(.98)}',
-    '.lf-menses{width:96px;height:48px;border-radius:24px;border:1px solid rgba(22,24,28,.12);background:#fff;font-size:11px;letter-spacing:.12em;color:#4A4E56}',
-    '.lf-think{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;border:1px solid rgba(22,24,28,.08);border-radius:24px;padding:9px 15px;font-size:11px;letter-spacing:.06em;box-shadow:0 10px 24px rgba(22,24,28,.10);display:none;z-index:5}',
-    '.lf-think.on{display:block}',
-    '.lf-think i{font-style:normal;color:#A0A5AD}',
-    '.lf-toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#16181C;color:#fff;font-size:11.5px;padding:10px 16px;border-radius:20px;z-index:9350;opacity:0;transition:opacity .2s;pointer-events:none}',
-    '.lf-toast.on{opacity:1}',
-    '.lf-pick{position:fixed;inset:0;z-index:9400;display:none;align-items:flex-end;background:rgba(22,24,28,.3)}',
-    '.lf-pick.on{display:flex}',
-    '.lf-pick .sh{width:100%;background:#FCFDFE;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:64vh;overflow-y:auto}',
-    '.lf-pick .sh h3{font-family:"Noto Serif SC",Georgia,serif;font-weight:500;font-size:15px;margin:0 0 12px}',
-    '.lf-pick .row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border-bottom:1px solid rgba(22,24,28,.06);font-size:12px;color:#33363C;background:none;border-left:0;border-right:0;border-top:0;text-align:left}',
-    '.lf-pick .row img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#F1F3F6}',
-    '.lf-pick .row.on b{font-weight:600}',
-    '.lf-pick .row b{font-weight:500}'
+    '#mxg-life *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}',
+    '.hm-line{position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(115deg,#F7DCE4 0 8px,#DDEEDF 8px 16px);z-index:1}',
+    '.hm-top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:24px 16px 6px;flex:none}',
+    '.hm-back{width:32px;height:32px;border-radius:50%;border:1px solid rgba(214,168,183,.45);background:#fff;color:#9E6E7E;font-size:15px;display:grid;place-items:center;flex:none}',
+    '.hm-h{flex:1;min-width:0}',
+    '.hm-k{display:block;font-size:7.5px;letter-spacing:.26em;color:#B7A3AC}',
+    '.hm-t{font-size:17px;font-weight:900;color:#3F4147;letter-spacing:-.2px;margin-top:2px}',
+    '.hm-prof{flex:none;font-size:10px;font-weight:700;color:#5F8A72;background:#E8F3EC;border:1px solid rgba(156,195,172,.5);border-radius:12px;padding:5px 9px}',
+    '.hm-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:2;padding:4px 16px 14px}',
+    '.hm-body::-webkit-scrollbar{width:0}',
+    '.hm-tabs{flex:none;display:flex;gap:6px;padding:8px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px dotted rgba(214,168,183,.45);position:relative;z-index:3}',
+    '.hm-tab{flex:1;height:42px;border-radius:13px;border:1px solid rgba(214,168,183,.35);background:#fff;color:#8E9299;font-size:11px;font-weight:700;letter-spacing:.06em}',
+    '.hm-tab.on{background:#FBEAEF;border-color:rgba(216,168,183,.7);color:#9E6E7E}',
+    '.hm-tab.on.mint{background:#E8F3EC;border-color:rgba(156,195,172,.65);color:#5F8A72}',
+    '.hm-card{background:#fff;border:1px solid rgba(214,168,183,.30);border-radius:16px;box-shadow:0 3px 0 rgba(214,168,183,.13);padding:13px 14px;margin-bottom:9px}',
+    '.hm-card.pink{background:#FDF3F6;border:1px dashed rgba(216,168,183,.62);box-shadow:0 3px 0 rgba(216,168,183,.14)}',
+    '.hm-card.mint{background:#F3FAF5;border:1px dashed rgba(156,195,172,.62);box-shadow:0 3px 0 rgba(156,195,172,.16)}',
+    '.hm-cl{font-size:8px;letter-spacing:.14em;color:#A98893;margin-bottom:5px}',
+    '.hm-cl.m{color:#6E9C82}',
+    '.hm-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}',
+    '.hm-num{font-size:27px;font-weight:900;letter-spacing:-1px;line-height:1;color:#3F4147}',
+    '.hm-num i{font-size:9px;font-weight:500;letter-spacing:0;color:#9B9DA3;font-style:normal;margin-left:3px}',
+    '.hm-hand{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:10.5px;line-height:1.85;color:#7A6670}',
+    '.hm-seal{display:inline-block;border:2px dashed rgba(216,168,183,.85);color:#C793A6;border-radius:9px;font-size:9.5px;font-weight:900;letter-spacing:.08em;padding:4px 8px;transform:rotate(-10deg)}',
+    '.hm-bar{height:6px;border-radius:4px;background:#F4E7EB;overflow:hidden;margin-top:8px}',
+    '.hm-bar b{display:block;height:100%;background:#D8A8B7;border-radius:4px}',
+    '.hm-bar em{display:block;height:100%;background:#9CC3AC;border-radius:4px}',
+    '.hm-chips{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}',
+    '.hm-chip{font-size:7.5px;font-weight:700;color:#9E6E7E;background:#FBEAEF;border-radius:6px;padding:2px 7px}',
+    '.hm-chip.m{color:#5F8A72;background:#E8F3EC}',
+    '.hm-chip.g{color:#A0A2A8;background:#F4F4F6;font-weight:500}',
+    '.hm-ring{width:62px;height:62px;border-radius:50%;position:relative;flex:none;display:grid;place-items:center;',
+    'background:conic-gradient(#D8A8B7 0 var(--p,60%),#F2E4E8 var(--p,60%) 100%)}',
+    '.hm-ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}',
+    '.hm-ring span{position:relative;z-index:1;font-size:9px;font-weight:900;color:#9E6E7E;text-align:center;line-height:1.25}',
+    '.hm-ring span i{display:block;font-size:6.5px;font-weight:500;color:#B7A3AC;font-style:normal;letter-spacing:.1em}',
+    '.hm-task{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dotted rgba(214,168,183,.40)}',
+    '.hm-task:last-child{border-bottom:none}',
+    '.hm-task .ck{width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(216,168,183,.55);flex:none;display:grid;place-items:center;font-size:10px;color:transparent}',
+    '.hm-task .ck.on{background:#D8A8B7;border-color:#D8A8B7;color:#fff}',
+    '.hm-task .tx{flex:1;font-size:10.5px;line-height:1.5;color:#3F4147}',
+    '.hm-task .tx.done{color:#C6C8CE;text-decoration:line-through}',
+    '.hm-task .tm{font-size:8px;letter-spacing:.06em;color:#B7A3AC;flex:none}',
+    '.hm-three{display:flex;gap:7px;margin-bottom:9px}',
+    '.hm-three>div{flex:1;background:#fff;border:1px solid rgba(214,168,183,.30);border-radius:14px;box-shadow:0 3px 0 rgba(214,168,183,.12);padding:9px 10px}',
+    '.hm-three>div small{display:block;font-size:7.5px;color:#A98893;letter-spacing:.06em}',
+    '.hm-three>div b{display:block;font-size:17px;font-weight:900;color:#3F4147;letter-spacing:-.6px;margin-top:3px}',
+    '.hm-three>div b i{font-size:7.5px;font-weight:500;color:#B7A3AC;font-style:normal;margin-left:1px}',
+    '.hm-datebar{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:9px}',
+    '.hm-datebar button{width:28px;height:28px;border-radius:50%;border:1px solid rgba(214,168,183,.45);background:#fff;color:#9E6E7E;font-size:13px;flex:none}',
+    '.hm-datebar .d{flex:none;text-align:center;font-size:12px;font-weight:800;color:#3F4147;letter-spacing:.02em}',
+    '.hm-datebar .d i{font-style:normal;font-size:8.5px;color:#B7A3AC;margin-left:5px}',
+    '.hm-slot{background:#fff;border:1px solid rgba(214,168,183,.30);border-radius:16px;box-shadow:0 3px 0 rgba(214,168,183,.13);padding:11px 13px;margin-bottom:9px}',
+    '  .hm-slot.off{background:rgba(255,255,255,.62);border:1.5px dashed rgba(214,168,183,.55);box-shadow:none}',
+    '.hm-slot .sh{display:flex;align-items:center;gap:7px}',
+    '.hm-slot .sh b{font-size:10.5px;font-weight:800;color:#3F4147}',
+    '.hm-slot .sh b i{font-style:normal;font-size:8px;font-weight:500;color:#B7A3AC;margin-left:5px}',
+    '.hm-slot .sh em{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;color:#9E6E7E}',
+    '.hm-slot .items{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap}',
+    '.hm-it{display:flex;align-items:center;gap:7px;background:#FDF6F8;border-radius:10px;padding:5px 8px 5px 5px}',
+    '.hm-it .dp{width:34px;height:34px;border-radius:50%;background:#FBEAEF;border:1px dashed rgba(216,168,183,.55);display:grid;place-items:center;flex:none;overflow:hidden}',
+    '.hm-it .dp img[src=""]{opacity:0}',
+    '.hm-it .dp img{width:27px;height:27px;object-fit:contain;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 1px 2px rgba(158,110,126,.2))}',
+    '.hm-it .nm{font-size:9px;font-weight:700;color:#4A4C52;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.hm-it .kc{display:block;font-size:7.5px;color:#B7A3AC;font-weight:500;margin-top:1px}',
+    '.hm-note{background:#FDF3F6;border:1px dashed rgba(216,168,183,.6);border-radius:4px 12px 12px 12px;padding:9px 11px;margin-top:8px;transform:rotate(-.7deg)}',
+    '.hm-note .w{font-size:7.5px;letter-spacing:.14em;color:#B7A3AC;margin-bottom:3px}',
+    '.hm-note .t{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:10.5px;line-height:1.8;color:#7A6670}',
+    '.hm-add{display:flex;align-items:center;gap:8px;margin-top:7px}',
+    '.hm-add .pl{width:27px;height:27px;border-radius:50%;border:1.5px dashed rgba(214,168,183,.6);color:#B08294;display:grid;place-items:center;font-size:13px;flex:none;background:#fff}',
+    '.hm-add .tt{flex:1;font-size:9px;font-weight:700;color:#8E9299}',
+    '.hm-add .go{font-size:8px;color:#9E6E7E}',
+    '.hm-nut{margin-top:9px;padding-top:8px;border-top:1px dotted rgba(214,168,183,.4)}',
+    '.hm-nut .r{display:flex;align-items:center;gap:7px;padding:2.5px 0}',
+    '.hm-nut .r span{width:30px;font-size:8.5px;color:#4A4C52;flex:none}',
+    '.hm-nut .r i{flex:1;height:5px;border-radius:3px;background:#F4E7EB;overflow:hidden;display:block}',
+    '.hm-nut .r i b{display:block;height:100%;border-radius:3px;background:#D8A8B7}',
+    '.hm-nut .r em{width:34px;text-align:right;font-size:7.5px;color:#9B9DA3;font-style:normal;flex:none}',
+    '.hm-btn{width:100%;height:44px;border-radius:14px;border:none;background:#D8A8B7;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1em;box-shadow:0 3px 0 rgba(181,127,143,.28);margin-top:2px}',
+    '.hm-btn.m{background:#9CC3AC;box-shadow:0 3px 0 rgba(95,138,114,.22)}',
+    '.hm-btn.l{background:#fff;color:#9E6E7E;border:1.5px solid rgba(214,168,183,.55);box-shadow:0 3px 0 rgba(214,168,183,.14)}',
+    '.hm-row2{display:flex;gap:8px}',
+    '.hm-row2>*{flex:1}',
+    '.hm-cell{text-align:center;background:#fff;border:1px solid rgba(214,168,183,.30);border-radius:14px;padding:9px 4px;box-shadow:0 3px 0 rgba(214,168,183,.12)}',
+    '.hm-cell small{display:block;font-size:7.5px;color:#A98893}',
+    '.hm-cell b{display:block;font-size:15px;font-weight:900;color:#3F4147;margin-top:2px}',
+    '.hm-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}',
+    '.hm-cal .wk{font-size:6.5px;color:#C0AEB6;text-align:center}',
+    '.hm-cal .cd{height:22px;border-radius:6px;display:grid;place-items:center;font-size:7.5px;color:#A8AAB0;background:#fff;border:1px solid rgba(214,168,183,.28)}',
+    '.hm-cal .cd.p{background:#D8A8B7;border-color:#D8A8B7;color:#fff;font-weight:800}',
+    '.hm-cal .cd.f{background:#FBEAEF;border:1px dashed rgba(216,168,183,.75);color:#C793A6}',
+    '.hm-cal .cd.t{background:#E8F3EC;border-color:#9CC3AC;color:#5F8A72;font-weight:900}',
+    '.hm-cal .cd.blank{background:none;border:none}',
+    '.hm-mini{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:9px;color:#4A4C52}',
+    '.hm-mini span.k{width:24px;color:#A98893;font-size:8px;flex:none}',
+    '.hm-sheet{position:fixed;inset:0;z-index:9420;display:none;align-items:flex-end;background:rgba(63,65,71,.28)}',
+    '.hm-sheet.on{display:flex}',
+    '.hm-sheet .bx{width:100%;background:#FFFCFD;border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));max-height:82vh;overflow-y:auto}',
+    '.hm-sheet h3{font-size:14px;font-weight:900;color:#3F4147;margin:0 0 3px}',
+    '.hm-sheet .sb{font-size:8px;letter-spacing:.18em;color:#B7A3AC;margin-bottom:12px}',
+    '.hm-opt{display:flex;gap:8px;margin-bottom:10px}',
+    '.hm-opt button{flex:1;height:44px;border-radius:12px;border:1px solid rgba(214,168,183,.5);background:#fff;color:#9E6E7E;font-size:11.5px;font-weight:800}',
+    '.hm-opt button.on{background:#D8A8B7;border-color:#D8A8B7;color:#fff}',
+    '.hm-field{margin-bottom:9px}',
+    '.hm-field label{display:block;font-size:8px;letter-spacing:.1em;color:#A98893;margin-bottom:4px}',
+    '.hm-field input,.hm-field textarea{width:100%;border:1px solid rgba(214,168,183,.45);background:#fff;border-radius:10px;padding:9px 10px;font-size:12px;color:#3F4147;font-family:inherit;outline:none}',
+    '.hm-field input:focus,.hm-field textarea:focus{border-color:#D8A8B7}',
+    '.hm-tag{display:flex;flex-wrap:wrap;gap:6px}',
+    '.hm-tag b{font-size:9px;font-weight:700;color:#8E9299;background:#fff;border:1px dashed rgba(214,168,183,.55);border-radius:7px;padding:4px 9px}',
+    '.hm-tag b.on{background:#FBEAEF;border:1px solid rgba(216,168,183,.75);color:#9E6E7E}',
+    '.hm-toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#7A6670;color:#fff;font-size:11px;padding:9px 15px;border-radius:18px;z-index:9460;opacity:0;transition:opacity .2s;pointer-events:none}',
+    '.hm-toast.on{opacity:1}'
   ].join("\n");
 
   function injectCSS() {
@@ -62255,7 +62319,7 @@ function wb2DeleteEntry() {
   }
 
   function toast(t) {
-    var n = document.getElementById("lfToast");
+    var n = document.getElementById("hmToast");
     if (!n) return;
     n.textContent = t; n.classList.add("on");
     clearTimeout(n.__t);
@@ -62269,51 +62333,51 @@ function wb2DeleteEntry() {
     root.id = "mxg-life";
     root.className = "off";
     root.innerHTML = '' +
-      '<div class="lf-top"><button class="lf-back" id="lfBack">‹</button>' +
-      '<div class="lf-head"><div class="lf-kicker">LIFE LOG · 手账</div><div class="lf-day" id="lfDay">—</div></div>' +
-      '<div class="lf-sum"><b id="lfSum">0</b><span>KCAL</span></div></div>' +
-      '<div class="lf-sub"><button id="lfChar">点评：— ›</button><span id="lfCount">0 顿</span></div>' +
-      '<div class="lf-wall" id="lfWall"><div class="lf-think" id="lfThink"><i>正在认这盘是什么…</i></div></div>' +
-      '<div class="lf-list" id="lfList"></div>' +
-      '<div class="lf-bar"><button class="lf-shot" id="lfShot">＋ 拍一餐</button><button class="lf-menses" id="lfMenses">月经</button></div>' +
-      '<input type="file" accept="image/*" capture="environment" id="lfFile" style="display:none">' +
-      '<div class="lf-pick" id="lfPick"><div class="sh"><h3>谁来看这顿</h3><div id="lfPickList"></div></div></div>' +
-      '<div class="lf-toast" id="lfToast"></div>';
+      '<div class="hm-line"></div>' +
+      '<div class="hm-top"><button class="hm-back" id="hmBack">‹</button>' +
+      '<div class="hm-h"><span class="hm-k">LIFE · 生活记事</span><div class="hm-t" id="hmTitle">手账</div></div>' +
+      '<button class="hm-prof" id="hmProf">档案</button></div>' +
+      '<div class="hm-body" id="hmBody"></div>' +
+      '<div class="hm-tabs"><button class="hm-tab" data-tab="today">今天</button>' +
+      '<button class="hm-tab on" data-tab="log">手账</button>' +
+      '<button class="hm-tab mint" data-tab="body">身体</button></div>' +
+      '<input type="file" accept="image/*" capture="environment" id="hmFile" style="display:none">' +
+      '<div class="hm-sheet" id="hmSheet"><div class="bx" id="hmSheetBox"></div></div>' +
+      '<div class="hm-toast" id="hmToast"></div>';
     document.body.appendChild(root);
-
-    root.querySelector("#lfBack").onclick = close;
-    root.querySelector("#lfShot").onclick = function () { root.querySelector("#lfFile").click(); };
-    root.querySelector("#lfFile").onchange = function (e) {
+    root.querySelector("#hmBack").onclick = close;
+    root.querySelector("#hmFile").onchange = function (e) {
       var f = e.target.files && e.target.files[0];
       e.target.value = "";
-      if (f) shoot(f);
+      if (f && pendingSlot) shoot(f, pendingSlot);
     };
-    root.querySelector("#lfChar").onclick = openPick;
-    root.querySelector("#lfPick").onclick = function (e) { if (e.target.id === "lfPick") closePick(); };
-    idbOpen().then(function () { render(); });
+    root.querySelector("#hmProf").onclick = openProfile;
+    root.querySelector("#hmSheet").onclick = function (e) { if (e.target.id === "hmSheet") closeSheet(); };
+    Array.prototype.forEach.call(root.querySelectorAll("[data-tab]"), function (b) {
+      b.onclick = function () { setTab(b.getAttribute("data-tab")); };
+    });
+    idbOpen().then(function () { if (LIFE) render(); });
+  }
+
+  function setTab(t) {
+    TAB = t;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-tab]"), function (b) {
+      var on = b.getAttribute("data-tab") === t;
+      b.classList.toggle("on", on);
+    });
+    render();
   }
 
   function open() {
     build();
-    reloadL();
-    day = dkey();
-    root.classList.remove("off");
-    root.classList.add("on");
+    load();
+    day = dkey(); viewD = day;
+    root.classList.remove("off"); root.classList.add("on");
     render();
-    try { if (window.MS && MS.playing !== undefined) { } } catch (e) { }
+    ensurePlan();
   }
   function close() { if (root) { root.classList.remove("on"); root.classList.add("off"); } }
 
-  function mealsOfDay() {
-    var d = LIFE.days[day] || { meals: [] };
-    if (!d.meals) d.meals = [];
-    return d.meals;
-  }
-  function sumKcal() {
-    var s = 0;
-    mealsOfDay().forEach(function (m) { (m.items || []).forEach(function (it) { s += mid(it.kcalMin, it.kcalMax); }); });
-    return s;
-  }
   function pickChar() {
     var cs = (window.db && db.characters) || [];
     if (!cs.length) return null;
@@ -62321,170 +62385,528 @@ function wb2DeleteEntry() {
     for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i];
     return cs[0];
   }
-  function charName(c) { return c ? (c.remarkName || c.realName || "TA") : "—"; }
+  function cname(c) { return c ? (c.remarkName || c.realName || "TA") : "TA"; }
+
+  function mealsOf(d) {
+    var x = LIFE.days[d] || { meals: [] };
+    if (!x.meals) x.meals = [];
+    return x.meals;
+  }
+  function sumKcal(d) {
+    var s = 0;
+    mealsOf(d).forEach(function (m) { (m.items || []).forEach(function (it) { s += mid(it.kcalMin, it.kcalMax); }); });
+    return s;
+  }
+  function sumMacro(d) {
+    var o = { carb: 0, pro: 0, fat: 0 };
+    mealsOf(d).forEach(function (m) {
+      (m.items || []).forEach(function (it) {
+        o.carb += num(it.carb, 0); o.pro += num(it.protein, 0); o.fat += num(it.fat, 0);
+      });
+    });
+    return o;
+  }
+  function goal() { return num(LIFE.profile && LIFE.profile.goal, 1640); }
+  function bodyOf(d) {
+    if (!LIFE.body[d]) LIFE.body[d] = { sleep: 0, water: 0, bg: [] };
+    var b = LIFE.body[d];
+    if (!b.bg) b.bg = [];
+    return b;
+  }
+
+  var SLOTS = [
+    { k: "早", w: "早餐" },
+    { k: "午", w: "午餐" },
+    { k: "加餐", w: "加餐" },
+    { k: "晚", w: "晚餐" }
+  ];
 
   function render() {
     if (!root) return;
-    var dd = new Date(day.replace(/-/g, "/"));
-    var wk = ["日", "一", "二", "三", "四", "五", "六"][dd.getDay()];
-    root.querySelector("#lfDay").textContent = (dd.getMonth() + 1) + " 月 " + dd.getDate() + " 日 · 周" + wk;
-    root.querySelector("#lfSum").textContent = sumKcal();
-    root.querySelector("#lfCount").textContent = mealsOfDay().length + " 顿";
+    root.querySelector("#hmTitle").textContent = TAB === "today" ? "今天" : (TAB === "log" ? "手账" : "身体");
+    var body = root.querySelector("#hmBody");
+    if (TAB === "today") body.innerHTML = viewToday();
+    else if (TAB === "log") body.innerHTML = viewLog();
+    else body.innerHTML = viewBody();
+    bind(body);
+  }
+
+  /* ---------- 今天 ---------- */
+  function planOf(d) {
+    if (!LIFE.plan[d]) LIFE.plan[d] = { items: [], q: "", note: "" };
+    var p = LIFE.plan[d];
+    if (!p.items) p.items = [];
+    return p;
+  }
+  function viewToday() {
+    var p = planOf(day);
+    var items = p.items || [];
+    var done = items.filter(function (x) { return x.on; }).length;
+    var pct = items.length ? Math.round(done / items.length * 100) : 0;
+    var b = bodyOf(day);
+    var w = LIFE.wlog.length ? LIFE.wlog[LIFE.wlog.length - 1].w : num(LIFE.profile && LIFE.profile.weight, 0);
     var c = pickChar();
-    root.querySelector("#lfChar").textContent = "点评：" + charName(c) + " ›";
 
-    var wall = root.querySelector("#lfWall");
-    var think = root.querySelector("#lfThink");
-    var items = [];
-    mealsOfDay().forEach(function (m) { (m.items || []).forEach(function (it) { items.push(it); }); });
-    var nodes = wall.querySelectorAll(".stk");
-    for (var i = 0; i < nodes.length; i++) nodes[i].remove();
+    var tasks = items.map(function (x, i) {
+      return '<div class="hm-task" data-t="' + i + '"><div class="ck' + (x.on ? " on" : "") + '">✓</div>' +
+        '<div class="tx' + (x.on ? " done" : "") + '">' + esc(x.tit) + '</div>' +
+        '<div class="tm">' + esc(x.t || "") + '</div></div>';
+    }).join("") || '<div class="hm-mini"><span class="k">·</span><span>还没有安排，点下面让他排一版</span></div>';
 
-    if (!items.length) {
-      if (!wall.querySelector(".empty")) {
-        var e = document.createElement("div");
-        e.className = "empty";
-        e.innerHTML = '<i>今天还是白纸</i><span>拍一张，让它变厚</span>';
-        wall.appendChild(e);
-      }
-    } else {
-      var e2 = wall.querySelector(".empty");
-      if (e2) e2.remove();
-      items.forEach(function (it, idx) { wall.appendChild(sticker(it, idx)); });
-    }
+    return '' +
+      '<div class="hm-card pink">' +
+      '<div class="hm-hd"><div><div class="hm-cl">' + esc(cname(c)) + '给你排的今天</div>' +
+      '<div class="hm-hand" style="font-size:10px;color:#9E6E7E;margin-top:2px">「' + esc(p.q || "先把这三件做了，剩下两件都不难。") + '」</div></div>' +
+      '<div class="hm-ring" style="--p:' + pct + '%"><span>' + done + '/' + items.length + '<i>今天</i></span></div></div>' +
+      '<div style="margin-top:8px">' + tasks + '</div>' +
+      '</div>' +
 
-    var list = root.querySelector("#lfList");
-    var ms = mealsOfDay();
-    if (!ms.length) {
-      list.innerHTML = '<div style="padding:6px 22px 10px;font-size:10.5px;line-height:1.8;color:#A9AFB8;letter-spacing:.06em">拍完一餐，这里会出现这一顿的热量与营养，还有一句 TA 的评价。</div>';
-    } else {
-      list.innerHTML = ms.slice().reverse().map(cardHtml).join("");
-      Array.prototype.forEach.call(list.querySelectorAll("[data-retry]"), function (b) {
-        b.onclick = function () { var id = b.getAttribute("data-retry"); var m = findMeal(id); if (m) askNote(m); };
-      });
-    }
+      '<div class="hm-three">' +
+      '<div><small>睡</small><b>' + (b.sleep ? b.sleep : "—") + '<i>h</i></b></div>' +
+      '<div><small>水</small><b>' + b.water + '<i>/4</i></b></div>' +
+      '<div><small>血糖</small><b>' + (b.bg.length ? b.bg[b.bg.length - 1] : "—") + '<i>mmol</i></b></div>' +
+      '</div>' +
+
+      (p.note ? '<div class="hm-card"><div class="hm-note"><div class="w">' + esc(cname(c)) + ' · 他记的</div><div class="t">' + esc(p.note) + '</div></div></div>' : '') +
+
+      '<div class="hm-row2" style="margin-bottom:9px">' +
+      '<button class="hm-btn l" id="hmReplan">换一版安排</button>' +
+      '<button class="hm-btn m" id="hmDone">今天就这样</button>' +
+      '</div>' +
+
+      '<div class="hm-card mint"><div class="hm-hd"><div><div class="hm-cl m">明天</div>' +
+      '<div style="font-size:9.5px;color:#5F8A72;font-weight:700;margin-top:2px">' + esc((LIFE.profile && LIFE.profile.wake) || "07:30") + ' · 起床，他已经记好了</div></div>' +
+      '<span class="hm-seal" style="border-color:rgba(156,195,172,.85);color:#6E9C82">第 ' + planDayNo() + ' 天</span></div></div>';
   }
 
-  function findMeal(id) {
-    var ms = mealsOfDay();
-    for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i];
-    return null;
+  function planDayNo() {
+    var keys = Object.keys(LIFE.plan || {}).sort();
+    if (!keys.length) return 1;
+    return keys.indexOf(day) >= 0 ? keys.indexOf(day) + 1 : keys.length + 1;
   }
 
-  function sticker(it, idx) {
-    var n = document.createElement("div");
-    n.className = "stk";
-    var p = LIFE.pos[it.id] || autoPos(idx);
-    n.style.left = (p.x * 100) + "%";
-    n.style.top = (p.y * 100) + "%";
-    n.style.transform = "rotate(" + p.r + "deg)";
-    n.style.zIndex = 10 + idx;
-    var img = cache[it.id] ? cache[it.id] : "";
-    n.innerHTML = '<img src="' + img + '" alt=""><b>' + esc(it.name) + '</b>';
-    if (!img) imgLoad(it.id, n);
-    bindDrag(n, it.id);
-    return n;
-  }
+  /* ---------- 手账（按天 · 分餐） ---------- */
+  function viewLog() {
+    var d = viewD;
+    var total = sumKcal(d);
+    var g = goal();
+    var left = g - total;
+    var mac = sumMacro(d);
+    var ms = mealsOf(d);
+    var dd = new Date(d.replace(/-/g, "/"));
+    var wk = ["日", "一", "二", "三", "四", "五", "六"][dd.getDay()];
+    var c = pickChar();
 
-  function imgLoad(id, node) {
-    imgGet(id).then(function (u) {
-      if (!u) return;
-      cache[id] = u;
-      var im = node.querySelector("img");
-      if (im) im.src = u;
+    var bySlot = { "早": [], "午": [], "加餐": [], "晚": [] };
+    ms.forEach(function (m) {
+      var k = m.slot && bySlot[m.slot] ? m.slot : "午";
+      bySlot[k].push(m);
     });
-  }
+    var cnt = ms.length;
 
-  function autoPos(idx) {
-    var col = idx % 3, row = Math.floor(idx / 3) % 2;
-    return { x: 0.06 + col * 0.30 + (Math.random() * 0.02), y: 0.06 + row * 0.42 + (Math.random() * 0.02), r: (Math.random() * 16 - 8) };
-  }
-
-  function bindDrag(n, id) {
-    var sx = 0, sy = 0, ox = 0, oy = 0, box = null, dragging = false;
-    n.addEventListener("pointerdown", function (e) {
-      if (e.target.closest("button")) return;
-      dragging = true;
-      box = root.querySelector("#lfWall").getBoundingClientRect();
-      var p = LIFE.pos[id] || autoPos(0);
-      ox = p.x; oy = p.y;
-      sx = e.clientX; sy = e.clientY;
-      try { n.setPointerCapture(e.pointerId); } catch (er) { }
-      n.style.transition = "none";
-      n.style.zIndex = 60;
-    });
-    n.addEventListener("pointermove", function (e) {
-      if (!dragging || !box) return;
-      var dx = (e.clientX - sx) / box.width, dy = (e.clientY - sy) / box.height;
-      var p = LIFE.pos[id] || autoPos(0);
-      p.x = Math.max(0, Math.min(0.72, ox + dx));
-      p.y = Math.max(0, Math.min(0.80, oy + dy));
-      LIFE.pos[id] = p;
-      n.style.left = (p.x * 100) + "%";
-      n.style.top = (p.y * 100) + "%";
-    });
-    n.addEventListener("pointerup", function () {
-      if (!dragging) return;
-      dragging = false; box = null;
-      saveL();
-      var p = LIFE.pos[id];
-      n.style.zIndex = 10;
-      if (p) n.style.transform = "rotate(" + p.r + "deg)";
-    });
-  }
-
-  function cardHtml(m) {
-    var items = m.items || [];
-    var name = items.length === 1 ? items[0].name : (items.length + " 样：" + items.map(function (x) { return x.name; }).join("、"));
-    var kcalLo = 0, kcalHi = 0, carb = 0, pro = 0, fat = 0, fib = 0, sug = 0, salt = 0;
-    items.forEach(function (x) {
-      kcalLo += Number(x.kcalMin) || 0; kcalHi += Number(x.kcalMax) || 0;
-      carb += Number(x.carb) || 0; pro += Number(x.protein) || 0; fat += Number(x.fat) || 0;
-      fib += Number(x.fiber) || 0; sug += Number(x.sugar) || 0; salt += Number(x.salt) || 0;
-    });
-    var conf = items.length ? Math.round((Number(items[0].conf) || 0.9) * 100) : 0;
-    var t = new Date(m.ts);
-    var note;
-    if (!m.note) {
-      note = '<div class="lf-note pending"><span class="who">' + esc(charName(pickChar())) + ' 正在看</span>还没开口。</div>';
-    } else if (m.note.err) {
-      note = '<div class="lf-note err"><span class="who">' + esc(charName(pickChar())) + '</span>评价没送达 <button data-retry="' + m.id + '" style="border:none;background:none;color:#16181C;text-decoration:underline;font-size:11px;padding:0">再试</button></div>';
-    } else {
-      note = '<div class="lf-note"><span class="who">' + esc(m.note.name || charName(pickChar())) + ' 说</span>' + esc(m.note.text) + '</div>';
-    }
-    var row = function (k, v, u) { return '<div><small>' + k + '</small><b>' + v + '</b><u>' + u + '</u></div>'; };
-    return '<div class="lf-card" id="' + m.id + '">' +
-      '<div class="lt"><h2>' + esc(name) + '</h2><span class="conf">' + conf + '%</span></div>' +
-      '<div class="lf-k"><em>' + Math.round(kcalLo) + '–' + Math.round(kcalHi) + '</em><span>KCAL</span><i>' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '</i></div>' +
-      '<div class="lf-mac">' + row("碳水", Math.round(carb), "g") + row("蛋白质", Math.round(pro), "g") + row("脂肪", Math.round(fat), "g") +
-      row("纤维", Math.round(fib), "g") + row("糖", Math.round(sug), "g") + row("盐", Math.round(salt), "mg") + '</div>' +
-      note + '</div>';
-  }
-
-  function openPick() {
-    var box = root.querySelector("#lfPick");
-    var list = root.querySelector("#lfPickList");
-    var cs = (window.db && db.characters) || [];
-    var cur = pickChar();
-    if (!cs.length) { toast("还没有角色，先去建一个"); return; }
-    list.innerHTML = cs.map(function (c) {
-      var av = c.avatar || c.avatarUrl || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
-      return '<button class="row' + (cur && c.id === cur.id ? " on" : "") + '" data-cid="' + esc(c.id) + '"><img src="' + esc(av) + '" alt=""><b>' + esc(c.remarkName || c.realName || "TA") + '</b></button>';
+    var chips = SLOTS.map(function (s) {
+      var kk = 0;
+      bySlot[s.k].forEach(function (m) { (m.items || []).forEach(function (it) { kk += mid(it.kcalMin, it.kcalMax); }); });
+      if (kk === 0) return '<span class="hm-chip g">' + s.k + ' 空</span>';
+      return '<span class="hm-chip' + (s.k === "加餐" ? "" : " m") + '">' + s.k + ' ' + kk + '</span>';
     }).join("");
-    Array.prototype.forEach.call(list.querySelectorAll("[data-cid]"), function (b) {
-      b.onclick = function () { LIFE.charId = b.getAttribute("data-cid"); saveL(); closePick(); render(); };
+
+    var slotCards = SLOTS.map(function (s) {
+      var group = bySlot[s.k];
+      if (!group.length) {
+        return '<div class="hm-slot off" data-slot="' + s.k + '"><div class="hm-add" style="margin-top:0">' +
+          '<div class="pl">+</div>' +
+          '<div class="tt"><b style="font-size:10.5px;color:#3F4147">' + (s.k === '加餐' ? '加餐' : s.k + ' · ' + s.w) + '</b>' +
+          '<span style="display:block;font-size:8px;color:#B7A3AC;font-weight:500;margin-top:2px">还没记，拍一张贴进来</span></div>' +
+          '<div class="go">去拍 ›</div></div></div>';
+      }
+      var kcal = 0, its = "", note = "";
+      group.forEach(function (m) {
+        (m.items || []).forEach(function (it, i) {
+          kcal += mid(it.kcalMin, it.kcalMax);
+          its += '<div class="hm-it"><div class="dp">' + (cache[it.id] ? '<img src="' + cache[it.id] + '">' : '<img data-img="' + esc(it.id) + '" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">') + '</div>' +
+            '<div><div class="nm">' + esc(it.name) + '</div><div class="kc">' + mid(it.kcalMin, it.kcalMax) + ' kcal</div></div></div>';
+        });
+        if (!note && m.note && m.note.text) note = m.note;
+      });
+      var t0 = new Date(group[0].ts);
+      return '<div class="hm-slot"><div class="sh"><b>' + s.k + '<i>' + pad(t0.getHours()) + ':' + pad(t0.getMinutes()) + ' · ' + group.length + ' 份</i></b><em>' + kcal + '</em></div>' +
+        '<div class="items">' + its + '</div>' +
+        (note ? '<div class="hm-note"><div class="w">' + esc(note.name || cname(c)) + ' 说</div><div class="t">「' + esc(note.text) + '」</div></div>' : '') +
+        '<div class="hm-add" data-slot="' + s.k + '"><div class="pl">+</div><div class="tt">再加一样</div><div class="go">去拍 ›</div></div>' +
+        '</div>';
+    }).join("");
+
+    var nutRows = function (lab, v, max, cls) {
+      var w2 = Math.max(4, Math.min(100, Math.round(v / max * 100)));
+      return '<div class="r"><span>' + lab + '</span><i><b style="width:' + w2 + '%;background:' + cls + '"></b></i><em>' + Math.round(v) + ' g</em></div>';
+    };
+
+    return '' +
+      '<div class="hm-datebar"><button id="hmPrev">‹</button><div class="d">' + (dd.getMonth() + 1) + '.' + pad(dd.getDate()) + '<i>周' + wk + (d === day ? " · 今天" : "") + '</i></div><button id="hmNext">›</button></div>' +
+
+      '<div class="hm-card pink">' +
+      '<div class="hm-hd"><div><div class="hm-cl">今天一共</div><div class="hm-num">' + total + '<i>kcal</i></div></div>' +
+      '<div style="text-align:right;font-size:8px;color:#9E6E7E;line-height:1.75"><b>' + cnt + ' 顿</b> · 目标 ' + g + '<br>还剩 ' + Math.max(0, left) + '</div></div>' +
+      '<div class="hm-bar"><b style="width:' + Math.min(100, Math.round(total / g * 100)) + '%"></b></div>' +
+      '<div class="hm-chips">' + chips + '</div></div>' +
+
+      slotCards +
+
+      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:4px"><span class="hm-cl">NUTRIENTS · 今天</span><span style="font-size:7.5px;color:#B7A3AC">按天算</span></div>' +
+      '<div class="hm-nut" style="border-top:none;margin-top:0;padding-top:0">' +
+      nutRows("碳水", mac.carb, 130, "#D8A8B7") + nutRows("蛋白", mac.pro, 90, "#9CC3AC") + nutRows("脂肪", mac.fat, 90, "#C9B6DE") +
+      '</div></div>' +
+
+      '<button class="hm-btn" id="hmShoot">＋ 拍一餐 · 贴进今天</button>' +
+      '<div style="text-align:center;font-size:8px;color:#C0AEB6;letter-spacing:.06em;margin-top:7px">一天记一两顿也行，别为了补而补</div>';
+  }
+
+  /* ---------- 身体 ---------- */
+  function viewBody() {
+    var b = bodyOf(day);
+    var wlog = LIFE.wlog || [];
+    var w = wlog.length ? wlog[wlog.length - 1] : null;
+    var per = LIFE.per || [];
+    var last = per.length ? per[per.length - 1] : null;
+    var avg = perAvg();
+    var ongoing = last && !last.end;
+    var nextTxt = "—";
+    if (last) {
+      if (ongoing) nextTxt = "第 " + (diffDays(last.start, day) + 1) + " 天";
+      else if (avg) {
+        var nx = new Date(parseD(last.start).getTime() + avg * 86400000);
+        nextTxt = (nx.getMonth() + 1) + "." + pad(nx.getDate());
+      }
+    }
+
+    var cells = calCells(per);
+
+    return '' +
+      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:3px"><span class="hm-cl">体重</span><span style="font-size:7.5px;color:#B7A3AC">' + (w ? wlog.length + ' 次记录' : "还没有记录") + '</span></div>' +
+      '<div class="hm-hd"><div class="hm-num">' + (w ? w.w : (LIFE.profile && LIFE.profile.weight ? LIFE.profile.weight : "—")) + '<i>kg</i></div>' +
+      '<button class="hm-tab" style="flex:none;width:74px;height:30px;font-size:9px" id="hmWeigh">记一笔</button></div></div>' +
+
+      '<div class="hm-card"><div class="hm-hd" style="margin-bottom:3px"><span class="hm-cl">血糖 · 只记不判</span><span style="font-size:7.5px;color:#B7A3AC">' + b.bg.length + ' 次</span></div>' +
+      (b.bg.length ? b.bg.map(function (v, i) {
+        return '<div class="hm-mini"><span class="k">' + (i + 1) + '</span><span style="font-size:11px;font-weight:800;color:#3F4147">' + v + '</span><span style="font-size:8px;color:#B7A3AC">mmol/L</span></div>';
+      }).join("") : '<div class="hm-mini"><span class="k">—</span><span style="color:#B7A3AC">今天还没记</span></div>') +
+      '<button class="hm-btn l" style="height:34px;margin-top:8px;font-size:10px" id="hmBg">记一个血糖</button></div>' +
+
+      '<div class="hm-row2" style="margin-bottom:9px">' +
+      '<div class="hm-cell"><small>睡</small><b>' + (b.sleep ? b.sleep + "h" : "—") + '</b><button class="hm-tab" style="width:100%;height:26px;margin-top:6px;font-size:8px" id="hmSleep">记</button></div>' +
+      '<div class="hm-cell"><small>水</small><b>' + b.water + '<span style="font-size:9px;color:#B7A3AC">/4</span></b><button class="hm-tab" style="width:100%;height:26px;margin-top:6px;font-size:8px" id="hmWater">+1</button></div>' +
+      '</div>' +
+
+      '<div class="hm-card mint"><div class="hm-hd" style="margin-bottom:2px"><span class="hm-cl m">月经 · 这个月</span>' +
+      '<span style="font-size:8px;color:#6E9C82">' + (avg ? "周期 " + avg + " 天" : "还没记") + '</span></div>' +
+      '<div class="hm-cal">' + cells + '</div>' +
+      '<div class="hm-hd" style="margin-top:8px"><div><div style="font-size:8px;color:#6E9C82">' + (ongoing ? "正在" : "下次大概") + '</div>' +
+      '<div style="font-size:15px;font-weight:900;color:#3F4147;margin-top:1px">' + nextTxt + '</div></div>' +
+      '<div class="hm-row2" style="flex:none;gap:6px"><button class="hm-tab" id="hmPerStart" style="flex:none;width:70px;height:30px;font-size:8.5px">今天来了</button>' +
+      '<button class="hm-tab" id="hmPerEnd" style="flex:none;width:70px;height:30px;font-size:8.5px">结束了</button></div></div>' +
+      (last ? '<div style="font-size:8px;color:#8E9299;margin-top:6px">上次 ' + esc(last.start) + ' — ' + esc(last.end || "进行中") + '</div>' : '') +
+      '</div>' +
+
+      '<div class="hm-card" style="background:#F8FBF9;border:1px dashed rgba(156,195,172,.55)"><div class="hm-hand" style="font-size:9.5px;color:#6E8A7B">血糖只记不判，看到 6.4 也只写一句「记下了」。</div></div>';
+  }
+
+  function parseD(s) { return new Date(String(s).replace(/-/g, "/") + " 00:00:00"); }
+  function diffDays(a, b) { return Math.round((parseD(b) - parseD(a)) / 86400000); }
+  function perAvg() {
+    var per = (LIFE.per || []).slice().sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+    if (per.length < 2) return 0;
+    var s = 0, n = 0;
+    for (var i = 1; i < per.length; i++) { var d = diffDays(per[i - 1].start, per[i].start); if (d > 15 && d < 60) { s += d; n++; } }
+    return n ? Math.round(s / n) : 0;
+  }
+  function calCells(per) {
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth();
+    var first = new Date(y, m, 1);
+    var lead = (first.getDay() + 6) % 7;
+    var days = new Date(y, m + 1, 0).getDate();
+    var pred0 = 0;
+    if (per.length && perAvg()) {
+      var last = per[per.length - 1];
+      var nx = new Date(parseD(last.start).getTime() + perAvg() * 86400000);
+      var st = new Date(nx.getFullYear(), nx.getMonth(), nx.getDate());
+      pred0 = st;
+    }
+    var out = ["一", "二", "三", "四", "五", "六", "日"].map(function (w) { return '<div class="wk">' + w + '</div>'; }).join("");
+    for (var i = 0; i < lead; i++) out += '<div class="cd blank"></div>';
+    for (var d = 1; d <= days; d++) {
+      var k = y + "-" + pad(m + 1) + "-" + pad(d);
+      var on = per.some(function (p) { var e = p.end || dkey(); return k >= p.start && k <= e; });
+      var pred = false;
+      if (pred0) {
+        var pd = new Date(pred0.getTime());
+        for (var q = 0; q < 4; q++) { if (dkey(pd) === k) pred = true; pd = new Date(pd.getTime() + 86400000); }
+      }
+      var cls = "cd" + (on ? " p" : (pred ? " f" : "")) + (k === dkey() ? " t" : "");
+      out += '<div class="' + cls + '">' + d + '</div>';
+    }
+    return out;
+  }
+
+  /* ---------- 交互绑定 ---------- */
+  function bind(body) {
+    var b;
+    b = body.querySelector("#hmShoot"); if (b) b.onclick = openSlotPick;
+    Array.prototype.forEach.call(body.querySelectorAll("[data-slot]"), function (n) {
+      n.onclick = function () { pendingSlot = n.getAttribute("data-slot"); openSheet(sheetSlot(pendingSlot)); };
     });
-    box.classList.add("on");
+    Array.prototype.forEach.call(body.querySelectorAll("[data-t]"), function (n) {
+      n.onclick = function () {
+        var p = planOf(day), i = Number(n.getAttribute("data-t"));
+        if (!p.items[i]) return;
+        p.items[i].on = !p.items[i].on; saveL(); render();
+        if (p.items.every(function (x) { return x.on; })) askPlanNote();
+      };
+    });
+    b = body.querySelector("#hmReplan"); if (b) b.onclick = function () { LIFE.plan[day] = { items: [], q: "" }; saveL(); render(); ensurePlan(); toast("他重新排了"); };
+    b = body.querySelector("#hmDone"); if (b) b.onclick = function () { askPlanNote(); };
+    b = body.querySelector("#hmPrev"); if (b) b.onclick = function () { viewD = shiftDay(viewD, -1); render(); };
+    b = body.querySelector("#hmNext"); if (b) b.onclick = function () { viewD = shiftDay(viewD, 1); render(); };
+    b = body.querySelector("#hmWeigh"); if (b) b.onclick = function () { openWeigh(); };
+    b = body.querySelector("#hmBg"); if (b) b.onclick = function () { openBg(); };
+    b = body.querySelector("#hmSleep"); if (b) b.onclick = function () { openSleep(); };
+    b = body.querySelector("#hmWater"); if (b) b.onclick = function () { var bb = bodyOf(day); bb.water = Math.min(8, bb.water + 1); saveL(); render(); };
+    b = body.querySelector("#hmPerStart"); if (b) b.onclick = function () { perStart(); };
+    b = body.querySelector("#hmPerEnd"); if (b) b.onclick = function () { perEnd(); };
+    Array.prototype.forEach.call(body.querySelectorAll("[data-img]"), function (im) {
+      var id = im.getAttribute("data-img");
+      if (!id) return;
+      imgGet(id).then(function (u) { if (u) { cache[id] = u; im.src = u; } });
+    });
   }
-  function closePick() { if (root) root.querySelector("#lfPick").classList.remove("on"); }
 
-  function think(on, text) {
-    var n = root && root.querySelector("#lfThink");
-    if (!n) return;
-    if (text) n.innerHTML = '<i>' + esc(text) + '</i>';
-    n.classList.toggle("on", !!on);
+  function shiftDay(k, n) {
+    var d = parseD(k);
+    d.setDate(d.getDate() + n);
+    return dkey(d);
   }
 
+  /* 月经 */
+  function perStart() {
+    if (!Array.isArray(LIFE.per)) LIFE.per = [];
+    var last = LIFE.per[LIFE.per.length - 1];
+    if (last && !last.end) {
+      if (diffDays(last.start, day) > 10) last.end = dkey(new Date(parseD(day).getTime() - 86400000));
+      else { toast("上一次还没结束"); return; }
+    }
+    LIFE.per.push({ start: day });
+    saveL(); render();
+  }
+  function perEnd() {
+    var last = LIFE.per && LIFE.per[LIFE.per.length - 1];
+    if (!last || last.end) { toast("先点「今天来了」"); return; }
+    last.end = day; saveL(); render();
+  }
+
+  /* ---------- 弹层 ---------- */
+  function openSheet(html) {
+    var sh = root.querySelector("#hmSheet");
+    root.querySelector("#hmSheetBox").innerHTML = html;
+    sh.classList.add("on");
+  }
+  function closeSheet() { root.querySelector("#hmSheet").classList.remove("on"); }
+
+  function sheetSlot(slot) {
+    var opts = SLOTS.map(function (s) {
+      return '<button data-o="' + s.k + '" class="' + (s.k === slot ? "on" : "") + '">' + s.k + '</button>';
+    }).join("");
+    return '<h3>这一顿算在哪一格</h3><div class="sb">PICK A SLOT · 贴错随时能改</div>' +
+      '<div class="hm-opt">' + opts + '</div>' +
+      '<button class="hm-btn" id="hmGoShot">去拍照</button>';
+  }
+
+  function openSlotPick() {
+    pendingSlot = null;
+    openSheet(sheetSlot(guessSlot()));
+    setTimeout(function () {
+      var box = root.querySelector("#hmSheetBox");
+      Array.prototype.forEach.call(box.querySelectorAll("[data-o]"), function (b) {
+        b.onclick = function () { pendingSlot = b.getAttribute("data-o"); goShot(); };
+      });
+      var g = box.querySelector("#hmGoShot");
+      if (g) g.onclick = function () { pendingSlot = pendingSlot || guessSlot(); goShot(); };
+    }, 0);
+  }
+  function guessSlot() {
+    var h = new Date().getHours();
+    return h < 10 ? "早" : (h < 14 ? "午" : (h < 17.5 ? "加餐" : "晚"));
+  }
+  var pendingSlot = null;
+  function goShot() { closeSheet(); root.querySelector("#hmFile").click(); }
+
+  function openProfile() {
+    var p = LIFE.profile || {};
+    var conds = ["糖尿病", "双相", "PTSD", "贫血", "甲状腺", "高血压"];
+    var tags = conds.map(function (x) {
+      var on = (p.conds || []).indexOf(x) >= 0;
+      return '<b data-c="' + x + '" class="' + (on ? "on" : "") + '">' + x + (on ? " ✓" : "") + '</b>';
+    }).join("");
+    openSheet('<h3>他先问几句</h3><div class="sb">身体档案 · 只存在这台手机上</div>' +
+      '<div class="hm-row2" style="gap:8px"><div class="hm-field"><label>身高 cm</label><input id="pfH" type="number" value="' + num(p.height, "") + '" placeholder="163"></div>' +
+      '<div class="hm-field"><label>体重 kg</label><input id="pfW" type="number" step="0.1" value="' + num(p.weight, "") + '" placeholder="55.2"></div></div>' +
+      '<div class="hm-field"><label>出生年</label><input id="pfY" type="number" value="' + esc(p.birth || "") + '" placeholder="2001"></div>' +
+      '<div class="hm-field"><label>身上带着的病</label><div class="hm-tag" id="pfC">' + tags + '</div></div>' +
+      '<div class="hm-field"><label>在吃的药</label><input id="pfM" value="' + esc(p.meds || "") + '" placeholder="劳拉西泮 半片 睡前"></div>' +
+      '<div class="hm-row2" style="gap:8px"><div class="hm-field"><label>几点起</label><input id="pfWake" value="' + esc(p.wake || "") + '" placeholder="07:30"></div>' +
+      '<div class="hm-field"><label>几点睡</label><input id="pfSleep" value="' + esc(p.sleep || "") + '" placeholder="02:30"></div></div>' +
+      '<div class="hm-field"><label>每天热量目标 kcal</label><input id="pfGoal" type="number" value="' + num(p.goal, 1640) + '"></div>' +
+      '<div class="hm-field"><label>舍不得戒的</label><input id="pfLike" value="' + esc(p.likes || "") + '" placeholder="麻辣香锅、蛋糕"></div>' +
+      '<button class="hm-btn" id="pfSave">存下来</button>' +
+      '<div style="text-align:center;font-size:8px;color:#C0AEB6;margin-top:7px">填错了随时改，不拿它当病历</div>');
+    var box = root.querySelector("#hmSheetBox");
+    var picked = (p.conds || []).slice();
+    Array.prototype.forEach.call(box.querySelectorAll("[data-c]"), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute("data-c");
+        var ix = picked.indexOf(k);
+        if (ix >= 0) picked.splice(ix, 1); else picked.push(k);
+        b.classList.toggle("on", ix < 0);
+        b.textContent = k + (ix < 0 ? " ✓" : "");
+      };
+    });
+    box.querySelector("#pfSave").onclick = function () {
+      LIFE.profile = {
+        height: num(box.querySelector("#pfH").value, 0),
+        weight: num(box.querySelector("#pfW").value, 0),
+        birth: box.querySelector("#pfY").value.trim(),
+        conds: picked,
+        meds: box.querySelector("#pfM").value.trim(),
+        wake: box.querySelector("#pfWake").value.trim(),
+        sleep: box.querySelector("#pfSleep").value.trim(),
+        goal: num(box.querySelector("#pfGoal").value, 1640),
+        likes: box.querySelector("#pfLike").value.trim()
+      };
+      saveL(); closeSheet(); render(); ensurePlan();
+    };
+  }
+
+  function openWeigh() {
+    openSheet('<h3>记体重</h3><div class="sb">WEIGHT · 一两周记一次就够</div>' +
+      '<div class="hm-field"><label>今天 kg</label><input id="wgV" type="number" step="0.1" placeholder="55.2"></div>' +
+      '<button class="hm-btn" id="wgSave">记下</button>');
+    var box = root.querySelector("#hmSheetBox");
+    box.querySelector("#wgSave").onclick = function () {
+      var v = num(box.querySelector("#wgV").value, 0);
+      if (!v) { toast("先填个数"); return; }
+      LIFE.wlog = (LIFE.wlog || []).filter(function (x) { return x.d !== day; });
+      LIFE.wlog.push({ d: day, w: v });
+      LIFE.wlog.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+      if (LIFE.profile) LIFE.profile.weight = v;
+      saveL(); closeSheet(); render(); toast("记下了");
+    };
+  }
+  function openBg() {
+    openSheet('<h3>记一个血糖</h3><div class="sb">GLUCOSE · 只记不判</div>' +
+      '<div class="hm-field"><label>mmol/L</label><input id="bgV" type="number" step="0.1" placeholder="6.1"></div>' +
+      '<button class="hm-btn m" id="bgSave">记下</button>');
+    var box = root.querySelector("#hmSheetBox");
+    box.querySelector("#bgSave").onclick = function () {
+      var v = num(box.querySelector("#bgV").value, 0);
+      if (!v) { toast("先填个数"); return; }
+      var b = bodyOf(day); b.bg.push(v);
+      saveL(); closeSheet(); render(); toast("记下了");
+    };
+  }
+  function openSleep() {
+    openSheet('<h3>昨晚睡了多久</h3><div class="sb">SLEEP · 小时</div>' +
+      '<div class="hm-field"><label>小时</label><input id="slV" type="number" step="0.1" placeholder="7.2"></div>' +
+      '<button class="hm-btn m" id="slSave">记下</button>');
+    var box = root.querySelector("#hmSheetBox");
+    box.querySelector("#slSave").onclick = function () {
+      var v = num(box.querySelector("#slV").value, 0);
+      if (!v) { toast("先填个数"); return; }
+      var b = bodyOf(day); b.sleep = v;
+      saveL(); closeSheet(); render(); toast("记下了");
+    };
+  }
+
+  /* ---------- 计划：他排 ---------- */
+  function planPrompt(c, p) {
+    var nm = cname(c);
+    var persona = String((c && c.persona) || "").slice(0, 1200);
+    var prof = [];
+    if (p.height) prof.push("身高 " + p.height + "cm");
+    if (p.weight) prof.push("体重 " + p.weight + "kg");
+    if (p.birth) prof.push("出生 " + p.birth + " 年");
+    if (p.conds && p.conds.length) prof.push("带着 " + p.conds.join("、"));
+    if (p.meds) prof.push("在吃药：" + p.meds);
+    if (p.wake) prof.push("一般 " + p.wake + " 起");
+    if (p.sleep) prof.push("一般 " + p.sleep + " 睡");
+    if (p.likes) prof.push("舍不得戒：" + p.likes);
+    return '你是「' + nm + '」。下面是你的人设与说话方式，必须完全照它说话：\n' + (persona || "（没有详细人设，就按你名字给人的感觉说话）") + '\n\n' +
+      '对方的情况：' + (prof.join("；") || "还没填档案") + '。\n' +
+      '现在你要给他排「今天」的五件事。要求：\n' +
+      '1) 五件里要有起床、吃药或吃饭、一个跟血糖有关的动作、一个他允许自己的小甜头、一件睡前的事。\n' +
+      '2) 每件都要具体到能立刻做，不要写「多运动」「保持好心情」这种空话。\n' +
+      '3) 时间按他的作息排，别排在他起不来的时段。\n' +
+      '4) 用他的称呼口吻，可以偏心、可以管，但不要客服腔。\n' +
+      '只输出 JSON，不要多余文字：{"q":"一句话（15 字以内，他今天的状态）","items":[{"t":"07:30","tit":"起床 · 半杯温水"},...共 5 项]}';
+  }
+
+  async function ensurePlan() {
+    var p = planOf(day);
+    if (p.items && p.items.length) return;
+    if (p.__busy) return;
+    p.__busy = 1;
+    var c = pickChar();
+    var raw = null;
+    try {
+      raw = await window.offlineRequest(planPrompt(c, LIFE.profile || {}), [{ role: "user", content: "排今天的五件事。" }], 500, true);
+    } catch (e) { }
+    var obj = null;
+    if (raw) {
+      try {
+        var t = String(raw).trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+        var a = t.indexOf("{"), b = t.lastIndexOf("}");
+        if (a >= 0 && b > a) obj = JSON.parse(t.slice(a, b + 1));
+      } catch (e) { obj = null; }
+    }
+    if (obj && Array.isArray(obj.items) && obj.items.length) {
+      p.items = obj.items.slice(0, 5).map(function (x) {
+        return { t: String(x.t || "").slice(0, 6), tit: String(x.tit || "").slice(0, 24), on: 0 };
+      });
+      p.q = String(obj.q || "").slice(0, 40);
+    } else {
+      var wake = (LIFE.profile && LIFE.profile.wake) || "07:30";
+      p.items = [
+        { t: wake, tit: "起床 · 半杯温水", on: 0 },
+        { t: "09:00", tit: "出门 · 兜里两颗糖", on: 0 },
+        { t: "12:30", tit: "午饭 · 先菜后饭", on: 0 },
+        { t: "15:00", tit: "甜食窗口 · 就现在", on: 0 },
+        { t: "23:30", tit: "关灯 · 手机放桌上", on: 0 }
+      ];
+      p.q = "三件做完了，剩两件都不难。";
+    }
+    p.__busy = 0;
+    saveL();
+    if (root && TAB === "today") render();
+  }
+
+  async function askPlanNote() {
+    var c = pickChar();
+    var p = planOf(day);
+    if (!c) return;
+    var nm = cname(c);
+    var items = p.items || [];
+    var done = items.filter(function (x) { return x.on; }).map(function (x) { return x.tit; });
+    var miss = items.filter(function (x) { return !x.on; }).map(function (x) { return x.tit; });
+    var txt = "今天排的：" + items.map(function (x) { return x.tit; }).join("；") + "。做完的：" + (done.join("；") || "一件都没") + "。没做的：" + (miss.join("；") || "全做完了") + "。说一句话。";
+    var tone = '你是「' + nm + '」。人设：' + String((c.persona || "")).slice(0, 1200) + '\n说一句 40 字以内的话，不要分点、不要客服腔，只输出这句话本身。';
+    var raw = null;
+    try { raw = await window.offlineRequest(tone, [{ role: "user", content: txt }], 240, true); } catch (e) { }
+    if (!raw) { toast("他还没开口"); return; }
+    p.note = String(raw).replace(/^["「『]|["」』]$/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
+    saveL();
+    if (TAB === "today") render();
+  }
+
+  /* ---------- 拍照识别 + 抠图 ---------- */
   function shrink(file, max) {
     return new Promise(function (res, rej) {
       var fr = new FileReader();
@@ -62527,21 +62949,19 @@ function wb2DeleteEntry() {
     var g = c.getContext("2d", { willReadFrequently: true });
     var k = tw / size;
     if (poly && poly.length) {
-      var pts = poly.map(function (q) { return [ (q[0] * W - sx) * k, (q[1] * H - sy) * k ]; });
+      var pts = poly.map(function (q) { return [(q[0] * W - sx) * k, (q[1] * H - sy) * k]; });
       g.save();
       g.beginPath();
-      var mid = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
-      var m0 = mid(pts[pts.length - 1], pts[0]);
+      var mdp = function (a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+      var m0 = mdp(pts[pts.length - 1], pts[0]);
       g.moveTo(m0[0], m0[1]);
       for (var pi = 0; pi < pts.length; pi++) {
-        var cur = pts[pi], nx = pts[(pi + 1) % pts.length], mm = mid(cur, nx);
+        var cur = pts[pi], nx = pts[(pi + 1) % pts.length], mm = mdp(cur, nx);
         g.quadraticCurveTo(cur[0], cur[1], mm[0], mm[1]);
       }
       g.closePath();
-      g.lineJoin = "round";
-      g.lineCap = "round";
-      g.strokeStyle = "#FFFFFF";
-      g.lineWidth = 6;
+      g.lineJoin = "round"; g.lineCap = "round";
+      g.strokeStyle = "#FFFFFF"; g.lineWidth = 6;
       g.stroke();
       g.clip();
       g.drawImage(im, sx, sy, size, size, 0, 0, tw, tw);
@@ -62553,8 +62973,7 @@ function wb2DeleteEntry() {
     g.ellipse(tw / 2, tw / 2, tw * 0.420, tw * 0.420, 0, 0, Math.PI * 2);
     g.closePath();
     g.lineJoin = "round";
-    g.strokeStyle = "#FFFFFF";
-    g.lineWidth = 6;
+    g.strokeStyle = "#FFFFFF"; g.lineWidth = 6;
     g.stroke();
     g.clip();
     g.drawImage(im, sx, sy, size, size, 0, 0, tw, tw);
@@ -62578,92 +62997,15 @@ function wb2DeleteEntry() {
         }
       }
       if (!found) return c;
-      var pad = 4;
-      minx = Math.max(0, minx - pad); miny = Math.max(0, miny - pad);
-      maxx = Math.min(w - 1, maxx + pad); maxy = Math.min(h - 1, maxy + pad);
+      var pd = 4;
+      minx = Math.max(0, minx - pd); miny = Math.max(0, miny - pd);
+      maxx = Math.min(w - 1, maxx + pd); maxy = Math.min(h - 1, maxy + pd);
       var nw = maxx - minx + 1, nh = maxy - miny + 1;
       var nc = document.createElement("canvas");
       nc.width = nw; nc.height = nh;
       nc.getContext("2d").drawImage(c, minx, miny, nw, nh, 0, 0, nw, nh);
       return nc;
     } catch (e) { return c; }
-  }
-
-  function cutBg(d, w, h) {
-    var px = d.data, N = w * h;
-    var buckets = {}, keys = [];
-    function sample(i) {
-      var r = px[i * 4] >> 5, g2 = px[i * 4 + 1] >> 5, b = px[i * 4 + 2] >> 5;
-      var k = r + "," + g2 + "," + b;
-      var o = buckets[k];
-      if (!o) { o = buckets[k] = { n: 0, r: 0, g: 0, b: 0 }; keys.push(k); }
-      o.n++; o.r += px[i * 4]; o.g += px[i * 4 + 1]; o.b += px[i * 4 + 2];
-    }
-    var x, y, i;
-    for (x = 0; x < w; x += 2) { sample(x); sample((h - 1) * w + x); }
-    for (y = 0; y < h; y += 2) { sample(y * w); sample(y * w + w - 1); }
-    keys.sort(function (a, b) { return buckets[b].n - buckets[a].n; });
-    var refs = keys.slice(0, 3).map(function (k) {
-      var o = buckets[k];
-      return [o.r / o.n, o.g / o.n, o.b / o.n];
-    });
-    if (!refs.length) return;
-    var T = 58;
-    function near(j) {
-      var r = px[j * 4], g2 = px[j * 4 + 1], b = px[j * 4 + 2];
-      for (var k = 0; k < refs.length; k++) {
-        var dr = r - refs[k][0], dg = g2 - refs[k][1], db = b - refs[k][2];
-        if (dr * dr + dg * dg + db * db < T * T) return true;
-      }
-      return false;
-    }
-    var bg = new Uint8Array(N);
-    var q = new Int32Array(N + 16), qh = 0, qt = 0;
-    function seed(j) { if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
-    for (x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
-    for (y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
-    while (qh < qt) {
-      i = q[qh++];
-      var ix = i % w, iy = (i - ix) / w;
-      var j;
-      if (iy > 0) { j = i - w; if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
-      if (iy < h - 1) { j = i + w; if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
-      if (ix > 0) { j = i - 1; if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
-      if (ix < w - 1) { j = i + 1; if (!bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
-    }
-    var counted = 0;
-    for (i = 0; i < N; i++) if (bg[i]) counted++;
-    if (counted > N * 0.62) return;
-    for (i = 0; i < N; i++) {
-      if (bg[i]) { px[i * 4 + 3] = 0; continue; }
-      var edge = 0;
-      var ix2 = i % w, iy2 = (i - ix2) / w;
-      if (ix2 > 0 && bg[i - 1]) edge++;
-      if (ix2 < w - 1 && bg[i + 1]) edge++;
-      if (iy2 > 0 && bg[i - w]) edge++;
-      if (iy2 < h - 1 && bg[i + w]) edge++;
-      if (edge) px[i * 4 + 3] = Math.min(px[i * 4 + 3], 175);
-    }
-    var tmp = new Uint8ClampedArray(px);
-    for (i = 0; i < N; i++) {
-      if (bg[i] || px[i * 4 + 3] < 200) continue;
-      var ix3 = i % w, iy3 = (i - ix3) / w;
-      for (var oy = -2; oy <= 2; oy++) {
-        for (var ox = -2; ox <= 2; ox++) {
-          if (ox * ox + oy * oy > 5) continue;
-          var nx = ix3 + ox, ny = iy3 + oy;
-          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-          var ni = ny * w + nx;
-          if (bg[ni] || px[ni * 4 + 3] < 200) {
-            tmp[ni * 4] = 255; tmp[ni * 4 + 1] = 255; tmp[ni * 4 + 2] = 255; tmp[ni * 4 + 3] = 255;
-          }
-        }
-      }
-    }
-    for (i = 0; i < N; i++) {
-      px[i * 4] = tmp[i * 4]; px[i * 4 + 1] = tmp[i * 4 + 1]; px[i * 4 + 2] = tmp[i * 4 + 2];
-      if (tmp[i * 4 + 3] === 255 && px[i * 4 + 3] < 200) px[i * 4 + 3] = 255;
-    }
   }
 
   function stripJson(raw) {
@@ -62675,16 +63017,15 @@ function wb2DeleteEntry() {
 
   var SYS_REC = '你是食物营养识别器。看这张照片，识别出这顿饭里每一件能吃的东西。\n' +
     '严格只输出一个 JSON 数组，不要任何多余文字、不要 markdown 代码块：\n' +
-    '[{"name":"菜名（中文，尽量具体，如「蓝莓巧克力蛋糕」「番茄牛腩盖饭」）","portion":"份量描述（如「一块约 120g」）","kcalMin":380,"kcalMax":450,"carb":47,"protein":5,"fat":23,"fiber":2,"sugar":32,"salt":178,"conf":0.95,"box":{"x":0.10,"y":0.18,"w":0.72,"h":0.62}}]\n' +
+    '[{"name":"菜名（中文，尽量具体，如「蓝莓巧克力蛋糕」）","portion":"份量描述（如「一块约 120g」）","kcalMin":380,"kcalMax":450,"carb":47,"protein":5,"fat":23,"fiber":2,"sugar":32,"salt":178,"conf":0.95,"box":{"x":0.10,"y":0.18,"w":0.72,"h":0.62},"poly":[[0.2,0.3]]}]\n' +
     '规则：\n' +
-    '1) 最多 4 项；如果是一整份混合的菜（盖饭、火锅、沙拉碗），只写 1 项，不要拆成米和菜。\n' +
-    '2) carb/protein/fat/fiber/sugar 单位是克，salt 单位是毫克，都是这一份的量。\n' +
-    '3) kcalMin/kcalMax 要按份量估，给区间而不是单一数字，区间不要超过中值的 ±15%。\n' +
-    '4) box 是这件食物在照片里的归一化边界框（左上角为原点，x/y 是左上角，w/h 是宽高，都按图片宽高的比例）。\n' +
-    '5) poly 是这件食物外轮廓的多边形顶点数组，顺时针，20-26 个点，每个点是 [x,y] 且同样归一化到整张照片。要沿着食物真实的外沿走（凹凸都要跟），宁可略大一点也不要把食物切掉；如果食物盛在盘子或碗里，把器皿外沿也算进去。\n' +
-    '5) conf 是 0-1 的把握程度。\n' +
-    '6) 照片里没有食物、或看不懂，就输出 []。\n' +
-    '7) 名称不要写「食物」「菜品」这种空话，要能让人一眼认出来。';
+    '1) 最多 4 项；整份混合的菜（盖饭、火锅、沙拉碗）只写 1 项。\n' +
+    '2) carb/protein/fat/fiber/sugar 单位克，salt 单位毫克，都是这一份的量。\n' +
+    '3) kcalMin/kcalMax 按份量估区间，区间不超过中值 ±15%。\n' +
+    '4) box 是归一化边界框（左上角原点，x/y 左上角，w/h 宽高，按图片比例）。\n' +
+    '5) poly 是外轮廓多边形顶点数组，顺时针 20-26 个点，每个点 [x,y] 归一化到整张照片；沿食物真实外沿走，凹凸都要跟，宁可略大也不要切掉；盛在盘碗里就把器皿外沿算进去。\n' +
+    '6) conf 是 0-1 的把握。照片里没有食物就输出 []。\n' +
+    '7) 名称要能让人一眼认出来，不要写「食物」「菜品」。';
 
   async function analyze(dataUrl) {
     var messages = [{ role: "user", content: [{ type: "text", text: "识别这顿饭。" }, { type: "image_url", image_url: { url: dataUrl } }] }];
@@ -62720,19 +63061,20 @@ function wb2DeleteEntry() {
     }).filter(function (x) { return x.kcalMax > 0; });
   }
 
-  async function shoot(file) {
-    think(true, "正在认这盘是什么…");
+  async function shoot(file, slot) {
+    var th = document.getElementById("hmToast");
+    if (th) { th.textContent = "正在认这盘是什么…"; th.classList.add("on"); }
     var o = null;
     try { o = await shrink(file, 900); } catch (e) { }
-    if (!o) { think(false); toast("这张图读不出来，换一张"); return; }
+    if (!o) { toast("这张图读不出来，换一张"); return; }
     var items = await analyze(o.url);
-    if (items === null) { think(false); toast("接口没接通，先检查 API 设置"); return; }
-    if (!items.length) { think(false); toast("没认出食物，换个角度或离近点"); return; }
+    if (items === null) { toast("接口没接通，先检查 API 设置"); return; }
+    if (!items.length) { toast("没认出食物，换个角度或离近点"); return; }
 
-    var meal = { id: "lf_" + Date.now(), ts: Date.now(), items: [] };
-    if (!LIFE.days[day]) LIFE.days[day] = { meals: [] };
-    if (!LIFE.days[day].meals) LIFE.days[day].meals = [];
-    var base = LIFE.days[day].meals.length;
+    var meal = { id: "lf_" + Date.now(), ts: Date.now(), items: [], slot: slot || guessSlot() };
+    if (!LIFE.days[viewD]) LIFE.days[viewD] = { meals: [] };
+    if (!LIFE.days[viewD].meals) LIFE.days[viewD].meals = [];
+    var base = LIFE.days[viewD].meals.length;
 
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
@@ -62740,19 +63082,25 @@ function wb2DeleteEntry() {
       var url = cropTo(o.img, it.box, it.poly, 320);
       await imgPut(it.id, url);
       cache[it.id] = url;
-      LIFE.pos[it.id] = autoPos(base + i + items.length * 0);
+      LIFE.pos[it.id] = autoPos(base + i);
       meal.items.push(it);
     }
-    LIFE.days[day].meals.push(meal);
+    LIFE.days[viewD].meals.push(meal);
     saveL();
-    think(false);
+    if (viewD !== day) { viewD = day; }
     render();
+    toast("贴进「" + meal.slot + "」了");
     askNote(meal);
   }
 
-  function pickTone(c) {
-    var nm = c.remarkName || c.realName || "TA";
-    var p = String(c.persona || "").slice(0, 1500);
+  function autoPos(idx) {
+    var col = idx % 3, row = Math.floor(idx / 3) % 2;
+    return { x: 0.06 + col * 0.30 + (Math.random() * 0.02), y: 0.06 + row * 0.42 + (Math.random() * 0.02), r: (Math.random() * 16 - 8) };
+  }
+
+  function toneOf(c) {
+    var nm = cname(c);
+    var p = String((c && c.persona) || "").slice(0, 1200);
     return '你是「' + nm + '」。下面是你的人设与说话方式，必须完全照它说话，不要变成另一个人：\n' + (p || "（没有详细人设，就按你名字给人的感觉说话）") + '\n' +
       '现在对方刚吃完饭，把你看到这顿饭的第一反应说出来。\n' +
       '要求：\n1) 只说一句话，40 字以内，不要分点、不要括号补充、不要解释营养学。\n2) 口吻必须是人设里的那个人，可以偏心、可以嫌弃、可以哄，但不要客服腔，不要「建议你」「注意饮食」这种。\n3) 不要复述热量数字，除非那正是你会说的话。\n4) 只输出这句话本身。';
@@ -62765,17 +63113,18 @@ function wb2DeleteEntry() {
     var name = items.length === 1 ? items[0].name : items.map(function (x) { return x.name; }).join("、");
     var kcal = 0, carb = 0, pro = 0, fat = 0;
     items.forEach(function (x) {
-      kcal += mid(x.kcalMin, x.kcalMax); carb += Number(x.carb) || 0;
-      pro += Number(x.protein) || 0; fat += Number(x.fat) || 0;
+      kcal += mid(x.kcalMin, x.kcalMax); carb += num(x.carb, 0);
+      pro += num(x.protein, 0); fat += num(x.fat, 0);
     });
     var hh = new Date(meal.ts).getHours();
     var when = hh < 10 ? "早上" : (hh < 14 ? "中午" : (hh < 18 ? "下午" : (hh < 22 ? "晚上" : "深夜")));
-    var txt = "TA" + when + "吃了：" + name + "（合计约 " + kcal + " kcal，碳水 " + carb + "g、蛋白质 " + pro + "g、脂肪 " + fat + "g）。说一句你的反应。";
+    var left = goal() - sumKcal(viewD);
+    var txt = "TA" + when + "吃了：" + name + "（合计约 " + kcal + " kcal，碳水 " + carb + "g、蛋白质 " + pro + "g、脂肪 " + fat + "g）。今天还剩 " + Math.max(0, left) + " kcal。说一句你的反应。";
     var raw = null;
-    try { raw = await window.offlineRequest(pickTone(c), [{ role: "user", content: txt }], 260, true); } catch (e) { }
+    try { raw = await window.offlineRequest(toneOf(c), [{ role: "user", content: txt }], 260, true); } catch (e) { }
     if (!raw) { meal.note = { err: 1, text: "" }; saveL(); render(); return; }
     var out = String(raw).replace(/^["「『]|["」』]$/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
-    meal.note = { text: out, ts: Date.now(), name: (c.remarkName || c.realName || "TA"), err: 0 };
+    meal.note = { text: out, ts: Date.now(), name: cname(c), err: 0 };
     saveL();
     render();
   }
@@ -62789,12 +63138,13 @@ function wb2DeleteEntry() {
     a.href = "#";
     a.className = "app-icon";
     a.setAttribute("data-lf-icon", "1");
-    a.innerHTML = '<span class="icon-default"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8.5h8"/><path d="M8 12h5.5"/><path d="M8 15.5h3"/><circle cx="16" cy="17" r="2.1"/></svg></span><span class="app-name">生活记事</span>';
+    a.innerHTML = '<span class="icon-default"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 20c4.6-2.2 7-5.6 7-9.4A4.2 4.2 0 0 0 12 8a4.2 4.2 0 0 0-7 2.6C5 14.4 7.4 17.8 12 20Z"/><path d="M12 20V9.4"/></svg></span><span class="app-name">生活记事</span>';
     a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); open(); };
     beacon.parentNode.appendChild(a);
   }
 
   function boot() {
+    load();
     injectIcon();
     build();
   }
@@ -62804,175 +63154,9 @@ function wb2DeleteEntry() {
   setTimeout(boot, 2500);
   window.__mxgLifeOpen = open;
 })();
-
 </script>
 
-<script>
-/* v6.37.7 月经记录 */
-/* 月经记录：轻量日历（记录开始/结束 + 周期推算） */
-(function () {
-  var LS = "mxg_life_v1";
-  function read() { try { return JSON.parse(localStorage.getItem(LS) || "null") || {}; } catch (e) { return {}; } }
-  function write(o) { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { } }
-  function pad(n) { return String(n).padStart(2, "0"); }
-  function key(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function parse(s) { return new Date(String(s).replace(/-/g, "/") + " 00:00:00"); }
-  function diff(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
 
-  var root = null;
-
-  var CSS = [
-    '.lf-per{position:fixed;inset:0;z-index:9400;display:none;align-items:flex-end;background:rgba(22,24,28,.3)}',
-    '.lf-per.on{display:flex}',
-    '.lf-per .sh{width:100%;background:#FCFDFE;border-radius:22px 22px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));max-height:74vh;overflow-y:auto}',
-    '.lf-per h3{font-family:"Noto Serif SC",Georgia,serif;font-weight:500;font-size:16px;margin:0 0 4px}',
-    '.lf-per .sub{font-size:9px;letter-spacing:.2em;color:#A0A5AD;margin-bottom:14px}',
-    '.lf-per .stat{display:flex;gap:14px;margin-bottom:14px}',
-    '.lf-per .stat div{flex:1}',
-    '.lf-per .stat small{display:block;font-size:8px;letter-spacing:.16em;color:#A0A5AD}',
-    '.lf-per .stat b{font-family:"Noto Serif SC",Georgia,serif;font-size:17px;font-weight:600}',
-    '.lf-per .stat b i{font-style:normal;font-size:9px;letter-spacing:.1em;color:#A0A5AD;margin-left:3px}',
-    '.lf-per .cells{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin-bottom:14px}',
-    '.lf-per .cells i{display:block;padding-top:100%;border-radius:5px;background:#F1F3F6}',
-    '.lf-per .cells i.on{background:#16181C}',
-    '.lf-per .cells i.today{box-shadow:0 0 0 1.5px #16181C inset;background:#fff}',
-    '.lf-per .acts{display:flex;gap:9px;margin-bottom:16px}',
-    '.lf-per .acts button{flex:1;height:42px;border-radius:21px;font-size:11px;letter-spacing:.12em}',
-    '.lf-per .acts .a1{background:#16181C;color:#fff;border:none}',
-    '.lf-per .acts .a2{background:#fff;color:#4A4E56;border:1px solid rgba(22,24,28,.12)}',
-    '.lf-per .acts .a2[disabled]{opacity:.4}',
-    '.lf-per .hist{border-top:1px solid rgba(22,24,28,.08);padding-top:10px}',
-    '.lf-per .hist .row{display:flex;align-items:center;gap:8px;font-size:11px;color:#4A4E56;padding:7px 0;border-bottom:1px solid rgba(22,24,28,.05)}',
-    '.lf-per .hist .row span{flex:1}',
-    '.lf-per .hist .row em{font-style:normal;font-size:9px;color:#A0A5AD;letter-spacing:.1em}',
-    '.lf-per .hist .row button{border:none;background:none;color:#A9AFB8;font-size:11px;padding:0 4px}',
-    '.lf-per .hint{font-size:9.5px;line-height:1.8;color:#A9AFB8;letter-spacing:.04em;margin-top:10px}'
-  ].join("\n");
-
-  function injectCSS() {
-    if (document.getElementById("lf-per-css")) return;
-    var st = document.createElement("style");
-    st.id = "lf-per-css";
-    st.textContent = CSS;
-    document.head.appendChild(st);
-  }
-
-  function build() {
-    if (root) return;
-    injectCSS();
-    root = document.createElement("div");
-    root.id = "mxg-lf-per";
-    root.className = "lf-per";
-    root.innerHTML = '<div class="sh" id="lfPerSh"></div>';
-    document.body.appendChild(root);
-    root.onclick = function (e) { if (e.target === root) closePer(); };
-  }
-
-  function openPer() {
-    build();
-    renderPer();
-    root.classList.add("on");
-  }
-  function closePer() { if (root) root.classList.remove("on"); }
-
-  function renderPer() {
-    if (!root) return;
-    var st = read();
-    var per = Array.isArray(st.per) ? st.per : [];
-    var t = key(new Date());
-    var sh = root.querySelector("#lfPerSh");
-    var last = per.length ? per[per.length - 1] : null;
-    var ongoing = last && !last.end;
-    var avg = 0;
-    if (per.length >= 2) {
-      var sum = 0, n = 0;
-      for (var i = 1; i < per.length; i++) { var d = diff(per[i - 1].start, per[i].start); if (d > 15 && d < 60) { sum += d; n++; } }
-      if (n) avg = Math.round(sum / n);
-    }
-    var nextTxt = "—", dayN = "—";
-    if (last) {
-      dayN = diff(last.start, t) + 1;
-      if (ongoing) nextTxt = "第 " + (diff(last.start, t) + 1) + " 天";
-      else if (avg) {
-        var nx = new Date(parse(last.start).getTime() + avg * 86400000);
-        nextTxt = (nx.getMonth() + 1) + "/" + nx.getDate();
-      }
-    }
-    var cells = "";
-    var base = new Date();
-    for (var k = 89; k >= 0; k--) {
-      var d0 = new Date(base.getTime() - k * 86400000);
-      var kk = key(d0);
-      var on = false;
-      per.forEach(function (p) {
-        var s = p.start, e = p.end || key(new Date());
-        if (kk >= s && kk <= e) on = true;
-      });
-      cells += '<i class="' + (on ? "on" : "") + (kk === t ? " today" : "") + '" title="' + kk + '"></i>';
-    }
-    var rows = per.slice().reverse().slice(0, 6).map(function (p, idx) {
-      var i = per.length - 1 - idx;
-      return '<div class="row"><span>' + p.start + " → " + (p.end || "进行中") + '</span><em>' + (p.end ? diff(p.start, p.end) + 1 + " 天" : "") + '</em><button data-del="' + i + '">删</button></div>';
-    }).join("");
-
-    sh.innerHTML = '<h3>月经</h3><div class="sub">MENSTRUAL LOG · 只存在这台手机上</div>' +
-      '<div class="stat"><div><small>上次开始</small><b>' + (last ? dayN + '<i>天前</i>' : "—") + '</b></div>' +
-      '<div><small>周期</small><b>' + (avg ? avg + '<i>天</i>' : "—") + '</b></div>' +
-      '<div><small>' + (ongoing ? "当前" : "下次约") + '</small><b style="font-size:15px">' + nextTxt + '</b></div></div>' +
-      '<div class="cells">' + cells + '</div>' +
-      '<div class="acts"><button class="a1" id="lfPerStart">今天来了</button><button class="a2" id="lfPerEnd"' + (ongoing ? "" : " disabled") + '>今天结束</button></div>' +
-      '<div class="hist">' + (rows || '<div class="row"><span style="color:#A9AFB8">还没有记录</span></div>') + '</div>' +
-      '<div class="hint">周期按你最近几次的平均算，只做参考，不做预测承诺。数据不上传。</div>';
-
-    sh.querySelector("#lfPerStart").onclick = function () {
-      var s2 = read();
-      if (!Array.isArray(s2.per)) s2.per = [];
-      var last2 = s2.per[s2.per.length - 1];
-      var daysSince = last2 ? diff(last2.start, key(new Date())) + 1 : 0;
-      if (last2 && !last2.end && daysSince > 10) {
-        last2.end = key(new Date(new Date().getTime() - 86400000));
-      }
-      if (last2 && !last2.end) {
-        var tb = document.getElementById("lfToast");
-        if (tb) { tb.textContent = "上一次还没结束"; tb.classList.add("on"); clearTimeout(tb.__pt); tb.__pt = setTimeout(function () { tb.classList.remove("on"); }, 2000); }
-        return;
-      }
-      s2.per.push({ start: key(new Date()) });
-      write(s2);
-      renderPer();
-    };
-    sh.querySelector("#lfPerEnd").onclick = function () {
-      var s2 = read();
-      var last2 = s2.per && s2.per[s2.per.length - 1];
-      if (!last2 || last2.end) return;
-      last2.end = key(new Date());
-      write(s2);
-      renderPer();
-    };
-    Array.prototype.forEach.call(sh.querySelectorAll("[data-del]"), function (b) {
-      b.onclick = function () {
-        var s2 = read();
-        var i = Number(b.getAttribute("data-del"));
-        if (s2.per && s2.per[i]) { s2.per.splice(i, 1); write(s2); renderPer(); }
-      };
-    });
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindBtn);
-  else bindBtn();
-  setTimeout(bindBtn, 1000);
-  setTimeout(bindBtn, 2500);
-  window.addEventListener("load", bindBtn);
-
-  function bindBtn() {
-    var b = document.getElementById("lfMenses");
-    if (!b || b.__per) return;
-    b.__per = 1;
-    b.onclick = openPer;
-  }
-})();
-
-</script>
 </body>
 
 </html>
