@@ -6078,12 +6078,20 @@
 /* —— 订单列表：便当回执 —— */
 .food-order-list { padding:12px 14px 96px; }
 .food-receipt {
-  background:#fff; border:1px dashed var(--yh-line2); border-radius:14px;
-  box-shadow:var(--yh-shadow);
+  background:#fff; border:0; border-radius:3px;
+  box-shadow:0 3px 14px rgba(108,124,158,.16);
 }
-.food-receipt::before, .food-receipt::after { display:none; }
-.food-receipt-detail { background:#fff; border:1px dashed var(--yh-line2); border-radius:14px; }
-.food-receipt-detail::before, .food-receipt-detail::after { display:none; }
+.food-receipt::before, .food-receipt::after,
+.food-receipt-detail::before, .food-receipt-detail::after {
+  content:''; display:block; position:absolute; left:0; right:0; height:7px; pointer-events:none;
+}
+.food-receipt::before, .food-receipt-detail::before {
+  top:-3px; background:radial-gradient(circle at 6px -2px, transparent 5px, #fff 6px) repeat-x; background-size:14px 10px;
+}
+.food-receipt::after, .food-receipt-detail::after {
+  bottom:-3px; background:radial-gradient(circle at 6px 7px, transparent 5px, #fff 6px) repeat-x; background-size:14px 10px;
+}
+.food-receipt-detail { background:#fff; border:0; border-radius:3px; }
 .fr-shop { color:var(--yh-ink); letter-spacing:.2px; }
 .fr-mono { color:var(--yh-faint); }
 .fr-dash { border-top:1px dotted var(--yh-line); }
@@ -6347,8 +6355,10 @@
 .food-badge { background:var(--yh-roseink); color:#fff; top:6px; right:calc(50% - 24px); }
 
 /* —— 聊天里的外卖回执（保持白纸，去掉米黄）—— */
-.chat-food-receipt { background:#fff; border:1px dashed var(--yh-line2); border-radius:12px; box-shadow:none; }
-.chat-food-receipt::before, .chat-food-receipt::after { display:none; }
+.chat-food-receipt { background:#fff; border:0; border-radius:3px; box-shadow:0 3px 14px rgba(108,124,158,.16); }
+.chat-food-receipt::before, .chat-food-receipt::after { display:block; content:''; position:absolute; left:0; right:0; height:8px; pointer-events:none; }
+.chat-food-receipt::before { top:-4px; background:radial-gradient(circle at 6px -2px, transparent 5px, #fff 6px) repeat-x; background-size:14px 10px; }
+.chat-food-receipt::after { bottom:-4px; background:radial-gradient(circle at 6px 8px, transparent 5px, #fff 6px) repeat-x; background-size:14px 10px; }
 .chat-food-receipt .cfr-head { color:var(--yh-skydeep); }
 .chat-food-receipt .cfr-shop { color:var(--yh-ink); }
 .chat-food-receipt .cfr-item b { color:var(--yh-ink); }
