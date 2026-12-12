@@ -16797,9 +16797,7 @@ function __mxgMain() {
         <div class="icon-batch-row">
           <button type="button" id="geo-weather-btn">获取当前定位和天气</button>
         </div>
-        <div class="icon-batch-row" style="margin-top:10px;">
-          <button type="button" id="hw-diag-btn">检查这台手机支持哪些</button>
-        </div>
+
       </div>
       <div class="stg-block">
         <div class="stg-label"><b>VINYL / 黑胶颜色</b><em>第二页唱片</em></div>
@@ -16811,15 +16809,6 @@ function __mxgMain() {
           <button type="button" class="vinyl-sw" data-vtint="#D8E4D2" title="抹茶"><i style="background:#D8E4D2"></i></button>
           <label class="vinyl-pick">取色<input type="color" id="vinyl-tint-input" value="#EFEDF3"></label>
         </div>
-      </div>
-      <div class="stg-block">
-        <div class="stg-label"><b>BATTERY / 电量环</b><em>第二页组件</em></div>
-        <div class="stg-hint">系统电量读不到时，就用这里的百分比顶上；能读到真实电量时以系统为准。</div>
-        <div style="display:flex;align-items:center;gap:10px;margin-top:14px;">
-          <input type="range" id="hw-bat-slider" min="0" max="100" value="80" style="flex:1;accent-color:#17171b;">
-          <span id="hw-bat-val" style="min-width:34px;text-align:right;font-size:13px;color:#111;">80</span>
-        </div>
-        <button type="button" id="hw-bat-apply" style="margin-top:12px;width:100%;min-height:34px;border-radius:999px;border:1px solid #111;background:#111;color:#fff;font-size:8px;letter-spacing:.13em;font-family:inherit;cursor:pointer;">应用电量</button>
       </div>
       <div class="stg-block">
         <div class="stg-label"><b>ICONS / 图标</b><em>桌面与底栏</em></div>
@@ -19951,16 +19940,22 @@ function __mxgMain() {
         const n = Math.max(0, Math.min(100, Number(v) || 0));
         setBat(n / 100);
       };
-      try {
-        if (typeof navigator.getBattery === 'function') {
-          navigator.getBattery().then(function (b) {
-            setBat(b.level);
-            try { b.addEventListener('levelchange', function () { setBat(b.level); }); } catch (e) {}
-          }).catch(function () { noBat(); });
-        } else {
-          noBat();
-        }
-      } catch (e) { noBat(); }
+      const readBattery = function () {
+        const m = manualBat();
+        if (m != null) { setBat(m / 100); return; }
+        try {
+          if (typeof navigator.getBattery === 'function') {
+            navigator.getBattery().then(function (b) {
+              setBat(b.level);
+              try { b.addEventListener('levelchange', function () { setBat(b.level); }); } catch (e) {}
+            }).catch(function () { noBat(); });
+          } else {
+            noBat();
+          }
+        } catch (e) { noBat(); }
+      };
+      readBattery();
+      window.__hwReadBattery = readBattery;
       const arcB = document.querySelector('.hw2-wm .ring.r2 .arc');
       const numB = document.getElementById('hw2-vol');
       const setVol = function (v) {
@@ -20139,7 +20134,7 @@ function __mxgMain() {
       + '<div class="ring r1"><svg viewBox="0 0 46 46">'
       + '<circle cx="23" cy="23" r="18.5" fill="none" stroke="rgba(60,58,64,.14)" stroke-width="3.6"/>'
       + '<circle class="arc" cx="23" cy="23" r="18.5" fill="none" stroke="rgba(58,55,62,.9)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="116.24" stroke-dashoffset="9.3"/>'
-      + '</svg><div class="num" id="hw2-bat">92%</div>'
+      + '</svg><div class="num" id="hw2-bat" data-bat="1">92%</div>'
       + '<div class="cap2"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7.5" width="16" height="9" rx="2.4" stroke="#4A4750" stroke-width="2"/><path d="M21 10.5v3" stroke="#4A4750" stroke-width="2" stroke-linecap="round"/><rect x="4.4" y="9.9" width="9.6" height="4.2" rx="1.2" fill="#4A4750"/></svg></div></div>'
       + '<div class="ring r2"><svg viewBox="0 0 46 46">'
       + '<circle cx="23" cy="23" r="18.5" fill="none" stroke="rgba(60,58,64,.14)" stroke-width="3.6"/>'
@@ -20441,6 +20436,13 @@ function __mxgMain() {
         showWidgetTextEditor(key, (db.widgetTexts && db.widgetTexts[key]) || (editEl.textContent || "").trim());
         return;
       }
+      const batEl = e.target.closest("[data-bat]");
+      if (batEl) {
+        e.preventDefault();
+        e.stopPropagation();
+        openBatEditor();
+        return;
+      }
       const photoBtn = e.target.closest("[data-photo-btn]");
       if (photoBtn) {
         e.preventDefault();
@@ -20486,6 +20488,45 @@ function __mxgMain() {
       }
     };
     homeScreen.addEventListener("click", window.__hwHomeH, true);
+  }
+  function openBatEditor() {
+    const cur = (db.hwBatManual != null && db.hwBatManual !== '') ? Number(db.hwBatManual) : null;
+    const ov = document.createElement("div");
+    ov.className = "modal-overlay visible";
+    ov.style.zIndex = "320";
+    ov.innerHTML = '<div class="modal-window" style="width:84%; max-width:320px; padding:20px;">'
+      + '<div style="font-size:16px;font-weight:700;margin-bottom:6px;color:#22252c;">\u7535\u91CF\u73AF</div>'
+      + '<div style="font-size:11px;color:#9aa0a6;margin-bottom:14px;line-height:1.6;">\u8BFB\u4E0D\u5230\u7CFB\u7EDF\u7535\u91CF\u65F6\uFF0C\u5C31\u7528\u8FD9\u4E2A\u6570\u3002</div>'
+      + '<div style="display:flex;align-items:center;gap:8px;">'
+      + '<input id="bte-input" type="number" min="0" max="100" inputmode="numeric" style="flex:1;width:100%;padding:12px 13px;border:1px solid #e6e7e9;border-radius:12px;font-size:16px;font-family:var(--font-family);box-sizing:border-box;" placeholder="0 - 100">'
+      + '<span style="font-size:15px;color:#666;">%</span></div>'
+      + '<div style="display:flex;gap:10px;margin-top:16px;">'
+      + '<button type="button" id="bte-auto" style="flex:1;background:#f2f3f5;color:#333;padding:11px;border-radius:12px;border:none;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">\u8DDF\u968F\u7CFB\u7EDF</button>'
+      + '<button type="button" id="bte-save" style="flex:1.2;background:#111;color:#fff;padding:11px;border-radius:12px;border:none;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">\u4FDD\u5B58</button>'
+      + '</div></div>';
+    document.body.appendChild(ov);
+    const inp = ov.querySelector("#bte-input");
+    if (cur != null) inp.value = String(cur);
+    setTimeout(function () { inp.focus(); inp.select && inp.select(); }, 60);
+    ov.querySelector("#bte-save").addEventListener("click", function () {
+      let v = parseInt(inp.value, 10);
+      if (isNaN(v)) { showToast("\u8F93\u4E2A 0-100 \u7684\u6570"); return; }
+      v = Math.max(0, Math.min(100, v));
+      db.hwBatManual = v;
+      ov.remove();
+      saveData();
+      if (window.__hwApplyManualBat) window.__hwApplyManualBat(v);
+      showToast("\u7535\u91CF\u73AF\u5DF2\u8BBE\u4E3A " + v + "%");
+    });
+    ov.querySelector("#bte-auto").addEventListener("click", function () {
+      db.hwBatManual = null;
+      ov.remove();
+      saveData();
+      if (window.__hwReadBattery) window.__hwReadBattery();
+      showToast("\u5DF2\u6539\u4E3A\u8DDF\u968F\u7CFB\u7EDF\u7535\u91CF");
+    });
+    ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
+    inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") ov.querySelector("#bte-save").click(); });
   }
   function showWidgetTextEditor(key, current) {
     const ov = document.createElement("div");
@@ -20685,46 +20726,6 @@ function __mxgMain() {
     if (shouldSave !== false) await saveData();
   }
   function setupCustomizeApp() {
-    // 手动电量
-    const batSlider = document.getElementById('hw-bat-slider');
-    const batVal = document.getElementById('hw-bat-val');
-    const batApply = document.getElementById('hw-bat-apply');
-    if (batSlider) {
-      const initB = (db.hwBatManual != null && db.hwBatManual !== '') ? Number(db.hwBatManual) : 80;
-      batSlider.value = String(initB);
-      if (batVal) batVal.textContent = String(initB);
-      batSlider.addEventListener('input', function () {
-        if (batVal) batVal.textContent = batSlider.value;
-      });
-    }
-    if (batApply && !batApply.__bound) {
-      batApply.__bound = true;
-      batApply.addEventListener('click', function () {
-        const v = Number(batSlider && batSlider.value);
-        db.hwBatManual = v;
-        saveData();
-        if (window.__hwApplyManualBat) window.__hwApplyManualBat(v);
-        showToast('电量环已设为 ' + v + '%');
-      });
-    }
-
-    // 设备能力自检
-    const diagBtn = document.getElementById('hw-diag-btn');
-    if (diagBtn && !diagBtn.__bound) {
-      diagBtn.__bound = true;
-      diagBtn.addEventListener('click', function () {
-        const lines = [];
-        lines.push('电量接口 getBattery：' + (typeof navigator.getBattery === 'function' ? '支持' : '不支持'));
-        lines.push('定位接口 geolocation：' + (navigator.geolocation ? '支持' : '不支持'));
-        lines.push('电量接口 navigator.battery：' + (navigator.battery ? '有' : '没有'));
-        lines.push('当前是 HTTPS：' + (window.isSecureContext ? '是' : '否'));
-        const pwa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-        lines.push('独立窗口(PWA)：' + (pwa ? '是' : '否'));
-        lines.push('浏览器：' + (navigator.userAgent || '').slice(0, 70));
-        alert(lines.join('\n'));
-      });
-    }
-
     // 手动获取定位 + 天气
     const geoBtn = document.getElementById('geo-weather-btn');
     if (geoBtn && !geoBtn.__bound) {
