@@ -10544,7 +10544,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
   box-shadow:inset 0 0 0 .8px rgba(60,58,64,.07),0 5px 12px -10px rgba(40,40,44,.6)}
 .hw2-wm .quote p{font-size:12px;letter-spacing:.6px;color:#33313A}
 .hw2-wm .ring{position:absolute;top:74px;width:48px;height:48px}
-.hw2-wm .ring.r1{cursor:pointer}
+.hw2-wm .ring.r1,.hw2-wm .ring.r2{cursor:pointer}
 .hw2-wm .ring.r1{left:64px}
 .hw2-wm .ring.r2{left:124px}
 .hw2-wm .ring svg{width:48px;height:48px;display:block;transform:rotate(-90deg)}
@@ -19965,12 +19965,23 @@ function __mxgMain() {
         if (arcB) { const rr2 = arcB.r.baseVal.value, C2 = 2 * Math.PI * rr2; arcB.setAttribute('stroke-dasharray', C2.toFixed(2)); arcB.setAttribute('stroke-dashoffset', (C2 * (1 - x)).toFixed(2)); }
       };
       let lastVol = null;
+      const manualVol = function () {
+        const v = (db && db.hwVolManual != null && db.hwVolManual !== '') ? Number(db.hwVolManual) : null;
+        return (v == null || isNaN(v)) ? null : Math.max(0, Math.min(100, v));
+      };
+      window.__hwApplyManualVol = function (v) {
+        lastVol = null;
+        setVol(Math.max(0, Math.min(100, Number(v) || 0)) / 100);
+      };
       const volSync = function () {
+        const mm = manualVol();
         const a = document.querySelector('audio');
         const v = a ? a.volume : null;
-        if (v === lastVol) return;
-        lastVol = v;
-        if (v === null) {
+        const sig = (mm != null) ? ('m' + mm) : (v == null ? 'none' : String(v));
+        if (sig === lastVol) return;
+        lastVol = sig;
+        if (mm != null) { setVol(mm / 100); return; }
+        if (v == null) {
           if (numB) numB.textContent = '--';
           if (arcB) arcB.setAttribute('stroke-dashoffset', '116.24');
           return;
@@ -19981,6 +19992,7 @@ function __mxgMain() {
           a.addEventListener('volumechange', function () { setVol(a.volume); });
         }
       };
+      window.__hwReadVol = function () { lastVol = null; volSync(); };
       const volTimer = setInterval(volSync, 2000);
       volSync();
       document.addEventListener('visibilitychange', function () {
@@ -20137,7 +20149,7 @@ function __mxgMain() {
       + '<circle class="arc" cx="23" cy="23" r="18.5" fill="none" stroke="rgba(58,55,62,.9)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="116.24" stroke-dashoffset="9.3"/>'
       + '</svg><div class="num" id="hw2-bat" data-bat="1">92%</div>'
       + '<div class="cap2"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7.5" width="16" height="9" rx="2.4" stroke="#4A4750" stroke-width="2"/><path d="M21 10.5v3" stroke="#4A4750" stroke-width="2" stroke-linecap="round"/><rect x="4.4" y="9.9" width="9.6" height="4.2" rx="1.2" fill="#4A4750"/></svg></div></div>'
-      + '<div class="ring r2"><svg viewBox="0 0 46 46">'
+      + '<div class="ring r2" data-vol="1"><svg viewBox="0 0 46 46">'
       + '<circle cx="23" cy="23" r="18.5" fill="none" stroke="rgba(60,58,64,.14)" stroke-width="3.6"/>'
       + '<circle class="arc" cx="23" cy="23" r="18.5" fill="none" stroke="rgba(58,55,62,.9)" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="116.24" stroke-dashoffset="62.8"/>'
       + '</svg><div class="num" id="hw2-vol">46%</div>'
@@ -20441,7 +20453,14 @@ function __mxgMain() {
       if (batEl) {
         e.preventDefault();
         e.stopPropagation();
-        openBatEditor();
+        openRingEditor("bat");
+        return;
+      }
+      const volEl = e.target.closest("[data-vol]");
+      if (volEl) {
+        e.preventDefault();
+        e.stopPropagation();
+        openRingEditor("vol");
         return;
       }
       const photoBtn = e.target.closest("[data-photo-btn]");
@@ -20490,14 +20509,19 @@ function __mxgMain() {
     };
     homeScreen.addEventListener("click", window.__hwHomeH, true);
   }
-  function openBatEditor() {
-    const cur = (db.hwBatManual != null && db.hwBatManual !== '') ? Number(db.hwBatManual) : null;
+  function openRingEditor(kind) {
+    const isBat = kind === "bat";
+    const keyName = isBat ? "hwBatManual" : "hwVolManual";
+    const curVal = (db[keyName] != null && db[keyName] !== '') ? Number(db[keyName]) : null;
+    const title = isBat ? "\u7535\u91CF\u73AF" : "\u97F3\u91CF\u73AF";
+    const tip = isBat ? "\u8BFB\u4E0D\u5230\u7CFB\u7EDF\u7535\u91CF\u65F6\uFF0C\u5C31\u7528\u8FD9\u4E2A\u6570\u3002"
+                      : "\u8BFB\u4E0D\u5230\u64AD\u653E\u5668\u97F3\u91CF\u65F6\uFF0C\u5C31\u7528\u8FD9\u4E2A\u6570\u3002";
     const ov = document.createElement("div");
     ov.className = "modal-overlay visible";
     ov.style.zIndex = "320";
     ov.innerHTML = '<div class="modal-window" style="width:84%; max-width:320px; padding:20px;">'
-      + '<div style="font-size:16px;font-weight:700;margin-bottom:6px;color:#22252c;">\u7535\u91CF\u73AF</div>'
-      + '<div style="font-size:11px;color:#9aa0a6;margin-bottom:14px;line-height:1.6;">\u8BFB\u4E0D\u5230\u7CFB\u7EDF\u7535\u91CF\u65F6\uFF0C\u5C31\u7528\u8FD9\u4E2A\u6570\u3002</div>'
+      + '<div style="font-size:16px;font-weight:700;margin-bottom:6px;color:#22252c;">' + title + '</div>'
+      + '<div style="font-size:11px;color:#9aa0a6;margin-bottom:14px;line-height:1.6;">' + tip + '</div>'
       + '<div style="display:flex;align-items:center;gap:8px;">'
       + '<input id="bte-input" type="number" min="0" max="100" inputmode="numeric" style="flex:1;width:100%;padding:12px 13px;border:1px solid #e6e7e9;border-radius:12px;font-size:16px;font-family:var(--font-family);box-sizing:border-box;" placeholder="0 - 100">'
       + '<span style="font-size:15px;color:#666;">%</span></div>'
@@ -20507,24 +20531,26 @@ function __mxgMain() {
       + '</div></div>';
     document.body.appendChild(ov);
     const inp = ov.querySelector("#bte-input");
-    if (cur != null) inp.value = String(cur);
+    if (curVal != null) inp.value = String(curVal);
     setTimeout(function () { inp.focus(); inp.select && inp.select(); }, 60);
     ov.querySelector("#bte-save").addEventListener("click", function () {
       let v = parseInt(inp.value, 10);
       if (isNaN(v)) { showToast("\u8F93\u4E2A 0-100 \u7684\u6570"); return; }
       v = Math.max(0, Math.min(100, v));
-      db.hwBatManual = v;
+      db[keyName] = v;
       ov.remove();
       saveData();
-      if (window.__hwApplyManualBat) window.__hwApplyManualBat(v);
-      showToast("\u7535\u91CF\u73AF\u5DF2\u8BBE\u4E3A " + v + "%");
+      if (isBat) { if (window.__hwApplyManualBat) window.__hwApplyManualBat(v); }
+      else { if (window.__hwApplyManualVol) window.__hwApplyManualVol(v); }
+      showToast(title + "\u5DF2\u8BBE\u4E3A " + v + "%");
     });
     ov.querySelector("#bte-auto").addEventListener("click", function () {
-      db.hwBatManual = null;
+      db[keyName] = null;
       ov.remove();
       saveData();
-      if (window.__hwReadBattery) window.__hwReadBattery();
-      showToast("\u5DF2\u6539\u4E3A\u8DDF\u968F\u7CFB\u7EDF\u7535\u91CF");
+      if (isBat) { if (window.__hwReadBattery) window.__hwReadBattery(); }
+      else { if (window.__hwReadVol) window.__hwReadVol(); }
+      showToast("\u5DF2\u6539\u4E3A\u8DDF\u968F\u7CFB\u7EDF");
     });
     ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
     inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") ov.querySelector("#bte-save").click(); });
