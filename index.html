@@ -16791,6 +16791,13 @@ function __mxgMain() {
         <button type="button" id="font-scale-apply" style="margin-top:9px;width:100%;min-height:34px;border-radius:999px;border:1px solid #111;background:#111;color:#fff;font-size:8px;letter-spacing:.13em;font-family:inherit;cursor:pointer;">应用字号</button>
       </div>
       <div class="stg-block">
+        <div class="stg-label"><b>WEATHER / 定位天气</b><em>第二页组件</em></div>
+        <div class="stg-hint">点一次才会请求定位和天气，平时不自动定位，避免后台被系统杀掉。</div>
+        <div class="icon-batch-row">
+          <button type="button" id="geo-weather-btn">获取当前定位和天气</button>
+        </div>
+      </div>
+      <div class="stg-block">
         <div class="stg-label"><b>VINYL / 黑胶颜色</b><em>第二页唱片</em></div>
         <div class="stg-hint">选一个底色，或用取色盘自己调。只影响桌面黑胶的外圈。</div>
         <div class="vinyl-tint-row">
@@ -19918,20 +19925,24 @@ function __mxgMain() {
         if (numB) numB.textContent = Math.round(x * 100) + '%';
         if (arcB) { const rr2 = arcB.r.baseVal.value, C2 = 2 * Math.PI * rr2; arcB.setAttribute('stroke-dasharray', C2.toFixed(2)); arcB.setAttribute('stroke-dashoffset', (C2 * (1 - x)).toFixed(2)); }
       };
+      let lastVol = null;
       const volSync = function () {
         const a = document.querySelector('audio');
-        if (!a) {
+        const v = a ? a.volume : null;
+        if (v === lastVol) return;
+        lastVol = v;
+        if (v === null) {
           if (numB) numB.textContent = '--';
           if (arcB) arcB.setAttribute('stroke-dashoffset', '116.24');
           return;
         }
-        setVol(a.volume);
+        setVol(v);
         if (!a.__hw2volBound) {
           a.__hw2volBound = true;
           a.addEventListener('volumechange', function () { setVol(a.volume); });
         }
       };
-      setInterval(volSync, 900);
+      setInterval(volSync, 2000);
       volSync();
       const vinyl = document.querySelector('.hw2-vinyl');
       const syncSpin = function () {
@@ -19972,10 +19983,7 @@ function __mxgMain() {
             .catch(function () {});
         }, function () {}, { timeout: 8000, maximumAge: 600000 });
       };
-      try {
-        if (document.readyState === 'complete') { setTimeout(function () { try { initHwWeather(); } catch (e) {} }, 900); }
-        else window.addEventListener('load', function () { setTimeout(function () { try { initHwWeather(); } catch (e) {} }, 900); });
-      } catch (e) {}
+      window.__hwWeather = function () { try { initHwWeather(); } catch (e) {} };
 
       window.__hw2SetVol = setVol;
 
@@ -20612,6 +20620,16 @@ function __mxgMain() {
     if (shouldSave !== false) await saveData();
   }
   function setupCustomizeApp() {
+    // 手动获取定位 + 天气
+    const geoBtn = document.getElementById('geo-weather-btn');
+    if (geoBtn && !geoBtn.__bound) {
+      geoBtn.__bound = true;
+      geoBtn.addEventListener('click', function () {
+        if (window.__hwWeather) { window.__hwWeather(); showToast('正在获取定位…'); }
+        else showToast('桌面还没加载');
+      });
+    }
+
     // 黑胶取色
     const tintRow = document.querySelector('.vinyl-tint-row');
     if (tintRow && !tintRow.__bound) {
