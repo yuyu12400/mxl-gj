@@ -10457,7 +10457,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 /* ---- 第一页 · 大卡 ---- */
 .hw2-w1{position:absolute;left:22px;top:70px;width:386px;height:280px;border-radius:28px;background:#fff;
   overflow:hidden;box-shadow:0 15px 24px -20px rgba(36,36,40,.6)}
-.hw2-w1 .top{position:absolute;left:0;right:0;top:0;height:128px;overflow:hidden;
+.hw2-w1 .top{position:absolute;left:0;right:0;top:0;height:150px;overflow:hidden;
   -webkit-mask-image:linear-gradient(180deg,#000 22%,rgba(0,0,0,0) 100%);
           mask-image:linear-gradient(180deg,#000 22%,rgba(0,0,0,0) 100%)}
 .hw2-w1 .top .hw-ph{background:#EDEBED}
@@ -10551,9 +10551,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
   font-size:9.5px;color:#3A373E}
 .hw2-wm .ring .cap2{position:absolute;left:0;right:0;bottom:-14px;display:flex;align-items:center;justify-content:center;opacity:.62}
 .hw2-wm .ring .cap2 svg{width:10px;height:10px;transform:none}
-.hw2-wm .now{position:absolute;right:36px;top:90px;display:flex;align-items:center;gap:6px}
+.hw2-wm .now{position:absolute;left:182px;top:90px;max-width:196px;display:flex;align-items:center;gap:6px}
 .hw2-wm .now svg{width:13px;height:13px;display:block;opacity:.75}
-.hw2-wm .now span{font-size:8.4px;letter-spacing:.2px;color:#46434C;white-space:nowrap}
+.hw2-wm .now span{font-size:8.4px;letter-spacing:.2px;color:#46434C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---- 第二页 · 黑胶（178 宽，底与第一页同一条线） ---- */
 .hw2-slot3{position:absolute;left:230px;top:490px;width:178px;height:284px;
@@ -19849,6 +19849,8 @@ function __mxgMain() {
   }
   function setupHomeScreen() {
     var _a, _b;
+    var _hwRestoreIdx = window.__hwPageIdx || 0;
+    window.__mxgSetupHome = setupHomeScreen;
     const getIcon = (id) => db.customIcons[id] || "";
     const iconCls = (id) => db.customIcons[id] ? "app-icon has-img" : "app-icon";
     const allChars = db.characters || [];
@@ -20089,7 +20091,7 @@ function __mxgMain() {
       + '<stop offset="0" stop-color="#F4F2F4"/><stop offset=".3" stop-color="#CFCCD1"/>'
       + '<stop offset=".58" stop-color="#A29EA5"/><stop offset=".85" stop-color="#C6C3C8"/>'
       + '<stop offset="1" stop-color="#E4E1E5"/></linearGradient></defs></svg>'
-      + '<div class="ph" data-photo-widget="hw2-pola2">' + '<img class="hw-pimg" src="'+HW2P2+'" alt="">' + '</div>'
+      + '<div class="ph" data-photo-widget="hw2-pola2">' + '<img class="hw-pimg" src="' + (getIcon('hw2-pola2') || HW2P2) + '" alt="">' + '</div>'
       + '<div class="cap" data-edit-key="hw2-polcap2">' + hwTxt('hw2-polcap2', '第二张 · 那天') + '</div></div>'
       + '<div class="hw2-pola f">'
       + '<svg class="hw2-clip" viewBox="0 0 40 88" fill="none">'
@@ -20098,7 +20100,7 @@ function __mxgMain() {
       + '<stop offset="0" stop-color="#F4F2F4"/><stop offset=".3" stop-color="#CFCCD1"/>'
       + '<stop offset=".58" stop-color="#A29EA5"/><stop offset=".85" stop-color="#C6C3C8"/>'
       + '<stop offset="1" stop-color="#E4E1E5"/></linearGradient></defs></svg>'
-      + '<div class="ph" data-photo-widget="hw2-pola1">' + '<img class="hw-pimg" src="'+HW2P1+'" alt="">' + '</div>'
+      + '<div class="ph" data-photo-widget="hw2-pola1">' + '<img class="hw-pimg" src="' + (getIcon('hw2-pola1') || HW2P1) + '" alt="">' + '</div>'
       + '<div class="cap" data-edit-key="hw2-polcap1">' + hwTxt('hw2-polcap1', '那天下午 · 窗边') + '</div></div>'
       + '</div>'
       + '<div class="hw2-dots"><i class="on"></i><i></i></div>'
@@ -20360,6 +20362,7 @@ function __mxgMain() {
       const dots = dotsEl.querySelectorAll(".dot");
       const syncDots = () => {
         const idx = Math.round(pagesEl.scrollLeft / pagesEl.clientWidth);
+        window.__hwPageIdx = idx;
         dots.forEach((d, i) => d.classList.toggle("on", i === idx));
         const numEl = document.getElementById("home-page-num");
         if (numEl) numEl.textContent = idx + 1 + "/" + dots.length;
@@ -20378,6 +20381,14 @@ function __mxgMain() {
     applyHomeScreenMode(db.homeScreenMode, false);
     initPolaCarousel();
     initHw2Home();
+    /* 重建桌面后回到原来那一页 */
+    if (_hwRestoreIdx) {
+      const _pe = document.getElementById("home-pages");
+      if (_pe) requestAnimationFrame(function () { requestAnimationFrame(function () {
+        _pe.scrollLeft = _hwRestoreIdx * _pe.clientWidth;
+        window.__hwPageIdx = _hwRestoreIdx;
+      }); });
+    }
     (_a = document.getElementById("day-mode-btn")) == null ? void 0 : _a.addEventListener("click", (e) => {
       e.preventDefault();
       applyHomeScreenMode("day");
@@ -20465,14 +20476,15 @@ function __mxgMain() {
     }, 60);
     const save = async () => {
       const val = inp.value.trim();
-      if (val) {
-        db.widgetTexts = db.widgetTexts || {};
-        db.widgetTexts[key] = val;
-        await saveData();
-      }
       ov.remove();
-      setupHomeScreen();
+      if (!val) return;
+      db.widgetTexts = db.widgetTexts || {};
+      db.widgetTexts[key] = val;
+      /* 只就地更新文字，不重建桌面：重建会把页面翻回第 1 页、拍立得图片也复位 */
+      var nodes = document.querySelectorAll('[data-edit-key="' + key + '"]');
+      nodes.forEach(function (n) { n.textContent = val; });
       showToast("\u5C0F\u7EC4\u4EF6\u6587\u5B57\u5DF2\u66F4\u65B0");
+      await saveData();
     };
     ov.querySelector("#wte-save").onclick = save;
     inp.addEventListener("keydown", (ev) => {
