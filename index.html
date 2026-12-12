@@ -16813,6 +16813,15 @@ function __mxgMain() {
         </div>
       </div>
       <div class="stg-block">
+        <div class="stg-label"><b>BATTERY / 电量环</b><em>第二页组件</em></div>
+        <div class="stg-hint">系统电量读不到时，就用这里的百分比顶上；能读到真实电量时以系统为准。</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:14px;">
+          <input type="range" id="hw-bat-slider" min="0" max="100" value="80" style="flex:1;accent-color:#17171b;">
+          <span id="hw-bat-val" style="min-width:34px;text-align:right;font-size:13px;color:#111;">80</span>
+        </div>
+        <button type="button" id="hw-bat-apply" style="margin-top:12px;width:100%;min-height:34px;border-radius:999px;border:1px solid #111;background:#111;color:#fff;font-size:8px;letter-spacing:.13em;font-family:inherit;cursor:pointer;">应用电量</button>
+      </div>
+      <div class="stg-block">
         <div class="stg-label"><b>ICONS / 图标</b><em>桌面与底栏</em></div>
         <div class="stg-hint">可粘贴图片链接，或从相册上传。留空则使用默认图标。</div>
         <div class="icon-batch-row">
@@ -19926,10 +19935,21 @@ function __mxgMain() {
         if (numA) numA.textContent = Math.round(v * 100) + '%';
         if (arcA) { const rr = arcA.r.baseVal.value, C = 2 * Math.PI * rr; arcA.setAttribute('stroke-dasharray', C.toFixed(2)); arcA.setAttribute('stroke-dashoffset', (C * (1 - v)).toFixed(2)); }
       };
+      const manualBat = function () {
+        const v = (db && db.hwBatManual != null && db.hwBatManual !== '') ? Number(db.hwBatManual) : null;
+        return (v == null || isNaN(v)) ? null : Math.max(0, Math.min(100, v));
+      };
       const noBat = function () {
+        const m = manualBat();
+        if (m != null) { setBat(m / 100); return; }
         if (numA) numA.textContent = '--';
         if (numA) numA.title = '当前浏览器不提供电量接口';
         if (arcA) arcA.setAttribute('stroke-dashoffset', '116.24');
+      };
+      /* 设置页改完手动电量后，直接刷这个环 */
+      window.__hwApplyManualBat = function (v) {
+        const n = Math.max(0, Math.min(100, Number(v) || 0));
+        setBat(n / 100);
       };
       try {
         if (typeof navigator.getBattery === 'function') {
@@ -20665,6 +20685,29 @@ function __mxgMain() {
     if (shouldSave !== false) await saveData();
   }
   function setupCustomizeApp() {
+    // 手动电量
+    const batSlider = document.getElementById('hw-bat-slider');
+    const batVal = document.getElementById('hw-bat-val');
+    const batApply = document.getElementById('hw-bat-apply');
+    if (batSlider) {
+      const initB = (db.hwBatManual != null && db.hwBatManual !== '') ? Number(db.hwBatManual) : 80;
+      batSlider.value = String(initB);
+      if (batVal) batVal.textContent = String(initB);
+      batSlider.addEventListener('input', function () {
+        if (batVal) batVal.textContent = batSlider.value;
+      });
+    }
+    if (batApply && !batApply.__bound) {
+      batApply.__bound = true;
+      batApply.addEventListener('click', function () {
+        const v = Number(batSlider && batSlider.value);
+        db.hwBatManual = v;
+        saveData();
+        if (window.__hwApplyManualBat) window.__hwApplyManualBat(v);
+        showToast('电量环已设为 ' + v + '%');
+      });
+    }
+
     // 设备能力自检
     const diagBtn = document.getElementById('hw-diag-btn');
     if (diagBtn && !diagBtn.__bound) {
