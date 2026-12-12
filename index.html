@@ -10573,7 +10573,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
   background:
     radial-gradient(ellipse 60% 42% at 26% 16%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),
     radial-gradient(ellipse 55% 55% at 78% 88%,rgba(255,255,255,.30),rgba(255,255,255,0) 72%);
-  mix-blend-mode:screen;opacity:.9}
+  opacity:.9}
 .hw2-vinyl .label2{position:absolute;left:50%;top:50%;width:100px;height:100px;transform:translate(-50%,-50%);
   border-radius:50%;overflow:hidden;z-index:3;background:linear-gradient(150deg,#F0EDF2,#DEDAE3);
   box-shadow:0 2px 8px rgba(40,40,44,.2),0 0 0 2px rgba(255,255,255,.96),0 0 0 3px rgba(60,58,66,.06)}
@@ -10591,7 +10591,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .hw2-vinyl .hw2-play svg{width:8px;height:8px}
 
 @keyframes hw2spin{to{transform:rotate(360deg)}}
-.hw2-vinyl .discwrap{animation:hw2spin 14s linear infinite;animation-play-state:paused}
+.hw2-vinyl .discwrap{animation:none}
+.hw2-vinyl.playing .discwrap{animation:hw2spin 14s linear infinite}
 .hw2-vinyl.playing .discwrap{animation-play-state:running}
 .hw2-pola{transition:transform .42s cubic-bezier(.22,.9,.3,1)}
 .hw2-pola .ph .hw-ph{background:linear-gradient(150deg,#F3F1F4,#E2DFE4)}
@@ -16906,20 +16907,28 @@ function __mxgMain() {
     }
   };
   const defaultIcons = {
-    "chat-list-screen": { name: "404", url: "https://i.postimg.cc/VvQB8dQT/chan-143.png" },
-    "api-settings-screen": { name: "设置", url: "" },
-    "wb2-library-screen": { name: "\u4E16\u754C\u4E66", url: "https://i.postimg.cc/prCWkrKT/chan-74.png" },
+    /* —— 桌面第 1 页 —— */
+    "life-screen": { name: "\u751F\u6D3B\u8BB0\u4E8B", url: "" },
     "phone-screen": { name: "\u67E5\u624B\u673A", url: "" },
     "food-app-screen": { name: "\u5916\u5356", url: "" },
     "couple-screen": { name: "\u60C5\u4FA3\u7A7A\u95F4", url: "" },
-    "forum-screen": { name: "\u8BBA\u575B", url: "" },
     "music-app-screen": { name: "\u97F3\u4E50", url: "https://i.postimg.cc/Pq0Wsqz9/music-1.png" },
+    "vf-screen": { name: "\u53E6\u4E00\u591C", url: "" },
+    "wb2-library-screen": { name: "\u4E16\u754C\u4E66", url: "https://i.postimg.cc/prCWkrKT/chan-74.png" },
     "offline-home-screen": { name: "\u7EBF\u4E0B", url: "https://aka.doubaocdn.com/s/SZjFctSbMh" },
-    "archive-screen": { name: "\u6863\u6848", url: "https://aka.doubaocdn.com/s/57IxfntjxL" },
+    /* —— 桌面第 2 页 —— */
     "memory-screen": { name: "\u8BB0\u5FC6", url: "https://aka.doubaocdn.com/s/qkVSrMq51u" },
+    "forum-screen": { name: "\u8BBA\u575B", url: "" },
+    "pdd-screen": { name: "\u62FC\u591A\u591A", url: "" },
+    "movie-screen": { name: "\u4E00\u8D77\u770B", url: "" },
+    "bookstore-screen": { name: "\u4E66\u57CE", url: "" },
+    "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" },
+    /* —— 其它入口 —— */
+    "chat-list-screen": { name: "404", url: "https://i.postimg.cc/VvQB8dQT/chan-143.png" },
+    "api-settings-screen": { name: "\u8BBE\u7F6E", url: "" },
+    "archive-screen": { name: "\u6863\u6848", url: "https://aka.doubaocdn.com/s/57IxfntjxL" },
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
-    "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" },
-    "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" }
+    "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
   const APP_VERSION = "v6.42.0";
   let db = {
@@ -19950,15 +19959,22 @@ function __mxgMain() {
           a.addEventListener('volumechange', function () { setVol(a.volume); });
         }
       };
-      setInterval(volSync, 2000);
+      const volTimer = setInterval(volSync, 2000);
       volSync();
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          clearInterval(volTimer);
+        } else {
+          volSync();
+        }
+      });
       const vinyl = document.querySelector('.hw2-vinyl');
       const syncSpin = function () {
         const a = document.querySelector('audio');
         if (!vinyl || !a) return;
         vinyl.classList.toggle('playing', !a.paused);
       };
-      setInterval(syncSpin, 900);
+      const spinTimer = setInterval(syncSpin, 1500);
       syncSpin();
 
       // 天气：IP 定位（不调用系统 geolocation，避免 iOS 把页面进程杀掉）
