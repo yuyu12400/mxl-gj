@@ -16792,7 +16792,7 @@ function __mxgMain() {
       </div>
       <div class="stg-block">
         <div class="stg-label"><b>WEATHER / 定位天气</b><em>第二页组件</em></div>
-        <div class="stg-hint">点一次才会请求定位和天气，平时不自动定位，避免后台被系统杀掉。</div>
+        <div class="stg-hint">点一次才联网获取，用 IP 定位到城市，不会申请任何定位权限，也不会闪退。</div>
         <div class="icon-batch-row">
           <button type="button" id="geo-weather-btn">获取当前定位和天气</button>
         </div>
@@ -19912,12 +19912,20 @@ function __mxgMain() {
         if (numA) numA.textContent = Math.round(v * 100) + '%';
         if (arcA) { const rr = arcA.r.baseVal.value, C = 2 * Math.PI * rr; arcA.setAttribute('stroke-dasharray', C.toFixed(2)); arcA.setAttribute('stroke-dashoffset', (C * (1 - v)).toFixed(2)); }
       };
-      if (navigator.getBattery) {
-        navigator.getBattery().then(function (b) {
-          setBat(b.level);
-          b.addEventListener('levelchange', function () { setBat(b.level); });
-        }).catch(function () {});
-      }
+      const noBat = function () {
+        if (numA) numA.textContent = '--';
+        if (arcA) arcA.setAttribute('stroke-dashoffset', '116.24');
+      };
+      try {
+        if (typeof navigator.getBattery === 'function') {
+          navigator.getBattery().then(function (b) {
+            setBat(b.level);
+            try { b.addEventListener('levelchange', function () { setBat(b.level); }); } catch (e) {}
+          }).catch(function () { noBat(); });
+        } else {
+          noBat();
+        }
+      } catch (e) { noBat(); }
       const arcB = document.querySelector('.hw2-wm .ring.r2 .arc');
       const numB = document.getElementById('hw2-vol');
       const setVol = function (v) {
@@ -19953,37 +19961,42 @@ function __mxgMain() {
       setInterval(syncSpin, 900);
       syncSpin();
 
-      // 真实定位 + 真实天气（用户手动改过文案就不再覆盖）
-      const initHwWeather = function () {
+      // 天气：IP 定位（不调用系统 geolocation，避免 iOS 把页面进程杀掉）
+      const initHwWeather = function (force) {
         const el = document.getElementById('hw2-loc');
-        if (!el || !navigator.geolocation) return;
-        if (db.widgetTexts && db.widgetTexts['hw2-loc']) return;
+        if (!el) return;
+        if (!force && db.widgetTexts && db.widgetTexts['hw2-loc']) return;
         const WMO = {0:'晴',1:'晴间多云',2:'多云',3:'阴',45:'雾',48:'雾凇',51:'小雨',53:'小雨',
           55:'中雨',56:'冻雨',57:'冻雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',
           71:'小雪',73:'中雪',75:'大雪',77:'雪粒',80:'阵雨',81:'阵雨',82:'强阵雨',
           85:'阵雪',86:'阵雪',95:'雷阵雨',96:'雷阵雨',99:'雷阵雨'};
-        navigator.geolocation.getCurrentPosition(function (pos) {
-          const lat = pos.coords.latitude.toFixed(4);
-          const lon = pos.coords.longitude.toFixed(4);
-          fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code&timezone=auto')
+        const getPos = function () {
+          return fetch('https://ipwho.is/?lang=zh-CN', { cache: 'no-store' })
             .then(function (r) { return r.json(); })
             .then(function (j) {
-              const c = j.current || {};
-              const t = Math.round(c.temperature_2m);
-              const w = WMO[c.weather_code] || '多云';
-              const txt = w + '，' + t + '°';
-              fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=zh')
-                .then(function (r) { return r.json(); })
-                .then(function (g) {
-                  const city = g.city || g.locality || g.principalSubdivision || '';
-                  if (el) el.textContent = (city ? city + '  ' : '') + txt;
-                })
-                .catch(function () { if (el) el.textContent = txt; });
+              if (j && j.success !== false && j.latitude) return { lat: j.latitude, lon: j.longitude, city: j.city || j.region || '' };
+              throw new Error('ip1');
             })
-            .catch(function () {});
-        }, function () {}, { timeout: 8000, maximumAge: 600000 });
+            .catch(function () {
+              return fetch('https://ipapi.co/json/', { cache: 'no-store' })
+                .then(function (r) { return r.json(); })
+                .then(function (j) {
+                  if (j && j.latitude) return { lat: j.latitude, lon: j.longitude, city: j.city || j.region || '' };
+                  throw new Error('ip2');
+                });
+            });
+        };
+        getPos().then(function (pos) {
+          return fetch('https://api.open-meteo.com/v1/forecast?latitude=' + pos.lat + '&longitude=' + pos.lon + '&current=temperature_2m,weather_code&timezone=auto', { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (w) {
+              const c = w.current || {};
+              const txt = (WMO[c.weather_code] || '多云') + '，' + Math.round(c.temperature_2m) + '°';
+              if (el) el.textContent = (pos.city ? pos.city + '  ' : '') + txt;
+            });
+        }).catch(function () {});
       };
-      window.__hwWeather = function () { try { initHwWeather(); } catch (e) {} };
+      window.__hwWeather = function () { try { initHwWeather(true); } catch (e) {} };
 
       window.__hw2SetVol = setVol;
 
