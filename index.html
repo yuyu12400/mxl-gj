@@ -10562,10 +10562,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .hw2-vinyl .discwrap{position:relative;width:176px;height:176px}
 .hw2-vinyl .disc{position:absolute;inset:0;border-radius:50%;
   background:radial-gradient(circle at 30% 22%,
-    rgba(255,255,255,.60) 0%,rgba(238,236,244,.44) 20%,rgba(208,204,218,.34) 54%,
-    rgba(178,173,192,.28) 82%,rgba(156,150,170,.34) 100%);
-  -webkit-backdrop-filter:blur(9px) saturate(1.18);
-  backdrop-filter:blur(9px) saturate(1.18);
+    rgba(255,255,255,.72) 0%,rgba(238,236,244,.58) 20%,rgba(208,204,218,.46) 54%,
+    rgba(178,173,192,.40) 82%,rgba(156,150,170,.46) 100%);
   box-shadow:0 16px 26px -16px rgba(40,40,44,.30),inset 0 0 0 .9px rgba(255,255,255,.88),
     inset 0 -10px 22px rgba(120,112,132,.10)}
 .hw2-vinyl .grooves{position:absolute;inset:6px;border-radius:50%;
@@ -19974,7 +19972,10 @@ function __mxgMain() {
             .catch(function () {});
         }, function () {}, { timeout: 8000, maximumAge: 600000 });
       };
-      initHwWeather();
+      try {
+        if (document.readyState === 'complete') { setTimeout(function () { try { initHwWeather(); } catch (e) {} }, 900); }
+        else window.addEventListener('load', function () { setTimeout(function () { try { initHwWeather(); } catch (e) {} }, 900); });
+      } catch (e) {}
 
       window.__hw2SetVol = setVol;
 
