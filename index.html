@@ -1525,6 +1525,85 @@
             opacity: 1;
         }
 
+        /* ===== 转账 / 礼物 / 语音统一穿气泡皮 ===== */
+        .message-bubble.transfer-card,
+        .message-bubble.gift-card,
+        .message-bubble.voice-bubble {
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        /* 转账 / 礼物：固定 236 x 150 的卡片形气泡 */
+        .message-bubble.transfer-card,
+        .message-bubble.gift-card {
+            width: 236px !important;
+            max-width: 236px !important;
+            min-width: 0 !important;
+            height: 150px !important;
+            min-height: 0 !important;
+            max-height: 150px !important;
+            padding: 14px 16px !important;
+            box-sizing: border-box !important;
+            border-radius: 20px;
+            display: flex !important;
+            align-items: center;
+            overflow: visible !important;
+            position: relative;
+            box-shadow: 0 1px 3px rgba(31, 35, 42, .03) !important;
+        }
+        .message-wrapper.sent .message-bubble.transfer-card,
+        .message-wrapper.sent .message-bubble.gift-card { border-bottom-right-radius: 6px; }
+        .message-wrapper.received .message-bubble.transfer-card,
+        .message-wrapper.received .message-bubble.gift-card { border-bottom-left-radius: 6px; }
+        /* 拆掉旧卡片的模糊图片底、遮罩和硬边 */
+        .message-bubble.transfer-card { color: inherit; border-radius: 20px; }
+        .message-bubble.transfer-card::before { display: none !important; }
+        .message-bubble.transfer-card .overlay { display: none !important; }
+        .message-bubble.transfer-card .transfer-content {
+            padding: 0 !important; position: relative; z-index: 3;
+            display: flex !important; flex-direction: column !important;
+            width: 100%; height: 100%; text-shadow: none !important;
+        }
+        .message-bubble.transfer-card .transfer-title { margin: 0 !important; opacity: .62; font-size: calc(var(--app-fs, 1) * 12px) !important; }
+        .message-bubble.transfer-card .transfer-amount { font-size: calc(var(--app-fs, 1) * 27px) !important; line-height: 1.15; margin: 6px 0 0 !important; letter-spacing: -.01em; }
+        .message-bubble.transfer-card .transfer-remark { margin: 4px 0 0 !important; opacity: .5; font-size: calc(var(--app-fs, 1) * 12px) !important; }
+        .message-wrapper.sent .message-bubble.transfer-card .transfer-content { align-items: flex-end; text-align: right; }
+        .message-wrapper.sent .message-bubble.transfer-card .transfer-status { align-self: stretch; text-align: right; }
+        .message-wrapper.sent .message-bubble.gift-card { flex-direction: row-reverse; text-align: right; }
+        .message-wrapper.sent .message-bubble.gift-card .gift-card-received-stamp { right: auto; left: 11px; }
+        .message-bubble.transfer-card .transfer-status {
+            margin-top: auto !important; padding-top: 9px !important;
+            border-top: 1px solid currentColor !important;
+            opacity: .42; font-size: calc(var(--app-fs, 1) * 11px) !important;
+        }
+        .message-bubble.gift-card {
+            border: 0 !important; box-shadow: none !important;
+            gap: 12px; border-radius: 20px;
+        }
+        .message-bubble.gift-card .gift-card-icon { width: 46px !important; height: 46px !important; margin: 0 !important; flex-shrink: 0; }
+        .message-bubble.gift-card .gift-card-main { flex: 1 1 auto; min-width: 0; }
+        .message-bubble.gift-card .gift-card-text {
+            font-family: inherit !important; font-size: calc(var(--app-fs, 1) * 16px) !important;
+            font-weight: 650 !important; color: inherit !important; line-height: 1.3;
+        }
+        .message-bubble.gift-card .gift-card-sub { margin-top: 5px; font-size: calc(var(--app-fs, 1) * 11px); opacity: .5; }
+        .message-bubble.gift-card .gift-card-received-stamp {
+            position: absolute !important; top: 10px !important; right: 11px !important;
+            border: 1.5px solid currentColor !important; color: inherit !important;
+            font-family: inherit !important; font-size: calc(var(--app-fs, 1) * 10px) !important;
+            padding: 1px 5px !important; border-radius: 6px !important; transform: rotate(12deg) !important;
+            margin: 0 !important;
+        }
+        /* 语音：小气泡，同一张皮 */
+        .message-bubble.voice-bubble {
+            padding: 9px 13px !important;
+            min-width: 96px; max-width: 200px;
+            border-radius: 20px;
+        }
+        .message-wrapper.sent .message-bubble.voice-bubble { border-bottom-right-radius: 6px; }
+        .message-wrapper.received .message-bubble.voice-bubble { border-bottom-left-radius: 6px; }
+        .message-bubble.voice-bubble .vw { display: flex; align-items: center; gap: 2px; margin: 0 7px; }
+        .message-bubble.voice-bubble .vw i { display: block; width: 2px; border-radius: 2px; background: currentColor; opacity: .7; }
+
         .chat-date-separator {
             display: block !important;
             width: 100% !important;
@@ -23327,7 +23406,11 @@ function __mxgMain() {
     } else if (privateGiftMatch || groupGiftMatch) {
       const match = privateGiftMatch || groupGiftMatch;
       bubbleElement = document.createElement("div");
-      bubbleElement.className = "gift-card";
+      bubbleElement.className = "gift-card message-bubble ".concat(isSent ? "sent" : "received");
+      if (!chat.useCustomBubbleCss) {
+        bubbleElement.style.backgroundColor = bubbleTheme.bg;
+        bubbleElement.style.color = bubbleTheme.text;
+      }
       if (giftStatus === "received") {
         bubbleElement.classList.add("received");
       }
@@ -23339,7 +23422,7 @@ function __mxgMain() {
       } else {
         giftText = isSent ? "\u60A8\u6709\u4E00\u4EFD\u793C\u7269\uFF5E" : "\u60A8\u6709\u4E00\u4EFD\u793C\u7269\uFF5E";
       }
-      bubbleElement.innerHTML = '<img src="https://i.postimg.cc/rp0Yg31K/chan-75.png" alt="gift" class="gift-card-icon"><div class="gift-card-text">'.concat(giftText, '</div><div class="gift-card-received-stamp">\u5DF2\u67E5\u6536</div>');
+      bubbleElement.innerHTML = '<img src="https://i.postimg.cc/rp0Yg31K/chan-75.png" alt="gift" class="gift-card-icon"><div class="gift-card-main"><div class="gift-card-text">'.concat(giftText, '</div><div class="gift-card-sub">\u70B9\u5F00\u67E5\u6536</div></div><div class="gift-card-received-stamp">\u5DF2\u67E5\u6536</div>');
       const description = groupGiftMatch ? groupGiftMatch[3].trim() : match[1].trim();
       const descriptionDiv = document.createElement("div");
       descriptionDiv.className = "gift-card-description";
@@ -23347,12 +23430,12 @@ function __mxgMain() {
       wrapper.appendChild(descriptionDiv);
     } else if (voiceMatch) {
       bubbleElement = document.createElement("div");
-      bubbleElement.className = "voice-bubble";
+      bubbleElement.className = "voice-bubble message-bubble ".concat(isSent ? "sent" : "received");
       if (!chat.useCustomBubbleCss) {
         bubbleElement.style.backgroundColor = bubbleTheme.bg;
         bubbleElement.style.color = bubbleTheme.text;
       }
-      bubbleElement.innerHTML = '<svg class="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg><span class="duration">'.concat(calculateVoiceDuration(voiceMatch[1].trim()), '"</span>');
+      bubbleElement.innerHTML = '<svg class="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg><span class="vw"><i style="height:6px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:14px"></i></span><span class="duration">'.concat(calculateVoiceDuration(voiceMatch[1].trim()), '"</span>');
       const transcriptDiv = document.createElement("div");
       transcriptDiv.className = "voice-transcript";
       transcriptDiv.textContent = voiceMatch[1].trim();
@@ -23425,7 +23508,11 @@ function __mxgMain() {
         titleText = isSentTransfer ? "\u7ED9\u4F60\u8F6C\u8D26" : "\u8F6C\u8D26";
       }
       bubbleElement = document.createElement("div");
-      bubbleElement.className = "transfer-card ".concat(isSentTransfer ? "sent-transfer" : "received-transfer");
+      bubbleElement.className = "transfer-card message-bubble ".concat(isSentTransfer ? "sent-transfer " : "received-transfer ").concat(isSentTransfer ? "sent" : "received");
+      if (!chat.useCustomBubbleCss) {
+        bubbleElement.style.backgroundColor = bubbleTheme.bg;
+        bubbleElement.style.color = bubbleTheme.text;
+      }
       let statusText = isSentTransfer ? "\u5F85\u67E5\u6536" : "\u8F6C\u8D26\u7ED9\u4F60";
       if (groupTransferMatch && !isSent) statusText = "\u8F6C\u8D26\u7ED9Ta";
       if (transferStatus === "received") {
