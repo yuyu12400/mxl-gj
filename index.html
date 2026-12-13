@@ -1139,35 +1139,26 @@
             transform: scaleX(-1);
         }
 
+        /* 语音转文字：直接长在语音气泡里，占满一整行，点击语音展开/收起 */
         .voice-transcript {
-            font-size: calc(var(--app-fs, 1) * 14px);
-            color: #555;
-            background-color: rgba(255, 255, 255, 0.88);
-            padding: 8px 12px;
-            margin-top: 5px;
-            margin-left: 54px;
-            margin-right: 54px;
-            border-radius: 10px;
-            line-height: 1.6;
-            max-width: calc(100% - 108px);
+            flex: 0 0 100%;
+            width: 100%;
+            margin: 6px 0 0;
+            padding: 0;
+            background: none;
+            font-size: calc(var(--app-fs, 1) * 12.5px);
+            line-height: 1.5;
+            color: currentColor;
+            opacity: .72;
+            text-align: left;
+            white-space: normal;
+            word-break: break-word;
             display: none;
             animation: fadeIn 0.3s ease;
         }
 
         .voice-transcript.active {
             display: block;
-        }
-
-        .message-wrapper.sent .voice-transcript {
-            align-self: flex-end;
-            margin-right: 54px;
-            margin-left: auto;
-        }
-
-        .message-wrapper.received .voice-transcript {
-            align-self: flex-start;
-            margin-left: 54px;
-            margin-right: auto;
         }
 
         .pv-card {
@@ -21822,9 +21813,12 @@ function __mxgMain() {
       } else {
         const voiceBubble = e.target.closest(".voice-bubble");
         if (voiceBubble) {
-          const transcript = voiceBubble.closest(".message-wrapper").querySelector(".voice-transcript");
+          const transcript = voiceBubble.querySelector(".voice-transcript")
+            || voiceBubble.closest(".message-wrapper").querySelector(".voice-transcript");
           if (transcript) {
             transcript.classList.toggle("active");
+            /* 气泡高度变了，时间戳要重新贴边 */
+            try { setTimeout(function () { window.__mxgPlaceTimes && window.__mxgPlaceTimes(messageArea); }, 30); } catch (eT) {}
           }
         }
         const pvCard = e.target.closest(".pv-card");
@@ -23475,10 +23469,13 @@ function __mxgMain() {
         bubbleElement.style.color = bubbleTheme.text;
       }
       bubbleElement.innerHTML = '<svg class="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg><span class="vw"><i style="height:6px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:14px"></i></span><span class="duration">'.concat(calculateVoiceDuration(voiceMatch[1].trim()), '"</span>');
-      const transcriptDiv = document.createElement("div");
+      /* 转写文字塞进气泡本身：气泡换行排列，文字占一整行，气泡随之长高 */
+      bubbleElement.style.setProperty("flex-wrap", "wrap", "important");
+      bubbleElement.style.setProperty("white-space", "normal", "important");
+      const transcriptDiv = document.createElement("span");
       transcriptDiv.className = "voice-transcript";
       transcriptDiv.textContent = voiceMatch[1].trim();
-      wrapper.appendChild(transcriptDiv);
+      bubbleElement.appendChild(transcriptDiv);
     } else if (photoVideoMatch) {
       const pvDesc2 = photoVideoMatch[1].trim();
       const imgGenOn2 = !!(db.apiSettings && db.apiSettings.imgGenEnabled);
