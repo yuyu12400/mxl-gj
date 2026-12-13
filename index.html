@@ -24278,6 +24278,22 @@ function __mxgMain() {
     const u = wbUsage(book);
     return u === "all" || u === mode;
   }
+  /* 群聊实际参与的角色：有面具时按 maskIds 过滤，和群聊提示词那边的口径保持一致 */
+  function wbGroupActiveChars(group) {
+    const g = group || {};
+    const members = g.members || [];
+    let mask = null;
+    try { if (typeof getCurrentMask === "function") mask = getCurrentMask(); } catch (e) {}
+    const resolve = function(m) { return (db.characters || []).find(function(c) { return c.id === (m.originalCharId || m.id); }); };
+    const allows = function(c) {
+      if (!mask) return true;
+      const ids = (c && c.maskIds) || [];
+      return !ids.length || ids.indexOf(mask.id) >= 0;
+    };
+    let list = members.filter(function(m) { const c = resolve(m); return !c || allows(c); });
+    if (!list.length) list = members.slice();
+    return list.map(resolve).filter(Boolean);
+  }
   function wbIsOn(book) {
     return !!book && book.enabled !== false;
   }
@@ -24482,7 +24498,10 @@ function __mxgMain() {
       if (!added) break;
       result = applyBudget(sortBooks(result));
     }
-    try { window.__wbLastWb = { chars: list, mode: mode, ids: Array.from(ids), folderIds: extraFolderIds || [], context: ctx, bookIds: result.map(function(b) { return b.id; }), ts: Date.now() }; } catch (e) {}
+    try {
+      window.__wbRoundSeq = (window.__wbRoundSeq || 0) + 1;
+      window.__wbLastWb = { chars: list, mode: mode, ids: Array.from(ids), folderIds: extraFolderIds || [], context: ctx, bookIds: result.map(function(b) { return b.id; }), round: window.__wbRoundSeq, ts: Date.now() };
+    } catch (e) {}
     return result;
   }
   function wbTextFor(chars, mode, extraIds, extraFolderIds, contextText, opts) {
@@ -24517,10 +24536,14 @@ function __mxgMain() {
     return wbGroupDepthBooks(books);
   }
   function wbInjectAtDepth(messages, chars, mode, extraIds, extraFolderIds, contextText, opts) {
-    /* 调用方如果已经拿着本轮筛选结果（__wbLastWb.bookIds），直接复用这批条目：
-       不再重新 pick，既避免二次抽概率，也保证与主提示词用的是同一批条目。 */
+    /* screened=true 表示本轮世界书已经筛选过：bookIds 为空就是"确实没有"，
+       不能再退回去重新 pick（会重新抽概率）。 */
     let groups;
-    if (opts && Array.isArray(opts.bookIds) && opts.bookIds.length) {
+    if (opts && opts.screened) {
+      const idSet = new Set(Array.isArray(opts.bookIds) ? opts.bookIds : []);
+      const books = (db.worldBooks || []).filter(function(b) { return idSet.has(b.id) && wbPos(b) === "at_depth"; });
+      groups = wbGroupDepthBooks(books);
+    } else if (opts && Array.isArray(opts.bookIds) && opts.bookIds.length) {
       const idSet = new Set(opts.bookIds);
       const books = (db.worldBooks || []).filter(function(b) { return idSet.has(b.id) && wbPos(b) === "at_depth"; });
       groups = wbGroupDepthBooks(books);
@@ -24529,9 +24552,16 @@ function __mxgMain() {
     }
     if (!groups.length) return messages;
     const out = Array.isArray(messages) ? messages.slice() : [];
-    const insertions = groups.map(function(g) {
-      return { idx: Math.max(0, out.length - g.depth), depth: g.depth, role: g.role, content: g.content };
-    }).sort(function(a, b) { return b.idx - a.idx; });
+    /* 开头连续的 system 消息不参与定位：At Depth 永远不插到 system 前面 */
+    let sysPrefix = 0;
+    while (sysPrefix < out.length && out[sysPrefix] && out[sysPrefix].role === "system") sysPrefix++;
+    const base = out.length;
+    const insertions = groups.map(function(g, i) {
+      const d = Math.max(0, parseInt(g.depth, 10) || 0);
+      /* 深度 0 = 紧贴最新消息之前；深度 N = 再往前 N 条；超长时贴到 system 之后 */
+      const idx = Math.max(sysPrefix, Math.min(base - 1 < 0 ? 0 : base - 1, base - 1 - d));
+      return { idx: idx, seq: i, depth: d, role: g.role, content: g.content };
+    }).sort(function(a, b) { return b.idx - a.idx || b.seq - a.seq; });
     insertions.forEach(function(it) {
       out.splice(it.idx, 0, { role: it.role, content: WB_TXT.depth + String(it.depth).padStart(2, "0") + "】\n" + it.content });
     });
@@ -25194,6 +25224,7 @@ function __mxgMain() {
     try { if (typeof mvSetBusy === "function") mvSetBusy(true); } catch (e) { }
     try {
       let systemPrompt, requestBody;
+      const _wbSeqBefore = window.__wbRoundSeq || 0;
       if (currentChatType === "private") {
         systemPrompt = generatePrivateSystemPrompt(chat);
       } else {
@@ -25410,11 +25441,24 @@ function __mxgMain() {
           } catch (e) {}
         }
         try {
-          const wbCtxO = historySlice.map(function (m) { return String(m.content || ""); }).join("\n").slice(-3000);
-          const wbCharsO = currentChatType === "private" ? [chat] : [];
-          const wbExtraIdsO = currentChatType === "private" ? null : chat.worldBookIds;
-          const wbExtraFoldersO = currentChatType === "private" ? null : chat.worldBookFolderIds;
-          messages = wbInjectAtDepth(messages, wbCharsO, "online", wbExtraIdsO, wbExtraFoldersO, wbCtxO);
+          /* 关键词扫描统一走多模态提取：content 字符串 / 数组 / parts / 图片语音描述都算 */
+          const wbCtxO = wbCtxFromHistory(historySlice).join("\n").slice(-3000);
+          /* 系统提示词那一步刚刚筛过世界书，这里直接复用同一批结果，不再重抽概率 */
+          const _wbSnap = (window.__wbLastWb && window.__wbLastWb.round > _wbSeqBefore) ? window.__wbLastWb : null;
+          let wbCharsO, wbExtraIdsO, wbExtraFoldersO, _wbOptsO;
+          if (_wbSnap) {
+            wbCharsO = _wbSnap.chars || [];
+            wbExtraIdsO = _wbSnap.ids || null;
+            wbExtraFoldersO = _wbSnap.folderIds || null;
+            _wbOptsO = { screened: true, bookIds: _wbSnap.bookIds || [] };
+          } else {
+            /* 没有本轮快照（例如这一轮没生成过系统提示词）才回退自己筛一次 */
+            wbCharsO = currentChatType === "private" ? [chat] : wbGroupActiveChars(chat);
+            wbExtraIdsO = currentChatType === "private" ? null : chat.worldBookIds;
+            wbExtraFoldersO = currentChatType === "private" ? null : chat.worldBookFolderIds;
+            _wbOptsO = {};
+          }
+          messages = wbInjectAtDepth(messages, wbCharsO, "online", wbExtraIdsO, wbExtraFoldersO, _wbSnap ? (_wbSnap.context || wbCtxO) : wbCtxO, _wbOptsO);
         } catch (e) {}
         const streamMode2 = db.apiSettings && db.apiSettings.streamMode || "auto";
         requestBody = { model, messages, stream: streamMode2 !== "nonstream", max_tokens: 16384 };
@@ -37261,7 +37305,8 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
       const wbInfo = (ov && ov.wb) || (!silent ? window.__wbLastWb : null);
       if (wbInfo) {
         try {
-          wbMessages = wbInjectAtDepth(wbMessages, wbInfo.chars || [], wbInfo.mode || "online", wbInfo.ids || [], wbInfo.folderIds || [], wbInfo.context || "", { bookIds: wbInfo.bookIds });
+          const _wbOptsR = Array.isArray(wbInfo.bookIds) ? { screened: true, bookIds: wbInfo.bookIds } : {};
+          wbMessages = wbInjectAtDepth(wbMessages, wbInfo.chars || [], wbInfo.mode || "online", wbInfo.ids || [], wbInfo.folderIds || [], wbInfo.context || "", _wbOptsR);
         } catch (e) { wbMessages = messages.slice(); }
       }
       const body = {
