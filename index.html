@@ -1577,7 +1577,6 @@
             opacity: .42; font-size: calc(var(--app-fs, 1) * 11px) !important;
         }
         .message-bubble.gift-card {
-            border: 0 !important; box-shadow: none !important;
             gap: 12px; border-radius: 20px;
         }
         .message-bubble.gift-card .gift-card-icon { width: 46px !important; height: 46px !important; margin: 0 !important; flex-shrink: 0; }
@@ -19298,11 +19297,70 @@ function __mxgMain() {
       }
       const rootSelector = "#chat-room-screen.chat-active-".concat(chatId);
       styleElement.innerHTML = scopeBubbleCss(css, rootSelector);
+      try { if (window.__mxgBuildSpecialSkin) window.__mxgBuildSpecialSkin(rootSelector); } catch (eB) {}
       setTimeout(function () { try { window.__mxgSyncSpecialSkin && window.__mxgSyncSpecialSkin(); } catch (eS) {} }, 120);
     } else {
       if (styleElement) styleElement.remove();
+      const _derived = document.getElementById("mxg-special-skin");
+      if (_derived) _derived.remove();
     }
   }
+  /* 把当前皮肤里所有 .message-bubble 规则复制一份，靶向到转账 / 礼物 / 语音卡片上：
+     特异性和皮肤完全一致且后写，所以皮肤怎么写，卡片就怎么长，不依赖 getComputedStyle。 */
+  window.__mxgBuildSpecialSkin = function (rootSelector) {
+    try {
+      const old = document.getElementById("mxg-special-skin");
+      if (old) old.remove();
+      const src = document.querySelector('style[id^="custom-bubble-style-for-"]');
+      if (!src || !src.sheet) return;
+      const targets = [".transfer-card", ".gift-card", ".voice-bubble"];
+      const out = [];
+      const dupSel = function (selText) {
+        const parts = String(selText || "").split(",");
+        const acc = [];
+        parts.forEach(function (p) {
+          if (p.indexOf(".message-bubble") < 0) return;
+          targets.forEach(function (t) { acc.push(p.replace(/\.message-bubble/g, ".message-bubble" + t)); });
+        });
+        return acc.length ? acc.join(",") : "";
+      };
+      const walk = function (rules) {
+        for (let i = 0; i < rules.length; i++) {
+          const r = rules[i];
+          if (r.type === 1) {
+            const ns = dupSel(r.selectorText);
+            if (ns) out.push(ns + "{" + r.style.cssText + "}");
+          } else if (r.cssRules) {
+            const inner = [];
+            for (let j = 0; j < r.cssRules.length; j++) {
+              const r2 = r.cssRules[j];
+              if (r2.type !== 1) continue;
+              const ns2 = dupSel(r2.selectorText);
+              if (ns2) inner.push(ns2 + "{" + r2.style.cssText + "}");
+            }
+            if (inner.length) {
+              const cond = r.conditionText || "";
+              const pref = r.cssText.split("{")[0];
+              if (/@media|@supports/.test(pref)) out.push(pref + "{" + inner.join("") + "}");
+            }
+          }
+        }
+      };
+      try { walk(src.sheet.cssRules); } catch (e) { return; }
+      if (!out.length) return;
+      /* 尺寸 / 布局最后写，压过皮肤里的 fit-content；皮肤自己的圆角、边框图保持不动 */
+      out.push(rootSelector.replace(/#chat-room-screen\.chat-active-([\w-]+)/, "#chat-room-screen.chat-active-$1") +
+        " .message-bubble.transfer-card," + rootSelector +
+        " .message-bubble.gift-card{width:236px !important;max-width:236px !important;min-width:0 !important;" +
+        "height:150px !important;max-height:150px !important;min-height:0 !important;" +
+        "padding:10px 12px !important;box-sizing:border-box !important;overflow:visible !important;display:flex !important;}");
+      const st = document.createElement("style");
+      st.id = "mxg-special-skin";
+      st.textContent = out.join("\n");
+      document.head.appendChild(st);
+      try { window.__mxgSyncSpecialSkin && window.__mxgSyncSpecialSkin(); } catch (e2) {}
+    } catch (e) {}
+  };
   function applyBubbleAvatarMode(chat) {
     const _isGroupChat = !!(chat && Array.isArray(chat.members));
     const mode = chat && chat.bubbleAvatarMode && ["none", "all", "first"].includes(chat.bubbleAvatarMode)
@@ -22924,7 +22982,9 @@ function __mxgMain() {
          "border-top-color", "border-right-color", "border-bottom-color", "border-left-color"
         ].forEach(function (p) {
           const v = cs.getPropertyValue(p);
-          if (v) el.style.setProperty(p, v, "important");
+          if (!v || v === "none" || v === "transparent") return;
+          if (/^rgba\(0, 0, 0, 0\)$/.test(v)) return;
+          el.style.setProperty(p, v, "important");
         });
         el.style.setProperty("color", cs.color, "important");
       });
