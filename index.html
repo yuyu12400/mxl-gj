@@ -13257,6 +13257,10 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
             <div id="wb2-book-entries"></div>
             <button class="wb2-btnblack" onclick="wb2NewEntry()">＋ 新建条目</button>
             <div class="wb2-actions" style="margin-top:8px;">
+                <button class="wb2-btnghost" style="flex:1" onclick="wb2SetBookTrigger('constant')">整本设为常驻</button>
+                <button class="wb2-btnghost" style="flex:1" onclick="wb2SetBookTrigger('keyword')">整本设为关键词</button>
+            </div>
+            <div class="wb2-actions" style="margin-top:8px;">
                 <button class="wb2-btnghost" style="flex:1" onclick="wb2RenameBook()">重命名世界书</button>
                 <button class="wb2-btnghost" style="flex:1" onclick="wb2DeleteBook()">删除世界书</button>
             </div>
@@ -57545,6 +57549,20 @@ function wb2RenderLibrary() {
       + '</div>';
   });
   list.innerHTML = html;
+}
+/* 整本切换「常驻 / 关键词」：书就是同一 folder 下的全部条目 */
+function wb2SetBookTrigger(v) {
+  var id = wb2State.bookId;
+  if (!id) return;
+  var lists = wb2BookEntries(id);
+  if (!lists.length) return;
+  v = v === "keyword" ? "keyword" : "constant";
+  var n = 0;
+  lists.forEach(function (e) { if (String(e.trigger || "constant") !== v) { e.trigger = v; n++; } });
+  if (!n) { try { showToast("这本已经是全部" + (v === "constant" ? "常驻" : "关键词") + "了"); } catch (err) {} return; }
+  try { saveData(); } catch (err) {}
+  wb2RenderBook(); wb2RenderLibrary();
+  try { showToast(n + " 条已改为" + (v === "constant" ? "常驻 · 每轮都注入" : "关键词 · 提到才注入")); } catch (err) {}
 }
 function wb2OpenBook(id) {
   wb2State.bookId = id;
