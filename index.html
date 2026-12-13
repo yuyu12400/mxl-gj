@@ -24391,7 +24391,11 @@ function __mxgMain() {
       const picked = (db.worldBooks || []).filter(function(b) {
         if (!wbIsOn(b) || !wbModeAllows(b, mode)) return false;
         if (b.scope !== "global" && !ids.has(b.id)) return false;
-        if (!wbTriggerHit(b, ctx)) return false;
+        /* 角色 / 文件夹挂载进来的条目默认常驻，不再等关键词出现 —— 关键词只作为「全局公共条目」的闸门。
+           想恢复成纯关键词触发，把 worldBookSettings.mountedAlways 设成 false 即可。 */
+        var _mounted = b.scope !== "global" && ids.has(b.id);
+        var _always = (db.worldBookSettings || {}).mountedAlways !== false;
+        if (!(_mounted && _always) && !wbTriggerHit(b, ctx)) return false;
         const chance = Math.max(0, Math.min(100, parseInt(b.probability, 10) || 100));
         if (roll && chance < 100 && Math.random() * 100 >= chance) return false;
         return true;
@@ -31970,7 +31974,19 @@ function __mxgMain() {
       "我本来想说点别的，看完忘了。",
       "嗯，看到了。",
       "这个光落得刚刚好。",
-      "别拖太晚。"
+      "别拖太晚。",
+      "行，这条我记住了。",
+      "你每次都挑这种时候发。",
+      "配图比文字狠。",
+      "等一下，先别删。",
+      "这地方我好像去过。",
+      "你是不是又没吃饭。",
+      "隔着屏幕都能闻到味道。",
+      "笑死，最后一张是谁拍的。",
+      "这个我不评价。",
+      "所以你到底是开心还是累。",
+      "下次带我。",
+      "看得我也想出门了。"
     ];
     let existing = (feed.comments || []).map((c) => String(c.content || "").replace(/\s+/g, "")).filter(Boolean);
     const names = chars.map(function (c) { return c.remarkName || c.realName; });
@@ -31978,7 +31994,7 @@ function __mxgMain() {
     let batch = [];
     if (db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model) {
       const personaText = chars.map(function (c) { return "「" + (c.remarkName || c.realName) + "」：" + String(c.persona || "一个鲜活的人").slice(0, 90); }).join("\n");
-      const sys = wbAttach(("你的朋友（" + (mask ? mask.name : "我") + "）发了一条动态，原文与配图信息如下：「" + feedBrief + "」。\n现在你要一次性替下面这些角色各写一条评论，每个角色只能一条：\n" + personaText + "\n要求：1. 每条 20-50 字，必须落到原文或图片里的一个具体细节，不能只写空泛感受；2. 各条之间角度和句式都要不同，严禁互相相似，也不要重复已有的评论：" + (existing.slice(-4).join("\n") || "暂无") + "；3. 完全贴合各自的性格口吻，像真实的人在朋友圈随手评论，不要写成鸡汤或文案；4. 严禁承认自己是AI或人机。\n严格只输出一个 JSON 数组，不要任何多余文字或代码块：[{\"name\":\"角色名\",\"content\":\"评论内容\",\"sticker\":\"可选，表情包名称或空字符串\"}]" + (_stkNames.length ? "\nsticker 只能从这些名字里原样取（不必每条都加）：" + _stkNames.join("、") : "\nsticker 一律给空字符串。")), chars, "online", null, null, feedBrief);
+      const sys = wbAttach(("你的朋友（" + (mask ? mask.name : "我") + "）发了一条动态，原文与配图信息如下：「" + feedBrief + "」。\n现在你要一次性替下面这些角色各写一条评论，每个角色只能一条：\n" + personaText + "\n要求：1. 每条 20-50 字，必须落到原文或图片里的一个具体细节，不能只写空泛感受；2. 各条之间角度和句式都要不同，严禁互相相似，也不要重复已有的评论（下面每一条你都不能再写，连意思相近都不行）：" + (existing.slice(-12).join("\n") || "暂无") + "；3. 完全贴合各自的性格口吻，像真实的人在朋友圈随手评论，不要写成鸡汤或文案；4. 严禁承认自己是AI或人机。\n严格只输出一个 JSON 数组，不要任何多余文字或代码块：[{\"name\":\"角色名\",\"content\":\"评论内容\",\"sticker\":\"可选，表情包名称或空字符串\"}]" + (_stkNames.length ? "\nsticker 只能从这些名字里原样取（不必每条都加）：" + _stkNames.join("、") : "\nsticker 一律给空字符串。")), chars, "online", null, null, feedBrief);
       let _mosCm = "";
       try { _mosCm = MemoryOS.context(chars[0].id, feedBrief, "comment", 900); } catch (e) {}
       try {
@@ -31996,11 +32012,18 @@ function __mxgMain() {
       const char = chars[i];
       const name = names[i];
       const item = (Array.isArray(batch) ? (batch.find(function (x) { return x && x.name === name; }) || batch[i] || {}) : {}) || {};
-      let content = String(item.content || "").trim().slice(0, 120) || fallback[i % fallback.length];
+      let _fb = function () {
+        for (let _k = 0; _k < 30; _k++) {
+          const _c = fallback[Math.floor(Math.random() * fallback.length)];
+          if (existing.indexOf(_c.replace(/\s+/g, "")) < 0) return _c;
+        }
+        return fallback[Math.floor(Math.random() * fallback.length)];
+      };
+      let content = String(item.content || "").trim().slice(0, 120) || _fb();
       const _xc = window.mxgExtractSticker ? window.mxgExtractSticker(content) : { text: content, sticker: null };
       if (_xc.text) content = _xc.text;
       const normalized = content.replace(/\s+/g, "");
-      if (existing.includes(normalized)) content = fallback[(i + 3) % fallback.length];
+      if (existing.includes(normalized)) content = _fb();
       feed.comments.push({ authorType: "char", authorName: name, authorAvatar: char.avatar, content, sticker: _xc.sticker || null, ts: Date.now() });
       existing.push(normalized);
       try { pushMemory(char.id, "online", "（朋友圈）".concat(mask ? mask.name : char.myName, "发过一条动态：「").concat(feedBrief, "」，我看过并评论了。"), "fact"); } catch (eM) {}
@@ -62726,6 +62749,90 @@ function wb2DeleteEntry() {
         img.onerror = function () { say("这张图读不了，换一张试试"); try { URL.revokeObjectURL(u) } catch (e) {} };
         img.src = u;
       }
+      /* ===== 双方分别设置：我方 / 对方 各用一套气泡与头像框 ===== */
+      function bskinDual() {
+        try {
+          var grab = $b("bskin-grab");
+          if (!grab || !grab.parentNode || document.getElementById("bskin-dual")) return;
+          if (!window.__mxgBubWrite || !window.MXGFrame) { setTimeout(bskinDual, 700); return }
+          var KEY2 = "mxg_dual_pick";
+          function picks() { try { return JSON.parse(localStorage.getItem(KEY2) || "{}") || {} } catch (e) { return {} } }
+          function savePick(k, v) { var o = picks(); o[k] = v; try { localStorage.setItem(KEY2, JSON.stringify(o)) } catch (e) {} }
+          var wrap = document.createElement("div");
+          wrap.id = "bskin-dual";
+          wrap.style.cssText = "margin-top:11px;border-top:1px dashed #e6e6e8;padding-top:9px;";
+          var ttl = document.createElement("div");
+          ttl.className = "grab-ttl";
+          ttl.textContent = "BOTH SIDES / 我方与对方分开设置";
+          wrap.appendChild(ttl);
+          var tip = document.createElement("div");
+          tip.style.cssText = "font-size:9px;color:#8a8f98;line-height:1.6;margin:2px 0 7px;";
+          tip.textContent = "左边选「我」，右边选「对方」，两边各存一套，互不覆盖。";
+          wrap.appendChild(tip);
+          function mkRow(label, opts, cur, cb) {
+            var r = document.createElement("div");
+            r.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:6px;";
+            var l = document.createElement("div");
+            l.textContent = label;
+            l.style.cssText = "font-size:9.5px;color:#6b6f76;flex:0 0 56px;";
+            var sel = document.createElement("select");
+            sel.style.cssText = "flex:1;min-width:0;font-size:9.5px;padding:4px 6px;border:1px solid #e6e6e8;border-radius:6px;background:#fff;";
+            opts.forEach(function (o) { var op = document.createElement("option"); op.value = o.v; op.textContent = o.t; sel.appendChild(op) });
+            sel.value = cur || "__none";
+            sel.addEventListener("change", function () { cb(sel.value) });
+            r.appendChild(l); r.appendChild(sel);
+            wrap.appendChild(r);
+            return sel;
+          }
+          function libArr() {
+            try { var a = JSON.parse(localStorage.getItem("mxg_skin_lib") || "[]"); return Array.isArray(a) ? a : [] } catch (e) { return [] }
+          }
+          function bubbleOpts(side) {
+            var out = [{ v: "__none", t: "不使用（保持现状）" }];
+            var lib = libArr();
+            lib.forEach(function (it) {
+              if (!it || it.type !== "bubble" || !it.bcss) return;
+              var sd = it.side || "both";
+              if (side === "s" && sd === "r") return;
+              if (side === "r" && sd === "s") return;
+              out.push({ v: it.id, t: (it.name || "气泡") + (sd === "both" ? "" : sd === "r" ? "（对方）" : "（我）") });
+            });
+            return out;
+          }
+          function frameOpts() {
+            var out = [{ v: "__none", t: "不使用（保持现状）" }];
+            try { (window.MXGFrame.list() || []).forEach(function (it) { out.push({ v: it.id, t: it.name || "头像框" }) }) } catch (e) {}
+            return out;
+          }
+          var pk = picks();
+          mkRow("我方气泡", bubbleOpts("s"), pk.bs, function (v) {
+            if (v === "__none") return;
+            var it = libArr().filter(function (x) { return x.id === v })[0];
+            if (!it) return;
+            window.__mxgBubWrite(it.bcss, "s"); savePick("bs", v);
+            tip.textContent = "我方气泡已换成「" + (it.name || "自定义") + "」，对方那套不动。";
+          });
+          mkRow("对方气泡", bubbleOpts("r"), pk.br, function (v) {
+            if (v === "__none") return;
+            var it = libArr().filter(function (x) { return x.id === v })[0];
+            if (!it) return;
+            window.__mxgBubWrite(it.bcss, "r"); savePick("br", v);
+            tip.textContent = "对方气泡已换成「" + (it.name || "自定义") + "」，我方那套不动。";
+          });
+          mkRow("我方头像框", frameOpts(), pk.fs || window.MXGFrame.getFor("c:me") || "__none", function (v) {
+            if (v === "__none") return;
+            window.MXGFrame.setFor("c:me", v); savePick("fs", v);
+            tip.textContent = "我的头像框已设置，只作用于我方头像。";
+          });
+          mkRow("对方头像框", frameOpts(), pk.fr || window.MXGFrame.getFor("c:char") || "__none", function (v) {
+            if (v === "__none") return;
+            window.MXGFrame.setFor("c:char", v); savePick("fr", v);
+            tip.textContent = "对方头像框已设置，对所有角色生效（单个角色单独设过的以它为准）。";
+          });
+          grab.parentNode.insertBefore(wrap, grab.nextSibling);
+        } catch (e) { try { setTimeout(bskinDual, 900) } catch (e2) {} }
+      }
+      bskinDual();
       bootBskin();
       /* ===== 头像框系统 =====
          URL 添加 → 识别真实格式（png/gif/webp，webp 再看是否动图）→ 预览 → 收藏 → 切换 → 全局头像统一渲染。
@@ -62954,7 +63061,9 @@ function wb2DeleteEntry() {
           var key = afKeyOf(img);
           if (!key) { afDropFrame(host); continue }
           var legacy = "a:" + afHash(afSrc(img));
-          var c = o.roles[key] || o.roles[legacy] || o.def;
+          var c = o.roles[key];
+          if (!c && key.indexOf("c:") === 0 && key !== "c:me" && o.roles["c:char"]) c = o.roles["c:char"];
+          c = c || o.roles[legacy] || o.def;
           var it = null;
           for (var j = 0; j < o.list.length; j++) if (o.list[j].id === c.fid) { it = o.list[j]; break }
           if (!c.on || !it || !it.url) { afDropFrame(host); continue }
@@ -63528,6 +63637,14 @@ function wb2DeleteEntry() {
         list: function () { return afLoad().list },
         active: function () { var o = afLoad(); for (var i = 0; i < o.list.length; i++) if (o.list[i].id === o.def.fid) return o.list[i]; return null },
         use: function (id) { var o = afLoad(); o.def.on = !!id; o.def.fid = id || ""; afSave(o); afQueue(0) },
+        setFor: function (key, fid) {
+          var o = afLoad();
+          var src = o.roles[key] || o.def;
+          var cp = { on: src.on, fid: src.fid, scale: src.scale, ox: src.ox, oy: src.oy, w: src.w, h: src.h, op: src.op };
+          cp.on = !!fid; cp.fid = fid || "";
+          o.roles[key] = cp; afSave(o); afQueue(0);
+        },
+        getFor: function (key) { var o = afLoad(); var c = o.roles[key]; return c ? (c.on ? c.fid : "") : "" },
         useUrl: function (u, name) {
           u = String(u || "").trim(); if (!u) return;
           afResolve(u, function (r) {
