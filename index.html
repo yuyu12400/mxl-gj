@@ -12292,9 +12292,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       }
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-info {
         display: flex;
-        position: static;
+        position: relative;
         margin: 0;
-        padding: 0 2px 3px;
+        padding: 14px 2px 3px;
       }
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-bubble-row > .message-bubble {
         order: 0;
@@ -12307,13 +12307,17 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-info .message-avatar {
         order: -1;
       }
-      /* 头像改到上方后，昵称不再绝对定位飘着，改成跟在头像同一行右侧 */
+      /* 昵称固定在头像正上方（对方左对齐、自己右对齐） */
       #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar .message-speaker {
-        position: static;
-        left: auto;
+        position: absolute;
+        left: 2px;
         right: auto;
-        top: auto;
+        top: 0;
         max-width: 120px;
+      }
+      #chat-room-screen.bubble-avatar-first .message-wrapper.first-avatar.sent .message-speaker {
+        left: auto;
+        right: 2px;
       }
       #chat-room-screen .message-avatar[data-side-note] {
         pointer-events: auto !important;
@@ -13105,7 +13109,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     </svg>
                 </button>
                 <input type="text" id="message-input" placeholder="输入消息...">
-                <button id="send-message-btn" class="icon-btn send-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg></button>
+                <button id="send-message-btn" class="icon-btn send-btn"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="none"><path d="M2 21l20-9L2 3v7l14 2-14 2z"/></svg></button>
                 <button id="get-reply-btn" class="icon-btn">
                     <svg viewBox="0 0 24 24">
                         <path d="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 1,1 20,12A8,8 0 0,1 12,20M16.24,7.76C15.07,6.58 13.53,6 12,6V12L7.76,16.24C10.1,18.58 13.9,18.58 16.24,16.24C18.58,13.9 18.58,10.1 16.24,7.76Z"/>
