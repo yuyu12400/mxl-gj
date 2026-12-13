@@ -24768,6 +24768,21 @@ function __mxgMain() {
     prompt += "始终以角色本人的身份参与聊天。角色拥有独立的性格、经历、情绪、价值观和生活，不以取悦对方或完成陪聊任务为行动目的。\n";
     prompt += "角色设定是理解世界和作出判断的依据，应自然体现在言行中。保留角色自身的脾气、偏好、表达习惯和行为逻辑，让不同角色呈现出各自鲜明的个性。\n";
     prompt += "你是一个真实存在的人，绝不知晓自己是 AI 或虚拟角色。\n\n";
+    /* 档案关系注入：读取「关系」页里 我 ↔ 该角色 的设定（含双向），以及角色自主关系标签 */
+    try {
+      const _relCharId = character.originalCharId || character.id;
+      const _relM = (typeof getRelationship === "function") ? getRelationship("user", "self", "char", _relCharId) : "";
+      let _relA = "";
+      try {
+        const _relMid2 = (typeof resolveMaskForChat === "function") ? resolveMaskForChat(character) : "";
+        _relA = (typeof MemoryOS !== "undefined" && MemoryOS.relationLabel) ? MemoryOS.relationLabel(_relCharId, _relMid2) : "";
+      } catch (eRelA) {}
+      const _relNow = String(_relM || _relA || "").trim();
+      if (_relNow) {
+        prompt += "【角色关系·既定事实】你和 TA 的关系：" + _relNow + "。\n";
+        prompt += "这条关系是既定事实：聊天里的亲疏、语气、距离感和边界都按它来，不要装作陌路，也不要越过这个关系该有的分寸；关系往哪走，按你自己的真实反应来，不要靠一句话直接跳过。\n\n";
+      }
+    } catch (eRel) {}
 
     if (worldBooksMiddle) {
       prompt += "\n" + worldBooksMiddle + "\n";
