@@ -13637,11 +13637,11 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="setting-min-replies">每次回复条数（最少 / 最多，1～8）</label>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <input type="number" id="setting-min-replies" min="1" max="8" value="1" style="flex:1;min-width:0;">
+                    <label for="setting-min-replies">每次回复条数（最少 / 最多，1～8，留空=不限制）</label>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <input type="number" id="setting-min-replies" min="1" max="8" placeholder="不限" style="flex:1;min-width:0;">
                         <span style="color:#9aa0a6;font-size:12px;">到</span>
-                        <input type="number" id="setting-max-replies" min="1" max="8" value="3" style="flex:1;min-width:0;">
+                        <input type="number" id="setting-max-replies" min="1" max="8" placeholder="不限" style="flex:1;min-width:0;">
                     </div>
                 </div>
                 <div class="settings-section-head"><span class="no">05</span><span class="ttl">屏蔽 / BLOCK</span><span class="note">双向</span></div>
@@ -24634,9 +24634,18 @@ function __mxgMain() {
 
     const rn = character.realName || "角色";
     const mn = character.myName || "我";
-    const _minR = Math.max(1, Math.min(8, parseInt(character.minReplies, 10) || 1));
-    const _maxR = Math.max(_minR, Math.min(8, parseInt(character.maxReplies, 10) || 3));
-    const _countTxt = _minR === _maxR ? "固定 " + _minR + " 条" : _minR + "～" + _maxR + " 条";
+    /* 消息条数只认角色自己的设置：两个都没填就不规定条数，由内容决定 */
+    const _minRaw = parseInt(character.minReplies, 10);
+    const _maxRaw = parseInt(character.maxReplies, 10);
+    const _hasMin = Number.isFinite(_minRaw);
+    const _hasMax = Number.isFinite(_maxRaw);
+    const _minR = _hasMin ? Math.max(1, Math.min(8, _minRaw)) : 0;
+    const _maxR = _hasMax ? Math.max(1, Math.min(8, _maxRaw)) : 0;
+    let _countTxt = "";
+    if (_hasMin && _hasMax) _countTxt = _minR === _maxR ? "一次回复通常发送固定 " + _minR + " 条消息" : "一次回复通常发送 " + _minR + "～" + _maxR + " 条消息";
+    else if (_hasMax) _countTxt = "一次回复最多发送 " + _maxR + " 条消息";
+    else if (_hasMin) _countTxt = "一次回复至少发送 " + _minR + " 条消息";
+    else _countTxt = "一次回复发几条消息，按当前内容自然决定";
 
     let prompt = "你正在一个名为“404”的线上聊天软件中扮演角色「" + rn + "」。请始终以角色本人身份与「" + mn + "」进行线上私聊。\n\n";
 
@@ -24750,7 +24759,7 @@ function __mxgMain() {
     prompt += "6.1 消息格式\n";
     prompt += "1. 你的普通聊天消息必须使用以下格式：\n";
     prompt += "[".concat(rn, "的消息：消息内容]\n");
-    prompt += "2. 一次回复通常发送 ".concat(_countTxt, "消息；在这个范围内，消息长短与发送节奏按当前内容自然决定，不要为了凑数量重复或补充无意义内容。\n");
+    prompt += "2. " + _countTxt + "；消息长短与发送节奏同样按当前内容决定，不要为了凑数量重复或补充无意义内容。\n";
     prompt += "3. 所有输出都应是聊天内容或下方规定的系统功能标记。禁止在普通聊天消息正文里添加括号动作、星号动作、环境描写、心理描写或第三人称旁白；这些内容只能写成独占一行的 [旁白：xxx]（旁白开关已开启时）。\n";
     prompt += "4. 表情包是你自己的表达方式，要不要发由你自己判断：先看当前情绪、气氛和正在聊的事，想发就自然发，不想发就不发；不需要等我要求，也不要为了活跃气氛硬塞。格式：\n";
     prompt += "[".concat(rn, "发送的表情包：表情包名称]\n");
@@ -26919,21 +26928,24 @@ function __mxgMain() {
       chatSaveBtn.addEventListener("touchstart", doChatSettingsSave, { passive: true });
     }
     const clampReplyInputs = () => {
+      /* 留空表示不限制，不做任何回填 */
       ["setting-min-replies", "setting-max-replies"].forEach(function (id) {
         const el = document.getElementById(id);
         if (!el) return;
-        let v = parseInt(el.value, 10);
-        if (!Number.isFinite(v) || v < 1) v = 1;
+        const raw = String(el.value == null ? "" : el.value).trim();
+        if (!raw) { el.value = ""; return; }
+        let v = parseInt(raw, 10);
+        if (!Number.isFinite(v)) { el.value = ""; return; }
+        if (v < 1) v = 1;
         if (v > 8) v = 8;
         el.value = String(v);
       });
       const mn = document.getElementById("setting-min-replies");
       const mx = document.getElementById("setting-max-replies");
       if (mn && mx) {
-        let a = parseInt(mn.value, 10) || 1;
-        let b = parseInt(mx.value, 10) || 3;
-        if (b < a) { mx.value = String(a); b = a; }
-        mn.value = String(a);
+        const a = parseInt(mn.value, 10);
+        const b = parseInt(mx.value, 10);
+        if (Number.isFinite(a) && Number.isFinite(b) && b < a) mx.value = String(a);
       }
     };
     ["setting-min-replies", "setting-max-replies"].forEach(function (id) {
@@ -27217,9 +27229,9 @@ function __mxgMain() {
       const ad = document.getElementById("setting-action-desc");
       if (ad) ad.checked = !!e.actionDesc;
       const mrEl = document.getElementById("setting-min-replies");
-      if (mrEl) mrEl.value = (e.minReplies != null ? e.minReplies : 1);
+      if (mrEl) mrEl.value = (e.minReplies != null && e.minReplies !== "" ? e.minReplies : "");
       const xrEl = document.getElementById("setting-max-replies");
-      if (xrEl) xrEl.value = (e.maxReplies != null ? e.maxReplies : 3);
+      if (xrEl) xrEl.value = (e.maxReplies != null && e.maxReplies !== "" ? e.maxReplies : "");
       const ib = document.getElementById("setting-i-block");
       if (ib) ib.checked = !!e.iBlocked;
       const cb = document.getElementById("setting-char-block");
@@ -27322,11 +27334,13 @@ function __mxgMain() {
       const mr2 = document.getElementById("setting-min-replies");
       const xr2 = document.getElementById("setting-max-replies");
       if (mr2 && xr2) {
-        let mnR = Math.max(1, Math.min(8, parseInt(mr2.value, 10) || 1));
-        let mxR = Math.max(1, Math.min(8, parseInt(xr2.value, 10) || 3));
-        if (mxR < mnR) mxR = mnR;
-        e.minReplies = mnR;
-        e.maxReplies = mxR;
+        const _mnRaw = parseInt(String(mr2.value || "").trim(), 10);
+        const _mxRaw = parseInt(String(xr2.value || "").trim(), 10);
+        if (Number.isFinite(_mnRaw)) e.minReplies = Math.max(1, Math.min(8, _mnRaw));
+        else delete e.minReplies;
+        if (Number.isFinite(_mxRaw)) e.maxReplies = Math.max(1, Math.min(8, _mxRaw));
+        else delete e.maxReplies;
+        if (e.minReplies != null && e.maxReplies != null && e.maxReplies < e.minReplies) e.maxReplies = e.minReplies;
       }
       const ib2 = document.getElementById("setting-i-block");
       if (ib2) e.iBlocked = ib2.checked;
