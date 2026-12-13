@@ -24359,11 +24359,40 @@ function __mxgMain() {
     if (logic === "not") return p && !q;
     return p && q;
   }
+  /* 从一条消息里尽量抽出参与关键词扫描的文字：
+     兼容字符串 content、数组 content、parts、以及图片/语音附带的文字描述；
+     对象一律不直接 String()，避免 “[object Object]” 混进匹配。 */
+  function wbPartText(x) {
+    if (x === null || x === undefined) return "";
+    if (typeof x === "string") return x;
+    if (typeof x === "number" || typeof x === "boolean") return String(x);
+    if (Array.isArray(x)) return x.map(wbPartText).filter(Boolean).join(" ");
+    if (typeof x !== "object") return "";
+    if (typeof x.text === "string" && x.text) return x.text;
+    const out = [];
+    if (x.parts) { const t = wbPartText(x.parts); if (t) out.push(t); }
+    if (typeof x.content === "string" || Array.isArray(x.content)) { const t = wbPartText(x.content); if (t) out.push(t); }
+    /* 图片、语音等附件通常把说明文字放在这些字段里 */
+    ["caption", "description", "desc", "transcript", "alt", "title", "name"].forEach(function (k) {
+      if (typeof x[k] === "string" && x[k]) out.push(x[k]);
+    });
+    if (x.image_url && typeof x.image_url === "object") {
+      if (typeof x.image_url.caption === "string" && x.image_url.caption) out.push(x.image_url.caption);
+      if (typeof x.image_url.description === "string" && x.image_url.description) out.push(x.image_url.description);
+    }
+    if (x.audio_url && typeof x.audio_url === "object" && typeof x.audio_url.transcript === "string" && x.audio_url.transcript) out.push(x.audio_url.transcript);
+    return out.filter(Boolean).join(" ");
+  }
   function wbCtxFromHistory(history, extraText) {
     const list = (Array.isArray(history) ? history : []).map(function(m) {
       if (!m) return "";
-      if (Array.isArray(m.content)) return m.content.map(function(x) { return x && x.text ? x.text : ""; }).join(" ");
-      return String(m.content || "");
+      const parts = [];
+      const c = m.content;
+      if (typeof c === "string") { if (c) parts.push(c); }
+      else if (c !== null && c !== undefined && typeof c !== "object") parts.push(String(c));
+      else if (c) { const t = wbPartText(c); if (t) parts.push(t); }
+      if (m.parts) { const t = wbPartText(m.parts); if (t) parts.push(t); }
+      return parts.filter(Boolean).join(" ");
     }).filter(function(x) { return x.trim(); });
     if (extraText) list.push(String(extraText));
     return list;
@@ -24387,20 +24416,40 @@ function __mxgMain() {
       wbAddFolderIds(ids, c.worldBookFolderIds || []);
     });
     const roll = !opts || opts.roll !== false;
+    /* 同一个条目在一次生成里只抽一次概率：递归重扫不再重抽，已通过的一定保留 */
+    const rollCache = new Map();
+    const applyBudget = function(listIn) {
+      const total = Math.max(0, parseInt((db.worldBookSettings || {}).totalBudget, 10) || 0);
+      if (!total) return listIn;
+      let used = 0;
+      const keep = new Set();
+      listIn.filter(function(b){ return String(b.trigger || "constant") !== "keyword"; }).forEach(function(b){
+        used += wbEstimateTokens(wbBookContent(b));
+        keep.add(b);
+      });
+      return listIn.filter(function(b) {
+        if (keep.has(b)) return true;
+        const cost = wbEstimateTokens(wbBookContent(b));
+        if (used + cost <= total || used === 0) { used += cost; return true; }
+        return false;
+      });
+    };
     const pick = function(ctx) {
       const picked = (db.worldBooks || []).filter(function(b) {
         if (!wbIsOn(b)) return false;
-        /* 「常驻」就是每一轮都注入：不看使用范围、不等关键词、也不要求它挂在某个角色上。
-           下面这些筛选只对「关键词触发」的条目生效。 */
-        var _isConst = String(b.trigger || "constant") === "constant";
-        if (!_isConst) {
-          var _mountedB = ids.has(b.id);
-          if (b.scope !== "global" && !_mountedB) return false;
-          if (!_mountedB && !wbModeAllows(b, mode)) return false;
-          if (!wbTriggerHit(b, ctx)) return false;
+        const _mountedB = ids.has(b.id);
+        /* 局部条目只有挂载它的角色能读；常驻、At Depth、递归都走这一条，不豁免 */
+        if (b.scope !== "global" && !_mountedB) return false;
+        /* 线上 / 线下使用范围对所有条目统一生效，已挂载也不放过 */
+        if (!wbModeAllows(b, mode)) return false;
+        const _isConst = String(b.trigger || "constant") === "constant";
+        if (!_isConst && !wbTriggerHit(b, ctx)) return false;
+        const chance = wbChanceOf(b);
+        if (roll && chance < 100) {
+          let hit = rollCache.get(b.id);
+          if (hit === void 0) { hit = Math.random() * 100 < chance; rollCache.set(b.id, hit); }
+          if (!hit) return false;
         }
-        const chance = Math.max(0, Math.min(100, parseInt(b.probability, 10) || 100));
-        if (roll && chance < 100 && Math.random() * 100 >= chance) return false;
         return true;
       }).sort(function(a, b) {
         return wbBookOrder(b) - wbBookOrder(a);
@@ -24413,34 +24462,27 @@ function __mxgMain() {
         groups.add(g);
         return true;
       });
-      const total = Math.max(0, parseInt((db.worldBookSettings || {}).totalBudget, 10) || 0);
-      if (!total) return grouped;
-      /* 常驻条目先占预算，且永远不会因为预算被整条丢掉；关键词条目吃剩下的预算。 */
-      let used = 0;
-      const keep = new Set();
-      grouped.filter(function(b){ return String(b.trigger || "constant") !== "keyword"; }).forEach(function(b){
-        used += wbEstimateTokens(wbBookContent(b));
-        keep.add(b);
-      });
-      return grouped.filter(function(b) {
-        if (keep.has(b)) return true;
-        const cost = wbEstimateTokens(wbBookContent(b));
-        if (used + cost <= total || used === 0) { used += cost; return true; }
-        return false;
-      });
+      return applyBudget(grouped);
     };
+    const sortBooks = function(arr) { return arr.sort(function(a, b) { return wbBookOrder(b) - wbBookOrder(a); }); };
     let ctx = contextText === void 0 || contextText === null ? "" : contextText;
     let result = pick(ctx);
+    const seen = new Set(result.map(function(b) { return b.id; }));
     for (let round = 0; round < 2; round++) {
       const extra = result.filter(function(b) { return b.recursive; }).map(function(b) { return wbBookContent(b); }).filter(Boolean).join("\n");
       if (!extra) break;
       const next = pick(String(ctx || "") + "\n" + extra);
-      const a = result.map(function(b) { return b.id; }).sort().join("|");
-      const c = next.map(function(b) { return b.id; }).sort().join("|");
-      result = next;
-      if (a === c) break;
+      let added = 0;
+      next.forEach(function(b) {
+        if (seen.has(b.id)) return;
+        seen.add(b.id);
+        result.push(b);
+        added++;
+      });
+      if (!added) break;
+      result = applyBudget(sortBooks(result));
     }
-    try { window.__wbLastWb = { chars: list, mode: mode, ids: Array.from(ids), folderIds: extraFolderIds || [], context: ctx }; } catch (e) {}
+    try { window.__wbLastWb = { chars: list, mode: mode, ids: Array.from(ids), folderIds: extraFolderIds || [], context: ctx, bookIds: result.map(function(b) { return b.id; }), ts: Date.now() }; } catch (e) {}
     return result;
   }
   function wbTextFor(chars, mode, extraIds, extraFolderIds, contextText, opts) {
@@ -24458,11 +24500,9 @@ function __mxgMain() {
     };
     return { before: joinPos("before"), middle: joinPos("middle"), after: joinPos("after"), atDepth: books.filter(function(b) { return wbPos(b) === "at_depth"; }), books: books };
   }
-  function wbDepthGroups(chars, mode, extraIds, extraFolderIds, contextText, opts) {
-    const books = wbBooksFor(chars, mode, extraIds, extraFolderIds, contextText, opts)
-      .filter(function(b) { return wbPos(b) === "at_depth"; });
+  function wbGroupDepthBooks(books) {
     const map = new Map();
-    books.forEach(function(b) {
+    (books || []).forEach(function(b) {
       const key = String(wbBookDepth(b)) + "|" + wbBookRole(b);
       if (!map.has(key)) map.set(key, { depth: wbBookDepth(b), role: wbBookRole(b), books: [] });
       map.get(key).books.push(b);
@@ -24471,8 +24511,22 @@ function __mxgMain() {
       return { depth: g.depth, role: g.role, content: g.books.map(wbBookContent).filter(Boolean).join("\n\n") };
     }).filter(function(g) { return g.content; });
   }
+  function wbDepthGroups(chars, mode, extraIds, extraFolderIds, contextText, opts) {
+    const books = wbBooksFor(chars, mode, extraIds, extraFolderIds, contextText, opts)
+      .filter(function(b) { return wbPos(b) === "at_depth"; });
+    return wbGroupDepthBooks(books);
+  }
   function wbInjectAtDepth(messages, chars, mode, extraIds, extraFolderIds, contextText, opts) {
-    const groups = wbDepthGroups(chars, mode, extraIds, extraFolderIds, contextText, opts);
+    /* 调用方如果已经拿着本轮筛选结果（__wbLastWb.bookIds），直接复用这批条目：
+       不再重新 pick，既避免二次抽概率，也保证与主提示词用的是同一批条目。 */
+    let groups;
+    if (opts && Array.isArray(opts.bookIds) && opts.bookIds.length) {
+      const idSet = new Set(opts.bookIds);
+      const books = (db.worldBooks || []).filter(function(b) { return idSet.has(b.id) && wbPos(b) === "at_depth"; });
+      groups = wbGroupDepthBooks(books);
+    } else {
+      groups = wbDepthGroups(chars, mode, extraIds, extraFolderIds, contextText, opts);
+    }
     if (!groups.length) return messages;
     const out = Array.isArray(messages) ? messages.slice() : [];
     const insertions = groups.map(function(g) {
@@ -24482,6 +24536,14 @@ function __mxgMain() {
       out.splice(it.idx, 0, { role: it.role, content: WB_TXT.depth + String(it.depth).padStart(2, "0") + "】\n" + it.content });
     });
     return out;
+  }
+  /* 概率：未设置 / 空串 / 非法值才回退 100；0 就是 0%，100 就是 100% */
+  function wbChanceOf(book) {
+    const raw = book ? book.probability : void 0;
+    if (raw === void 0 || raw === null || raw === "") return 100;
+    const n = parseInt(raw, 10);
+    if (!Number.isFinite(n)) return 100;
+    return Math.max(0, Math.min(100, n));
   }
   function wbEstimateTokens(text) {
     return Math.max(0, Math.ceil(String(text || "").length / 1.6));
@@ -24511,11 +24573,8 @@ function __mxgMain() {
     const before = wbRenderPos(books, list, sharedIds, "before");
     const middle = wbRenderPos(books, list, sharedIds, "middle");
     let after = wbRenderPos(books, list, sharedIds, "after");
-    const depth = books.filter(function(b) { return wbPos(b) === "at_depth"; })
-      .map(function(b) { return "(背景补充 " + String(wbBookDepth(b)).padStart(2, "0") + ")\n" + wbBookContent(b); })
-      .filter(Boolean).join("\n\n");
-    if (depth) after = after ? (after + depth + "\n") : (WB_TXT.after + depth + "\n");
-    if (depth) after += (after ? "" : "") + WB_TXT.depthNote + "\n";
+    /* At Depth 条目只通过 wbInjectAtDepth 按深度插入消息，不再同时拼进 after，
+       否则同一条内容会在 system 正文和历史消息里各出现一次。 */
     const rule = wbConstantRuleFor(books);
     if (rule) after += (after ? "\n" : "") + rule + "\n";
     const htmlHint = wbHtmlHint(books);
@@ -25256,6 +25315,8 @@ function __mxgMain() {
         if (!contents.length) {
           contents = [{ role: "user", parts: [{ text: "对方刚向你发出了情侣空间邀请。" }] }];
         }
+        /* At Depth 里 role=system 的条目在 Gemini 没有 system 消息角色，先收集，稍后并入 system_instruction */
+        let gWbSystemParts = [];
         try {
           const wbCtxG = historySlice.map(function (m) { return String(m.content || ""); }).join("\n").slice(-3000);
           const wbCharsG = currentChatType === "private" ? [chat] : (function () {
@@ -25269,21 +25330,33 @@ function __mxgMain() {
           })();
           const wbExtraIdsG = currentChatType === "private" ? null : chat.worldBookIds;
           const wbExtraFoldersG = currentChatType === "private" ? null : chat.worldBookFolderIds;
-          const groupsG = wbDepthGroups(wbCharsG, "online", wbExtraIdsG, wbExtraFoldersG, wbCtxG);
+          const _wbInfoG = window.__wbLastWb;
+          const groupsG = (_wbInfoG && Array.isArray(_wbInfoG.bookIds) && _wbInfoG.bookIds.length)
+            ? (function () {
+                const idSet = new Set(_wbInfoG.bookIds);
+                return wbGroupDepthBooks((db.worldBooks || []).filter(function (b) { return idSet.has(b.id) && wbPos(b) === "at_depth"; }));
+              })()
+            : wbDepthGroups(wbCharsG, "online", wbExtraIdsG, wbExtraFoldersG, wbCtxG);
+          /* Gemini 的 contents 只有 user / model 两种角色，system 走 system_instruction */
           groupsG.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (g) {
-            const at = Math.max(0, contents.length - g.depth);
             const text = WB_TXT.depth + String(g.depth).padStart(2, "0") + "】\n" + g.content;
-            if (at > 0 && contents[at - 1] && contents[at - 1].role === "user") {
+            const _r = String(g.role || "user").toLowerCase();
+            if (_r === "system") { gWbSystemParts.push(text); return; }
+            const _role = (_r === "assistant" || _r === "model") ? "model" : "user";
+            const at = Math.max(0, contents.length - g.depth);
+            if (_role === "user" && at > 0 && contents[at - 1] && contents[at - 1].role === "user") {
               contents[at - 1].parts = contents[at - 1].parts || [];
               contents[at - 1].parts.push({ text: text });
             } else {
-              contents.splice(at, 0, { role: "user", parts: [{ text: text }] });
+              contents.splice(at, 0, { role: _role, parts: [{ text: text }] });
             }
           });
         } catch (e) {}
+        const _gSysParts = timeContext ? [{ text: systemPrompt }, { text: timeContext.block }] : [{ text: systemPrompt }];
+        if (gWbSystemParts.length) _gSysParts.push({ text: gWbSystemParts.join("\n\n") });
         requestBody = {
           contents,
-          system_instruction: { parts: timeContext ? [{ text: systemPrompt }, { text: timeContext.block }] : [{ text: systemPrompt }] },
+          system_instruction: { parts: _gSysParts },
           generationConfig: { maxOutputTokens: 8192 }
         };
       } else {
@@ -37188,7 +37261,7 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
       const wbInfo = (ov && ov.wb) || (!silent ? window.__wbLastWb : null);
       if (wbInfo) {
         try {
-          wbMessages = wbInjectAtDepth(wbMessages, wbInfo.chars || [], wbInfo.mode || "online", wbInfo.ids || [], wbInfo.folderIds || [], wbInfo.context || "");
+          wbMessages = wbInjectAtDepth(wbMessages, wbInfo.chars || [], wbInfo.mode || "online", wbInfo.ids || [], wbInfo.folderIds || [], wbInfo.context || "", { bookIds: wbInfo.bookIds });
         } catch (e) { wbMessages = messages.slice(); }
       }
       const body = {
@@ -57451,7 +57524,8 @@ function wb2EnsureEntry(e) {
   e.depth = Math.max(0, parseInt(e.depth,10) || 0);
   e.tokenBudget = Math.max(0, parseInt(e.tokenBudget,10) || 0);
   e.scanDepth = Math.max(1, parseInt(e.scanDepth,10) || 6);
-  e.probability = Math.max(0, Math.min(100, parseInt(e.probability,10) || 0));
+  if (e.probability === "" || e.probability === undefined || e.probability === null) e.probability = 100;
+  else { var _pN = parseInt(e.probability, 10); e.probability = Number.isFinite(_pN) ? Math.max(0, Math.min(100, _pN)) : 100; }
   e.enabled = e.enabled !== false;
   e.recursive = !!e.recursive;
   e.matchWhole = !!e.matchWhole;
@@ -57695,7 +57769,11 @@ function wb2CaptureEditor() {
     var el = document.getElementById(id);
     if (!el) return;
     var k = map[id];
-    if (["scanDepth","probability","order","tokenBudget","depth"].indexOf(k) >= 0) wb2State.edit[k] = Math.max(0, parseInt(el.value,10) || 0);
+    if (k === "probability") {
+      /* 概率框留空表示“未设置”，按 100% 处理；明确填 0 才是 0% */
+      var _pv = String(el.value == null ? "" : el.value).trim();
+      wb2State.edit[k] = _pv === "" ? 100 : Math.max(0, Math.min(100, parseInt(_pv, 10) || 0));
+    } else if (["scanDepth","order","tokenBudget","depth"].indexOf(k) >= 0) wb2State.edit[k] = Math.max(0, parseInt(el.value,10) || 0);
     else wb2State.edit[k] = el.value;
   });
 }
