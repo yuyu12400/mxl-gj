@@ -24313,10 +24313,10 @@ function __mxgMain() {
   const WB_TXT = {
     before: "【世界书·前】\n这里存放整个世界共同成立的基础事实，包括地理环境、时代背景、社会规则、技术水平、自然常识，以及其他不涉及特定角色的公共设定。\n这些内容构成世界运行的基础，也是角色生活与认知所依托的现实。角色本身就生活在这样的世界中，其日常经验、认知与行为自然建立在这些事实之上。\n这一层面向所有能够读取它的角色，因此保持公共性与一致性，不放置某个角色专属的人物设定、私人经历或个人关系信息。\n",
     middle: "【世界书·中】\n这里存放与特定角色相关的人物关系、个人经历、熟悉的地点、生活习惯，以及其他属于角色自身生活与认知的内容。\n这些资料构成角色的个人经历与生活背景，在相关情境中自然参与角色的判断、态度、表达与行动，使人物关系和剧情发展保持连贯。\n属于某个角色的经历与关系，只作为该角色自身的认知；标注为其他角色专属的内容，属于对方的记忆，不进入自身认知。\n",
-    after: "【世界书·后】\n这里存放需要在实际互动中落实的内容，以及与当前剧情有关的补充资料。\n其中可以包含行为要求、剧情规则、特殊机制、互动约定、场景信息、事件背景及其他辅助内容。\n需要落实的内容应在其适用范围内发挥实际作用；补充资料则帮助角色理解当前互动，并自然参与剧情的发展。\n",
+    after: "【世界书·后｜规则与要求】\n这里存放必须落实的内容：行为要求、剧情规则、特殊机制、互动约定、场景约束。\n下面的每一条都是硬性要求，不是背景资料。每一轮回复都要照着做：该出现的必须出现，禁止的绝不出现。漏掉或违反任何一条，这一轮回复即视为不合格。\n",
     depth: "【世界书·At Depth ",
     depthNote: "（世界书里按深度插入的内容，越靠近当前消息越贴近此刻互动，越远的多为长期背景。）",
-    usage: "【世界书·怎么使用】\n世界书中的内容具有不同性质，包括事实、经历、关系、要求、规则及情境补充。角色应根据资料本身的含义与实际作用理解和运用，而不是仅凭所在层级判断其性质。\n每一轮互动中，角色结合当前情境，自然运用世界书里的内容。这些是角色本人已经知道的事、亲身经历的关系与环境，角色不会对它们表现出陌生、不懂、需要对方提醒或第一次听说；该用到的时候直接用，不需要等对方先提起。运用方式是自然地体现在判断、态度、语气、行动与细节里，不复述原文、不说明这是设定、不为了证明记得而刻意引用。当对话自然允许时，要主动提起自己生活里的人、事、地方和习惯（都以上面的设定为准），而不是等对方先问起；一轮最多带出一处，提到了就随口带过，不要每次都刻意搬出来。\n世界书应成为角色理解世界、经历生活与作出反应的依据。随着剧情推进，角色的经历、关系与认知保持连贯，已发生的事件能够持续影响后续互动。\n所有内容都服务于角色本身。角色始终保持独立、自然且稳定的人格，让世界书融入真实的生活与剧情，而不是让角色变成机械执行资料的系统。"
+    usage: "【世界书·怎么使用】\n下面的内容分两类，先分清再用：\n第一类 事实与经历（人物、关系、地点、发生过的事、世界观设定）：这是角色本人已经知道的事，当成本人的记忆和常识。不许表现出陌生、不懂、需要对方提醒或第一次听说；该用到直接用，不必等对方先开口。运用时自然融入判断、态度、语气、行动和细节，不复述原文、不说明这是设定。当对话自然允许时，可以主动提起自己生活里的人、事、地方和习惯，一轮最多带出一处，随口带过即可。\n第二类 规则与指令（写作要求、行为约束、禁止事项、必须出现的元素、格式与流程）：这是硬性命令，不是参考资料。每一轮都要逐条执行，优先级高于语气自然、高于剧情偏好、高于角色的个人发挥；不许软化、不许省略、不许看情况绕过。两类内容冲突时，以规则为准。\n判断一条属于哪一类，看内容本身，不看它挂在哪一层。\n世界书应成为角色理解世界、经历生活与作出反应的依据。随着剧情推进，角色的经历、关系与认知保持连贯，已发生的事件能够持续影响后续互动。"
   };
   const WB_CONSTANT_RULE_TEXT = WB_TXT.usage;
   function wbConstantRuleFor(books) {
@@ -24326,6 +24326,23 @@ function __mxgMain() {
     });
     return hasConstant ? WB_CONSTANT_RULE_TEXT : "";
   }
+  /* 条目是「规则 / 指令」还是「设定资料」。
+     规则类不能当背景随口带过，必须以硬约束的形式贴在 system 最后。
+     判定：内容里出现两条以上指令词，或短条目里出现明确的禁止/必须。
+     也可以在条目里写 kind:"rule" / "lore" 手动指定，优先级最高。 */
+  function wbIsRuleEntry(b) {
+    if (!b) return false;
+    var k = String(b.kind || b.entryType || "").toLowerCase();
+    if (k === "rule" || k === "rules" || k === "instruction") return true;
+    if (k === "lore" || k === "setting" || k === "world") return false;
+    var t = String(wbBookContent(b) || "");
+    if (!t) return false;
+    var hits = (t.match(/必须|禁止|不得|不许|不允许|不可以|不能|只能|务必|一律|绝不|绝对不|要求|规则|强制|每次|总要|不要/g) || []).length;
+    if (hits >= 2) return true;
+    if (hits === 1 && t.length <= 140 && /必须|禁止|不得|不许|不允许|不能|只能|一律|绝不/.test(t)) return true;
+    return false;
+  }
+  var WB_RULE_HEAD = "【硬性规则 · 必须执行】\n下面每一条都不是设定、不是背景资料，而是本轮必须遵守的约束；它们的优先级高于语气风格、写法要求和其他设定描述。直接照做，不要在回复里解释、复述或声明你看到了这些规则，也不要问对方这样对不对。\n";
   function wbKeyList(value) {
     if (Array.isArray(value)) return value.map(function(x) { return String(x || "").trim(); }).filter(Boolean);
     return String(value || "").split(/[,，\n]/).map(function(x) { return x.trim(); }).filter(Boolean);
@@ -24444,11 +24461,14 @@ function __mxgMain() {
     return result;
   }
   function wbTextFor(chars, mode, extraIds, extraFolderIds, contextText, opts) {
-    const books = wbBooksFor(chars, mode, extraIds, extraFolderIds, contextText, opts);
+    const _allBooks = wbBooksFor(chars, mode, extraIds, extraFolderIds, contextText, opts);
+    const _rules = _allBooks.filter(function (b) { return wbIsRuleEntry(b) && wbBookContent(b) });
+    const books = _rules.length ? _allBooks.filter(function (b) { return _rules.indexOf(b) < 0 }) : _allBooks;
     const text = books.map(function(b) { return wbBookContent(b); }).filter(Boolean).join("\n\n");
-    if (!text) return "";
+    const ruleTxt = _rules.length ? WB_RULE_HEAD + _rules.map(function (b) { return wbBookContent(b); }).filter(Boolean).join("\n") : "";
+    if (!text && !ruleTxt) return "";
     const rule = wbConstantRuleFor(books);
-    return text + (rule ? "\n\n" + rule : "");
+    return [text, rule, ruleTxt].filter(Boolean).join("\n\n");
   }
   function wbBeforeAfter(chars, mode, extraIds, extraFolderIds, contextText, opts) {
     const books = wbBooksFor(chars, mode, extraIds, extraFolderIds, contextText, opts);
@@ -24505,7 +24525,9 @@ function __mxgMain() {
   }
   function wbBlocksFor(chars, mode, extraIds, extraFolderIds, contextText, opts) {
     const list = (Array.isArray(chars) ? chars : [chars]).filter(Boolean);
-    const books = wbBooksFor(list, mode, extraIds, extraFolderIds, contextText, opts);
+    const _allBooks = wbBooksFor(list, mode, extraIds, extraFolderIds, contextText, opts);
+    const _ruleBooks = _allBooks.filter(function (b) { return wbIsRuleEntry(b) && wbBookContent(b) });
+    const books = _ruleBooks.length ? _allBooks.filter(function (b) { return _ruleBooks.indexOf(b) < 0 }) : _allBooks;
     const sharedIds = new Set(extraIds || []);
     wbAddFolderIds(sharedIds, extraFolderIds || []);
     const before = wbRenderPos(books, list, sharedIds, "before");
@@ -24520,6 +24542,10 @@ function __mxgMain() {
     if (rule) after += (after ? "\n" : "") + rule + "\n";
     const htmlHint = wbHtmlHint(books);
     if (htmlHint) after += (after ? "\n" : "") + htmlHint + "\n";
+    /* 规则类条目永远是 system 的最后一段，权重最高 */
+    if (_ruleBooks.length) {
+      after += (after ? "\n" : "") + WB_RULE_HEAD + _ruleBooks.map(function (b) { return wbBookContent(b); }).filter(Boolean).join("\n") + "\n";
+    }
     return { before: before, middle: middle, after: after, books: books, list: list };
   }
   function wbHtmlHint(books) {
