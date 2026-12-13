@@ -24316,7 +24316,7 @@ function __mxgMain() {
     after: "【世界书·后】\n这里存放需要在实际互动中落实的内容，以及与当前剧情有关的补充资料。\n其中可以包含行为要求、剧情规则、特殊机制、互动约定、场景信息、事件背景及其他辅助内容。\n需要落实的内容应在其适用范围内发挥实际作用；补充资料则帮助角色理解当前互动，并自然参与剧情的发展。\n",
     depth: "【世界书·At Depth ",
     depthNote: "（世界书里按深度插入的内容，越靠近当前消息越贴近此刻互动，越远的多为长期背景。）",
-    usage: "【世界书·怎么使用】\n世界书中的内容具有不同性质，包括事实、经历、关系、要求、规则及情境补充。角色应根据资料本身的含义与实际作用理解和运用，而不是仅凭所在层级判断其性质。\n每一轮互动中，角色结合当前情境，自然运用真正相关的世界书内容。资料可以被直接想起，也可以悄然影响角色的判断、态度、表达与行动，也可以暂时不被提及，不需要逐条复述，更不需要为了证明自己记得而刻意引用。\n世界书应成为角色理解世界、经历生活与作出反应的依据。随着剧情推进，角色的经历、关系与认知保持连贯，已发生的事件能够持续影响后续互动。\n所有内容都服务于角色本身。角色始终保持独立、自然且稳定的人格，让世界书融入真实的生活与剧情，而不是让角色变成机械执行资料的系统。"
+    usage: "【世界书·怎么使用】\n世界书中的内容具有不同性质，包括事实、经历、关系、要求、规则及情境补充。角色应根据资料本身的含义与实际作用理解和运用，而不是仅凭所在层级判断其性质。\n每一轮互动中，角色结合当前情境，自然运用世界书里的内容。这些是角色本人已经知道的事、亲身经历的关系与环境，角色不会对它们表现出陌生、不懂、需要对方提醒或第一次听说；该用到的时候直接用，不需要等对方先提起。运用方式是自然地体现在判断、态度、语气、行动与细节里，不复述原文、不说明这是设定、不为了证明记得而刻意引用。\n世界书应成为角色理解世界、经历生活与作出反应的依据。随着剧情推进，角色的经历、关系与认知保持连贯，已发生的事件能够持续影响后续互动。\n所有内容都服务于角色本身。角色始终保持独立、自然且稳定的人格，让世界书融入真实的生活与剧情，而不是让角色变成机械执行资料的系统。"
   };
   const WB_CONSTANT_RULE_TEXT = WB_TXT.usage;
   function wbConstantRuleFor(books) {
@@ -24389,13 +24389,16 @@ function __mxgMain() {
     const roll = !opts || opts.roll !== false;
     const pick = function(ctx) {
       const picked = (db.worldBooks || []).filter(function(b) {
-        if (!wbIsOn(b) || !wbModeAllows(b, mode)) return false;
-        if (b.scope !== "global" && !ids.has(b.id)) return false;
-        /* 角色 / 文件夹挂载进来的条目默认常驻，不再等关键词出现 —— 关键词只作为「全局公共条目」的闸门。
-           想恢复成纯关键词触发，把 worldBookSettings.mountedAlways 设成 false 即可。 */
-        var _mounted = b.scope !== "global" && ids.has(b.id);
-        var _always = (db.worldBookSettings || {}).mountedAlways !== false;
-        if (!(_mounted && _always) && !wbTriggerHit(b, ctx)) return false;
+        if (!wbIsOn(b)) return false;
+        /* 「常驻」就是每一轮都注入：不看使用范围、不等关键词、也不要求它挂在某个角色上。
+           下面这些筛选只对「关键词触发」的条目生效。 */
+        var _isConst = String(b.trigger || "constant") === "constant";
+        if (!_isConst) {
+          var _mountedB = ids.has(b.id);
+          if (b.scope !== "global" && !_mountedB) return false;
+          if (!_mountedB && !wbModeAllows(b, mode)) return false;
+          if (!wbTriggerHit(b, ctx)) return false;
+        }
         const chance = Math.max(0, Math.min(100, parseInt(b.probability, 10) || 100));
         if (roll && chance < 100 && Math.random() * 100 >= chance) return false;
         return true;
@@ -24412,8 +24415,15 @@ function __mxgMain() {
       });
       const total = Math.max(0, parseInt((db.worldBookSettings || {}).totalBudget, 10) || 0);
       if (!total) return grouped;
+      /* 常驻条目先占预算，且永远不会因为预算被整条丢掉；关键词条目吃剩下的预算。 */
       let used = 0;
+      const keep = new Set();
+      grouped.filter(function(b){ return String(b.trigger || "constant") !== "keyword"; }).forEach(function(b){
+        used += wbEstimateTokens(wbBookContent(b));
+        keep.add(b);
+      });
       return grouped.filter(function(b) {
+        if (keep.has(b)) return true;
         const cost = wbEstimateTokens(wbBookContent(b));
         if (used + cost <= total || used === 0) { used += cost; return true; }
         return false;
@@ -31993,8 +32003,15 @@ function __mxgMain() {
     const _stkNames = (window.mxgStickerNames && window.mxgStickerNames()) || [];
     let batch = [];
     if (db.apiSettings && db.apiSettings.url && db.apiSettings.key && db.apiSettings.model) {
-      const personaText = chars.map(function (c) { return "「" + (c.remarkName || c.realName) + "」：" + String(c.persona || "一个鲜活的人").slice(0, 90); }).join("\n");
-      const sys = wbAttach(("你的朋友（" + (mask ? mask.name : "我") + "）发了一条动态，原文与配图信息如下：「" + feedBrief + "」。\n现在你要一次性替下面这些角色各写一条评论，每个角色只能一条：\n" + personaText + "\n要求：1. 每条 20-50 字，必须落到原文或图片里的一个具体细节，不能只写空泛感受；2. 各条之间角度和句式都要不同，严禁互相相似，也不要重复已有的评论（下面每一条你都不能再写，连意思相近都不行）：" + (existing.slice(-12).join("\n") || "暂无") + "；3. 完全贴合各自的性格口吻，像真实的人在朋友圈随手评论，不要写成鸡汤或文案；4. 严禁承认自己是AI或人机。\n严格只输出一个 JSON 数组，不要任何多余文字或代码块：[{\"name\":\"角色名\",\"content\":\"评论内容\",\"sticker\":\"可选，表情包名称或空字符串\"}]" + (_stkNames.length ? "\nsticker 只能从这些名字里原样取（不必每条都加）：" + _stkNames.join("、") : "\nsticker 一律给空字符串。")), chars, "online", null, null, feedBrief);
+      const _ANGLES = ["只抓画面或文字里的一个具体物件 / 细节，别的都不说", "只回应对方此刻的情绪，不评价事情本身",
+        "用一句反问把话抛回去", "自己说一句类似的经历，一句就够", "轻轻调侃对方一句", "追问一个具体细节",
+        "短句，不超过 12 字", "提到一个具体的时间或地点", "冷不丁说句反话", "只说自己的感受，不复述动态内容",
+        "把话说到一半，留个尾", "顺着对方的语气往下接半句"];
+      const personaText = chars.map(function (c) {
+        const _ang = _ANGLES[Math.floor(Math.random() * _ANGLES.length)];
+        return "「" + (c.remarkName || c.realName) + "」：" + String(c.persona || "一个鲜活的人").slice(0, 90) + "（这一条只" + _ang + "）";
+      }).join("\n");
+      const sys = wbAttach(("你的朋友（" + (mask ? mask.name : "我") + "）发了一条动态，原文与配图信息如下：「" + feedBrief + "」。\n现在你要一次性替下面这些角色各写一条评论，每个角色只能一条：\n" + personaText + "\n要求：1. 每条 20-50 字，必须落到原文或图片里的一个具体细节，不能只写空泛感受；2. 各条之间角度和句式都要不同，严禁互相相似；开头两个字不许撞车；每条按括号里指定的那个切入点写，不要跑题，也不要重复已有的评论（下面每一条你都不能再写，连意思相近都不行）：" + (existing.slice(-12).join("\n") || "暂无") + "；3. 完全贴合各自的性格口吻，像真实的人在朋友圈随手评论，不要写成鸡汤或文案；4. 严禁承认自己是AI或人机。\n严格只输出一个 JSON 数组，不要任何多余文字或代码块：[{\"name\":\"角色名\",\"content\":\"评论内容\",\"sticker\":\"可选，表情包名称或空字符串\"}]" + (_stkNames.length ? "\nsticker 只能从这些名字里原样取（不必每条都加）：" + _stkNames.join("、") : "\nsticker 一律给空字符串。")), chars, "online", null, null, feedBrief);
       let _mosCm = "";
       try { _mosCm = MemoryOS.context(chars[0].id, feedBrief, "comment", 900); } catch (e) {}
       try {
@@ -62200,7 +62217,7 @@ function wb2DeleteEntry() {
           ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
           ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
       }
-      function bskinApply(sc, mir) {
+      function bskinApply(sc, mir, side) {
         var ta = $b("setting-custom-bubble-css");
         if (!ta) return false;
         var v = String(ta.value || "");
@@ -62225,7 +62242,9 @@ function wb2DeleteEntry() {
            旧的整段 /*bskin*\/ 标记已经不存在，所以这里不能再自己拼整段写回去——
            改走统一的写入函数（它会重排两段、刷新实时样式、顺手落库），
            否则「大 / 中 / 小」切完只是写了个没人读的变量，气泡不会变。 */
-        return mxgBubWrite(css, "both");
+        /* side 传了 "r" 就只重写「对方」那一段：镜像、缩放、内边距这些
+           只改这一侧，不会把我方单独选的那套气泡冲掉。 */
+        return mxgBubWrite(css, side || "both");
       }
       function bskinUI() {
         if (document.getElementById("bskin-tune2")) return;
@@ -62269,8 +62288,8 @@ function wb2DeleteEntry() {
         function touch() {
           if (tmr) clearTimeout(tmr);
           tmr = setTimeout(function () {
-            var ok = bskinApply(parseFloat(rz.value), rm.checked);
-            if (tp) tp.textContent = ok ? "已按新参数重排" : "先导入一张 .9 图，这里才调得动";
+            var ok = bskinApply(parseFloat(rz.value), rm.checked, bskinDualOn() ? "r" : "both");
+            if (tp) tp.textContent = ok ? (bskinDualOn() ? "已按新参数重排（只改对方那一套）" : "已按新参数重排") : "先导入一张 .9 图，这里才调得动";
           }, 120);
         }
         rz.addEventListener("input", function () {
@@ -62288,7 +62307,7 @@ function wb2DeleteEntry() {
           btn.addEventListener("click", function () {
             try { localStorage.setItem("mxg_bub_dens", btn.getAttribute("data-d")) } catch (e) {}
             bskinRepaintAll(true);
-            var ok2 = bskinApply(1, rm.checked);
+            var ok2 = bskinApply(1, rm.checked, bskinDualOn() ? "r" : "both");
             if (tp) {
               var hasMeta = /\/\*bskinmeta/.test(String((document.querySelector("#setting-custom-bubble-css") || {}).value || ""));
               tp.textContent = (ok2 || hasMeta) ? "已按新档位重排" : "先导入一张 .9 图，这里才调得动";
@@ -62748,6 +62767,13 @@ function wb2DeleteEntry() {
         };
         img.onerror = function () { say("这张图读不了，换一张试试"); try { URL.revokeObjectURL(u) } catch (e) {} };
         img.src = u;
+      }
+      /* 双方独立设置是否已启用（只要在双槽位里选过我方或对方素材，就认为启用了） */
+      function bskinDualOn() {
+        try {
+          var p = JSON.parse(localStorage.getItem("mxg_dual_pick") || "{}") || {};
+          return !!(p.bs || p.br);
+        } catch (e) { return false }
       }
       /* ===== 双方分别设置：我方 / 对方 各用一套气泡与头像框 ===== */
       function bskinDual() {
