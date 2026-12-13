@@ -24316,7 +24316,7 @@ function __mxgMain() {
     after: "【世界书·后】\n这里存放需要在实际互动中落实的内容，以及与当前剧情有关的补充资料。\n其中可以包含行为要求、剧情规则、特殊机制、互动约定、场景信息、事件背景及其他辅助内容。\n需要落实的内容应在其适用范围内发挥实际作用；补充资料则帮助角色理解当前互动，并自然参与剧情的发展。\n",
     depth: "【世界书·At Depth ",
     depthNote: "（世界书里按深度插入的内容，越靠近当前消息越贴近此刻互动，越远的多为长期背景。）",
-    usage: "【世界书·怎么使用】\n世界书中的内容具有不同性质，包括事实、经历、关系、要求、规则及情境补充。角色应根据资料本身的含义与实际作用理解和运用，而不是仅凭所在层级判断其性质。\n每一轮互动中，角色结合当前情境，自然运用世界书里的内容。这些是角色本人已经知道的事、亲身经历的关系与环境，角色不会对它们表现出陌生、不懂、需要对方提醒或第一次听说；该用到的时候直接用，不需要等对方先提起。运用方式是自然地体现在判断、态度、语气、行动与细节里，不复述原文、不说明这是设定、不为了证明记得而刻意引用。\n世界书应成为角色理解世界、经历生活与作出反应的依据。随着剧情推进，角色的经历、关系与认知保持连贯，已发生的事件能够持续影响后续互动。\n所有内容都服务于角色本身。角色始终保持独立、自然且稳定的人格，让世界书融入真实的生活与剧情，而不是让角色变成机械执行资料的系统。"
+    usage: "【世界书·怎么使用】\n世界书中的内容具有不同性质，包括事实、经历、关系、要求、规则及情境补充。角色应根据资料本身的含义与实际作用理解和运用，而不是仅凭所在层级判断其性质。\n每一轮互动中，角色结合当前情境，自然运用世界书里的内容。这些是角色本人已经知道的事、亲身经历的关系与环境，角色不会对它们表现出陌生、不懂、需要对方提醒或第一次听说；该用到的时候直接用，不需要等对方先提起。运用方式是自然地体现在判断、态度、语气、行动与细节里，不复述原文、不说明这是设定、不为了证明记得而刻意引用。当对话自然允许时，要主动提起自己生活里的人、事、地方和习惯（都以上面的设定为准），而不是等对方先问起；一轮最多带出一处，提到了就随口带过，不要每次都刻意搬出来。\n世界书应成为角色理解世界、经历生活与作出反应的依据。随着剧情推进，角色的经历、关系与认知保持连贯，已发生的事件能够持续影响后续互动。\n所有内容都服务于角色本身。角色始终保持独立、自然且稳定的人格，让世界书融入真实的生活与剧情，而不是让角色变成机械执行资料的系统。"
   };
   const WB_CONSTANT_RULE_TEXT = WB_TXT.usage;
   function wbConstantRuleFor(books) {
@@ -62014,6 +62014,7 @@ function wb2DeleteEntry() {
         return Math.max(0.2, Math.min(1.1, Math.round(raw * 100) / 100));
       }
       function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
+      function bskinMirrorS() { var v = bskinStore("mxg_bub_mirror_s"); return v === "1" }
       function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -2 }
       /* 统一出 CSS：slice 用原图坐标，显示的 border 宽度 = slice × 整体缩放。
          缩放先于拉伸，四个角/边一起缩，不是把整张图拉大。 */
@@ -62208,8 +62209,11 @@ function wb2DeleteEntry() {
         /* 皮肤层（角+边）画在 ::before 上、整体向外扩出角厚：
            盒子只负责装字（留白很小），四个角按原素材尺寸挂在盒子外面，
            所以「边框看着薄、角一点没缩」。isolation 保证 -1 层不被父容器背景盖掉。 */
-        return bskinSkin("received", meta.mirror ? R : L, meta.mirror ? SR : S, meta.T, meta.P) +
-          bskinSkin("sent", L, S, meta.T, meta.P) +
+        /* 两侧各自决定是否用镜像图：mirR 管对方，mirS 管我方，互不影响。 */
+        var _mirR = (meta.mirR !== void 0) ? !!meta.mirR : !!meta.mirror;
+        var _mirS = !!meta.mirS;
+        return bskinSkin("received", _mirR ? R : L, _mirR ? SR : S, meta.T, meta.P) +
+          bskinSkin("sent", _mirS ? R : L, _mirS ? SR : S, meta.T, meta.P) +
           /* 每条消息的外层默认还有 12~18px 下边距，皮肤这层已经补过角的位置了，
              再叠一层就是浪费，压到 2px。 */
           ".message-wrapper{margin-bottom:9px !important;}\n" +
@@ -62217,7 +62221,7 @@ function wb2DeleteEntry() {
           ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
           ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
       }
-      function bskinApply(sc, mir, side) {
+      function bskinApply(sc, mir, side, mirS) {
         var ta = $b("setting-custom-bubble-css");
         if (!ta) return false;
         var v = String(ta.value || "");
@@ -62237,6 +62241,9 @@ function wb2DeleteEntry() {
         if (!Lu) return false;
         meta.scale = (sc > 0.05 && sc < 3) ? sc : meta.scale;
         meta.mirror = !!mir;
+        meta.mirR = !!mir;
+        if (mirS !== void 0) meta.mirS = !!mirS;
+        else if (meta.mirS === void 0) meta.mirS = false;
         var css = bskinCssBody(Lu[1], (Ru && Ru[1]) || Lu[1], meta);
         /* v6.9.25：CSS 现在拆成 /*bskin:r*\/ 与 /*bskin:s*\/ 两段，
            旧的整段 /*bskin*\/ 标记已经不存在，所以这里不能再自己拼整段写回去——
@@ -62258,7 +62265,8 @@ function wb2DeleteEntry() {
           if (m0) meta0 = JSON.parse(m0[1]);
         } catch (e) { meta0 = null }
         var sc = (meta0 && meta0.scale > 0.05 && meta0.scale < 3) ? meta0.scale : bskinScale();
-        var mir = meta0 ? !!meta0.mirror : bskinMirror();
+        var mir = meta0 ? ((meta0.mirR !== void 0) ? !!meta0.mirR : !!meta0.mirror) : bskinMirror();
+        var mirS = meta0 ? !!meta0.mirS : bskinMirrorS();
         box.innerHTML =
           /* 整体缩放滑块撤掉：气泡装饰是固定厚度，跟字号和消息长度无关。
              留一个隐藏的 input 只为让下游代码不用改。 */
@@ -62277,18 +62285,19 @@ function wb2DeleteEntry() {
             '<b id="bskin-pdv" style="font-size:10px;color:#111;width:40px;text-align:right;">' + (bskinPad() > 0 ? "+" : "") + bskinPad() + 'px</b>' +
           '</div>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">' +
-            '<label style="display:flex;align-items:center;gap:6px;font-size:9px;color:#6b6f76;flex:0 0 auto;"><input type="checkbox" id="bskin-mir"' + (mir ? " checked" : "") + '> 对方气泡用镜像</label>' +
+            '<label style="display:flex;align-items:center;gap:6px;font-size:9px;color:#6b6f76;flex:0 0 auto;"><input type="checkbox" id="bskin-mir-s"' + (mirS ? " checked" : "") + '> 我方镜像</label><label style="display:flex;align-items:center;gap:5px;font-size:9px;color:#6b6f76;flex:0 0 auto;"><input type="checkbox" id="bskin-mir"' + (mir ? " checked" : "") + '> 对方镜像</label>' +
             '<span id="bskin-tune-tip" style="font-size:9px;color:#9a9aa2;text-align:right;"></span>' +
           '</div>';
         host.appendChild(box);
         var rz = document.getElementById("bskin-scz"), rv = document.getElementById("bskin-scv"),
-            rm = document.getElementById("bskin-mir"), tp = document.getElementById("bskin-tune-tip"),
+            rm = document.getElementById("bskin-mir"), rms = document.getElementById("bskin-mir-s"),
+            tp = document.getElementById("bskin-tune-tip"),
             pz = document.getElementById("bskin-pdz"), pv = document.getElementById("bskin-pdv");
         var tmr = null;
         function touch() {
           if (tmr) clearTimeout(tmr);
           tmr = setTimeout(function () {
-            var ok = bskinApply(parseFloat(rz.value), rm.checked, bskinDualOn() ? "r" : "both");
+            var ok = bskinApply(parseFloat(rz.value), rm.checked, "both", rms && rms.checked);
             if (tp) tp.textContent = ok ? (bskinDualOn() ? "已按新参数重排（只改对方那一套）" : "已按新参数重排") : "先导入一张 .9 图，这里才调得动";
           }, 120);
         }
@@ -62307,7 +62316,7 @@ function wb2DeleteEntry() {
           btn.addEventListener("click", function () {
             try { localStorage.setItem("mxg_bub_dens", btn.getAttribute("data-d")) } catch (e) {}
             bskinRepaintAll(true);
-            var ok2 = bskinApply(1, rm.checked, bskinDualOn() ? "r" : "both");
+            var ok2 = bskinApply(1, rm.checked, "both", rms && rms.checked);
             if (tp) {
               var hasMeta = /\/\*bskinmeta/.test(String((document.querySelector("#setting-custom-bubble-css") || {}).value || ""));
               tp.textContent = (ok2 || hasMeta) ? "已按新档位重排" : "先导入一张 .9 图，这里才调得动";
@@ -62321,6 +62330,10 @@ function wb2DeleteEntry() {
         });
         rm.addEventListener("change", function () {
           try { localStorage.setItem("mxg_bub_mirror", rm.checked ? "1" : "0") } catch (e) {}
+          touch();
+        });
+        if (rms) rms.addEventListener("change", function () {
+          try { localStorage.setItem("mxg_bub_mirror_s", rms.checked ? "1" : "0") } catch (e) {}
           touch();
         });
         /* 旧配置迁移：已保存的 bskin CSS 里若还是 0.42 / 0.55 的旧默认缩放，
