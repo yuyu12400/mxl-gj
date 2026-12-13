@@ -1563,6 +1563,7 @@
             display: flex !important; flex-direction: column !important;
             width: 100%; height: 100%; text-shadow: none !important;
         }
+        .message-bubble.transfer-card .transfer-content > * { flex: 0 0 auto !important; }
         .message-bubble.transfer-card .transfer-title { margin: 0 !important; opacity: .62; font-size: calc(var(--app-fs, 1) * 12px) !important; }
         .message-bubble.transfer-card .transfer-amount { font-size: calc(var(--app-fs, 1) * 27px) !important; line-height: 1.15; margin: 6px 0 0 !important; letter-spacing: -.01em; }
         .message-bubble.transfer-card .transfer-remark { margin: 4px 0 0 !important; opacity: .5; font-size: calc(var(--app-fs, 1) * 12px) !important; }
@@ -19297,6 +19298,7 @@ function __mxgMain() {
       }
       const rootSelector = "#chat-room-screen.chat-active-".concat(chatId);
       styleElement.innerHTML = scopeBubbleCss(css, rootSelector);
+      setTimeout(function () { try { window.__mxgSyncSpecialSkin && window.__mxgSyncSpecialSkin(); } catch (eS) {} }, 120);
     } else {
       if (styleElement) styleElement.remove();
     }
@@ -22892,6 +22894,54 @@ function __mxgMain() {
     try { requestAnimationFrame(function () { try { mxgPlaceTimes(box); } catch (e2) {} }); } catch (e3) {}
   }
   window.__mxgApplyStreakFirst = mxgApplyStreakFirst;
+  /* 特殊气泡跟随当前皮肤：直接抄同屏普通气泡的计算样式，border-image / 整图背景两种模式都吃得到 */
+  window.__mxgSyncSpecialSkin = function () {
+    try {
+      const screen = document.getElementById("chat-room-screen");
+      if (!screen) return;
+      const sel = ".message-bubble.transfer-card,.message-bubble.gift-card,.message-bubble.voice-bubble";
+      screen.querySelectorAll(sel).forEach(function (el) {
+        /* 尺寸先无条件钉死，避免同方向没有普通气泡时被皮肤的 fit-content 改窄 */
+        if (el.classList.contains("transfer-card") || el.classList.contains("gift-card")) {
+          el.style.setProperty("width", "236px", "important");
+          el.style.setProperty("max-width", "236px", "important");
+          el.style.setProperty("min-width", "0", "important");
+          el.style.setProperty("height", "150px", "important");
+          el.style.setProperty("max-height", "150px", "important");
+          el.style.setProperty("min-height", "0", "important");
+          el.style.setProperty("padding", "14px 16px", "important");
+          el.style.setProperty("box-sizing", "border-box", "important");
+        }
+        const sent = el.classList.contains("sent");
+        const ref = screen.querySelector(".message-bubble." + (sent ? "sent" : "received") + ":not(.transfer-card):not(.gift-card):not(.voice-bubble)");
+        if (!ref || ref === el) return;
+        const cs = getComputedStyle(ref);
+        ["background-image", "background-color", "background-size", "background-repeat", "background-position",
+         "background-origin", "background-clip", "border-image-source", "border-image-slice", "border-image-width",
+         "border-image-outset", "border-image-repeat", "border-radius", "box-shadow",
+         "border-top-width", "border-right-width", "border-bottom-width", "border-left-width",
+         "border-top-style", "border-right-style", "border-bottom-style", "border-left-style",
+         "border-top-color", "border-right-color", "border-bottom-color", "border-left-color"
+        ].forEach(function (p) {
+          const v = cs.getPropertyValue(p);
+          if (v) el.style.setProperty(p, v, "important");
+        });
+        el.style.setProperty("color", cs.color, "important");
+      });
+    } catch (e) {}
+  };
+  try {
+    const _maSkin = document.getElementById("message-area");
+    if (_maSkin && !window.__mxgSkinObs) {
+      window.__mqSkinT = null;
+      window.__mxgSkinObs = new MutationObserver(function () {
+        clearTimeout(window.__mqSkinT);
+        window.__mqSkinT = setTimeout(function () { try { window.__mxgSyncSpecialSkin(); } catch (e) {} }, 80);
+      });
+      window.__mxgSkinObs.observe(_maSkin, { childList: true, subtree: true });
+      setTimeout(function () { try { window.__mxgSyncSpecialSkin(); } catch (e) {} }, 300);
+    }
+  } catch (eObs) {}
   /* 时间戳定位：与气泡底边平齐，贴在气泡尾部外侧（对方在右、我方在左） */
   function mxgPlaceTimes(box) {
     if (!box) return;
