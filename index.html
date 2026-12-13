@@ -1557,6 +1557,19 @@
         /* 拆掉旧卡片的模糊图片底、遮罩和硬边 */
         .message-bubble.transfer-card { color: inherit; border-radius: 20px; }
         .message-bubble.transfer-card::before { display: none !important; }
+        /* 用户自定义皮肤是画在 ::before 上的（border-image 铺满 -8px），
+           皮肤开启时必须让伪元素出来，并把旧卡片的模糊底属性清掉，交给皮肤覆盖 */
+        #chat-room-screen.mxg-skin-on .message-bubble.transfer-card::before,
+        #chat-room-screen.mxg-skin-on .message-bubble.gift-card::before {
+            display: block !important;
+            background: none !important;
+            filter: none !important;
+            -webkit-filter: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+            content: "" !important;
+        }
         .message-bubble.transfer-card .overlay { display: none !important; }
         .message-bubble.transfer-card .transfer-content {
             padding: 0 !important; position: relative; z-index: 3;
@@ -19303,6 +19316,8 @@ function __mxgMain() {
       if (styleElement) styleElement.remove();
       const _derived = document.getElementById("mxg-special-skin");
       if (_derived) _derived.remove();
+      const _scrOff = document.getElementById("chat-room-screen");
+      if (_scrOff) _scrOff.classList.remove("mxg-skin-on");
     }
   }
   /* 把当前皮肤里所有 .message-bubble 规则复制一份，靶向到转账 / 礼物 / 语音卡片上：
@@ -19315,6 +19330,67 @@ function __mxgMain() {
       if (!src || !src.sheet) return;
       const targets = [".transfer-card", ".gift-card", ".voice-bubble"];
       const out = [];
+      /* 皮肤的九宫格厚度是按小气泡调的（15/17px），直接搬到 236x150 的卡片上会把角压平，
+         所以按「同屏普通气泡高度」等比放大伪元素的 border-width / border-image 宽度。 */
+      /* 横竖分开算倍率：卡片是 236x150，比普通气泡又宽又高，
+         上下边框按高度比、左右边框按宽度比，四角才不会挤掉中间内容 */
+      let _kH = 3.4, _kW = 2.1;
+      try {
+        const _refBub = document.querySelector('#message-area .message-bubble.received:not(.transfer-card):not(.gift-card):not(.voice-bubble), #message-area .message-bubble.sent:not(.transfer-card):not(.gift-card):not(.voice-bubble)');
+        if (_refBub) {
+          const _rc = _refBub.getBoundingClientRect();
+          if (_rc.height > 8) _kH = Math.max(1.4, Math.min(4.2, 166 / (_rc.height + 16)));
+          if (_rc.width > 20) _kW = Math.max(1.1, Math.min(3.2, 252 / (_rc.width + 16)));
+        }
+      } catch (eK) {}
+      /* 卡片宽高比和普通气泡差太多，九宫格切片会把圆角压扁、侧边切掉；
+         卡片上改成整图铺满，圆角/花边跟着卡片等比走，视觉和普通气泡一致 */
+      const toFullBg = function (decl) {
+        let t = String(decl.cssText || "");
+        /* 简写的长属性在部分内核读不到，直接从 cssText 里捞 url */
+        let bi = (decl.getPropertyValue("border-image-source") || "").trim();
+        if (!bi || bi === "none") {
+          const mm = /url\(\s*["']?([^"')]+)["']?\s*\)/i.exec(t);
+          bi = mm ? 'url("' + mm[1] + '")' : "";
+        }
+        if (!bi || bi === "none") return null;
+        /* 不能按 ; 截断删除（data:image/png;base64 本身就带分号），
+           改成在后面追加 !important 覆盖：border 简写会把 border-image 重置掉 */
+        t += "border:0 !important;border-image:none !important;background-image:" + bi +
+             " !important;background-size:100% 100% !important;background-repeat:no-repeat !important;background-position:0 0 !important;";
+        return t;
+      };
+      const _scaleOne = function (v, k) { return Math.round(parseFloat(v) * k) + "px"; };
+      const _scaleList = function (w) {
+        const parts = String(w).trim().split(/\s+/);
+        const n = parts.length;
+        return parts.map(function (v, i) {
+          let k = _kH;
+          if (n === 2) k = i === 0 ? _kH : _kW;
+          else if (n === 4) k = (i === 0 || i === 2) ? _kH : _kW;
+          else if (n === 3) k = (i === 1) ? _kW : _kH;
+          else if (n === 1) k = Math.min(_kH, _kW);
+          return _scaleOne(v, k);
+        }).join(" ");
+      };
+      const scalePx = function (txt) {
+        let t = String(txt || "");
+        /* border-image 的宽度段：url(...) 之后 slice 之后那对 / ... /。
+           base64 里本身含 "/"，所以只能用「右括号 + slice 数字 + 斜杠」来定位。 */
+        t = t.replace(/(\)\s+[\d%]+\s+[\d%]+\s+[\d%]+\s+[\d%]+\s*\/\s*)([\d.]+px(?:\s+[\d.]+px)*)(\s*\/)/g, function (m, p1, w, p3) {
+          return p1 + _scaleList(w) + p3;
+        });
+        t = t.replace(/(fill\s*\/\s*)([\d.]+px(?:\s+[\d.]+px)*)(\s*\/)/gi, function (m, p1, w, p3) {
+          return p1 + _scaleList(w) + p3;
+        });
+        /* border-width 简写：可能是 1~4 个值，逐个按位置放大 */
+        t = t.replace(/border-width\s*:\s*([^;!]+)/gi, function (m, vals) {
+          const px = String(vals).match(/[\d.]+px/g);
+          if (!px) return m;
+          return "border-width:" + _scaleList(px.join(" "));
+        });
+        return t;
+      };
       const dupSel = function (selText) {
         const parts = String(selText || "").split(",");
         const acc = [];
@@ -19329,14 +19405,30 @@ function __mxgMain() {
           const r = rules[i];
           if (r.type === 1) {
             const ns = dupSel(r.selectorText);
-            if (ns) out.push(ns + "{" + r.style.cssText + "}");
+            if (ns) {
+              const _isPseudo = /::?(before|after)/i.test(r.selectorText);
+              let _body = r.style.cssText;
+              if (_isPseudo) {
+                const _fb = toFullBg(r.style);
+                _body = _fb ? _fb : scalePx(_body);
+              }
+              out.push(ns + "{" + _body + "}");
+            }
           } else if (r.cssRules) {
             const inner = [];
             for (let j = 0; j < r.cssRules.length; j++) {
               const r2 = r.cssRules[j];
               if (r2.type !== 1) continue;
               const ns2 = dupSel(r2.selectorText);
-              if (ns2) inner.push(ns2 + "{" + r2.style.cssText + "}");
+              if (ns2) {
+                const _isPseudo2 = /::?(before|after)/i.test(r2.selectorText);
+                let _body2 = r2.style.cssText;
+                if (_isPseudo2) {
+                  const _fb2 = toFullBg(r2.style);
+                  _body2 = _fb2 ? _fb2 : scalePx(_body2);
+                }
+                inner.push(ns2 + "{" + _body2 + "}");
+              }
             }
             if (inner.length) {
               const cond = r.conditionText || "";
@@ -19347,7 +19439,11 @@ function __mxgMain() {
         }
       };
       try { walk(src.sheet.cssRules); } catch (e) { return; }
-      if (!out.length) return;
+      if (!out.length) {
+        const _s0 = document.getElementById("chat-room-screen");
+        if (_s0) _s0.classList.remove("mxg-skin-on");
+        return;
+      }
       /* 尺寸 / 布局最后写，压过皮肤里的 fit-content；皮肤自己的圆角、边框图保持不动 */
       out.push(rootSelector.replace(/#chat-room-screen\.chat-active-([\w-]+)/, "#chat-room-screen.chat-active-$1") +
         " .message-bubble.transfer-card," + rootSelector +
@@ -19358,6 +19454,8 @@ function __mxgMain() {
       st.id = "mxg-special-skin";
       st.textContent = out.join("\n");
       document.head.appendChild(st);
+      const _scr = document.getElementById("chat-room-screen");
+      if (_scr) _scr.classList.add("mxg-skin-on");
       try { window.__mxgSyncSpecialSkin && window.__mxgSyncSpecialSkin(); } catch (e2) {}
     } catch (e) {}
   };
@@ -22961,6 +23059,8 @@ function __mxgMain() {
       screen.querySelectorAll(sel).forEach(function (el) {
         /* 尺寸先无条件钉死，避免同方向没有普通气泡时被皮肤的 fit-content 改窄 */
         if (el.classList.contains("transfer-card") || el.classList.contains("gift-card")) {
+          el.style.setProperty("display", "flex", "important");
+          el.style.setProperty("align-items", "center", "important");
           el.style.setProperty("width", "236px", "important");
           el.style.setProperty("max-width", "236px", "important");
           el.style.setProperty("min-width", "0", "important");
