@@ -61886,6 +61886,2503 @@ function wb2DeleteEntry() {
 </script>
 
 
+
+<!-- ===== 恢复：聊天外观素材库 + 头像框系统（此前版本丢失） ===== -->
+<script>
+      (function () {
+      try {
+      function $b(id) { return document.getElementById(id) }
+      function bootBskin() {
+        bskinUI();
+        var pbtn = $b("bskin-parse-btn"), gb = $b("bskin-get-bubble"), gf = $b("bskin-get-frame"), link = $b("bskin-link");
+        function gsay(t) { var e = $b("bskin-grab-tip"); if (e) e.textContent = t }
+        function parseOne() {
+          var v = String((link && link.value) || "").trim();
+          if (!v) { gsay("先把链接或图片地址粘进来"); return null }
+          var ids = [], m;
+          if ((m = v.match(/itemSkuId[=:%3D]+([0-9]+)/i))) ids.push("微信 SKU " + m[1]);
+          if ((m = v.match(/app_?id[=:%3D]+([0-9]+)/i))) ids.push("QQ app " + m[1]);
+          if ((m = v.match(/item_?id[=:%3D]+([0-9]+)/i))) ids.push("QQ item " + m[1]);
+          if ((m = v.match(/reward\/([0-9]+)/i))) ids.push("reward " + m[1]);
+          var isImg = /^https?:\/\//.test(v) && /\.(png|jpg|jpeg|webp|gif|apng)(\?|#|$)/i.test(v);
+          if (isImg) ids.push("直链图");
+          gsay(ids.length ? "识别到：" + ids.join(" · ") + (isImg ? "，可以直接取。" : "，这是商品页链接——里面的图要在该平台素材域名上取，网页直接抓会被跨域拦。") : "没认出 ID，检查是不是完整链接");
+          return { v: v, isImg: isImg };
+        }
+        if (pbtn) pbtn.addEventListener("click", parseOne);
+        function grab(kind) {
+          var r = parseOne(); if (!r) return;
+          if (!r.isImg) { gsay("这不是图片直链，取不到图。粘浏览器能直接打开的那种图片地址。"); return }
+          if (kind === "frame") { if (window.MXGFrame) window.MXGFrame.useUrl(r.v); return }   /* 头像框走新系统 */
+          gsay("正在取图…");
+          fetch(r.v, { mode: "cors" }).then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.blob();
+          }).then(function (b) {
+            var ext = (b.type.split("/")[1] || "png").replace("jpeg", "jpg");
+            var f = new File([b], "grab." + ext, { type: b.type || "image/png" });
+            bskinMake(f);
+          }).catch(function (e) {
+            gsay("取不到：" + (e && e.message || e) + "（直链被跨域拦了，把图下载到本地再导入）");
+          });
+        }
+        if (gb) gb.addEventListener("click", function () { grab("bubble") });
+        if (gf) gf.addEventListener("click", function () { grab("frame") });
+      }
+      function bskinStore(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+      function bskinScale() {
+        /* v6.9.8：默认恢复为 1.0（原切片真实尺寸）。旧版默认 0.42/0.55 属历史默认值，迁移一次；
+           用户自己调过的其他值保留，不清空任何设置。 */
+        var mig = bskinStore("mxg_bub_scale_mig");
+        var raw = bskinStore("mxg_bub_scale");
+        if (!mig) {
+          try { localStorage.setItem("mxg_bub_scale_mig", "1") } catch (e) {}
+          if (raw !== null) {
+            var ov = parseFloat(raw);
+            if (!(ov > 0.05) || Math.abs(ov - 0.42) < 0.02 || Math.abs(ov - 0.55) < 0.02) {
+              try { localStorage.removeItem("mxg_bub_scale") } catch (e) {}
+              raw = null;
+            }
+          }
+        }
+        var v = parseFloat(raw);
+        return (v > 0.05 && v < 3) ? v : 1;
+      }
+      /* 素材像素密度换算（QQ 的那套口径）：气泡装饰是「固定厚度」，不是橡皮筋。
+         128×112 这种 .9 是 2 倍图，四角 49~61px 直接按 1x 铺会厚一倍；
+         按「角高 ≈ 2.3 倍正文行高」折算出它真正的显示厚度，之后这个厚度就钉死：
+         字号变大、消息变长，只动中间的内容区，角和边一律不缩不胀。 */
+      /* 密度档位：只换「素材被当成几倍图」，不引入连续倍率。
+         大=2 倍图 / 中=2.5 / 小=3，档位内厚度依旧恒定。 */
+      function bskinDens() {
+        var v = bskinStore("mxg_bub_dens");
+        var n = parseFloat(v); return (n >= 1.8 && n <= 5.8) ? n : 3.9;
+      }
+      function bskinAutoScale(S) {
+        if (!S || S.length < 4) return 1;
+        var ch = Math.max(S[0] || 0, S[2] || 0);
+        if (ch < 6) return 1;
+        var fs = 14;
+        try { fs = 14 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-fs")) || 1) } catch (e) {}
+        /* 厚度按 QQ 的量级定：边框约 1.2 倍字号，而不是 2.3 倍。
+           角图仍是整块等比缩放（不裁、不散），只是显示尺寸更小，气泡整体就薄下来了。 */
+        var raw = (3.0 * fs) / ch * (2 / bskinDens());
+        return Math.max(0.2, Math.min(1.1, Math.round(raw * 100) / 100));
+      }
+      function bskinMirror() { var v = bskinStore("mxg_bub_mirror"); return v === null ? true : v === "1" }
+      function bskinPad() { var v = parseFloat(bskinStore("mxg_bub_pad")); return (v > -60 && v < 60) ? v : -2 }
+      /* 统一出 CSS：slice 用原图坐标，显示的 border 宽度 = slice × 整体缩放。
+         缩放先于拉伸，四个角/边一起缩，不是把整张图拉大。 */
+      /* 把生成的 CSS 写进「自定义气泡 CSS」输入框。
+         side：both 双方 / r 对方(收到) / s 我(发出)。
+         只替换目标那一侧的段，另一侧原样保留 → 双方可以用不同的气泡。
+         排布永远是「点九段在前，手写 CSS 在后」→ 同优先级下后者生效，也就是 CSS 优先。 */
+      function mxgBubWrite(cssAll, side) {
+        var ta = document.getElementById("setting-custom-bubble-css");
+        var ck = document.getElementById("setting-use-custom-css");
+        if (!ta || !ck) return false;
+        var sp = String(cssAll || "").split(/(?=\.message-bubble\.(?:received|sent)\{)/);
+        var pick = { r: "", s: "" };
+        sp.forEach(function (p) {
+          if (/^\.message-bubble\.received\{/.test(p)) pick.r += p;
+          else if (/^\.message-bubble\.sent\{/.test(p)) pick.s += p;
+        });
+        if (!pick.r && !pick.s) pick.r = pick.s = String(cssAll || "");
+        var v = String(ta.value || "");
+        /* 旧版一整块标记，拆成左右两段 */
+        v = v.replace(/\/\*bskin\*\/([\s\S]*?)\/\*endbskin\*\/\n?/g, function (m, body) {
+          var q = String(body).split(/(?=\.message-bubble\.(?:received|sent)\{)/);
+          var rr = "", ss = "";
+          q.forEach(function (p) {
+            if (/^\.message-bubble\.received\{/.test(p)) rr += p;
+            else if (/^\.message-bubble\.sent\{/.test(p)) ss += p;
+          });
+          if (!rr && !ss) rr = ss = String(body);
+          return (rr ? "/*bskin:r*/\n" + rr + "/*endbskin:r*/\n" : "") +
+                 (ss ? "/*bskin:s*/\n" + ss + "/*endbskin:s*/\n" : "");
+        });
+        function put(tag) {
+          if (!pick[tag]) return;
+          var head = "/*bskin:" + tag + "*/", tail = "/*endbskin:" + tag + "*/";
+          var blk = head + "\n" + pick[tag] + tail + "\n";
+          var a = v.indexOf(head), b = a >= 0 ? v.indexOf(tail, a) : -1;
+          if (a >= 0 && b > a) {
+            var after = b + tail.length;
+            if (v.charAt(after) === "\n") after += 1;
+            v = v.slice(0, a) + blk + v.slice(after);
+          } else {
+            v = "\n" + blk + v;
+          }
+        }
+        if (side === "both" || side === "r") put("r");
+        if (side === "both" || side === "s") put("s");
+        /* 收尾：点九两段搬到最前，手写 CSS 留在后面 */
+        var blocks = [];
+        v = v.replace(/\/\*bskin:(r|s)\*\/[\s\S]*?\/\*endbskin:\1\*\/\n?/g, function (m) {
+          blocks.push(m.replace(/\n+$/, "") + "\n"); return "";
+        });
+        v = v.replace(/^\s+|\s+$/g, "");
+        ta.value = blocks.join("") + (v ? "\n" + v : "");
+        ta.disabled = false; ck.checked = true;
+        ck.dispatchEvent(new Event("change", { bubbles: true }));
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        /* 实时样式：直接挂一份到 head，同时覆盖聊天页和设置页预览台。
+           不管角色有没有保存、预览函数有没有被调用，当前页面上立刻就能看到。 */
+        try {
+          var live = document.getElementById("mxg-nine-live");
+          if (!live) { live = document.createElement("style"); live.id = "mxg-nine-live"; document.head.appendChild(live) }
+          live.textContent =
+            scopeBubbleCss(cssAll, "#chat-room-screen.chat-active-" + String(currentChatId || "")) + "\n" +
+            scopeBubbleCss(cssAll, "#private-bubble-css-preview") + "\n" +
+            scopeBubbleCss(cssAll, "#mxg-bub-preview");
+        } catch (e) {}
+        /* 顺手存进当前角色：不然切回聊天页、或消息重画时，会拿角色里的旧值盖回去 */
+        try {
+          var _cc = (typeof db !== "undefined" && db.characters) ? db.characters.filter(function (x) { return x.id === currentChatId })[0] : null;
+          if (_cc) {
+            _cc.useCustomBubbleCss = true;
+            _cc.customBubbleCss = ta.value;
+            if (typeof saveData === "function") saveData();
+            if (typeof updateCustomBubbleStyle === "function") updateCustomBubbleStyle(_cc.id, ta.value, true);
+          }
+        } catch (e) {}
+        return true;
+      }
+      window.__mxgBubWrite = mxgBubWrite;
+
+      function bskinCssBody(L, R, meta) {
+        var S = meta.S, SR = meta.SR, P = meta.P, padAdj = bskinPad();
+        /* meta.scale 不再是用户倍率，恒为 1；真正落到像素上的 sc 只由素材密度决定，
+           所以同一张素材在任何字号、任何消息长度下，角与边框厚度都是同一个数。 */
+        var sc = (meta.scale > 0.05 ? meta.scale : 1) * bskinAutoScale(S);
+        function splitBlk(c9p, Sl, iR) {
+          var k = sc, PD = [], sz = [], img = [], rep = [], pos = [];
+          for (var i = 0; i < 4; i++) {
+            var pv = (P[i] > 1) ? Math.round(P[i] * sc) : Math.round(8 * sc);
+            PD.push(Math.max(0, pv + padAdj));
+          }
+          var list = [["tl", "left top", "no-repeat"], ["tr", "right top", "no-repeat"],
+                      ["bl", "left bottom", "no-repeat"], ["br", "right bottom", "no-repeat"],
+                      ["t", Math.round(Sl[3] * k) + "px 0", "repeat-x"],
+                      ["b", Math.round(Sl[3] * k) + "px 100%", "repeat-x"],
+                      ["l", "0 " + Math.round(Sl[0] * k) + "px", "repeat-y"],
+                      ["r", "100% " + Math.round(Sl[0] * k) + "px", "repeat-y"],
+                      ["c", Math.round(Sl[3] * k) + "px " + Math.round(Sl[0] * k) + "px", "repeat"]];
+          list.forEach(function (it) {
+            var o = c9p[it[0]];
+            if (!o) { img.push("none"); sz.push("0 0"); rep.push("no-repeat"); pos.push("0 0"); return }
+            img.push('url("' + o.u + '")');
+            sz.push(Math.max(1, Math.round(o.w * k)) + "px " + Math.max(1, Math.round(o.h * k)) + "px");
+            rep.push(it[2]); pos.push(it[1]);
+          });
+          return ".message-bubble." + iR + "{" +
+              "border:0 !important;border-style:none !important;border-image:none !important;" +
+              "padding:" + PD.join("px ") + "px !important;background:transparent !important;" +
+              "box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
+              "width:fit-content !important;max-width:min(74vw,286px) !important;box-sizing:border-box !important;" +
+              "height:auto !important;overflow:visible !important;position:relative !important;z-index:0 !important;" +
+              "min-width:" + Math.round((Sl[1] + Sl[3]) * k) + "px !important;min-height:" + Math.round((Sl[0] + Sl[2]) * k) + "px !important;" +
+              "color:var(--mxg-bub-fg,#141414) !important;}" +
+            ".message-bubble." + iR + "::before{content:\"\";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;" +
+              "background-image:" + img.join(",") + ";background-repeat:" + rep.join(",") + ";" +
+              "background-size:" + sz.join(",") + ";background-position:" + pos.join(",") + ";" +
+              "background-color:transparent;}\n";
+        }
+        function blk(U, Sl, T) {
+          var BW = [], PD = [];
+          for (var i = 0; i < 4; i++) {
+            BW.push(Math.max(4, Math.round(Sl[i] * sc)));
+            /* 文字安全区：素材自带 pad 就用它，否则按角厚度的 0.8 让字刚好进到角之间，
+               同样乘固定密度系数，所以不随字号、不随消息长度变。 */
+            /* 内边距直接给最小值：字就贴在花边内侧。
+               实心卡片素材没有可用的「安全区」，算出来的线厚等于角块尺寸，
+               一用就把字推回中间，所以这里不再按线厚走，固定 5px + 用户微调。 */
+            var pv = (P[i] > 1) ? Math.round(P[i] * sc) : (P[i] === 0 ? 5 : 5);
+            PD.push(Math.max(1, pv + padAdj));
+          }
+          return "border-width:" + BW.join("px ") + "px !important;" +
+            "border-style:solid !important;border-color:transparent !important;" +
+            "padding:" + PD.join("px ") + "px !important;" +
+            "border-image:url(\"" + U + "\") " + Sl.join(" ") + " fill / " + BW.join("px ") + "px / 0 stretch !important;" +
+            "background:transparent !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
+            "width:fit-content !important;max-width:min(74vw,286px) !important;box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
+            "min-width:" + (BW[1] + BW[3]) + "px !important;min-height:" + (BW[0] + BW[2]) + "px !important;" +
+            "color:var(--mxg-bub-fg,#141414) !important;";
+        }
+        /* 老配置里还带着九宫格分片（c9），一律忽略，统一按 border-image 重画：
+           否则旧素材会继续按分片平铺，长句背后一串花纹。 */
+        if (false && meta.c9 && meta.c9.l && meta.c9.r) {
+          return splitBlk(meta.mirror ? meta.c9.r : meta.c9.l, meta.mirror ? SR : S, "received") +
+            splitBlk(meta.c9.l, S, "sent") +
+            "/*bskinmeta " + JSON.stringify(meta) + "*//*bskin9*/\n" +
+            ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
+            ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
+        }
+        /* 皮肤层与内容层分开：气泡盒只负责「装字」，内边距给到最小；
+           四角装饰和四条边画在 ::before 上，并从气泡盒四周向外扩出角厚，
+           所以装饰永远是原尺寸、比例不变，而气泡整体高度只由文字决定。
+           这就是 QQ 那种「字贴着花边、花边一点都不缩」的观感。 */
+        function bskinSkin(sel, U, Sl, T, P) {
+          var BW = [], PX = [], EX = [];
+          for (var i = 0; i < 4; i++) {
+            BW.push(Math.max(4, Math.round(Sl[i] * sc)));
+            /* 外扩量必须 <= 气泡本身的左右外边距（聊天页是 8px），
+               否则挂出去的那一截就被消息行的边界裁掉 —— 这就是「对方左边、
+               我右边各缺一块」的原因。所以外扩封顶 8，超出的部分留在盒子里，
+               留白仍然 >= 往里吃的那一半，字不会被线压住。 */
+            var ex = Math.max(4, Math.min(8, Math.round(BW[i] * 0.5)));
+            EX.push(ex);
+            PX.push(Math.max(4, (BW[i] - ex) + 2 + padAdj));
+          }
+          var CX = PX;
+          /* 角是挂在盒子外面的，上一版没给这段外挂留位置，上下两条消息一贴，
+             下面那条的白底就把上面那条的角盖掉了（看着像「装饰显示不全」）。
+             这里按最大的外挂量补出上下的间距。 */
+          /* 间距只留「外扩 + 2」：角挂出去多少，就补多少，不再多留。
+             两只角在最窄处碰到一起也没关系，素材的角是稀疏花枝，不糊。 */
+          /* 每条消息自己还带一行「昵称 + 时间」，那行本来就撑开了一段距离，
+             皮肤这层再留 10 就叠成了很空。这里只补角尖需要的那一点。 */
+          var MGAP = 7;
+          return ".message-bubble." + sel + "{border:0 !important;padding:" + CX.join("px ") + "px !important;" +
+            "background:transparent !important;box-sizing:border-box !important;position:relative !important;z-index:0 !important;" +
+            /* 用 inline-block 收缩包裹：宽度由最长一行决定、超过 max-width 才换行，
+               高度一定跟着换行后的行数走。之前用 fit-content 时，长句在窄屏上
+               会按「未换行」的宽度算一次高度，结果框只包住两行、第三行跑到框外。 */
+            "display:inline-block !important;vertical-align:top !important;" +
+            (sel === "sent" ? "margin-right:" + Math.max(8, Math.max.apply(null, EX)) + "px !important;" : "margin-left:" + Math.max(8, Math.max.apply(null, EX)) + "px !important;") +
+            "width:auto !important;max-width:min(74vw,300px) !important;min-width:34px !important;height:auto !important;overflow:visible !important;" +
+            "border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;" +
+            "margin-top:" + MGAP + "px !important;margin-bottom:" + MGAP + "px !important;" +
+            "color:var(--mxg-bub-fg,#141414) !important;}\n" +
+            ".message-bubble." + sel + "::before{content:\"\";position:absolute;z-index:-1;pointer-events:none;" +
+            "left:-" + EX[3] + "px;top:-" + EX[0] + "px;right:-" + EX[1] + "px;bottom:-" + EX[2] + "px;" +
+            "border-style:solid !important;border-color:transparent !important;border-width:" + BW.join("px ") + "px !important;" +
+            "border-image:url(\"" + U + "\") " + Sl.join(" ") + " fill / " + BW.join("px ") + "px / 0 stretch !important;" +
+            "background:transparent !important;border-radius:0 !important;}\n" +
+            ".message-bubble." + sel + "{isolation:isolate !important;}\n";
+        }
+        /* 皮肤层（角+边）画在 ::before 上、整体向外扩出角厚：
+           盒子只负责装字（留白很小），四个角按原素材尺寸挂在盒子外面，
+           所以「边框看着薄、角一点没缩」。isolation 保证 -1 层不被父容器背景盖掉。 */
+        return bskinSkin("received", meta.mirror ? R : L, meta.mirror ? SR : S, meta.T, meta.P) +
+          bskinSkin("sent", L, S, meta.T, meta.P) +
+          /* 每条消息的外层默认还有 12~18px 下边距，皮肤这层已经补过角的位置了，
+             再叠一层就是浪费，压到 2px。 */
+          ".message-wrapper{margin-bottom:9px !important;}\n" +
+          "/*bskinmeta " + JSON.stringify(meta) + "*/\n" +
+          ".mxgbk-l-src{background-image:url(\"" + L + "\");background-size:0 0;}\n" +
+          ".mxgbk-r-src{background-image:url(\"" + R + "\");background-size:0 0;}\n";
+      }
+      function bskinApply(sc, mir) {
+        var ta = $b("setting-custom-bubble-css");
+        if (!ta) return false;
+        var v = String(ta.value || "");
+        /* 新版 CSS 拆成 /*bskin:r*\/ 与 /*bskin:s*\/ 两段，不再有整段标记，
+           这里两种标记都认，否则「大/中/小」点下去会被判成「没导入素材」。 */
+        var seg = /\/\*bskin(?::[rs])?\*\/[\s\S]*?\/\*endbskin(?::[rs])?\*\//.exec(v);
+        var mm = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(v);
+        if (!seg || !mm) return false;
+        var meta; try { meta = JSON.parse(mm[1]) } catch (e) { return false }
+        var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(v);
+        var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(v);
+        if (!Lu || !Ru) {
+          var oR = /\.message-bubble\.received\{[\s\S]*?url\("([^"]+)"\)/.exec(v);
+          var oM = /\.mxgbk-mirror-src\{[\s\S]*?url\("([^"]+)"\)/.exec(v);
+          if (oR && oM) { Lu = oR; Ru = oM }
+        }
+        if (!Lu) return false;
+        meta.scale = (sc > 0.05 && sc < 3) ? sc : meta.scale;
+        meta.mirror = !!mir;
+        var css = bskinCssBody(Lu[1], (Ru && Ru[1]) || Lu[1], meta);
+        /* v6.9.25：CSS 现在拆成 /*bskin:r*\/ 与 /*bskin:s*\/ 两段，
+           旧的整段 /*bskin*\/ 标记已经不存在，所以这里不能再自己拼整段写回去——
+           改走统一的写入函数（它会重排两段、刷新实时样式、顺手落库），
+           否则「大 / 中 / 小」切完只是写了个没人读的变量，气泡不会变。 */
+        return mxgBubWrite(css, "both");
+      }
+      function bskinUI() {
+        if (document.getElementById("bskin-tune2")) return;
+        var host = $b("bskin-grab"); if (!host) return;
+        var box = document.createElement("div");
+        box.id = "bskin-tune2";
+        box.style.cssText = "margin-top:10px;padding:10px 11px 9px;border:1px solid #ececee;border-radius:10px;background:#fbfbfc;";
+        var ta0 = $b("setting-custom-bubble-css"), meta0 = null;
+        try {
+          var m0 = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(String((ta0 && ta0.value) || ""));
+          if (m0) meta0 = JSON.parse(m0[1]);
+        } catch (e) { meta0 = null }
+        var sc = (meta0 && meta0.scale > 0.05 && meta0.scale < 3) ? meta0.scale : bskinScale();
+        var mir = meta0 ? !!meta0.mirror : bskinMirror();
+        box.innerHTML =
+          /* 整体缩放滑块撤掉：气泡装饰是固定厚度，跟字号和消息长度无关。
+             留一个隐藏的 input 只为让下游代码不用改。 */
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<span style="font-size:9px;letter-spacing:.06em;color:#6b6f76;flex:0 0 auto;white-space:nowrap;">气泡大小</span>' +
+            '<span style="font-size:9px;color:#b0b0b6;flex:1;">厚度固定，只换档位</span>' +
+            '<button type="button" class="bskin-dens" data-d="3.9" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 3.9 ? '#111' : '#fff') + ';color:' + (bskinDens() === 2.2 ? '#fff' : '#666') + ';">大</button>' +
+            '<button type="button" class="bskin-dens" data-d="4.4" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 4.4 ? '#111' : '#fff') + ';color:' + (bskinDens() === 3 ? '#fff' : '#666') + ';">中</button>' +
+            '<button type="button" class="bskin-dens" data-d="5.0" style="font-size:9px;padding:3px 8px;border-radius:5px;border:1px solid #ddd;background:' + (bskinDens() === 5.0 ? '#111' : '#fff') + ';color:' + (bskinDens() === 4 ? '#fff' : '#666') + ';">小</button>' +
+          '</div>' +
+          '<input type="range" id="bskin-scz" min="1" max="1" step="1" value="1" style="display:none;">' +
+          '<b id="bskin-scv" style="display:none;">100%</b>' +
+          '<div style="display:flex;align-items:center;gap:9px;margin-top:7px;">' +
+            '<span style="font-size:9px;letter-spacing:.06em;color:#6b6f76;flex:0 0 auto;white-space:nowrap;">内边距<i style="font-style:normal;color:#b0b0b6;">(负=更紧)</i></span>' +
+            '<input type="range" id="bskin-pdz" min="-16" max="20" step="1" value="' + bskinPad() + '" style="flex:1;min-width:0;accent-color:#111;">' +
+            '<b id="bskin-pdv" style="font-size:10px;color:#111;width:40px;text-align:right;">' + (bskinPad() > 0 ? "+" : "") + bskinPad() + 'px</b>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">' +
+            '<label style="display:flex;align-items:center;gap:6px;font-size:9px;color:#6b6f76;flex:0 0 auto;"><input type="checkbox" id="bskin-mir"' + (mir ? " checked" : "") + '> 对方气泡用镜像</label>' +
+            '<span id="bskin-tune-tip" style="font-size:9px;color:#9a9aa2;text-align:right;"></span>' +
+          '</div>';
+        host.appendChild(box);
+        var rz = document.getElementById("bskin-scz"), rv = document.getElementById("bskin-scv"),
+            rm = document.getElementById("bskin-mir"), tp = document.getElementById("bskin-tune-tip"),
+            pz = document.getElementById("bskin-pdz"), pv = document.getElementById("bskin-pdv");
+        var tmr = null;
+        function touch() {
+          if (tmr) clearTimeout(tmr);
+          tmr = setTimeout(function () {
+            var ok = bskinApply(parseFloat(rz.value), rm.checked);
+            if (tp) tp.textContent = ok ? "已按新参数重排" : "先导入一张 .9 图，这里才调得动";
+          }, 120);
+        }
+        rz.addEventListener("input", function () {
+          rv.textContent = Math.round(parseFloat(rz.value) * 100) + "%";
+          try { localStorage.setItem("mxg_bub_scale", String(parseFloat(rz.value))) } catch (e) {}
+          touch();
+        });
+        if (pz) pz.addEventListener("input", function () {
+          var n = parseFloat(pz.value);
+          pv.textContent = (n > 0 ? "+" : "") + n + "px";
+          try { localStorage.setItem("mxg_bub_pad", String(n)) } catch (e) {}
+          touch();
+        });
+        Array.prototype.forEach.call(box.querySelectorAll(".bskin-dens"), function (btn) {
+          btn.addEventListener("click", function () {
+            try { localStorage.setItem("mxg_bub_dens", btn.getAttribute("data-d")) } catch (e) {}
+            bskinRepaintAll(true);
+            var ok2 = bskinApply(1, rm.checked);
+            if (tp) {
+              var hasMeta = /\/\*bskinmeta/.test(String((document.querySelector("#setting-custom-bubble-css") || {}).value || ""));
+              tp.textContent = (ok2 || hasMeta) ? "已按新档位重排" : "先导入一张 .9 图，这里才调得动";
+            }
+            Array.prototype.forEach.call(box.querySelectorAll(".bskin-dens"), function (x) {
+              var on = x.getAttribute("data-d") === btn.getAttribute("data-d");
+              x.style.background = on ? "#111" : "#fff";
+              x.style.color = on ? "#fff" : "#666";
+            });
+          });
+        });
+        rm.addEventListener("change", function () {
+          try { localStorage.setItem("mxg_bub_mirror", rm.checked ? "1" : "0") } catch (e) {}
+          touch();
+        });
+        /* 旧配置迁移：已保存的 bskin CSS 里若还是 0.42 / 0.55 的旧默认缩放，
+           就用原图 URL、切片、padding、镜像重新生成一次 CSS 并写回。
+           只执行一次；用户自己设过的其它比例不动。 */
+        /* 启动即迁移：直接扫 db 里所有带 /*bskinmeta 的 customBubbleCss，
+           旧默认 0.42/0.55 -> 1.0，用原图与切片重新生成后写回并重新注入样式。 */
+        function bskinMigrateDb() {
+          var mig = "mxg_bub_scale_mig2";
+          try { if (localStorage.getItem(mig)) return "done" } catch (e) {}
+          var seen = 0, changed = 0;
+          try {
+            if (typeof db !== "undefined" && db) {
+              Object.keys(db).forEach(function (k) {
+                var arr = db[k];
+                if (!Array.isArray(arr)) return;
+                arr.forEach(function (it) {
+                  if (!it || typeof it.customBubbleCss !== "string") return;
+                  if (it.customBubbleCss.indexOf("/*bskinmeta") < 0) return;
+                  var mm = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(it.customBubbleCss);
+                  if (!mm) return;
+                  var mt; try { mt = JSON.parse(mm[1]) } catch (e) { return }
+                  seen++;
+                  var osc = parseFloat(mt.scale);
+                  if (!(Math.abs(osc - 0.42) < 0.03 || Math.abs(osc - 0.55) < 0.03)) return;
+                  var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                  var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                  if (!Lu && /\/\*bskin\*\//.test(it.customBubbleCss)) {
+                    var oR = /\.message-bubble\.received\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                    var oL = /\.message-bubble\.sent\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                    if (oR) Lu = oR; if (oL && !Ru) Ru = oL;
+                  }
+                  if (!Lu) return;
+                  mt.scale = 1;
+                  var nc = bskinCssBody(Lu[1], (Ru && Ru[1]) || Lu[1], mt);
+                  it.customBubbleCss = nc;
+                  try { updateCustomBubbleStyle(it.id, nc, it.useCustomBubbleCss); } catch (e) {}
+                  changed++;
+                });
+              });
+            }
+          } catch (e) {}
+          if (changed) {
+            try { window.__mxgSaveLocal && window.__mxgSaveLocal(); } catch (e) {}
+            try { localStorage.setItem("mxg_bub_scale", "1"); } catch (e) {}
+          }
+          if (seen || changed) { try { localStorage.setItem(mig, "1"); } catch (e) {} }
+          return seen ? "done" : "wait";
+        }
+        function bskinMigrateOldScale() {
+          var mig = "mxg_bub_scale_mig2";
+          try { if (localStorage.getItem(mig)) return "done" } catch (e) { return "done" }
+          var ta = $b("setting-custom-bubble-css");
+          if (!ta) return "wait";
+          var v = String(ta.value || "");
+          var mm = /\/\*bskinmeta\s*({[\s\S]*?})\s*\*\//.exec(v);
+          if (!mm) return "wait";
+          var mt; try { mt = JSON.parse(mm[1]) } catch (e) { return "wait" }
+          try { localStorage.setItem(mig, "1") } catch (e) {}
+          var oldScale = parseFloat(mt.scale);
+          if (Math.abs(oldScale - 0.42) < 0.03 || Math.abs(oldScale - 0.55) < 0.03) {
+            /* 旧默认缩放 -> 1.0：用原图 URL / 切片 / padding / 镜像重新生成并写回 */
+            try { localStorage.setItem("mxg_bub_scale", "1") } catch (e) {}
+            rz.value = "1";
+            rv.textContent = "100%";
+            var ok = bskinApply(1, !!mt.mirror);
+            if (tp) tp.textContent = ok ? "旧缩放已迁移到 100%" : "迁移失败：没有可用的原图地址";
+            return ok ? "migrated" : "wait";
+          }
+          /* 不是旧值：让滑块与已保存 CSS 保持一致 */
+          rz.value = String(Math.round(oldScale * 100) / 100);
+          rv.textContent = Math.round(oldScale * 100) + "%";
+          try { localStorage.setItem("mxg_bub_scale", String(oldScale)) } catch (e) {}
+          return "done";
+        }
+        if (tp) tp.textContent = "拖了就改，不用重新导入";
+        /* 设置页的 textarea 可能晚一点才填好，短轮询把迁移补上（最多 8 次） */
+        var migTries = 0;
+        function migRun() {
+          var a = bskinMigrateDb();
+          var b = bskinMigrateOldScale();
+          var c = bskinMigrateBlk();
+          return (a === "wait" && b === "wait" && c === "wait") ? "wait" : "done";
+        }
+        if (migRun() === "wait") {
+          var migIv = setInterval(function () {
+            if (migRun() !== "wait" || ++migTries > 8) clearInterval(migIv);
+          }, 700);
+        }
+      }
+      /* 一次性迁移：旧配置（含九宫格分片、含旧倍率）按新口径重画一遍 ——
+         固定厚度 border-image，scale 归 1。只跑一次，用户没碰过的素材自动变对。 */
+      function bskinRepaintAll(force) {
+        var changed = 0, seen = 0;
+        try {
+          if (typeof db !== "undefined" && db) {
+            Object.keys(db).forEach(function (k) {
+              var arr = db[k];
+              if (!Array.isArray(arr)) return;
+              arr.forEach(function (it) {
+                if (!it || typeof it.customBubbleCss !== "string") return;
+                if (it.customBubbleCss.indexOf("/*bskinmeta") < 0) return;
+                var mm = /\/\*bskinmeta\s*([\s\S]*?)\s*\*\//.exec(it.customBubbleCss);
+                if (!mm) return;
+                var mt; try { mt = JSON.parse(String(mm[1]).trim()) } catch (e) { return }
+                seen++;
+                /* 已经是新版生成的（meta.v=2）就不用再动，除非强制（切档位） */
+                if (!force && mt.v === 2) return;
+                delete mt.c9; delete mt.c9v;
+                mt.scale = 1; mt.v = 2;
+                var Lu = /\.mxgbk-l-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                var Ru = /\.mxgbk-r-src\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                if (!Lu) {
+                  var oR = /\.message-bubble\.received\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                  var oL = /\.message-bubble\.sent\{[\s\S]*?url\("([^"]+)"\)/.exec(it.customBubbleCss);
+                  if (oR) Lu = oR; if (oL && !Ru) Ru = oL;
+                }
+                if (!Lu) return;
+                var nc = bskinCssBody(Lu[1], (Ru && Ru[1]) || Lu[1], mt);
+                it.customBubbleCss = nc;
+                changed++;
+                try { updateCustomBubbleStyle(it.id, nc, it.useCustomBubbleCss); } catch (e) {}
+              });
+            });
+          }
+        } catch (e) {}
+        return seen ? "done" : "wait";
+      }
+      function bskinMigrateBlk() {
+        return bskinRepaintAll();
+      }
+      function bskinMake(file) {
+        var tip = $b("bskin-tip");
+        function say(t) { if (tip) tip.textContent = t }
+        say("处理中…（大图可能要几秒）");
+        /* 读 .9 里的 npTc 块：自带解析，不依赖外部函数；arrayBuffer 优先，老内核退回 FileReader */
+        var nine = null, nineErr = "";
+        function nineFrom(buf) {
+          try {
+            var b = (buf instanceof Uint8Array) ? buf : new Uint8Array(buf);
+            if (b.length < 32) return null;
+            var sig = [137, 80, 78, 71, 13, 10, 26, 10];
+            for (var k = 0; k < 8; k++) if (b[k] !== sig[k]) return null;
+            var w = 0, h = 0, tc = null, p = 8;
+            while (p + 8 <= b.length) {
+              var len = (b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3];
+              var tag = String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]);
+              var data = b.subarray(p + 8, p + 8 + len);
+              if (tag === "IHDR") { w = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3]; h = (data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7] }
+              else if (tag === "npTc") { tc = data }
+              p += 12 + len;
+            }
+            if (!tc || tc.length < 32) return null;
+            var le32 = function (o) { return (tc[o] | (tc[o + 1] << 8) | (tc[o + 2] << 16) | (tc[o + 3] << 24)) >>> 0 };
+            var be32 = function (o) { return ((tc[o] << 24) | (tc[o + 1] << 16) | (tc[o + 2] << 8) | tc[o + 3]) >>> 0 };
+            var xOff = le32(4), yOff = le32(8);
+            var pad = { l: be32(12), r: be32(16), t: be32(20), b: be32(24) };
+            /* nx/ny 是段数，不是“一对坐标”。必须把 xDivs / yDivs 全部读出来，
+               每两个坐标是一段可拉伸区间；多段不连续区间要原样保留，不能合并。 */
+            var nx = tc[1] | 0, ny = tc[2] | 0;
+            if (nx < 1 || ny < 1 || nx > 64 || ny > 64) { nx = 2; ny = 2 }
+            var xd = [], yd = [];
+            for (var q = 0; q < nx; q++) xd.push(be32(xOff + q * 4));
+            for (var q2 = 0; q2 < ny; q2++) yd.push(be32(yOff + q2 * 4));
+            for (var q3 = 0; q3 < xd.length; q3++) xd[q3] = Math.max(0, Math.min(w, xd[q3]));
+            for (var q4 = 0; q4 < yd.length; q4++) yd[q4] = Math.max(0, Math.min(h, yd[q4]));
+            var sx = [], sy = [];
+            for (var q5 = 0; q5 + 1 < xd.length; q5 += 2) sx.push([xd[q5], xd[q5 + 1]]);
+            for (var q6 = 0; q6 + 1 < yd.length; q6 += 2) sy.push([yd[q6], yd[q6 + 1]]);
+            if (!sx.length && xd.length) sx.push([xd[0], xd[xd.length - 1]]);
+            if (!sy.length && yd.length) sy.push([yd[0], yd[yd.length - 1]]);
+            for (var q7 = 0; q7 < sx.length; q7++) if (sx[q7][1] < sx[q7][0]) sx[q7] = [sx[q7][1], sx[q7][0]];
+            for (var q8 = 0; q8 < sy.length; q8++) if (sy[q8][1] < sy[q8][0]) sy[q8] = [sy[q8][1], sy[q8][0]];
+            if (!sx.length || !sy.length) return null;
+            return { w: w, h: h, sx: sx, sy: sy, pad: pad, nx: nx, ny: ny, src: "npTc" };
+          } catch (e) { nineErr = e && e.message || String(e); return null }
+        }
+        var readNine = new Promise(function (res) {
+          try {
+            if (file.arrayBuffer) {
+              file.arrayBuffer().then(function (ab) { nine = nineFrom(ab); res() }).catch(function (e) { nineErr = "ab:" + (e && e.message); res() });
+            } else if (window.FileReader) {
+              var fr = new FileReader();
+              fr.onload = function () { nine = nineFrom(new Uint8Array(fr.result)); res() };
+              fr.onerror = function () { nineErr = "fr:" + (fr.error && fr.error.name); res() };
+              fr.readAsArrayBuffer(file);
+            } else { nineErr = "no reader"; res() }
+          } catch (e) { nineErr = "x:" + (e && e.message); res() }
+        });
+        var u = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          readNine.then(function () {
+          try {
+          var gt = $b("bskin-grab-tip");
+          if (gt) gt.textContent = nine
+            ? ("读到 .9：" + nine.sx.length + "/" + nine.sy.length + " 段拉伸 · 横 " + nine.sx.map(function (r) { return r[0] + "–" + r[1] }).join("、") + " · 纵 " + nine.sy.map(function (r) { return r[0] + "–" + r[1] }).join("、"))
+            : ("这张图里没有 .9 信息" + (nineErr ? "（" + nineErr + "）" : ""));
+          var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+          var sc = Math.min(1, 340 / Math.max(W, H));
+          var w = Math.max(32, Math.round(W * sc)), h = Math.max(24, Math.round(H * sc));
+          function cutBG(x, cw, ch) {
+            try {
+              var dd = x.getImageData(0, 0, cw, ch), px = dd.data;
+              var c0 = [(0), ((cw - 1) * 4), ((ch - 1) * cw * 4), (((ch - 1) * cw + cw - 1) * 4)];
+              var alphaCorner = 0;
+              for (var q = 0; q < 4; q++) if (px[c0[q] + 3] < 20) alphaCorner++;
+              if (alphaCorner >= 3) return dd;                      /* 本来就是透明底，不动 */
+              var ref = [px[c0[0]], px[c0[0] + 1], px[c0[0] + 2]];
+              var tol = 26, vis = new Uint8Array(cw * ch), st = [];
+              for (var q2 = 0; q2 < 4; q2++) st.push([c0[q2] / 4 % cw, Math.floor((c0[q2] / 4) / cw)]);
+              while (st.length) {
+                var pt = st.pop(), xx = pt[0], yy = pt[1];
+                if (xx < 0 || yy < 0 || xx >= cw || yy >= ch) continue;
+                var p4 = (yy * cw + xx);
+                if (vis[p4]) continue; vis[p4] = 1;
+                var o = p4 * 4;
+                if (px[o + 3] < 8) continue;
+                if (Math.abs(px[o] - ref[0]) > tol || Math.abs(px[o + 1] - ref[1]) > tol || Math.abs(px[o + 2] - ref[2]) > tol) continue;
+                px[o + 3] = 0;
+                st.push([xx + 1, yy], [xx - 1, yy], [xx, yy + 1], [xx, yy - 1]);
+              }
+              x.putImageData(dd, 0, 0);
+            } catch (e) {}
+            return null;
+          }
+          function draw(flip) {
+            var c = document.createElement("canvas"); c.width = w; c.height = h;
+            var x = c.getContext("2d");
+            if (flip) { x.translate(w, 0); x.scale(-1, 1) }
+            x.drawImage(img, 0, 0, w, h);
+            cutBG(x, w, h);
+            try { var d = c.toDataURL("image/webp", 0.92); if (d.indexOf("data:image/webp") === 0) return d } catch (e) {}
+            return c.toDataURL("image/png");
+          }
+          /* 没有 npTc 的原始 .9.png：扫外围 1px 黑线，四边各自保留全部区间（不合并） */
+          function edgeNine() {
+            try {
+              var cw0 = W, ch0 = H;
+              if (cw0 < 7 || ch0 < 7) return null;
+              var c1 = document.createElement("canvas"); c1.width = cw0; c1.height = ch0;
+              var g1 = c1.getContext("2d"); g1.drawImage(img, 0, 0);
+              var d1 = g1.getImageData(0, 0, cw0, ch0).data;
+              function dk(px, py) { var o = (py * cw0 + px) * 4; return d1[o] < 36 && d1[o + 1] < 36 && d1[o + 2] < 36 && d1[o + 3] > 120 }
+              function rn(arr) {
+                var out = [], st = -1;
+                for (var i = 0; i < arr.length; i++) {
+                  if (arr[i]) { if (st < 0) st = i }
+                  else if (st >= 0) { out.push([st, i]); st = -1 }
+                }
+                if (st >= 0) out.push([st, arr.length]);
+                return out;
+              }
+              var tA = [], bA = [], lA = [], rA = [];
+              for (var i2 = 1; i2 < cw0 - 1; i2++) { tA.push(dk(i2, 0)); bA.push(dk(i2, ch0 - 1)) }
+              for (var j2 = 1; j2 < ch0 - 1; j2++) { lA.push(dk(0, j2)); rA.push(dk(cw0 - 1, j2)) }
+              var sxr = rn(tA), syr = rn(lA);
+              if (!sxr.length || !syr.length) return null;
+              var iw2 = cw0 - 2, ih2 = ch0 - 2;
+              var pd2 = { l: Math.round(iw2 * 0.12), r: Math.round(iw2 * 0.12), t: Math.round(ih2 * 0.1), b: Math.round(ih2 * 0.1) };
+              var br2 = rn(bA), rr2 = rn(rA);
+              if (br2.length) { pd2.l = br2[0][0]; pd2.r = Math.max(0, iw2 - br2[br2.length - 1][1]) }
+              if (rr2.length) { pd2.t = rr2[0][0]; pd2.b = Math.max(0, ih2 - rr2[rr2.length - 1][1]) }
+              return { w: iw2, h: ih2, sx: sxr, sy: syr, pad: pd2, nx: sxr.length * 2, ny: syr.length * 2, src: "edge" };
+            } catch (e) { return null }
+          }
+          /* .9 专用：原尺寸导出 PNG，不缩放、不抠底，切片数值与原图一一对应；顺带裁掉外层 1px 黑线 */
+          function nineExport(flip) {
+            var ox = 0, oy = 0, ww = W, hh = H;
+            try {
+              var probe = document.createElement("canvas"); probe.width = W; probe.height = H;
+              var pg = probe.getContext("2d"); pg.drawImage(img, 0, 0);
+              var p0 = pg.getImageData(0, 0, W, 1).data, dark = 0;
+              for (var i = 0; i < W; i++) {
+                if (p0[i * 4 + 3] > 200 && p0[i * 4] < 32 && p0[i * 4 + 1] < 32 && p0[i * 4 + 2] < 32) dark++;
+              }
+              if (dark > W * 0.9) { ox = 1; oy = 1; ww = W - 2; hh = H - 2 }
+            } catch (e) {}
+            var c = document.createElement("canvas"); c.width = Math.max(4, ww); c.height = Math.max(4, hh);
+            var g = c.getContext("2d");
+            if (flip) { g.translate(Math.max(4, ww), 0); g.scale(-1, 1) }
+            g.drawImage(img, ox, oy, ww, hh, 0, 0, ww, hh);
+            return { u: c.toDataURL("image/png"), w: Math.max(4, ww), h: Math.max(4, hh), ox: ox, oy: oy, c: c };
+          }
+          /* 没有 npTc 时，回头扫外围黑线（未编译的原始 .9.png 走这条） */
+          if (!nine) { var en = edgeNine(); if (en) { nine = en; if (gt) gt.textContent = "没找到 npTc，改读外围黑线：" + en.sx.length + "/" + en.sy.length + " 段" } }
+          var slice = Math.max(14, Math.min(64, Math.round(Math.min(w, h) * 0.26)));
+          var pad = Math.max(4, Math.round(Math.min(w, h) * 0.09));
+          var ani = /gif|apng/i.test(file.type || "") || /\.gif$/i.test(file.name || "");
+          var css, L, R = "", applied = "";
+          if (ani) {
+            L = draw(false);
+            css = ".message-bubble{background:transparent url(" + L + ") center / 100% 100% no-repeat !important;" +
+              "border:0 !important;box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:" + pad + "px 16px !important;}\n";
+            applied = "动图整图模式";
+          } else if (nine) {
+            var ex = nineExport(false), exr = nineExport(true);
+            L = ex.u; R = exr.u;
+            var tw = ex.w, th = ex.h;
+            /* 多段拉伸：全部区间都换算到内容坐标，一段都不丢 */
+            var sxA = [], syA = [];
+            for (var i9 = 0; i9 < nine.sx.length; i9++) sxA.push([Math.max(0, Math.min(tw, nine.sx[i9][0] - ex.ox)), Math.max(0, Math.min(tw, nine.sx[i9][1] - ex.ox))]);
+            for (var j9 = 0; j9 < nine.sy.length; j9++) syA.push([Math.max(0, Math.min(th, nine.sy[j9][0] - ex.oy)), Math.max(0, Math.min(th, nine.sy[j9][1] - ex.oy))]);
+            var pdAll = { l: Math.max(0, nine.pad.l - ex.ox), r: Math.max(0, nine.pad.r - ex.ox), t: Math.max(0, nine.pad.t - ex.oy), b: Math.max(0, nine.pad.b - ex.oy) };
+            var S9 = [Math.round(Math.max(0, Math.min(th, syA[0][0]))),
+                      Math.round(Math.max(0, Math.min(tw, tw - sxA[sxA.length - 1][1]))),
+                      Math.round(Math.max(0, Math.min(th, th - syA[syA.length - 1][1]))),
+                      Math.round(Math.max(0, Math.min(tw, sxA[0][0])))];
+            var S9R = [S9[0], S9[3], S9[2], S9[1]];
+            var P9 = [Math.round(pdAll.t), Math.round(pdAll.r), Math.round(pdAll.b), Math.round(pdAll.l)];
+            var pd9 = [Math.max(0, P9[0] - S9[0]), Math.max(0, P9[1] - S9[1]), Math.max(0, P9[2] - S9[2]), Math.max(0, P9[3] - S9[3])];
+            try {
+              NP.fromNine = true; NP.w = tw; NP.h = th;
+              NP.t = sxA[0]; NP.l = syA[0]; NP.b = sxA[0].slice(); NP.r = syA[0].slice(); NP.pad = pdAll;
+            } catch (e) {}
+            /* 线厚：沿每条边的中线扫 alpha，量出「框线真正向内占了多少像素」。
+               角块 S 是为了让装饰完整不被裁（四角要留 49px 才装得下蝴蝶结），
+               但文字没理由也退 49px —— 贴着框线就行。内边距按线厚给，气泡立刻瘦下来，
+               而装饰尺寸、比例一分不动。 */
+            var T4 = [0, 0, 0, 0];
+            try {
+              var cvT = document.createElement("canvas"); cvT.width = W; cvT.height = H;
+              var cxT = cvT.getContext("2d"); cxT.drawImage(img, 0, 0, W, H);
+              var dz = cxT.getImageData(0, 0, W, H).data;
+              function lineDepth(dir) {
+                var best = 0, lim = (dir === 0 || dir === 2) ? Math.min(H, S9[dir]) : Math.min(W, S9[dir]);
+                for (var sm = 0; sm < 5; sm++) {
+                  var f = 0.3 + 0.1 * sm, last = 0;
+                  for (var k = 1; k < lim; k++) {
+                    var o;
+                    if (dir === 0) o = ((k * W) + Math.round(W * f)) * 4;
+                    else if (dir === 2) o = (((H - 1 - k) * W) + Math.round(W * f)) * 4;
+                    else if (dir === 1) o = ((Math.round(H * f) * W) + (W - 1 - k)) * 4;
+                    else o = ((Math.round(H * f) * W) + k) * 4;
+                    if (dz[o + 3] > 12) last = k;
+                  }
+                  if (last > best) best = last;
+                }
+                return best;
+              }
+              T4 = [lineDepth(0), lineDepth(1), lineDepth(2), lineDepth(3)];
+            } catch (e) { T4 = [0, 0, 0, 0]; }
+            var bmeta = { v: 2, S: S9, SR: S9R, P: pd9, T: T4, scale: 1, mirror: bskinMirror(), w: tw, h: th, src: nine.src, seg: [nine.sx.length, nine.sy.length] };
+            /* 真九宫格分片（A 方案）：把整图按 S9 切成 4 角 + 4 边 + 中心九块，
+               全部从同一个 scale 派生尺寸，中间和边纹理都跟着缩放。小图才启用，避免配置体积失控。 */
+            try {
+              if (tw * th <= 400000) {
+                function part(cv, x, y, w0, h0) {
+                  w0 = Math.max(1, Math.round(w0)); h0 = Math.max(1, Math.round(h0));
+                  if (x < 0 || y < 0 || x + w0 > cv.width || y + h0 > cv.height) return null;
+                  var cc = document.createElement("canvas"); cc.width = w0; cc.height = h0;
+                  cc.getContext("2d").drawImage(cv, x, y, w0, h0, 0, 0, w0, h0);
+                  return { u: cc.toDataURL("image/png"), w: w0, h: h0 };
+                }
+                function nineParts(cv, Sl) {
+                  var lw = Sl[3], rw = Sl[1], th0 = Sl[0], bh = Sl[2];
+                  var mw = Math.max(1, tw - lw - rw), mh = Math.max(1, th - th0 - bh);
+                  return {
+                    tl: part(cv, 0, 0, lw, th0), tr: part(cv, tw - rw, 0, rw, th0),
+                    bl: part(cv, 0, th - bh, lw, bh), br: part(cv, tw - rw, th - bh, rw, bh),
+                    t: part(cv, lw, 0, mw, th0), b: part(cv, lw, th - bh, mw, bh),
+                    l: part(cv, 0, th0, lw, mh), r: part(cv, tw - rw, th0, rw, mh),
+                    c: part(cv, lw, th0, mw, mh)
+                  };
+                }
+                var c9t = { l: nineParts(ex.c, S9), r: nineParts(exr.c, S9R) };
+                var tot = 0;
+                ["l", "r"].forEach(function (w2) {
+                  Object.keys(c9t[w2]).forEach(function (kk) { var o = c9t[w2][kk]; if (o) tot += o.u.length });
+                });
+                /* 九宫格分片停用：边块 repeat 会把装饰一条条铺出来，长句背后全是花纹。
+               QQ 的做法是「角固定 + 边沿一个方向拉伸」，正好是 border-image 的 stretch，
+               所以这里不再挂 c9，直接走 border-image 那条路。 */
+            if (false && tot < 2200000) bmeta.c9 = c9t;
+              }
+            } catch (e9) { /* 分片失败就退回 border-image */ }
+            css = bskinCssBody(L, R, bmeta);
+            var multiX = nine.sx.length > 1, multiY = nine.sy.length > 1;
+            applied = "读到你图里的 .9（" + (nine.src === "npTc" ? "npTc 元数据" : "外围黑线") + "）：横拉 " +
+              sxA.map(function (r) { return r[0] + "–" + r[1] }).join("、") + " · 纵拉 " +
+              syA.map(function (r) { return r[0] + "–" + r[1] }).join("、") +
+              "，切片 " + S9.join("/") + (multiX || multiY ? "（" + nine.sx.length + "/" + nine.sy.length + " 段拉伸，border-image 只能按外沿合并）" : "") +
+              (bmeta.mirror ? "，我方是镜像" : "，两侧同向");
+          } else {
+            L = draw(false); R = draw(true);
+            var base = "border-width:" + slice + "px !important;border-style:solid !important;border-color:transparent !important;border-image:url(%U) " + slice + " fill / " + slice + "px / 0 stretch !important;" +
+              "background:transparent !important;box-shadow:none !important;border-radius:0 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:" + pad + "px 16px !important;";
+            css = ".message-bubble.received{" + base.replace("%U", L) + "}\n" +
+                  ".message-bubble.sent{" + base.replace("%U", R) + "}\n";
+            applied = "普通图按九宫切片 " + slice + "px，左右各一套";
+          }
+          var ta = $b("setting-custom-bubble-css"), ck = $b("setting-use-custom-css");
+          if (!ta || !ck) { say("没找到自定义气泡输入框"); return }
+          var sideSel = $b("bskin-side");
+          var side = sideSel ? String(sideSel.value || "both") : "both";
+          mxgBubWrite(css, side);
+
+          /* 存进气泡素材库：以后直接在库里点，不用再贴一次链接。
+             库里存的是成品 CSS（图片已内嵌 dataURL），原链接哪天下架样式也还在。 */
+          try {
+            var lk = String(($b("bskin-link") && $b("bskin-link").value) || "").trim();
+            var lib = [];
+            try { lib = JSON.parse(localStorage.getItem("mxg_skin_lib") || "[]") || [] } catch (e2) { lib = [] }
+            if (!Array.isArray(lib)) lib = [];
+            var hit = null;
+            for (var li = 0; li < lib.length; li++) if (lib[li] && lib[li].type === "bubble" && lib[li].u === lk && lib[li].side === side) hit = lib[li];
+            var nm = (hit && hit.name) || ("点九气泡 " + (lib.length + 1) + (side === "r" ? "（对方）" : side === "s" ? "（我）" : ""));
+            var rec = {
+              id: hit ? hit.id : ("sk" + Date.now() + Math.floor(Math.random() * 90)),
+              name: nm, type: "bubble", side: side, u: lk, u2: lk,
+              s: S9[3], w: tw, h: th,
+              nine: { w: tw, h: th, t: [S9[3], S9[3] + 2], l: [S9[0], S9[0] + 2], pad: { l: S9[3], r: S9[1], t: S9[0], b: S9[2] } },
+              bcss: css, bcssSide: side, ts: Date.now()
+            };
+            if (hit) lib[lib.indexOf(hit)] = rec;
+            else if (lib.length < 12) lib.push(rec);
+            try { localStorage.setItem("mxg_skin_lib", JSON.stringify(lib)) } catch (e3) { alert("本地存满了，先在素材库里删几个旧的") }
+            try { document.dispatchEvent(new CustomEvent("mxg-skin-lib-changed")) } catch (e4) {}
+          } catch (e) {}
+          /* 存进气泡素材库：以后直接在库里点，不用再贴一次链接。
+             库里存的是成品 CSS（含图片），所以就算原链接哪天 404，样式也还在。 */
+          try {
+            var lk = String(($b("bskin-link") && $b("bskin-link").value) || "").trim();
+            var lib = load();
+            var hit = null;
+            for (var li = 0; li < lib.length; li++) if (lib[li] && lib[li].type === "bubble" && lib[li].u === lk) hit = lib[li];
+            var rec = {
+              id: hit ? hit.id : uid(),
+              name: (hit && hit.name) || ("点九气泡 " + (lib.length + 1)),
+              type: "bubble", u: lk, u2: lk,
+              s: S9[3], w: tw, h: th,
+              nine: { w: tw, h: th, t: [S9[3], S9[3] + 2], l: [S9[0], S9[0] + 2], pad: { l: S9[3], r: S9[1], t: S9[0], b: S9[2] } },
+              bcss: css, ts: Date.now()
+            };
+            if (hit) lib[lib.indexOf(hit)] = rec;
+            else if (lib.length < MAX) lib.push(rec);
+            if (stash(lib)) render(true);
+          } catch (e) {}
+          say("已写入气泡并启用（" + (side === "r" ? "只给对方" : side === "s" ? "只给我" : "双方") + "）。" + applied + "。已存入素材库，以后直接在库里点。");
+          if (gt) gt.textContent = "已写入气泡并启用 · " + applied;
+          try { URL.revokeObjectURL(u) } catch (e) {}
+          } catch (q) { var gq = $b("bskin-grab-tip"); if (gq) gq.textContent = "err: " + (q && q.message || q); }
+          });
+        };
+        img.onerror = function () { say("这张图读不了，换一张试试"); try { URL.revokeObjectURL(u) } catch (e) {} };
+        img.src = u;
+      }
+      bootBskin();
+      /* ===== 头像框系统 =====
+         URL 添加 → 识别真实格式（png/gif/webp，webp 再看是否动图）→ 预览 → 收藏 → 切换 → 全局头像统一渲染。
+         渲染方式：头像上面单独叠一张 img（object-fit:contain 保比例），GIF / 动态 WebP 由浏览器原生播放。 */
+      /* ===== 头像框系统 v6.8.0 =====
+         头像框直接挂在「头像自己的容器」里（position:absolute，父级 relative），
+         头像随聊天列表滚动时由浏览器布局一起带走，不再单独追踪坐标、不再有延迟。
+         每个角色 / 每个头像位各存一份配置，互不覆盖。 */
+      var AFS_KEY = "mxg_frames_v2";
+      var AFS_OLD = "mxg_frames";
+      var AF_CACHE = {}, AFS_MEM = null, AFS_TS = 0, AF_TIMER = 0;
+      var AVSEL = 'img[class*="avatar"],img[class*="ava"],img.message-avatar,#offline-chat-screen .oc-av img,' +
+        '.mp-face img,.o404-mask-chip img,.cf-mask-chip img,.memory-char-card img';
+
+      function afNewCfg(fid) { return { on: !!fid, fid: fid || "", scale: 1.3, ox: 0, oy: 0, w: 0, h: 0, op: 1 } }
+      function afUid() { return "f" + Date.now().toString(36) + Math.floor(Math.random() * 90) }
+      function afSrc(img) {
+        var s = String(img.currentSrc || img.src || "");
+        if (!s || s === location.href || /^about:|^data:,$/i.test(s)) return "";
+        return s;
+      }
+      function afHash(s) {
+        var h = 5381;
+        for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) & 0x7fffffff;
+        return "h" + h;
+      }
+
+      /* ---------- 数据（按角色 key 分开存） ---------- */
+      function afLoad() {
+        if (AFS_MEM && Date.now() - AFS_TS < 400) return AFS_MEM;
+        var o = null;
+        try { o = JSON.parse(localStorage.getItem(AFS_KEY) || "null") } catch (e) {}
+        if (!o || typeof o !== "object") o = { v: 2, list: [], def: afNewCfg(""), roles: {} };
+        if (!Array.isArray(o.list)) o.list = [];
+        if (!o.def || typeof o.def !== "object") o.def = afNewCfg("");
+        if (!o.roles || typeof o.roles !== "object") o.roles = {};
+        if (o.v !== 2) afMigrate(o);
+        AFS_MEM = o; AFS_TS = Date.now();
+        return o;
+      }
+      function afPersist(o) {
+        var str = JSON.stringify(o);
+        try { localStorage.setItem(AFS_KEY, str); return true } catch (e) {}
+        /* 空间紧张时，先把旧版（v6.7）的头像框键腾出来再写一次 */
+        try { localStorage.removeItem(AFS_OLD); localStorage.setItem(AFS_KEY, str); return true } catch (e) {}
+        return false;
+      }
+      function afSave(o) { AFS_MEM = o; AFS_TS = Date.now(); return afPersist(o) }
+      /* 旧版（全局单框 + 顶层叠加层）数据迁移，不丢用户已存的框 */
+      function afMigrate(o) {
+        o.v = 2;
+        try {
+          var old = JSON.parse(localStorage.getItem(AFS_OLD) || "null");
+          if (old && typeof old === "object") {
+            if (Array.isArray(old.list)) old.list.forEach(function (it) {
+              if (!it || !it.url) return;
+              if (o.list.some(function (x) { return x.url === it.url })) return;
+              o.list.push({ id: it.id || afUid(), name: it.name || "旧头像框", url: it.url, format: it.format || "", animated: !!it.animated, createdAt: it.createdAt || Date.now() });
+            });
+            if (old.active) {
+              o.def.on = true; o.def.fid = old.active;
+              if (old.size >= 1 && old.size <= 2.2) o.def.scale = old.size;
+            }
+            if (old.off) { o.def.ox = old.off.x || 0; o.def.oy = old.off.y || 0 }
+            if (old.pins) Object.keys(old.pins).forEach(function (k) {
+              var key = "a:" + String(k).replace(/^k/, "h");
+              if (!o.roles[key]) o.roles[key] = afNewCfg(old.pins[k]);
+            });
+          }
+        } catch (e) {}
+        afPersist(o);
+        return o;
+      }
+
+      /* ---------- 角色身份 ---------- */
+      /* 头像位身份：优先用消息自带的 data-sender，和头像图片无关 ——
+         换头像、换链接都不会把配置弄丢；「我」永远是 c:me，「对方的那个角色」永远是 c:char，
+         群聊里每个成员是 c:<成员id>。没挂消息的头像（设置页预览等）才退回地址哈希。 */
+      function afKeyOf(img) {
+        var w = null;
+        try { w = img.closest(".message-wrapper") } catch (e) {}
+        if (w) {
+          var sid = String(w.getAttribute("data-sender") || (w.dataset && w.dataset.sender) || "");
+          if (sid === "user_me") return "c:me";
+          if (sid === "ta") return "c:char";
+          if (sid) return "c:" + sid;
+        }
+        var src = afSrc(img);
+        return src ? "a:" + afHash(src) : "";
+      }
+      /* 聊天页右上角那张大图、设置页顶部头像属于页头装饰，不是头像位，不挂框 */
+      function afExcluded(img) {
+        if (img.closest && img.closest("#chat-hero-avatar,.chat-hero-avatar")) return true;
+        if (img.closest && img.closest("#chat-list-screen")) return true;
+        if (img.id === "settings-header-avatar") return true;
+        if (img.closest && img.closest(".settings-app-header")) return true;
+        if (img.classList && img.classList.contains("mxg-avframe")) return true;
+        return false;
+      }
+      function afLabel(img, key) {
+        if (key.indexOf("c:") === 0) {
+          var id = key.slice(2);
+          try {
+            var c = (db.characters || []).find(function (x) { return x.id === id });
+            if (c) return (c.remarkName || c.realName || c.name || "角色") + " · 角色";
+            var gs = db.groups || [];
+            for (var i = 0; i < gs.length; i++) {
+              var m = (gs[i].members || []).find(function (x) { return x.id === id });
+              if (m) return (m.groupNickname || m.realName || "群成员") + " · 群成员";
+            }
+          } catch (e) {}
+          return "角色 " + String(id).slice(-4);
+        }
+        var alt = String(img.getAttribute("alt") || "").trim();
+        if (alt) return alt;
+        try {
+          if (img.id === "setting-char-avatar-preview") return "角色头像";
+          if (img.id === "setting-my-avatar-preview") return "我的头像";
+        } catch (e) {}
+        return "头像位 " + String(key).slice(-4);
+      }
+
+      /* ---------- 容器内挂载 ---------- */
+      function afHost(img) {
+        var p = img.parentNode;
+        if (p && p.nodeType === 1 && p.classList && p.classList.contains("mxg-avc")) return p;
+        return null;
+      }
+      function afWrap(img, key) {
+        var host = afHost(img);
+        if (host) return host;
+        var w0 = img.offsetWidth, h0 = img.offsetHeight;
+        host = document.createElement("span");
+        host.className = "mxg-avc";
+        if (key) host.setAttribute("data-avkey", key);
+        img.parentNode.insertBefore(host, img);
+        host.appendChild(img);
+        /* 聊天页的消息头像是 absolute 定位（left/top/28px，靠气泡排版），
+           包一层后把定位参数搬到容器上，头像本体改为填满容器，位置不变 */
+        var ci = {};
+        try { ci = getComputedStyle(img) } catch (e) {}
+        if (ci.position === "absolute" || ci.position === "fixed") {
+          host.style.setProperty("position", "absolute", "important");
+          ["left", "right", "top", "bottom"].forEach(function (k) {
+            if (ci[k] && ci[k] !== "auto") host.style.setProperty(k, ci[k], "important");
+          });
+          if (w0 > 4) host.style.setProperty("width", w0 + "px", "important");
+          if (h0 > 4) host.style.setProperty("height", h0 + "px", "important");
+          if (ci.zIndex && ci.zIndex !== "auto") host.style.setProperty("z-index", ci.zIndex);
+          try {
+            img.style.setProperty("position", "static", "important");
+            img.style.setProperty("inset", "auto", "important");
+            img.style.setProperty("margin", "0", "important");
+            img.style.setProperty("box-sizing", "border-box", "important");
+          } catch (e) {}
+        }
+        /* 头像统一圆形 + 透明底：项目全局给 img 设了灰底，叠加时会露出来 */
+        try {
+          img.style.setProperty("border-radius", "50%", "important");
+          img.style.setProperty("background", "transparent", "important");
+          img.style.setProperty("object-fit", "cover", "important");
+          img.style.setProperty("box-shadow", "none", "important");
+        } catch (e) {}
+        var w1 = img.offsetWidth, h1 = img.offsetHeight;
+        if (w0 > 4 && h0 > 4 && (!w1 || Math.abs(w1 - w0) > 3 || Math.abs(h1 - h0) > 3)) {
+          host.style.width = w0 + "px"; host.style.height = h0 + "px";
+          img.style.width = "100%"; img.style.height = "100%";
+        }
+        /* 父级原本为了裁圆而 overflow:hidden，会把超出头像的框切掉 */
+        var pc = host.parentNode;
+        if (pc && pc.nodeType === 1) {
+          var ov = "";
+          try { ov = getComputedStyle(pc).overflow } catch (e) {}
+          if (ov === "hidden" || ov === "clip") {
+            if (pc.__afOv == null) pc.__afOv = pc.style.overflow;
+            pc.style.overflow = "visible";
+          }
+        }
+        return host;
+      }
+      function afFrameImg(host) {
+        var f = host.querySelector("img.mxg-avframe");
+        if (!f) {
+          f = new Image();
+          f.className = "mxg-avframe";
+          f.alt = "";
+          f.setAttribute("aria-hidden", "true");
+          host.appendChild(f);
+        }
+        return f;
+      }
+      function afDropFrame(host) {
+        if (!host) return;
+        var f = host.querySelector("img.mxg-avframe");
+        if (f) { f.remove(); return }
+        /* 被单独关掉的头像位，容器也一起还回去（不留下多余的空壳） */
+        if (host.classList && host.classList.contains("mxg-avc") && !host.querySelector("img.mxg-avframe") && host.parentNode) {
+          var im = host.querySelector("img");
+          if (im) { host.parentNode.insertBefore(im, host); host.remove() }
+        }
+      }
+
+      function afCss() {
+        return ".mxg-avc{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;line-height:0;vertical-align:middle;z-index:3;overflow:visible;}" +
+          "#chat-room-screen .message-wrapper,#chat-room-screen .message-bubble-row{overflow:visible!important;}" +
+          "#chat-room-screen .message-wrapper:has(.mxg-avc){content-visibility:visible!important;}" +
+          ".mxg-avc>img.mxg-avframe{position:absolute;left:50%;top:50%;width:calc(100% * var(--fwr,var(--fs,1.3)))!important;height:calc(100% * var(--fhr,var(--fs,1.3)))!important;max-width:none!important;max-height:none!important;object-fit:contain;pointer-events:none;z-index:2;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;filter:none!important;opacity:var(--fo,1);transform:translate(calc(-50% + var(--ox,0%)),calc(-50% + var(--oy,0%)));}" +
+          "img[class*=avatar],img[class*=ava],img.message-avatar,.oc-av img{border-radius:50%!important;object-fit:cover!important;}";
+      }
+
+      function afApply() {
+        var st = document.getElementById("mxg-afcss2");
+        if (!st) { st = document.createElement("style"); st.id = "mxg-afcss2"; document.head.appendChild(st) }
+        if (st.__v !== 2) { st.textContent = afCss(); st.__v = 2 }
+        var o = afLoad();
+        var nodes = [];
+        try { nodes = [].slice.call(document.querySelectorAll(AVSEL)) } catch (e) {}
+        for (var i = 0; i < nodes.length; i++) {
+          var img = nodes[i];
+          if (!img.isConnected) continue;
+          var host = afHost(img);
+          if (afExcluded(img)) { afDropFrame(host); continue }
+          if (!(img.offsetWidth >= 6 && img.offsetHeight >= 6)) { afDropFrame(host); continue }
+          var src = afSrc(img);
+          if (!src) { afDropFrame(host); continue }
+          var key = afKeyOf(img);
+          if (!key) { afDropFrame(host); continue }
+          var legacy = "a:" + afHash(afSrc(img));
+          var c = o.roles[key] || o.roles[legacy] || o.def;
+          var it = null;
+          for (var j = 0; j < o.list.length; j++) if (o.list[j].id === c.fid) { it = o.list[j]; break }
+          if (!c.on || !it || !it.url) { afDropFrame(host); continue }
+          host = afWrap(img, key);
+          if (host.getAttribute("data-avkey") !== key) host.setAttribute("data-avkey", key);
+          var f = afFrameImg(host);
+          if (f.getAttribute("data-src") !== it.url) { f.src = it.url; f.setAttribute("data-src", it.url) }
+          f.style.setProperty("--fs", String(c.scale || 1.3));
+          f.style.setProperty("--ox", (c.ox || 0) + "%");
+          f.style.setProperty("--oy", (c.oy || 0) + "%");
+          f.style.setProperty("--fo", String(c.op == null ? 1 : c.op));
+          f.style.removeProperty("--fw"); f.style.removeProperty("--fh");
+          if (c.w > 0) f.style.setProperty("--fwr", String(c.w / 100)); else f.style.removeProperty("--fwr");
+          if (c.h > 0) f.style.setProperty("--fhr", String(c.h / 100)); else f.style.removeProperty("--fhr");
+        }
+      }
+      function afQueue(ms) {
+        clearTimeout(AF_TIMER);
+        AF_TIMER = setTimeout(function () { try { afApply() } catch (e) {} }, ms || 50);
+      }
+      /* 只在结构变化时同步一次；不监听滚动、不做逐帧追踪 */
+      (function () {
+        if (window.__afBound) return; window.__afBound = 1;
+        window.addEventListener("resize", function () { afQueue(80) });
+        try {
+          new MutationObserver(function (recs) {
+            for (var i = 0; i < recs.length; i++) {
+              var t = recs[i].target;
+              if (t && t.classList && (t.classList.contains("mxg-avc") || (t.parentElement && t.parentElement.classList && t.parentElement.classList.contains("mxg-avc")))) continue;
+              afQueue(50); return;
+            }
+          }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class", "alt"] });
+        } catch (e) {}
+      })();
+
+      function afImg(u) {
+        if (!u) return null;
+        var it = AF_CACHE[u];
+        if (!it) { it = new Image(); it.referrerPolicy = "no-referrer"; it.src = u; AF_CACHE[u] = it }
+        return it;
+      }
+      function afByExt(u) {
+        var m = String(u).split("?")[0].split("#")[0].match(/\.(png|gif|webp|jpe?g|apng)$/i);
+        if (!m) return "";
+        var e = m[1].toLowerCase();
+        return e === "jpeg" ? "jpg" : e;
+      }
+      /* 真实字节识别：不看后缀，看魔数 + 容器块 */
+      function afSniff(bytes, ct) {
+        var r = { format: "", animated: false };
+        var u8 = new Uint8Array(bytes), lim = Math.min(u8.length, 96 * 1024);
+        function has4(a, b, c, d) {
+          for (var i = 8; i + 3 < lim; i++) {
+            if (u8[i] === a && u8[i + 1] === b && u8[i + 2] === c && u8[i + 3] === d) return true;
+          }
+          return false;
+        }
+        var isPng = u8[0] === 137 && u8[1] === 80 && u8[2] === 78 && u8[3] === 71;
+        var isGif = u8[0] === 71 && u8[1] === 73 && u8[2] === 70;
+        var isWebp = u8[0] === 82 && u8[1] === 73 && u8[2] === 70 && u8[3] === 70 && u8[8] === 87 && u8[9] === 69 && u8[10] === 66 && u8[11] === 80;
+        var isJpg = u8[0] === 255 && u8[1] === 216;
+        var ctlow = String(ct || "").toLowerCase();
+        if (isGif) { r.format = "gif"; r.animated = true }
+        else if (isWebp) {
+          r.format = "webp";
+          r.animated = has4(65, 78, 73, 77) || has4(65, 78, 77, 70);   /* ANIM / ANMF */
+        } else if (isPng) {
+          r.format = "png";
+          r.animated = has4(97, 99, 84, 76);                            /* acTL = APNG */
+        } else if (isJpg) { r.format = "jpg" }
+        else if (ctlow.indexOf("gif") > -1) { r.format = "gif"; r.animated = true }
+        else if (ctlow.indexOf("webp") > -1) { r.format = "webp" }
+        else if (ctlow.indexOf("png") > -1) { r.format = "png" }
+        else if (ctlow.indexOf("jpeg") > -1 || ctlow.indexOf("jpg") > -1) { r.format = "jpg" }
+        return r;
+      }
+      /* 先按"能不能显示"验证，再按真实字节/响应头识别格式 */
+      function afResolve(url, cb) {
+        var done = false;
+        var timer = setTimeout(function () { fin({ ok: false, why: "加载超时（12 秒没有响应）" }) }, 12000);
+        function fin(r) { if (done) return; done = true; clearTimeout(timer); cb(r) }
+        var probe = new Image();
+        probe.referrerPolicy = "no-referrer";
+        probe.onload = function () {
+          if (!probe.naturalWidth) { fin({ ok: false, why: "图片能下载但解码失败" }); return }
+          var base = { ok: true, w: probe.naturalWidth, h: probe.naturalHeight, format: afByExt(url) || "unknown", animated: false, note: "" };
+          var settled = false;
+          function settle(r) { if (settled) return; settled = true; fin(r) }
+          try {
+            fetch(url, { mode: "cors", cache: "force-cache" }).then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              var ct = res.headers.get("content-type") || "";
+              return res.arrayBuffer().then(function (b) { return { ct: ct, b: b } });
+            }).then(function (o) {
+              var s = afSniff(o.b, o.ct);
+              base.format = s.format || base.format;
+              base.animated = !!s.animated;
+              if (!s.format) base.note = "响应头 " + (o.ct || "无") + "，按地址判断";
+              settle(base);
+            }).catch(function () {
+              base.animated = /gif|apng/i.test(base.format) || /\.gif(\?|#|$)/i.test(url);
+              base.note = "跨域拿不到响应体，格式按地址判断";
+              settle(base);
+            });
+          } catch (e) { settle(base) }
+        };
+        probe.onerror = function () { fin({ ok: false, why: "图片打不开（链接失效 / 防盗链 / 需要登录）" }) };
+        probe.src = url;
+      }
+
+      /* ---------- 全局渲染 ---------- */
+
+
+      /* ---------- 管理面板 ---------- */
+      function afSpots() {
+        var out = [], seen = {}, nodes = [];
+        try { nodes = [].slice.call(document.querySelectorAll(AVSEL)) } catch (e) {}
+        for (var i = 0; i < nodes.length; i++) {
+          var img = nodes[i];
+          if (!img.isConnected || afExcluded(img)) continue;
+          if (!(img.offsetWidth >= 6 && img.offsetHeight >= 6)) continue;
+          if (!afSrc(img)) continue;
+          var key = afKeyOf(img);
+          if (!key || seen[key]) continue;
+          seen[key] = 1;
+          out.push({ key: key, img: img, label: afLabel(img, key) });
+        }
+        /* 页面上没有可见头像时（比如正停在设置页），也得能选「我」和「对方」，
+           否则下拉里只剩「全部头像」，看起来就像没有单独设置这个功能。 */
+        if (!seen["c:me"]) out.push({ key: "c:me", img: null, label: "我" });
+        if (!seen["c:char"]) {
+          var _nm = "对方";
+          try {
+            var _c0 = (typeof db !== "undefined" && db.characters || []).filter(function (x) { return x.id === currentChatId })[0];
+            if (_c0) _nm = _c0.remarkName || _c0.name || "对方";
+          } catch (e) {}
+          out.push({ key: "c:char", img: null, label: _nm === "对方" ? "对方" : _nm + "（对方）" });
+        }
+        return out;
+      }
+
+      function afModal(editKey) {
+        var old = document.getElementById("mxg-af-mgr2");
+        if (old) { try { old.remove() } catch (e) {} }
+        var o = afLoad();
+        if (!o.list.length && !o.def.fid) { /* 空状态也照常打开 */ }
+        var spots = afSpots();
+        if (!editKey) editKey = "__def";
+
+        var mask = document.createElement("div");
+        mask.id = "mxg-af-mgr2";
+        mask.style.cssText = "position:fixed;inset:0;z-index:99990;background:rgba(18,18,20,.46);display:flex;align-items:flex-end;justify-content:center;";
+        var card = document.createElement("div");
+        card.style.cssText = "width:min(100%,560px);max-height:88vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px 22px;box-sizing:border-box;font-family:inherit;";
+
+        var head = document.createElement("div");
+        head.style.cssText = "display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px;";
+        var ttl = document.createElement("div");
+        ttl.innerHTML = '<div style="font-size:16px;font-weight:800;color:#141414;letter-spacing:-.01em;">头像框</div>' +
+          '<div style="font-size:10.5px;color:#8b8b93;line-height:1.6;margin-top:3px;">框是挂在头像内部的，跟着头像一起滚；每个角色可以各用各的框、各调各的位置。</div>';
+        var closeBtn = document.createElement("button");
+        closeBtn.type = "button"; closeBtn.textContent = "关闭";
+        closeBtn.style.cssText = "border:0;background:transparent;color:#8b8b93;font-size:11px;padding:4px;cursor:pointer;flex:0 0 auto;";
+        closeBtn.addEventListener("click", function () { mask.remove() });
+        head.appendChild(ttl); head.appendChild(closeBtn);
+        card.appendChild(head);
+
+        /* --- 编辑对象 --- */
+        var who = document.createElement("div");
+        who.style.cssText = "display:flex;align-items:center;gap:8px;margin:12px 0 10px;";
+        var wl = document.createElement("div");
+        wl.textContent = "调整对象";
+        wl.style.cssText = "font-size:11px;color:#555;flex:0 0 auto;";
+        var sel = document.createElement("select");
+        sel.style.cssText = "flex:1;min-width:0;font-size:11.5px;padding:7px 8px;border:1px solid #e6e6e8;border-radius:8px;background:#fff;color:#141414;";
+        var optDef = document.createElement("option");
+        optDef.value = "__def"; optDef.textContent = "全部头像（默认）";
+        sel.appendChild(optDef);
+        spots.forEach(function (sp) {
+          var op = document.createElement("option");
+          op.value = sp.key; op.textContent = sp.label + (o.roles[sp.key] ? " · 已单独设置" : "");
+          sel.appendChild(op);
+        });
+        if (editKey !== "__def" && !spots.some(function (s) { return s.key === editKey; })) {
+          var op2 = document.createElement("option");
+          op2.value = editKey; op2.textContent = "这个头像位";
+          sel.appendChild(op2);
+        }
+        sel.value = editKey;
+        who.appendChild(wl); who.appendChild(sel);
+        card.appendChild(who);
+
+        /* --- 实时预览（不用去消息里翻，改一下这里立刻能看到） --- */
+        var pvList = [], pvIdx = 0, pvs = [];
+        spots.forEach(function (sp) { try { var u = sp.img ? afSrc(sp.img) : ""; if (u && pvList.indexOf(u) < 0) pvList.push(u) } catch (e) {} });
+        try {
+          var _c1 = (typeof db !== "undefined" && db.characters || []).filter(function (x) { return x.id === currentChatId })[0];
+          if (_c1) {
+            if (_c1.myAvatar && pvList.indexOf(_c1.myAvatar) < 0) pvList.push(_c1.myAvatar);
+            if (_c1.avatar && pvList.indexOf(_c1.avatar) < 0) pvList.push(_c1.avatar);
+          }
+        } catch (e) {}
+        try {
+          var mine = null;
+          for (var si = 0; si < spots.length; si++) if (spots[si].key === editKey) { mine = spots[si]; break }
+          var mu = (mine && mine.img) ? afSrc(mine.img) : "";
+          if (!mu && editKey.indexOf("c:") === 0) {
+            var cid = editKey.slice(2), cc = (db.characters || []).filter(function (x) { return x.id === cid })[0];
+            if (cc) mu = cc.avatar || cc.avatarUrl || cc.headImage || "";
+          }
+          if (mu) { var ix = pvList.indexOf(mu); if (ix >= 0) pvIdx = ix; else pvList.unshift(mu) }
+        } catch (e) {}
+        if (!pvList.length) { try { var sp0 = (document.getElementById("setting-my-avatar-preview") || {}).src; if (sp0) pvList.push(sp0) } catch (e) {} }
+        if (!pvList.length) pvList.push("");
+
+        var stage = document.createElement("div");
+        stage.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px 10px 16px;margin:2px 0 10px;border:1px solid #f0f0f2;border-radius:12px;" +
+          "background:#fff repeating-conic-gradient(#fcfcfd 0% 25%,#f2f2f5 0% 50%) 50%/13px 13px;overflow:hidden;";
+        var stageRow1 = document.createElement("div");
+        stageRow1.style.cssText = "display:flex;align-items:center;justify-content:center;gap:20px;";
+        var stageRow2 = document.createElement("div");
+        stageRow2.style.cssText = "display:flex;align-items:center;justify-content:center;gap:26px;margin-top:2px;";
+        stage.appendChild(stageRow1); stage.appendChild(stageRow2);
+
+        function buildPv(size, cap, parent) {
+          var cell = document.createElement("div");
+          cell.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto;";
+          var holder = document.createElement("div");
+          holder.className = "mxg-avc";
+          holder.style.cssText = "position:relative;display:flex;align-items:center;justify-content:center;width:" + size + "px;height:" + size + "px;overflow:visible;";
+          var av = document.createElement("img");
+          av.className = "mxg-afpv";
+          av.alt = "";
+          av.style.cssText = "width:" + size + "px;height:" + size + "px;border-radius:50%;object-fit:cover;display:block;background:linear-gradient(135deg,#eceef2,#d9dbe3);box-shadow:0 2px 8px rgba(0,0,0,.10);";
+          var fr = document.createElement("img");
+          fr.className = "mxg-avframe";
+          fr.alt = ""; fr.setAttribute("aria-hidden", "true");
+          holder.appendChild(av); holder.appendChild(fr);
+          var c = document.createElement("div");
+          c.textContent = cap;
+          c.style.cssText = "font-size:9px;color:#9a9aa2;letter-spacing:.02em;margin-top:" + Math.round(size * 0.16 + 6) + "px;";
+          cell.appendChild(holder); cell.appendChild(c);
+          (parent || stage).appendChild(cell);
+          pvs.push({ av: av, fr: fr });
+          return holder;
+        }
+        buildPv(116, "大图细看", stageRow1);
+        buildPv(44, "44px", stageRow2);
+        buildPv(30, "消息里 28px", stageRow2);
+
+        var pvNote = document.createElement("div");
+        pvNote.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;";
+        var pvTxt = document.createElement("div");
+        pvTxt.style.cssText = "font-size:10px;color:#9a9aa2;line-height:1.5;";
+        pvTxt.textContent = "拖动滑块，上面这张脸会立刻变。三档尺寸按同一比例算，哪档对得上就都对得上。";
+        var pvSwitch = document.createElement("button");
+        pvSwitch.type = "button";
+        pvSwitch.textContent = "换个头像看";
+        pvSwitch.style.cssText = "border:1px solid #e6e6e8;background:#fff;color:#555;border-radius:999px;padding:5px 10px;font-size:10px;cursor:pointer;flex:0 0 auto;";
+        pvSwitch.addEventListener("click", function () {
+          if (pvList.length < 2) return;
+          pvIdx = (pvIdx + 1) % pvList.length;
+          renderPv();
+        });
+        if (pvList.length < 2) pvSwitch.style.opacity = ".45";
+        pvNote.appendChild(pvTxt); pvNote.appendChild(pvSwitch);
+
+        card.appendChild(stage);
+        card.appendChild(pvNote);
+
+        function renderPv() {
+          var oo = afLoad();
+          var c = editKey === "__def" ? oo.def : (oo.roles[editKey] || oo.def);
+          var it = null;
+          for (var j = 0; j < oo.list.length; j++) if (oo.list[j].id === c.fid) { it = oo.list[j]; break }
+          var u = pvList[pvIdx] || "";
+          for (var k = 0; k < pvs.length; k++) {
+            var p = pvs[k];
+            if ((p.av.getAttribute("data-u") || "") !== u) {
+              if (u) { p.av.src = u; p.av.setAttribute("data-u", u) }
+              else { p.av.removeAttribute("src"); p.av.setAttribute("data-u", "") }
+            }
+            if (!c.on || !it || !it.url) { p.fr.style.display = "none"; continue }
+            p.fr.style.display = "";
+            if (p.fr.getAttribute("data-src") !== it.url) { p.fr.src = it.url; p.fr.setAttribute("data-src", it.url) }
+            p.fr.style.setProperty("--fs", String(c.scale || 1.3));
+            p.fr.style.setProperty("--ox", (c.ox || 0) + "%");
+            p.fr.style.setProperty("--oy", (c.oy || 0) + "%");
+            p.fr.style.setProperty("--fo", String(c.op == null ? 1 : c.op));
+            p.fr.style.removeProperty("--fw"); p.fr.style.removeProperty("--fh");
+            if (c.w > 0) p.fr.style.setProperty("--fwr", String(c.w / 100)); else p.fr.style.removeProperty("--fwr");
+            if (c.h > 0) p.fr.style.setProperty("--fhr", String(c.h / 100)); else p.fr.style.removeProperty("--fhr");
+          }
+        }
+        renderPv();
+
+        var box = document.createElement("div");
+        box.style.cssText = "border:1px solid #f0f0f2;border-radius:12px;padding:12px 12px 8px;background:#fbfbfc;";
+        card.appendChild(box);
+
+        function cfgOf(key) {
+          var oo = afLoad();
+          if (key === "__def") return oo.def;
+          if (!oo.roles[key]) {
+            /* 第一次点开某个头像位时，先把默认配置复制过来，避免"只是看一眼"就把框关掉 */
+            var base = oo.def, cp = { on: base.on, fid: base.fid, scale: base.scale, ox: base.ox, oy: base.oy, w: base.w, h: base.h, op: base.op };
+            oo.roles[key] = cp;
+            return cp;
+          }
+          return oo.roles[key];
+        }
+        function flush() { afSave(afLoad()); afQueue(0); try { renderPv() } catch (e) {} }
+
+        function row(label, build) {
+          var w = document.createElement("div");
+          w.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:9px;";
+          var l = document.createElement("div");
+          l.textContent = label;
+          l.style.cssText = "font-size:11px;color:#555;flex:0 0 56px;";
+          w.appendChild(l);
+          build(w);
+          box.appendChild(w);
+          return w;
+        }
+        function slider(min, max, step, val, onChange, suffix, fmt) {
+          var r = document.createElement("input");
+          r.type = "range"; r.min = min; r.max = max; r.step = step; r.value = val;
+          r.style.cssText = "flex:1;min-width:0;accent-color:#141414;";
+          var v = document.createElement("div");
+          v.style.cssText = "font-size:11px;color:#141414;flex:0 0 48px;text-align:right;";
+          v.textContent = fmt ? fmt(val) : (val + (suffix || ""));
+          r.addEventListener("input", function () {
+            onChange(parseFloat(r.value));
+            v.textContent = fmt ? fmt(parseFloat(r.value)) : (r.value + (suffix || ""));
+          });
+          return { r: r, v: v };
+        }
+
+        var cur = cfgOf(editKey);
+
+        /* 用哪个框 */
+        var frameSel = document.createElement("select");
+        frameSel.style.cssText = "flex:1;min-width:0;font-size:11.5px;padding:6px 8px;border:1px solid #e6e6e8;border-radius:8px;background:#fff;";
+        var noneOpt = document.createElement("option");
+        noneOpt.value = "__none"; noneOpt.textContent = "不使用头像框";
+        frameSel.appendChild(noneOpt);
+        o.list.forEach(function (it) {
+          var op = document.createElement("option");
+          op.value = it.id; op.textContent = (it.name || "未命名") + " · " + String(it.format || "?").toUpperCase() + (it.animated ? " 动图" : "");
+          frameSel.appendChild(op);
+        });
+        frameSel.value = cur.on && cur.fid ? cur.fid : "__none";
+        frameSel.addEventListener("change", function () {
+          var c2 = cfgOf(editKey);
+          if (frameSel.value === "__none") { c2.on = false; c2.fid = "" }
+          else { c2.on = true; c2.fid = frameSel.value }
+          flush();
+        });
+        row("头像框", function (w) {
+          if (!o.list.length) {
+            var t = document.createElement("div");
+            t.textContent = "还没有素材，先在下面添加一个";
+            t.style.cssText = "font-size:10.5px;color:#b0b0b8;";
+            w.appendChild(t);
+            return;
+          }
+          w.appendChild(frameSel);
+        });
+
+        row("缩放", function (w) {
+          var s = slider(0.6, 2.4, 0.02, cur.scale || 1.3, function (v) { cfgOf(editKey).scale = v; flush() }, "%", function (v) { return Math.round(v * 100) + "%" });
+          w.appendChild(s.r); w.appendChild(s.v);
+          s.v.textContent = Math.round((cur.scale || 1.3) * 100) + "%";
+        });
+        row("左右", function (w) {
+          var s = slider(-40, 40, 1, cur.ox || 0, function (v) { cfgOf(editKey).ox = v; flush() }, "%");
+          w.appendChild(s.r); w.appendChild(s.v);
+        });
+        row("上下", function (w) {
+          var s = slider(-40, 40, 1, cur.oy || 0, function (v) { cfgOf(editKey).oy = v; flush() }, "%");
+          w.appendChild(s.r); w.appendChild(s.v);
+        });
+        function pctText(v) { return v > 0 ? Math.round(v) + "%" : "自动"; }
+        row("宽", function (w) {
+          var s = slider(0, 300, 1, cur.w || 0, function (v) { cfgOf(editKey).w = Math.round(v); flush() }, "%", pctText);
+          w.appendChild(s.r); w.appendChild(s.v);
+        });
+        row("高", function (w) {
+          var s = slider(0, 300, 1, cur.h || 0, function (v) { cfgOf(editKey).h = Math.round(v); flush() }, "%", pctText);
+          w.appendChild(s.r); w.appendChild(s.v);
+        });
+        row("透明", function (w) {
+          var s = slider(50, 100, 1, Math.round((cur.op == null ? 1 : cur.op) * 100), function (v) { cfgOf(editKey).op = v / 100; flush() }, "%", function (v) { return Math.round(v) + "%" });
+          w.appendChild(s.r); w.appendChild(s.v);
+        });
+
+        /* 单独设置 / 恢复默认 */
+        var acts = document.createElement("div");
+        acts.style.cssText = "display:flex;gap:8px;margin:4px 0 2px;flex-wrap:wrap;";
+        if (editKey !== "__def") {
+          var bClear = document.createElement("button");
+          bClear.type = "button"; bClear.textContent = "这个头像位恢复默认";
+          bClear.style.cssText = "border:1px solid #e6e6e8;background:#fff;color:#555;border-radius:999px;padding:6px 12px;font-size:10.5px;cursor:pointer;";
+          bClear.addEventListener("click", function () {
+            var oo = afLoad(); delete oo.roles[editKey]; afSave(oo); afQueue(0); afModal(editKey);
+          });
+          acts.appendChild(bClear);
+        }
+        var hint = document.createElement("div");
+        hint.style.cssText = "font-size:10px;color:#9a9aa2;line-height:1.6;";
+        hint.textContent = (editKey === "__def"
+          ? "默认设置对所有没单独设置过的头像生效。想只改某一个角色，在上面「调整对象」里选它。"
+          : "这里只改这一个头像位，其他头像不受影响。") +
+          " 宽 / 高都是相对头像的比例，所以大图和小图上的位置永远一致；写死像素会在大头像上刚好、28px 上全糊住，所以不再用像素。";
+        acts.appendChild(hint);
+        box.appendChild(acts);
+
+        sel.addEventListener("change", function () { afModal(sel.value) });
+
+        /* --- 素材库 --- */
+        var sec = document.createElement("div");
+        sec.style.cssText = "font-size:11px;font-weight:700;color:#141414;margin:16px 0 8px;";
+        sec.textContent = "素材库（" + o.list.length + "）";
+        card.appendChild(sec);
+
+        var listBox = document.createElement("div");
+        card.appendChild(listBox);
+        function renderList() {
+          listBox.innerHTML = "";
+          var oo = afLoad();
+          if (!oo.list.length) {
+            var e = document.createElement("div");
+            e.textContent = "还没有头像框素材，用下面的输入框加一个图片直链（PNG / GIF / WebP 都行）。";
+            e.style.cssText = "font-size:10.5px;color:#b0b0b8;line-height:1.7;padding:4px 0 8px;";
+            listBox.appendChild(e);
+            return;
+          }
+          oo.list.forEach(function (it) {
+            var r = document.createElement("div");
+            r.style.cssText = "display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f4f4f6;";
+            var th = document.createElement("div");
+            th.style.cssText = "width:34px;height:34px;border-radius:8px;background:#f4f4f6;flex:0 0 34px;display:flex;align-items:center;justify-content:center;overflow:hidden;";
+            var ti = document.createElement("img");
+            ti.src = it.url; ti.alt = ""; ti.referrerPolicy = "no-referrer";
+            ti.style.cssText = "width:30px;height:30px;object-fit:contain;background:transparent;";
+            th.appendChild(ti);
+            var meta = document.createElement("div");
+            meta.style.cssText = "flex:1;min-width:0;";
+            var nm = document.createElement("div");
+            nm.textContent = it.name || "未命名";
+            nm.style.cssText = "font-size:12px;color:#141414;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+            var sub = document.createElement("div");
+            var usedBy = ["__def"].filter(function () { return oo.def.fid === it.id });
+            var roleUse = Object.keys(oo.roles || {}).filter(function (k) { return oo.roles[k] && oo.roles[k].fid === it.id && oo.roles[k].on });
+            sub.textContent = String(it.format || "?").toUpperCase() + (it.animated ? " · 动图" : " · 静态") +
+              (usedBy.length ? " · 默认在用" : "") + (roleUse.length ? " · " + roleUse.length + " 处单独在用" : "");
+            sub.style.cssText = "font-size:10px;color:#8b8b93;margin-top:2px;";
+            meta.appendChild(nm); meta.appendChild(sub);
+            var btns = document.createElement("div");
+            btns.style.cssText = "display:flex;gap:6px;flex:0 0 auto;";
+            function mk(txt, fn, strong) {
+              var b = document.createElement("button");
+              b.type = "button"; b.textContent = txt;
+              b.style.cssText = "border:1px solid " + (strong ? "#141414" : "#e6e6e8") + ";background:" + (strong ? "#141414" : "#fff") + ";color:" + (strong ? "#fff" : "#555") + ";border-radius:999px;padding:5px 10px;font-size:10.5px;cursor:pointer;";
+              b.addEventListener("click", fn);
+              btns.appendChild(b);
+            }
+            mk("用作默认", function () {
+              var o2 = afLoad(); o2.def.on = true; o2.def.fid = it.id; afSave(o2); afQueue(0); afModal("__def");
+            }, true);
+            mk("改名", function () {
+              var v = prompt("给这个头像框改个名字", it.name || "");
+              if (v == null) return;
+              it.name = String(v).slice(0, 20) || it.name;
+              afSave(afLoad()); renderList();
+            }, false);
+            mk("删除", function () {
+              if (!confirm("删除「" + (it.name || "未命名") + "」？")) return;
+              var o2 = afLoad();
+              o2.list = o2.list.filter(function (x) { return x.id !== it.id });
+              if (o2.def.fid === it.id) { o2.def.fid = ""; o2.def.on = false }
+              Object.keys(o2.roles || {}).forEach(function (k) {
+                if (o2.roles[k] && o2.roles[k].fid === it.id) { o2.roles[k].fid = ""; o2.roles[k].on = false }
+              });
+              afSave(o2); afQueue(0); afModal(editKey);
+            }, false);
+            r.appendChild(th); r.appendChild(meta); r.appendChild(btns);
+            listBox.appendChild(r);
+          });
+        }
+        renderList();
+
+        /* --- 添加 --- */
+        var addSec = document.createElement("div");
+        addSec.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid #f0f0f2;";
+        var urlIn = document.createElement("input");
+        urlIn.type = "url"; urlIn.placeholder = "粘贴头像框图片直链（png / gif / webp）";
+        urlIn.style.cssText = "width:100%;box-sizing:border-box;font-size:11.5px;padding:9px 10px;border:1px solid #e6e6e8;border-radius:8px;margin-bottom:8px;";
+        var nameIn = document.createElement("input");
+        nameIn.type = "text"; nameIn.placeholder = "名字（可留空，自动命名）";
+        nameIn.style.cssText = "width:100%;box-sizing:border-box;font-size:11.5px;padding:9px 10px;border:1px solid #e6e6e8;border-radius:8px;margin-bottom:8px;";
+        var prev = document.createElement("div");
+        prev.style.cssText = "display:none;align-items:center;gap:10px;margin-bottom:8px;";
+        var prevImg = document.createElement("img");
+        prevImg.style.cssText = "width:44px;height:44px;object-fit:contain;background:transparent;border:1px solid #f0f0f2;border-radius:8px;";
+        var prevInfo = document.createElement("div");
+        prevInfo.style.cssText = "font-size:10.5px;color:#6b6b73;line-height:1.6;";
+        prev.appendChild(prevImg); prev.appendChild(prevInfo);
+        var addBtn = document.createElement("button");
+        addBtn.type = "button"; addBtn.textContent = "添加并用作默认";
+        addBtn.style.cssText = "width:100%;border:0;background:#141414;color:#fff;border-radius:10px;padding:11px;font-size:12px;font-weight:700;cursor:pointer;";
+        var stageInfo = document.createElement("div");
+        stageInfo.style.cssText = "font-size:10px;color:#9a9aa2;margin-top:8px;line-height:1.6;";
+        addSec.appendChild(urlIn); addSec.appendChild(nameIn); addSec.appendChild(prev);
+        addSec.appendChild(addBtn); addSec.appendChild(stageInfo);
+        card.appendChild(addSec);
+
+        var tip = document.createElement("div");
+        tip.style.cssText = "font-size:9.5px;color:#b0b0b8;line-height:1.7;margin-top:12px;";
+        tip.textContent = "头像框是挂在头像容器里的透明叠图，不合成到头像图上；动图按浏览器原速播放，滚动或重绘都不会重头播。";
+        card.appendChild(tip);
+
+        mask.appendChild(card);
+        mask.addEventListener("click", function (e) { if (e.target === mask) mask.remove() });
+        document.body.appendChild(mask);
+
+        /* 预览：输入即验，能看到就能用 */
+        var pvTimer = 0;
+        urlIn.addEventListener("input", function () {
+          clearTimeout(pvTimer);
+          var u = String(urlIn.value || "").trim();
+          if (!u) { prev.style.display = "none"; return }
+          pvTimer = setTimeout(function () {
+            prev.style.display = "flex";
+            prevImg.src = u;
+            prevInfo.textContent = "正在检查…";
+            afResolve(u, function (r) {
+              if (!r.ok) { prevInfo.textContent = "× " + (r.why || "加载失败"); prevImg.removeAttribute("src"); return }
+              prevInfo.textContent = "√ 可以显示 · " + r.w + "×" + r.h + " / 格式：" + String(r.format || "?").toUpperCase() + (r.animated ? "（动图）" : "（静态）");
+            });
+          }, 260);
+        });
+
+        addBtn.addEventListener("click", function () {
+          var u = String(urlIn.value || "").trim();
+          if (!u) { stageInfo.textContent = "先粘贴图片直链"; return }
+          stageInfo.textContent = "正在识别…";
+          afResolve(u, function (r) {
+            if (!r.ok) { stageInfo.textContent = "这个链接用不了：" + (r.why || "加载失败"); return }
+            var oo = afLoad();
+            var it = {
+              id: afUid(), name: (String(nameIn.value || "").trim() || ("头像框 " + (oo.list.length + 1))).slice(0, 20),
+              url: u, format: r.format || "png", animated: !!r.animated, createdAt: Date.now()
+            };
+            oo.list.push(it); oo.def.on = true; oo.def.fid = it.id;
+            var saved = afSave(oo);
+            afQueue(0);
+            if (!saved) {
+              /* 写不进 localStorage 时，本次先用着（内存里已生效），只是关掉页面会丢 */
+              stageInfo.textContent = "浏览器本地存储满了：这次先用着，关掉重开可能丢。去「设置」里清掉一些旧数据（比如旧聊天记录备份）后再加一次就稳了。";
+              afModal("__def");
+              return;
+            }
+            afModal("__def");
+          });
+        });
+      }
+      window.MXGFrame = {
+        open: function () { afModal("__def") },
+        apply: afApply,
+        list: function () { return afLoad().list },
+        active: function () { var o = afLoad(); for (var i = 0; i < o.list.length; i++) if (o.list[i].id === o.def.fid) return o.list[i]; return null },
+        use: function (id) { var o = afLoad(); o.def.on = !!id; o.def.fid = id || ""; afSave(o); afQueue(0) },
+        useUrl: function (u, name) {
+          u = String(u || "").trim(); if (!u) return;
+          afResolve(u, function (r) {
+            if (!r.ok) { alert("这个链接用不了：" + (r.why || "加载失败")); return }
+            var o = afLoad();
+            var it = { id: afUid(), name: (name || ("头像框 " + (o.list.length + 1))).slice(0, 20), url: u, format: r.format || "png", animated: !!r.animated, createdAt: Date.now() };
+            o.list.push(it); o.def.on = true; o.def.fid = it.id; afSave(o); afQueue(0);
+            try { var t = document.getElementById("bskin-frame-tip"); if (t) t.textContent = "已套用：" + it.name; } catch (e) {}
+          });
+        },
+        reset: function () {
+          var o = afLoad();
+          o.def = afNewCfg(""); o.roles = {};
+          afSave(o); afQueue(0);
+        }
+      };
+      /* 清掉旧版残留：顶层叠加层、旧样式、旧数据键的只读副本 */
+      try { var oldLayer = document.getElementById("mxg-fr-layer"); if (oldLayer) oldLayer.remove() } catch (e) {}
+      try { var stale = document.getElementById("bskavcss"); if (stale) stale.remove() } catch (e) {}
+      function bootAF() {
+        var b = $b("bskin-frame-btn");
+        if (!b) { setTimeout(bootAF, 900); return }
+        if (b.__af2) return; b.__af2 = 1;
+        b.addEventListener("click", function () { afModal("__def") });
+        afApply();
+      }
+      try { bootAF(); setTimeout(afApply, 1000) } catch (e) {}
+
+      } catch (__e) {}
+    })();
+    /* ===== v6.6.33 · 聊天外观素材库（主页设置里存 / 聊天设置里选） ===== */
+    (function () {
+      var KEY = "mxg_skin_lib", MAX = 12;
+      var CSSID = "mxg-skin-lib-css";
+
+      function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]") } catch (e) { return [] } }
+      function stash(a) {
+        try { localStorage.setItem(KEY, JSON.stringify(a)); return true }
+        catch (e) { alert("本地存满了，先删几个旧的再传"); return false }
+      }
+      function uid() { return "sk" + Date.now() + Math.floor(Math.random() * 90) }
+      function tx(el, t) { if (el) el.textContent = t }
+
+      function injectCss() {
+        if (document.getElementById(CSSID)) return;
+        var st = document.createElement("style"); st.id = CSSID;
+        st.textContent = [
+          "#mxg-skin-lib-block{margin-top:26px}",
+          ".mxg-sk-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0f0}",
+          ".mxg-sk-thumb{width:44px;height:44px;flex:none;border-radius:8px;background:#f6f5f2 center/contain no-repeat}",
+          ".mxg-sk-info{flex:1;min-width:0}",
+          ".mxg-sk-info b{display:block;font-size:12px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+          ".mxg-sk-info span{display:block;font-size:9px;color:#9a9aa1;letter-spacing:.04em}",
+          ".mxg-sk-del{border:0;background:none;color:#c33;font-size:10px;letter-spacing:.06em;padding:4px 2px;cursor:pointer}",
+          "#mxg-skin-picker{flex:0 0 100%;width:100%;margin:6px 0 2px}",
+          ".mxg-pick-ttl{font-size:9px;font-weight:700;letter-spacing:.14em;color:#111;margin:4px 0 8px}",
+          ".mxg-pick-lbl{font-size:9px;color:#8a8f98;margin:8px 0 5px}",
+          ".mxg-pick-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}",
+          ".mxg-pick{flex:0 0 auto;width:62px;border:1px solid #ececec;background:#fff;border-radius:9px;padding:5px;cursor:pointer;text-align:center}",
+          ".mxg-pick img{width:100%;height:44px;object-fit:contain;display:block}",
+          ".mxg-pick span{display:block;font-size:8px;color:#666;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+          ".mxg-pick-empty{font-size:9px;color:#9a9aa1;line-height:1.7}",
+          "#mxg-skin-tip{font-size:9px;color:#8a8f98;line-height:1.6;margin-top:8px}",
+          "#mxg-slice-tune{flex:0 0 100%;width:100%;margin:10px 0 2px;border-top:1px solid #f0f0f0;padding-top:10px}",
+          ".mxg-st-ttl{font-size:9px;font-weight:700;letter-spacing:.14em;color:#111;display:flex;justify-content:space-between;align-items:baseline}",
+          ".mxg-st-ttl em{font-style:normal;font-weight:400;letter-spacing:.04em;color:#9a9aa1}",
+          ".mxg-st-prev{margin-top:9px;padding:12px;border-radius:10px;background:#f3f2ee;display:flex;flex-direction:column;gap:8px;align-items:flex-start;overflow-x:auto;max-width:100%}",
+          ".mxg-st-prev #mxg-st-empty{font-size:9px;color:#9a9aa1}",
+          ".mxg-st-b{width:220px;max-width:100%;padding:8px 12px;font-size:11.5px;line-height:1.5;color:#fff;border-radius:14px;background:#e5322d;box-sizing:border-box}",
+          ".mxg-st-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:11px}",
+          ".mxg-st-grid label{display:flex;align-items:center;gap:6px;font-size:9px;color:#8a8f98}",
+          ".mxg-st-grid label span{width:12px;flex:none}",
+          ".mxg-st-grid input{flex:1;min-width:0;padding:0;accent-color:#17171b}",
+          ".mxg-st-grid label b{width:20px;text-align:right;font-size:9px;font-weight:600;color:#111}",
+          ".mxg-st-btns{display:flex;gap:8px;margin-top:11px}",
+          ".mxg-st-btns button{flex:1;min-height:32px;border-radius:999px;border:1px solid #111;background:#fff;color:#111;font-size:9px;letter-spacing:.1em;font-weight:600;cursor:pointer}",
+          ".mxg-st-btns button:last-child{background:#111;color:#fff}",
+          ".mxg-st-note{font-size:9px;color:#9a9aa1;line-height:1.6;margin-top:7px}",
+          "#mxg-np-wrap{margin-top:10px;padding:24px 26px;background:#f7f6f3;border-radius:10px;display:flex;justify-content:center;overflow:auto}",
+          "#mxg-np-stage{position:relative;display:inline-block}",
+          "#mxg-np-cv{display:block;background:transparent}",
+          "#np9-bars,#np9-cross{position:absolute;inset:0;pointer-events:none}",
+          ".np9-tabs{display:flex;border-top:1px solid #efefef;margin:0 0 12px}",
+          ".np9-tabs button{flex:1;border:0;background:none;padding:11px 0 10px;font-size:11px;letter-spacing:.08em;color:#8a8f98;position:relative;font-weight:600}",
+          ".np9-tabs button.on{color:#111}",
+          ".np9-tabs button.on::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:2px;background:#ff4d84}",
+          ".np-line{position:absolute;pointer-events:auto;touch-action:none}",
+          ".np-line::before{content:'';position:absolute}",
+          ".np-line.v{top:0;bottom:0;width:13px;margin-left:-6px}",
+          ".np-line.v::before{left:50%;top:0;bottom:0;width:1.5px;transform:translateX(-50%);background:linear-gradient(180deg,#ff6bb5,#ffb26b,#ffe066,#4ee3a1,#7aa8ff,#b98cff)}",
+          ".np-line.h{left:0;right:0;height:13px;margin-top:-6px}",
+          ".np-line.h::before{top:50%;left:0;right:0;height:1.5px;transform:translateY(-50%);background:linear-gradient(90deg,#ff6bb5,#ffb26b,#ffe066,#4ee3a1,#7aa8ff,#b98cff)}",
+          ".np-line b{position:absolute;width:9px;height:13px;border-radius:50%;background:#ff5a6e;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}",
+          ".v b:nth-child(1){top:-3px;left:50%;transform:translateX(-50%)}",
+          ".v b:nth-child(2){bottom:-3px;left:50%;transform:translateX(-50%)}",
+          ".h b:nth-child(1){left:-3px;top:50%;transform:translateY(-50%)}",
+          ".h b:nth-child(2){right:-3px;top:50%;transform:translateY(-50%)}",
+          "#np9-box{position:absolute;border:1.5px dashed #ff4d84;background:rgba(255,77,132,.10);pointer-events:auto;touch-action:none;box-sizing:border-box}",
+          "#np9-box b{position:absolute;width:13px;height:13px;border-radius:3px;background:#fff;border:1.5px solid #ff4d84;transform:translate(-50%,-50%)}",
+          "#np9-box b:nth-child(1){left:0;top:0}#np9-box b:nth-child(2){left:100%;top:0}#np9-box b:nth-child(3){left:0;top:100%}#np9-box b:nth-child(4){left:100%;top:100%}",
+          ".np-nums{margin-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}",
+          ".np-nums label{display:flex;align-items:center;gap:3px;font-size:9px;color:#8a8f98}",
+          ".np-nums label em{font-style:normal;color:#aaa}",
+          ".np-nums input{flex:1;width:0;min-width:0;border:1px solid #e8e8e8;border-radius:6px;padding:4px;font-size:10px;text-align:center;color:#111;background:#fff;-webkit-appearance:none}",
+          "#np-z{border:1px solid #e8e8e8;background:#fff;border-radius:6px;font-size:9px;padding:2px 7px;color:#111;margin-left:4px;font-style:normal;letter-spacing:0}",
+          "#mxg-st-state{font-style:normal}"
+        ].join("\n");
+        document.head.appendChild(st);
+      }
+
+      function flood(ctx, w, h) {
+        var dd = ctx.getImageData(0, 0, w, h), px = dd.data;
+        var c0 = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4];
+        var al = 0;
+        for (var q = 0; q < 4; q++) if (px[c0[q] + 3] < 20) al++;
+        if (al >= 3) { ctx.putImageData(dd, 0, 0); return }
+        var ref = [px[c0[0]], px[c0[0] + 1], px[c0[0] + 2]], tol = 26;
+        var vis = new Uint8Array(w * h), st = [];
+        for (var q2 = 0; q2 < 4; q2++) st.push([Math.round((c0[q2] / 4) % w), Math.floor((c0[q2] / 4) / w)]);
+        while (st.length) {
+          var pt = st.pop(), xx = pt[0], yy = pt[1];
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          var id = yy * w + xx;
+          if (vis[id]) continue; vis[id] = 1;
+          var o = id * 4;
+          if (px[o + 3] < 8) continue;
+          if (Math.abs(px[o] - ref[0]) > tol || Math.abs(px[o + 1] - ref[1]) > tol || Math.abs(px[o + 2] - ref[2]) > tol) continue;
+          px[o + 3] = 0;
+          st.push([xx + 1, yy], [xx - 1, yy], [xx, yy + 1], [xx, yy - 1]);
+        }
+        ctx.putImageData(dd, 0, 0);
+      }
+
+      /* v6.6.34 · 先算出素材本体占的框，把四周多余的透明/同色留白剔掉 */
+      function trimRect(img, W, H) {
+        try {
+          var c = document.createElement("canvas"); c.width = W; c.height = H;
+          var x = c.getContext("2d"); x.drawImage(img, 0, 0);
+          var d = x.getImageData(0, 0, W, H).data;
+          var ref = [d[0], d[1], d[2], d[3]], tol = 24;
+          function blank(xx, yy) {
+            var o = (yy * W + xx) * 4;
+            if (d[o + 3] < 10) return true;
+            return Math.abs(d[o] - ref[0]) <= tol && Math.abs(d[o + 1] - ref[1]) <= tol &&
+                   Math.abs(d[o + 2] - ref[2]) <= tol && Math.abs(d[o + 3] - ref[3]) <= tol;
+          }
+          var t = 0, b = H - 1, l = 0, r = W - 1, i, j, clean;
+          for (j = 0; j < H; j++) { clean = 1; for (i = 0; i < W; i++) if (!blank(i, j)) { clean = 0; break } if (!clean) { t = j; break } }
+          for (j = H - 1; j >= 0; j--) { clean = 1; for (i = 0; i < W; i++) if (!blank(i, j)) { clean = 0; break } if (!clean) { b = j; break } }
+          for (i = 0; i < W; i++) { clean = 1; for (j = 0; j < H; j++) if (!blank(i, j)) { clean = 0; break } if (!clean) { l = i; break } }
+          for (i = W - 1; i >= 0; i--) { clean = 1; for (j = 0; j < H; j++) if (!blank(i, j)) { clean = 0; break } if (!clean) { r = i; break } }
+          var nw = r - l + 1, nh = b - t + 1;
+          if (nw < 8 || nh < 8) return null;
+          if (nw > W * 0.96 && nh > H * 0.96) return null;
+          return [l, t, nw, nh, W - nw, H - nh];
+        } catch (e) { return null }
+      }
+
+      function bake(img, w, h, flip, doCut, sx, sy, sw, sh, keepAlpha) {
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        var x = c.getContext("2d");
+        if (flip) { x.translate(w, 0); x.scale(-1, 1) }
+        x.drawImage(img, sx || 0, sy || 0, sw || img.naturalWidth || img.width, sh || img.naturalHeight || img.height, 0, 0, w, h);
+        if (doCut) { try { flood(x, w, h) } catch (e) {} }
+        if (keepAlpha) return c.toDataURL("image/png");
+        var d = "";
+        try { d = c.toDataURL("image/webp", 0.92); if (d.indexOf("data:image/webp") !== 0) d = "" } catch (e) {}
+        return d || c.toDataURL("image/png");
+      }
+
+      function process(file, type, done) {
+        var nine = null;
+        var readBytes = (file.arrayBuffer ? file.arrayBuffer() : Promise.resolve(null))
+          .then(function (ab) { if (ab) nine = parseNineChunk(ab); }).catch(function () {});
+        readBytes.then(function () {
+        var src = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+          var box = type === "bubble" ? trimRect(img, W, H) : null;
+          var sx = 0, sy = 0, sw = W, sh = H, cut = 0;
+          if (box) { sx = box[0]; sy = box[1]; sw = box[2]; sh = box[3]; cut = 1 }
+          var cap = type === "frame" ? 240 : 340;
+          var sc = Math.min(1, cap / Math.max(sw, sh));
+          var w = Math.max(32, Math.round(sw * sc)), h = Math.max(32, Math.round(sh * sc));
+          var A = bake(img, w, h, false, type === "bubble", sx, sy, sw, sh, type === "frame");
+          var B = type === "bubble" ? bake(img, w, h, true, true, sx, sy, sw, sh) : "";
+          var s = type === "frame"
+            ? Math.max(10, Math.min(48, Math.round(Math.min(w, h) * 0.22)))
+            : Math.max(14, Math.min(64, Math.round(Math.min(w, h) * 0.26)));
+          try { URL.revokeObjectURL(src) } catch (e) {}
+          done({ u: A, u2: B, s: s, w: w, h: h, cut: cut, ow: W, oh: H, nine: nine });
+        };
+        img.onerror = function () { try { URL.revokeObjectURL(src) } catch (e) {} ; done(null) };
+        img.src = src;
+        });
+      }
+
+      function add(file, type) {
+        var a = load(), tip = document.getElementById("mxg-skin-tip");
+        if (a.length >= MAX) { alert("最多存 " + MAX + " 个，先在列表里删几个"); return }
+        tx(tip, "处理中…（大图要两三秒）");
+        process(file, type, function (r) {
+          if (!r) { tx(tip, "这张图读不了，换一张"); return }
+          a.push({ id: uid(), name: (file.name || type).replace(/\.[^.]+$/, "").slice(0, 18), type: type, u: r.u, u2: r.u2, s: r.s, w: r.w, h: r.h, nine: r.nine || null, ts: Date.now() });
+          if (!stash(a)) return;
+          var nineTip = r.nine ? "，识别到 .9：横拉 " + r.nine.t[0] + "–" + r.nine.t[1] + " · 纵拉 " + r.nine.l[0] + "–" + r.nine.l[1] : "";
+          tx(tip, "已存入（" + r.w + "×" + r.h + "，切片 " + r.s + "px" + nineTip +
+            (r.cut ? "，已裁掉四周留白 " + r.ow + "×" + r.oh + " → " + r.w + "×" + r.h : "，没找到多余留白") +
+            "）。去聊天设置里选它。");
+          render(true);
+        });
+      }
+
+      function applyBubble(it) {
+        var ta = document.getElementById("setting-custom-bubble-css");
+        var ck = document.getElementById("setting-use-custom-css");
+        if (!ta || !ck) { alert("先打开一个聊天的设置页再选"); return }
+        /* 库里存了成品 CSS 的（点九导入的），原样写回 —— 只写它原来那一侧，另一侧不动 */
+        if (it && it.bcss && window.__mxgBubWrite) {
+          if (window.__mxgBubWrite(it.bcss, it.bcssSide || it.side || "both")) return;
+        }
+        NP.fromNine = !!(it && it.nine);
+        if (it && it.nine) {
+          var sx = it.w && it.nine.w ? it.w / it.nine.w : 1;
+          var sy = it.h && it.nine.h ? it.h / it.nine.h : 1;
+          NP.w = it.w || it.nine.w; NP.h = it.h || it.nine.h;
+          NP.t = [Math.round(it.nine.t[0] * sx), Math.round(it.nine.t[1] * sx)];
+          NP.l = [Math.round(it.nine.l[0] * sy), Math.round(it.nine.l[1] * sy)];
+          NP.b = NP.t.slice(); NP.r = NP.l.slice();
+          NP.pad = { l: Math.round(it.nine.pad.l * sx), r: Math.round(it.nine.pad.r * sx), t: Math.round(it.nine.pad.t * sy), b: Math.round(it.nine.pad.b * sy) };
+          NP.clean = it.u;
+        }
+        var s = it.s;
+        var b = nBox(it.s), S = b.S, pd = nPad(S, b.P);
+        var srcU = (NP.clean && NP.w) ? NP.clean : it.u;
+        var srcU2 = (NP.clean && NP.w) ? NP.clean : (it.u2 || it.u);
+        var base = "border-width:" + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px !important;border-style:solid !important;border-color:transparent !important;" +
+          "padding:" + pd[0] + "px " + pd[1] + "px " + pd[2] + "px " + pd[3] + "px !important;" +
+          "border-image:url(%U) " + S[0] + " " + S[1] + " " + S[2] + " " + S[3] +
+          " fill / " + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px / 0 stretch !important;" +
+          "background:transparent !important;border-radius:0 !important;box-shadow:none !important;" +
+          "width:fit-content !important;max-width:min(74vw,286px) !important;" +
+          "box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
+          "min-width:" + nMin()[0] + "px !important;min-height:" + nMin()[1] + "px !important;" +
+          "color:var(--mxg-bub-fg,#141414) !important;";
+        var baseA = base.replace(/url\(%U\)/, 'url("' + srcU + '")');
+        var baseB = base.replace(/url\(%U\)/, 'url("' + srcU2 + '")');
+        var css = ".message-bubble.received{" + baseA + "}\n" +
+                  ".message-bubble.sent{" + baseB + "}\n";
+        var MARK = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\/\n?/g;
+        ta.value = String(ta.value || "").replace(MARK, "").replace(/^\s+|\s+$/g, "") + "\n/*bskin*/\n" + css + "/*endbskin*/\n";
+        ta.disabled = false; ck.checked = true;
+        ck.dispatchEvent(new Event("change", { bubbles: true }));
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+
+      function applyFrame(it) {
+        if (window.MXGFrame) { window.MXGFrame.useUrl(it.u, it.name); return }
+      }
+
+      var lastSig = "";
+      function render(force) {
+        var a = load();
+        var sig = a.map(function (x) { return x.id + x.s }).join(",") + "|" + (!!document.getElementById("mxg-skin-lib-list")) + (!!document.getElementById("mxg-skin-picker"));
+        if (!force && sig === lastSig) return;
+        lastSig = sig;
+        var box = document.getElementById("mxg-skin-lib-list");
+        if (box) {
+          box.innerHTML = a.length ? a.map(function (it) {
+            return '<div class="mxg-sk-row"><div class="mxg-sk-thumb" style="background-image:url(' + it.u + ')"></div>' +
+              '<div class="mxg-sk-info"><b>' + it.name + '</b><span>' + (it.type === "frame" ? "头像框" : "气泡") +
+              ' · 切片 ' + it.s + 'px</span></div>' +
+              '<button type="button" class="mxg-sk-del" data-skin-del="' + it.id + '">删除</button></div>';
+          }).join("") : '<div id="mxg-skin-tip" style="font-size:9px;color:#9a9aa1;line-height:1.7;margin-top:10px">还没有素材。上面传一张气泡图或头像框图。</div>';
+        }
+
+        var p = document.getElementById("mxg-skin-picker");
+        if (p) {
+          var b = a.filter(function (x) { return x.type === "bubble" });
+          var f = a.filter(function (x) { return x.type === "frame" });
+          function row(arr, t) {
+            return arr.length ? '<div class="mxg-pick-row">' + arr.map(function (it) {
+              return '<button type="button" class="mxg-pick" data-skin-pick="' + it.id + '"><img src="' + it.u + '"><span>' + it.name + '</span></button>';
+            }).join("") + '</div>' : '<div class="mxg-pick-empty">库里还没有' + t + '，去「设置 → 外观 → 聊天外观」上传。</div>';
+          }
+          p.innerHTML = '<div class="mxg-pick-ttl">SKIN LIB / 从素材库选</div>' +
+            '<div class="mxg-pick-lbl">气泡</div>' + row(b, "气泡") +
+            '<div class="mxg-pick-lbl">头像框</div>' + row(f, "头像框");
+        }
+      }
+
+      /* --- 微调面板：四边切片 + 实时预览 --- */
+      function readImgs() {
+        var ta = document.getElementById("setting-custom-bubble-css");
+        if (!ta) return [];
+        var m = String(ta.value || "").match(/url\(\s*["']?(data:image\/[^)"']+)["']?\s*\)/g) || [];
+        var arr = [];
+        m.forEach(function (x) {
+          var u = x.replace(/^url\(\s*["']?/, "").replace(/["']?\s*\)$/, "");
+          if (arr.indexOf(u) < 0) arr.push(u);
+        });
+        return arr;
+      }
+      /* ---- v6.6.35 点九画线：四条边各拖一段黑线，导出标准 .9.png ---- */
+      var NP = { w: 0, h: 0, img: null, src: "", t: [0, 0], l: [0, 0], b: [0, 0], r: [0, 0], pad: { l: 0, t: 0, r: 0, b: 0 }, fromNine: false };
+
+      function npSpan(side) { return (side === "t" || side === "b") ? NP.w : NP.h }
+      function npReset() {
+        NP.t = [Math.round(NP.w * 0.16), Math.round(NP.w * 0.84)];
+        NP.b = [Math.round(NP.w * 0.16), Math.round(NP.w * 0.84)];
+        NP.l = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
+        NP.r = [Math.round(NP.h * 0.24), Math.round(NP.h * 0.76)];
+        NP.pad = {
+          l: Math.round(NP.w * 0.14), r: Math.round(NP.w * 0.14),
+          t: Math.round(NP.h * 0.14), b: Math.round(NP.h * 0.14)
+        };
+        NP.fromNine = 0;
+        NP.zoom = 0; npZoom();
+      }
+      function npSlices() {
+        var w = NP.w, h = NP.h;
+        var capW = NP.fromNine ? w : Math.round(w * 0.45);
+        var capH = NP.fromNine ? h : Math.round(h * 0.45);
+        var L = Math.min(Math.round(NP.t[0]), capW);
+        var R = Math.min(Math.max(0, Math.round(w - NP.t[1])), capW);
+        var T = Math.min(Math.round(NP.l[0]), capH);
+        var B = Math.min(Math.max(0, Math.round(h - NP.l[1])), capH);
+        return [T, R, B, L];
+      }
+
+      function nBox(fb) {
+        var w = NP.w || 0, h = NP.h || 0;
+        if (!w || !h) { var f = Math.max(4, Math.round(fb || 12)); return { S: [f, f, f, f], P: [f, f, f, f] }; }
+        var S = npSlices();
+        var p = NP.pad || {};
+        var P = [Math.round(p.t || 0), Math.round(p.r || 0), Math.round(p.b || 0), Math.round(p.l || 0)];
+        if (!NP.fromNine) for (var i = 0; i < 4; i++) if (P[i] < S[i]) P[i] = S[i];
+        return { S: S, P: P };
+      }
+
+      function nPad(S, P) {
+        var o = [];
+        for (var i = 0; i < 4; i++) o.push(Math.max(0, P[i] - S[i]));
+        return o;
+      }
+      function nMin() {
+        var w = Math.min(NP.w || 0, 320), h = Math.min(NP.h || 0, 240);
+        return [Math.max(0, w), Math.max(0, h)];
+      }
+      function npPos(ev, rect, side) {
+        var v = (side === "t" || side === "b") ? (ev.clientX - rect.left) / Math.max(1, rect.width)
+                                               : (ev.clientY - rect.top) / Math.max(1, rect.height);
+        return Math.max(0, Math.min(1, v));
+      }
+
+      var NPmode = "stretch";
+      function npZoom() {
+        var base = 286 / (NP.w || 1);
+        NP.zoom = Math.max(1, Math.min(4, Math.round(base * 4) / 4));
+      }
+      function syncNums() {
+        ["t", "l"].forEach(function (k) {
+          for (var n = 0; n < 2; n++) {
+            var el = document.getElementById("np-" + k + n);
+            if (el && document.activeElement !== el) el.value = Math.round(NP[k][n]);
+          }
+        });
+        ["l", "t", "r", "b"].forEach(function (k, i) {
+          var el = document.getElementById("np-p" + i);
+          if (el && document.activeElement !== el) el.value = Math.round(NP.pad ? NP.pad[k] || 0 : 0);
+        });
+        var z = document.getElementById("np-z");
+        if (z) z.textContent = (NP.zoom || 1) + "×";
+      }
+      function applyBox(el, url, v) {
+        if (!el || !url) return;
+        var b = nBox(12), S = b.S, pd = nPad(S, b.P);
+        el.style.borderWidth = S.join("px ") + "px";
+        el.style.borderStyle = "solid";
+        el.style.borderColor = "transparent";
+        el.style.borderImageSource = 'url("' + url + '")';
+        el.style.borderImageSlice = S.join(" ") + " fill";
+        el.style.borderImageWidth = S.join("px ") + "px";
+        el.style.borderImageRepeat = "stretch";
+        el.style.borderImageOutset = "0";
+        el.style.background = "transparent";
+        el.style.borderRadius = "0";
+        el.style.padding = pd.join("px ") + "px";
+        el.style.boxShadow = "none";
+        el.style.boxSizing = "border-box";
+        var mn = nMin();
+        el.style.minWidth = mn[0] + "px";
+        el.style.minHeight = mn[1] + "px";
+      }
+      function npDraw() {
+        var cv = document.getElementById("mxg-np-cv");
+        if (!cv || !NP.img) return;
+        cv.width = NP.w; cv.height = NP.h;
+        var x = cv.getContext("2d");
+        x.clearRect(0, 0, NP.w, NP.h);
+        x.drawImage(NP.img, 0, 0);
+        if (!NP.zoom) npZoom();
+        var dw = Math.round(NP.w * NP.zoom);
+        cv.style.width = dw + "px";
+        cv.style.height = Math.round(NP.h * dw / NP.w) + "px";
+        var barsMap = { x0: NP.t[0], x1: NP.t[1], y0: NP.l[0], y1: NP.l[1] };
+        [["v","x0","x"],["v","x1","x"],["h","y0","y"],["h","y1","y"]].forEach(function (it) {
+          var el = document.querySelector('.np-line[data-bar="' + it[1] + '"]');
+          if (!el) return;
+          var v = it[2] === "x" ? (barsMap[it[1]] / NP.w * 100) : (barsMap[it[1]] / NP.h * 100);
+          if (it[2] === "x") el.style.left = v + "%"; else el.style.top = v + "%";
+        });
+        var bx = document.getElementById("np9-box");
+        if (bx) {
+          bx.style.left = (NP.pad.l / NP.w * 100) + "%";
+          bx.style.top = (NP.pad.t / NP.h * 100) + "%";
+          bx.style.width = ((NP.w - NP.pad.l - NP.pad.r) / NP.w * 100) + "%";
+          bx.style.height = ((NP.h - NP.pad.t - NP.pad.b) / NP.h * 100) + "%";
+        }
+        var bars = document.getElementById("np9-bars"), cross = document.getElementById("np9-cross");
+        var pn = document.getElementById("np9-padnums");
+        if (bars) bars.style.display = (NPmode === "stretch" ? "" : "none");
+        if (cross) cross.style.display = (NPmode === "content" ? "" : "none");
+        if (pn) pn.style.display = (NPmode === "content" ? "" : "none");
+        syncNums();
+        var rd = document.getElementById("mxg-np-read");
+        if (rd) {
+          var sv = npSlices();
+          var capped = (NP.t[0] > NP.w * 0.45 || NP.l[0] > NP.h * 0.45);
+          rd.textContent = "横拉 " + Math.round(NP.t[0]) + "–" + Math.round(NP.t[1]) +
+            " · 纵拉 " + Math.round(NP.l[0]) + "–" + Math.round(NP.l[1]) +
+            " · 切片 " + sv.join("/") + (capped ? "（超一半已自动收）" : "");
+        }
+      }
+      function npPreview() {
+        var a = document.getElementById("mxg-st-a"), b = document.getElementById("mxg-st-b");
+        var empty = document.getElementById("mxg-st-empty");
+        if (!a || !b) return;
+        if (!NP.img) {
+          a.style.display = "none"; b.style.display = "none";
+          if (empty) empty.style.display = "block";
+          return;
+        }
+        if (empty) empty.style.display = "none";
+        a.style.display = ""; b.style.display = "";
+        var wvn = parseInt((document.getElementById("mxg-t-wide") || {}).value, 10) || 240;
+        a.style.width = Math.round(wvn * 0.5) + "px"; b.style.width = Math.round(wvn * 1.35) + "px";
+        var wvo = document.getElementById("mxg-v-wide"); if (wvo) wvo.textContent = wvn + "/" + Math.round(wvn * 1.35);
+        var v = npSlices();
+        applyBox(a, NP.src, v);
+        applyBox(b, NP.src, v);
+      }
+      function preview() { npSync() }
+      /* 解析 Android .9.png 内嵌的 npTc 拉伸块（编译后外围黑线已抹掉、信息存在块里） */
+      function parseNineChunk(bytes) {
+        try {
+          var b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+          if (b.length < 32) return null;
+          var sig = [137, 80, 78, 71, 13, 10, 26, 10];
+          for (var k = 0; k < 8; k++) if (b[k] !== sig[k]) return null;
+          var w = 0, h = 0, tc = null, p = 8;
+          while (p + 8 <= b.length) {
+            var len = (b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3];
+            var tag = String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]);
+            var data = b.subarray(p + 8, p + 8 + len);
+            if (tag === 'IHDR') {
+              w = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+              h = (data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7];
+            } else if (tag === 'npTc') { tc = data }
+            p += 12 + len;
+          }
+          if (!tc || tc.length < 32) return null;
+          var nx = tc[1], ny = tc[2];
+          var le32 = function (o) { return (tc[o] | (tc[o + 1] << 8) | (tc[o + 2] << 16) | (tc[o + 3] << 24)) >>> 0; };
+          var be32 = function (o) { return ((tc[o] << 24) | (tc[o + 1] << 16) | (tc[o + 2] << 8) | tc[o + 3]) >>> 0; };
+          var xOff = le32(4), yOff = le32(8);
+          var pad = { l: be32(12), r: be32(16), t: be32(20), b: be32(24) };
+          var xDiv = [be32(xOff), be32(xOff + 4)];
+          var yDiv = [be32(yOff), be32(yOff + 4)];
+          xDiv[0] = Math.max(0, Math.min(w, xDiv[0]));
+          xDiv[1] = Math.max(xDiv[0], Math.min(w, xDiv[1]));
+          yDiv[0] = Math.max(0, Math.min(h, yDiv[0]));
+          yDiv[1] = Math.max(yDiv[0], Math.min(h, yDiv[1]));
+          return { w: w, h: h, t: xDiv, l: yDiv, pad: pad, nx: nx, ny: ny };
+        } catch (e) { return null }
+      }
+      function nineBytesFromSrc(u) {
+        try {
+          var m = /^data:image\/(png|webp|jpeg|jpg);base64,(.*)$/i.exec(u || "");
+          if (!m) return null;
+          var bin = atob(m[2]), arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return arr;
+        } catch (e) { return null }
+      }
+      function parseNine(img) {
+        try {
+          var w = img.naturalWidth, h = img.naturalHeight;
+          if (w < 7 || h < 7) return null;
+          var c = document.createElement("canvas"); c.width = w; c.height = h;
+          var x = c.getContext("2d"); x.drawImage(img, 0, 0);
+          var d = x.getImageData(0, 0, w, h).data;
+          function dark(px, py) {
+            var o = (py * w + px) * 4;
+            return d[o] < 30 && d[o + 1] < 30 && d[o + 2] < 30 && d[o + 3] > 160;
+          }
+          function seg(arr) {
+            var s0 = -1;
+            for (var i = 0; i < arr.length; i++) if (arr[i]) { s0 = i; break }
+            if (s0 < 0) return null;
+            var e0 = s0;
+            for (var j = s0; j < arr.length; j++) { if (!arr[j]) break; e0 = j }
+            return [s0, e0];
+          }
+          var top = [], bot = [], lef = [], rig = [];
+          for (var i = 1; i < w - 1; i++) { top.push(dark(i, 0)); bot.push(dark(i, h - 1)) }
+          for (var j = 1; j < h - 1; j++) { lef.push(dark(0, j)); rig.push(dark(w - 1, j)) }
+          var A = seg(top), B = seg(bot), C = seg(lef), D = seg(rig);
+          if (!A || !C) return null;
+          var iw = w - 2, ih = h - 2;
+          var g = document.createElement("canvas"); g.width = iw; g.height = ih;
+          g.getContext("2d").drawImage(img, 1, 1, iw, ih, 0, 0, iw, ih);
+          var pad = {
+            l: Math.round(iw * 0.14), r: Math.round(iw * 0.14),
+            t: Math.round(ih * 0.12), b: Math.round(ih * 0.12)
+          };
+          if (B) { pad.l = B[0]; pad.r = Math.max(0, iw - B[1] - 1) }
+          if (D) { pad.t = D[0]; pad.b = Math.max(0, ih - D[1] - 1) }
+          return {
+            img: g, w: iw, h: ih,
+            t: [A[0], A[1] + 1], l: [C[0], C[1] + 1],
+            pad: pad
+          };
+        } catch (e) { return null }
+      }
+
+      function npSync() {
+        if (!document.getElementById("mxg-np-cv")) return;
+        var imgs = readImgs();
+        if (!imgs.length) {
+          NP.img = null; NP.src = "";
+          var em = document.getElementById("mxg-st-empty"); if (em) em.style.display = "block";
+          npPreview(); return;
+        }
+        var u = imgs[0];
+        if (u === NP.src && NP.img) { npDraw(); npPreview(); return }
+        NP.src = u;
+        var gi = new Image();
+        gi.onload = function () {
+          var nine = null, fromChunk = false;
+          var bytes = nineBytesFromSrc(u);
+          if (bytes) {
+            var c = parseNineChunk(bytes);
+            if (c) { nine = { img: gi, w: c.w, h: c.h, t: c.t, l: c.l, pad: c.pad }; fromChunk = true; }
+          }
+          if (!nine) nine = parseNine(gi);
+          if (nine) {
+            NP.fromNine = fromChunk ? 1 : 0;
+            NP.img = nine.img; NP.w = nine.w; NP.h = nine.h;
+            try { NP.clean = nine.img.toDataURL("image/png") } catch (e) { NP.clean = u }
+            NP.t = nine.t; NP.l = nine.l;
+            NP.b = [nine.t[0], nine.t[1]];
+            NP.r = [nine.l[0], nine.l[1]];
+            NP.pad = nine.pad;
+            NP.zoom = 0; npZoom();
+            npDraw(); npPreview();
+            var rd = document.getElementById("mxg-np-read");
+            if (rd) rd.textContent = "识别到 .9 图：横拉 " + nine.t[0] + "–" + nine.t[1] + " · 纵拉 " + nine.l[0] + "–" + nine.l[1];
+            var st = document.getElementById("mxg-st-state");
+            if (st) st.textContent = "已按图里的黑线读好，可直接写回";
+            return;
+          }
+          NP.img = gi; NP.w = gi.naturalWidth; NP.h = gi.naturalHeight; NP.clean = u;
+          npReset(); npDraw(); npPreview();
+        };
+        gi.onerror = function () { NP.img = null; npPreview() };
+        gi.src = u;
+      }
+      function writeBack() {
+        var imgs = readImgs();
+        if (!imgs.length) { alert("先在 04 里传一张气泡图"); return }
+        var ta = document.getElementById("setting-custom-bubble-css"), ck = document.getElementById("setting-use-custom-css");
+        if (!ta) return;
+        var v = npSlices(), L = (NP.clean || imgs[0]), R = (imgs.length > 1 ? (NP.clean2 || imgs[1]) : L);
+        function blk(u) {
+          var b = nBox(12), S = b.S, pd = nPad(S, b.P);
+          return "border-width:" + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px !important;border-style:solid !important;border-color:transparent !important;" +
+            "padding:" + pd[0] + "px " + pd[1] + "px " + pd[2] + "px " + pd[3] + "px !important;" +
+            "border-image:url(" + u + ") " + S[0] + " " + S[1] + " " + S[2] + " " + S[3] +
+            " fill / " + S[0] + "px " + S[1] + "px " + S[2] + "px " + S[3] + "px / 0 stretch !important;" +
+            "background:transparent !important;border-radius:0 !important;box-shadow:none !important;" +
+            "width:fit-content !important;max-width:min(74vw,286px) !important;" +
+            "box-sizing:border-box !important;height:auto !important;overflow:visible !important;" +
+            "min-width:" + (S[1] + S[3]) + "px !important;min-height:" + (S[0] + S[2]) + "px !important;" +
+            "color:var(--mxg-bub-fg,#141414) !important;";
+        }
+        var css = ".message-bubble.received{" + blk(L) + "}\n.message-bubble.sent{" + blk(R) + "}\n";
+        var MARK = /\/\*bskin\*\/[\s\S]*?\/\*endbskin\*\/\n?/g;
+        ta.value = String(ta.value || "").replace(MARK, "").replace(/^\s+|\s+$/g, "") + "\n/*bskin*/\n" + css + "/*endbskin*/\n";
+        ta.disabled = false;
+        if (ck) ck.checked = true;
+        if (ck) ck.dispatchEvent(new Event("change", { bubbles: true }));
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        var st = document.getElementById("mxg-st-state");
+        if (st) { var bb = nBox(12); st.textContent = "已写回 边角 " + bb.S.join("/") + " · 内容框 " + bb.P.join("/") + "px" }
+      }
+      function autoSlice() {
+        if (!NP.img) { alert("先在 04 里传一张气泡图"); return }
+        npReset(); npDraw(); npPreview();
+      }
+      function npExport() {
+        if (!NP.img) { alert("先在 04 里传一张气泡图"); return }
+        var w = NP.w, h = NP.h, c = document.createElement("canvas");
+        c.width = w + 2; c.height = h + 2;
+        var x = c.getContext("2d");
+        x.drawImage(NP.img, 1, 1);
+        x.fillStyle = "#000";
+        function seg(px, py, pw, ph) { if (pw > 0 && ph > 0) x.fillRect(px, py, pw, ph) }
+        seg(1 + Math.round(NP.t[0]), 0, Math.round(NP.t[1] - NP.t[0]), 1);
+        seg(1 + Math.round(NP.pad.l), h + 1, Math.round(w - NP.pad.l - NP.pad.r), 1);
+        seg(0, 1 + Math.round(NP.l[0]), 1, Math.round(NP.l[1] - NP.l[0]));
+        seg(w + 1, 1 + Math.round(NP.pad.t), 1, Math.round(h - NP.pad.t - NP.pad.b));
+        c.toBlob(function (bl) {
+          var u = URL.createObjectURL(bl), a = document.createElement("a");
+          a.href = u; a.download = "bubble.9.png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(u) } catch (e) {} }, 4000);
+          var rd = document.getElementById("mxg-np-read");
+          if (rd) rd.textContent = "已导出 bubble.9.png（" + (w + 2) + "×" + (h + 2) + "）";
+        }, "image/png");
+      }
+      function bindBars() {
+        var stage = document.getElementById("mxg-np-stage");
+        if (!stage) return;
+        ["x0", "x1", "y0", "y1"].forEach(function (key) {
+          var el = document.querySelector('.np-line[data-bar="' + key + '"]');
+          if (!el || el.__b) return;
+          el.__b = 1;
+          el.addEventListener("pointerdown", function (ev) {
+            ev.preventDefault();
+            try { el.setPointerCapture(ev.pointerId) } catch (e) {}
+            var r = stage.getBoundingClientRect();
+            function mv(e2) {
+              var cx = (e2.clientX - r.left) / r.width * NP.w;
+              var cy = (e2.clientY - r.top) / r.height * NP.h;
+              var mn = Math.max(3, NP.w * 0.02);
+              if (key === "x0") NP.t[0] = Math.max(0, Math.min(NP.t[1] - mn, cx));
+              if (key === "x1") NP.t[1] = Math.min(NP.w, Math.max(NP.t[0] + mn, cx));
+              if (key === "y0") NP.l[0] = Math.max(0, Math.min(NP.l[1] - mn, cy));
+              if (key === "y1") NP.l[1] = Math.min(NP.h, Math.max(NP.l[0] + mn, cy));
+              NP.b = NP.t.slice(); NP.r = NP.l.slice();
+              npDraw(); npPreview();
+            }
+            function up() { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); }
+            el.addEventListener("pointermove", mv);
+            el.addEventListener("pointerup", up);
+            el.addEventListener("pointercancel", up);
+          });
+        });
+      }
+      function bindBox() {
+        var box = document.getElementById("np9-box"), stage = document.getElementById("mxg-np-stage");
+        if (!box || box.__b || !stage) return;
+        box.__b = 1;
+        box.addEventListener("pointerdown", function (ev) {
+          ev.preventDefault();
+          try { box.setPointerCapture(ev.pointerId) } catch (e) {}
+          var r = stage.getBoundingClientRect();
+          var sx = (ev.clientX - r.left) / r.width * NP.w;
+          var sy = (ev.clientY - r.top) / r.height * NP.h;
+          var l0 = NP.pad.l, t0 = NP.pad.t, r0 = NP.w - NP.pad.r, b0 = NP.h - NP.pad.b;
+          var nl = Math.abs(sx - l0) < 24, nr = Math.abs(sx - r0) < 24;
+          var nt = Math.abs(sy - t0) < 24, nb = Math.abs(sy - b0) < 24;
+          var md = "move";
+          if (nl && nt) md = "tl"; else if (nr && nt) md = "tr";
+          else if (nl && nb) md = "bl"; else if (nr && nb) md = "br";
+          else if (nl) md = "l"; else if (nr) md = "r";
+          else if (nt) md = "t"; else if (nb) md = "b";
+          var ox = sx - l0, oy = sy - t0;
+          function mv(e2) {
+            var cx = (e2.clientX - r.left) / r.width * NP.w;
+            var cy = (e2.clientY - r.top) / r.height * NP.h;
+            var mn = 8;
+            if (md === "move") {
+              var w0 = NP.w - NP.pad.l - NP.pad.r, h0 = NP.h - NP.pad.t - NP.pad.b;
+              var p = Math.max(0, Math.min(NP.w - w0, cx - ox));
+              var q = Math.max(0, Math.min(NP.h - h0, cy - oy));
+              NP.pad.l = p; NP.pad.r = NP.w - w0 - p;
+              NP.pad.t = q; NP.pad.b = NP.h - h0 - q;
+            } else {
+              if (md === "l" || md === "tl" || md === "bl") NP.pad.l = Math.max(0, Math.min(NP.w - NP.pad.r - mn, cx));
+              if (md === "r" || md === "tr" || md === "br") NP.pad.r = Math.max(0, Math.min(NP.w - NP.pad.l - mn, NP.w - cx));
+              if (md === "t" || md === "tl" || md === "tr") NP.pad.t = Math.max(0, Math.min(NP.h - NP.pad.b - mn, cy));
+              if (md === "b" || md === "bl" || md === "br") NP.pad.b = Math.max(0, Math.min(NP.h - NP.pad.t - mn, NP.h - cy));
+            }
+            npDraw();
+          }
+          function up() { box.removeEventListener("pointermove", mv); box.removeEventListener("pointerup", up); box.removeEventListener("pointercancel", up); }
+          box.addEventListener("pointermove", mv);
+          box.addEventListener("pointerup", up);
+          box.addEventListener("pointercancel", up);
+        });
+      }
+
+      function mountTune() {
+        var tools = document.getElementById("custom-css-tools");
+        if (!tools || document.getElementById("mxg-slice-tune")) return;
+        var d = document.createElement("div");
+        d.id = "mxg-slice-tune";
+        d.innerHTML =
+          '<div class="mxg-st-ttl">NINE PATCH <em><span id="mxg-np-read">先传一张气泡图</span> <button type="button" id="np-z">1×</button></em></div>' +
+          '<div class="np9-tabs"><button type="button" data-np-tab="stretch" class="on">拉伸区域</button>' +
+          '<button type="button" data-np-tab="content">内容区域</button></div>' +
+          '<div id="mxg-np-wrap"><div id="mxg-np-stage">' +
+          '<canvas id="mxg-np-cv"></canvas>' +
+          '<div id="np9-bars">' +
+          '<div class="np-line v" data-bar="x0"><b></b><b></b></div>' +
+          '<div class="np-line v" data-bar="x1"><b></b><b></b></div>' +
+          '<div class="np-line h" data-bar="y0"><b></b><b></b></div>' +
+          '<div class="np-line h" data-bar="y1"><b></b><b></b></div>' +
+          '</div>' +
+          '<div id="np9-cross"><div id="np9-box"><b></b><b></b><b></b><b></b></div></div>' +
+          '</div></div>' +
+          '<div class="np-nums">' +
+          '<label>水平 <input type="number" inputmode="numeric" id="np-t0"><em>–</em><input type="number" inputmode="numeric" id="np-t1"></label>' +
+          '<label>垂直 <input type="number" inputmode="numeric" id="np-l0"><em>–</em><input type="number" inputmode="numeric" id="np-l1"></label>' +
+          '</div>' +
+          '<div class="np-nums" id="np9-padnums" style="display:none">' +
+          '<label>左 <input type="number" inputmode="numeric" id="np-p0"></label>' +
+          '<label>上 <input type="number" inputmode="numeric" id="np-p1"></label>' +
+          '<label>右 <input type="number" inputmode="numeric" id="np-p2"></label>' +
+          '<label>下 <input type="number" inputmode="numeric" id="np-p3"></label>' +
+          '</div>' +
+          '<div class="mxg-st-prev"><span id="mxg-st-empty">还没有气泡图，先点上面「导入气泡图」</span>' +
+          '<div id="mxg-st-a" class="mxg-st-b">短</div>' +
+          '<div id="mxg-st-b" class="mxg-st-b">这是一条长一点的消息，用来看中间有没有被拉花、圆角有没有变方。</div></div>' +
+          '<div class="mxg-st-grid" style="grid-template-columns:1fr"><label><span>宽</span><input type="range" id="mxg-t-wide" min="120" max="300" value="220"><b id="mxg-v-wide">220</b></label></div>' +
+          '<div class="mxg-st-btns"><button type="button" id="mxg-st-auto">按比例估</button>' +
+          '<button type="button" id="mxg-np-exp">导出 .9.png</button>' +
+          '<button type="button" id="mxg-st-apply">写回气泡</button></div>' +
+          '<div class="mxg-st-note">按在彩条上：抓两端是改长度，抓中间是整段挪。切到「内容区域」是拉那个框——框住的范围内放文字，框外的部分留给圆角。<em id="mxg-st-state"> </em></div>';
+        tools.appendChild(d);
+        bindBars();
+        bindBox();
+        [].slice.call(d.querySelectorAll("[data-np-tab]")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            NPmode = btn.getAttribute("data-np-tab");
+            [].slice.call(d.querySelectorAll("[data-np-tab]")).forEach(function (o) {
+              o.classList.toggle("on", o === btn);
+            });
+            npDraw();
+          });
+        });
+        ["t", "l"].forEach(function (k) {
+          for (var n = 0; n < 2; n++) {
+            var el = document.getElementById("np-" + k + n);
+            if (!el) continue;
+            (function (side, idx, inp) {
+              inp.addEventListener("change", function () {
+                var sp = npSpan(side), mn = Math.max(3, sp * 0.02);
+                var v = Math.max(0, Math.min(sp, parseFloat(inp.value) || 0));
+                if (idx === 0) NP[side][0] = Math.max(0, Math.min(NP[side][1] - mn, v));
+                else NP[side][1] = Math.min(sp, Math.max(NP[side][0] + mn, v));
+                npDraw(); npPreview();
+              });
+            })(k, n, el);
+          }
+        });
+        ["l", "t", "r", "b"].forEach(function (k, i) {
+          var el = document.getElementById("np-p" + i);
+          if (!el) return;
+          (function (key, inp) {
+            inp.addEventListener("change", function () {
+              var sp = (key === "l" || key === "r") ? NP.w : NP.h;
+              var v = Math.max(0, Math.min(sp, parseFloat(inp.value) || 0));
+              var opp = key === "l" ? "r" : key === "r" ? "l" : key === "t" ? "b" : "t";
+              NP.pad[key] = Math.min(v, sp - (NP.pad[opp] || 0) - 6);
+              npDraw();
+            });
+          })(k, el);
+        });
+        var zbtn = document.getElementById("np-z");
+        if (zbtn) zbtn.addEventListener("click", function () {
+          var seq = [1, 1.5, 2, 2.5, 3, 4];
+          var i = seq.indexOf(NP.zoom);
+          NP.zoom = seq[(i + 1) % seq.length] || 1;
+          npDraw();
+        });
+        var wid = document.getElementById("mxg-t-wide");
+        if (wid) wid.addEventListener("input", npPreview);
+        var au = document.getElementById("mxg-st-auto"), ap = document.getElementById("mxg-st-apply"), ex = document.getElementById("mxg-np-exp");
+        if (au) au.addEventListener("click", autoSlice);
+        if (ap) ap.addEventListener("click", writeBack);
+        if (ex) ex.addEventListener("click", npExport);
+        npSync();
+      }
+
+      function mount() {
+        injectCss();
+        var fb = document.getElementById("mxg-skin-bubble-file");
+        var ff = document.getElementById("mxg-skin-frame-file");
+        if (fb && !fb.__b) {
+          fb.__b = 1;
+          fb.addEventListener("change", function () { var x = fb.files && fb.files[0]; if (x) add(x, "bubble"); fb.value = "" });
+        }
+        if (ff && !ff.__b) {
+          ff.__b = 1;
+          ff.addEventListener("change", function () { var x = ff.files && ff.files[0]; if (x) add(x, "frame"); ff.value = "" });
+        }
+        var tools = document.getElementById("custom-css-tools");
+        if (tools && !document.getElementById("mxg-skin-picker")) {
+          var pk = document.createElement("div"); pk.id = "mxg-skin-picker";
+          tools.appendChild(pk);
+        }
+        /* 手动点九面板默认不出现：.9 直链会自动读取并直接写进气泡。
+           只有自己点开「手动微调切片」才挂出来。 */
+        var tg = document.getElementById("mxg-tune-toggle");
+        if (tools && !tg) {
+          tg = document.createElement("button");
+          tg.type = "button"; tg.id = "mxg-tune-toggle";
+          tg.textContent = "手动微调切片（可选）";
+          tg.style.cssText = "margin-top:6px;font-size:9px;letter-spacing:.06em;color:#8a8f98;background:none;border:0;border-bottom:1px solid #e2e4e9;padding:2px 0;cursor:pointer;";
+          tg.addEventListener("click", function () {
+            try { mountTune() } catch (e) {}
+            tg.style.display = "none";
+          });
+          tools.appendChild(tg);
+        }
+        if (tools) preview(true);
+        if (document.getElementById("mxg-skin-lib-list") || tools) render();
+      }
+
+      document.addEventListener("mxg-skin-lib-changed", function () { try { render(true) } catch (e) {} });
+
+      document.addEventListener("click", function (e) {
+        var del = e.target.closest && e.target.closest("[data-skin-del]");
+        if (del) {
+          var id = del.getAttribute("data-skin-del");
+          var a = load().filter(function (x) { return x.id !== id });
+          stash(a); render(); return;
+        }
+        var pk = e.target.closest && e.target.closest("[data-skin-pick]");
+        if (pk) {
+          var pid = pk.getAttribute("data-skin-pick");
+          var it = load().filter(function (x) { return x.id === pid })[0];
+          if (!it) return;
+          if (it.type === "frame") applyFrame(it); else applyBubble(it);
+          var t = document.getElementById("bskin-tip");
+          if (t) t.textContent = "已套用素材库：" + it.name + "（切片 " + it.s + "px）";
+          var t2 = document.getElementById("bskin-frame-tip");
+          if (t2 && it.type === "frame") t2.textContent = "已套用素材库头像框：" + it.name;
+        }
+      });
+
+      window.MXGSKIN = { list: load, applyBubble: applyBubble, applyFrame: applyFrame, render: render };
+      try { mount() } catch (e) {}
+      setInterval(mount, 900);
+    })();
+</script>
 </body>
 
 </html>
