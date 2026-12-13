@@ -1526,15 +1526,15 @@
         }
 
         /* ===== 转账 / 礼物 / 语音统一穿气泡皮 ===== */
-        .message-bubble.transfer-card,
-        .message-bubble.gift-card,
+        .transfer-card,
+        .gift-card,
         .message-bubble.voice-bubble {
             backdrop-filter: blur(5px);
             -webkit-backdrop-filter: blur(5px);
         }
         /* 转账 / 礼物：固定 236 x 150 的卡片形气泡 */
-        .message-bubble.transfer-card,
-        .message-bubble.gift-card {
+        .transfer-card,
+        .gift-card {
             width: 236px !important;
             max-width: 236px !important;
             min-width: 0 !important;
@@ -1550,17 +1550,17 @@
             position: relative;
             box-shadow: 0 1px 3px rgba(31, 35, 42, .03) !important;
         }
-        .message-wrapper.sent .message-bubble.transfer-card,
-        .message-wrapper.sent .message-bubble.gift-card { border-bottom-right-radius: 6px; }
-        .message-wrapper.received .message-bubble.transfer-card,
-        .message-wrapper.received .message-bubble.gift-card { border-bottom-left-radius: 6px; }
+        .message-wrapper.sent .transfer-card,
+        .message-wrapper.sent .gift-card { border-bottom-right-radius: 6px; }
+        .message-wrapper.received .transfer-card,
+        .message-wrapper.received .gift-card { border-bottom-left-radius: 6px; }
         /* 拆掉旧卡片的模糊图片底、遮罩和硬边 */
-        .message-bubble.transfer-card { color: inherit; border-radius: 20px; }
-        .message-bubble.transfer-card::before { display: none !important; }
+        .transfer-card { color: inherit; border-radius: 20px; }
+        .transfer-card::before { display: none !important; }
         /* 用户自定义皮肤是画在 ::before 上的（border-image 铺满 -8px），
            皮肤开启时必须让伪元素出来，并把旧卡片的模糊底属性清掉，交给皮肤覆盖 */
-        #chat-room-screen.mxg-skin-on .message-bubble.transfer-card::before,
-        #chat-room-screen.mxg-skin-on .message-bubble.gift-card::before {
+        #chat-room-screen.mxg-skin-on .transfer-card::before,
+        #chat-room-screen.mxg-skin-on .gift-card::before {
             display: block !important;
             background: none !important;
             filter: none !important;
@@ -1570,45 +1570,54 @@
             box-shadow: none !important;
             content: "" !important;
         }
-        .message-bubble.transfer-card .overlay { display: none !important; }
-        .message-bubble.transfer-card .transfer-content {
+        .transfer-card .overlay { display: none !important; }
+        .transfer-card .transfer-content {
             padding: 0 !important; position: relative; z-index: 3;
             display: flex !important; flex-direction: column !important;
             width: 100%; height: 100%; text-shadow: none !important;
         }
-        .message-bubble.transfer-card .transfer-content > * { flex: 0 0 auto !important; }
-        .message-bubble.transfer-card .transfer-title { margin: 0 !important; opacity: .62; font-size: calc(var(--app-fs, 1) * 12px) !important; }
-        .message-bubble.transfer-card .transfer-amount { font-size: calc(var(--app-fs, 1) * 27px) !important; line-height: 1.15; margin: 6px 0 0 !important; letter-spacing: -.01em; }
-        .message-bubble.transfer-card .transfer-remark { margin: 4px 0 0 !important; opacity: .5; font-size: calc(var(--app-fs, 1) * 12px) !important; }
-        .message-wrapper.sent .message-bubble.transfer-card .transfer-content { align-items: flex-end; text-align: right; }
-        .message-wrapper.sent .message-bubble.transfer-card .transfer-status { align-self: stretch; text-align: right; }
-        .message-wrapper.sent .message-bubble.gift-card { flex-direction: row-reverse; text-align: right; }
-        .message-wrapper.sent .message-bubble.gift-card .gift-card-received-stamp { right: auto; left: 11px; }
-        .message-bubble.transfer-card .transfer-status {
+        .transfer-card .transfer-content > * { flex: 0 0 auto !important; }
+        .transfer-card .transfer-title { margin: 0 !important; opacity: .62; font-size: calc(var(--app-fs, 1) * 12px) !important; }
+        .transfer-card .transfer-amount { font-size: calc(var(--app-fs, 1) * 27px) !important; line-height: 1.15; margin: 6px 0 0 !important; letter-spacing: -.01em; }
+        .transfer-card .transfer-remark { margin: 4px 0 0 !important; opacity: .5; font-size: calc(var(--app-fs, 1) * 12px) !important; }
+        .message-wrapper.sent .transfer-card .transfer-content { align-items: flex-end; text-align: right; }
+        .message-wrapper.sent .transfer-card .transfer-status { align-self: stretch; text-align: right; }
+        .message-wrapper.sent .gift-card { flex-direction: row-reverse; text-align: right; }
+        .message-wrapper.sent .gift-card .gift-card-received-stamp { right: auto; left: 11px; }
+        .transfer-card .transfer-status {
             margin-top: auto !important; padding-top: 9px !important;
             border-top: 1px solid currentColor !important;
             opacity: .42; font-size: calc(var(--app-fs, 1) * 11px) !important;
         }
-        .message-bubble.gift-card {
+        .gift-card {
             gap: 12px; border-radius: 20px;
         }
-        .message-bubble.gift-card .gift-card-icon { width: 46px !important; height: 46px !important; margin: 0 !important; flex-shrink: 0; }
-        .message-bubble.gift-card .gift-card-main { flex: 1 1 auto; min-width: 0; }
-        .message-bubble.gift-card .gift-card-text {
+        .gift-card .gift-card-icon { width: 46px !important; height: 46px !important; margin: 0 !important; flex-shrink: 0; }
+        .gift-card .gift-card-main { flex: 1 1 auto; min-width: 0; }
+        .gift-card .gift-card-text {
             font-family: inherit !important; font-size: calc(var(--app-fs, 1) * 16px) !important;
             font-weight: 650 !important; color: inherit !important; line-height: 1.3;
         }
-        .message-bubble.gift-card .gift-card-sub { margin-top: 5px; font-size: calc(var(--app-fs, 1) * 11px); opacity: .5; }
-        .message-bubble.gift-card .gift-card-received-stamp {
+        .gift-card .gift-card-sub { margin-top: 5px; font-size: calc(var(--app-fs, 1) * 11px); opacity: .5; }
+        .gift-card .gift-card-received-stamp {
             position: absolute !important; top: 10px !important; right: 11px !important;
             border: 1.5px solid currentColor !important; color: inherit !important;
             font-family: inherit !important; font-size: calc(var(--app-fs, 1) * 10px) !important;
             padding: 1px 5px !important; border-radius: 6px !important; transform: rotate(12deg) !important;
             margin: 0 !important;
         }
+        /* 转账 / 礼物：固定白卡，不跟随气泡皮肤 */
+        .transfer-card,
+        .gift-card {
+            background: #ffffff !important;
+            color: #141414 !important;
+            border: 1px solid rgba(20, 20, 24, .10) !important;
+            border-radius: 18px !important;
+            box-shadow: 0 10px 24px -18px rgba(0, 0, 0, .38) !important;
+        }
         /* 语音：小气泡，同一张皮 */
         .message-bubble.voice-bubble {
-            padding: 9px 13px !important;
+            padding: 9px 13px;
             min-width: 96px; max-width: 200px;
             border-radius: 20px;
         }
@@ -19310,7 +19319,6 @@ function __mxgMain() {
       }
       const rootSelector = "#chat-room-screen.chat-active-".concat(chatId);
       styleElement.innerHTML = scopeBubbleCss(css, rootSelector);
-      try { if (window.__mxgBuildSpecialSkin) window.__mxgBuildSpecialSkin(rootSelector); } catch (eB) {}
       setTimeout(function () { try { window.__mxgSyncSpecialSkin && window.__mxgSyncSpecialSkin(); } catch (eS) {} }, 120);
     } else {
       if (styleElement) styleElement.remove();
@@ -19322,143 +19330,8 @@ function __mxgMain() {
   }
   /* 把当前皮肤里所有 .message-bubble 规则复制一份，靶向到转账 / 礼物 / 语音卡片上：
      特异性和皮肤完全一致且后写，所以皮肤怎么写，卡片就怎么长，不依赖 getComputedStyle。 */
-  window.__mxgBuildSpecialSkin = function (rootSelector) {
-    try {
-      const old = document.getElementById("mxg-special-skin");
-      if (old) old.remove();
-      const src = document.querySelector('style[id^="custom-bubble-style-for-"]');
-      if (!src || !src.sheet) return;
-      const targets = [".transfer-card", ".gift-card", ".voice-bubble"];
-      const out = [];
-      /* 皮肤的九宫格厚度是按小气泡调的（15/17px），直接搬到 236x150 的卡片上会把角压平，
-         所以按「同屏普通气泡高度」等比放大伪元素的 border-width / border-image 宽度。 */
-      /* 横竖分开算倍率：卡片是 236x150，比普通气泡又宽又高，
-         上下边框按高度比、左右边框按宽度比，四角才不会挤掉中间内容 */
-      let _kH = 3.4, _kW = 2.1;
-      try {
-        const _refBub = document.querySelector('#message-area .message-bubble.received:not(.transfer-card):not(.gift-card):not(.voice-bubble), #message-area .message-bubble.sent:not(.transfer-card):not(.gift-card):not(.voice-bubble)');
-        if (_refBub) {
-          const _rc = _refBub.getBoundingClientRect();
-          if (_rc.height > 8) _kH = Math.max(1.4, Math.min(4.2, 166 / (_rc.height + 16)));
-          if (_rc.width > 20) _kW = Math.max(1.1, Math.min(3.2, 252 / (_rc.width + 16)));
-        }
-      } catch (eK) {}
-      /* 卡片宽高比和普通气泡差太多，九宫格切片会把圆角压扁、侧边切掉；
-         卡片上改成整图铺满，圆角/花边跟着卡片等比走，视觉和普通气泡一致 */
-      const toFullBg = function (decl) {
-        let t = String(decl.cssText || "");
-        /* 简写的长属性在部分内核读不到，直接从 cssText 里捞 url */
-        let bi = (decl.getPropertyValue("border-image-source") || "").trim();
-        if (!bi || bi === "none") {
-          const mm = /url\(\s*["']?([^"')]+)["']?\s*\)/i.exec(t);
-          bi = mm ? 'url("' + mm[1] + '")' : "";
-        }
-        if (!bi || bi === "none") return null;
-        /* 不能按 ; 截断删除（data:image/png;base64 本身就带分号），
-           改成在后面追加 !important 覆盖：border 简写会把 border-image 重置掉 */
-        t += "border:0 !important;border-image:none !important;background-image:" + bi +
-             " !important;background-size:100% 100% !important;background-repeat:no-repeat !important;background-position:0 0 !important;";
-        return t;
-      };
-      const _scaleOne = function (v, k) { return Math.round(parseFloat(v) * k) + "px"; };
-      const _scaleList = function (w) {
-        const parts = String(w).trim().split(/\s+/);
-        const n = parts.length;
-        return parts.map(function (v, i) {
-          let k = _kH;
-          if (n === 2) k = i === 0 ? _kH : _kW;
-          else if (n === 4) k = (i === 0 || i === 2) ? _kH : _kW;
-          else if (n === 3) k = (i === 1) ? _kW : _kH;
-          else if (n === 1) k = Math.min(_kH, _kW);
-          return _scaleOne(v, k);
-        }).join(" ");
-      };
-      const scalePx = function (txt) {
-        let t = String(txt || "");
-        /* border-image 的宽度段：url(...) 之后 slice 之后那对 / ... /。
-           base64 里本身含 "/"，所以只能用「右括号 + slice 数字 + 斜杠」来定位。 */
-        t = t.replace(/(\)\s+[\d%]+\s+[\d%]+\s+[\d%]+\s+[\d%]+\s*\/\s*)([\d.]+px(?:\s+[\d.]+px)*)(\s*\/)/g, function (m, p1, w, p3) {
-          return p1 + _scaleList(w) + p3;
-        });
-        t = t.replace(/(fill\s*\/\s*)([\d.]+px(?:\s+[\d.]+px)*)(\s*\/)/gi, function (m, p1, w, p3) {
-          return p1 + _scaleList(w) + p3;
-        });
-        /* border-width 简写：可能是 1~4 个值，逐个按位置放大 */
-        t = t.replace(/border-width\s*:\s*([^;!]+)/gi, function (m, vals) {
-          const px = String(vals).match(/[\d.]+px/g);
-          if (!px) return m;
-          return "border-width:" + _scaleList(px.join(" "));
-        });
-        return t;
-      };
-      const dupSel = function (selText) {
-        const parts = String(selText || "").split(",");
-        const acc = [];
-        parts.forEach(function (p) {
-          if (p.indexOf(".message-bubble") < 0) return;
-          targets.forEach(function (t) { acc.push(p.replace(/\.message-bubble/g, ".message-bubble" + t)); });
-        });
-        return acc.length ? acc.join(",") : "";
-      };
-      const walk = function (rules) {
-        for (let i = 0; i < rules.length; i++) {
-          const r = rules[i];
-          if (r.type === 1) {
-            const ns = dupSel(r.selectorText);
-            if (ns) {
-              const _isPseudo = /::?(before|after)/i.test(r.selectorText);
-              let _body = r.style.cssText;
-              if (_isPseudo) {
-                const _fb = toFullBg(r.style);
-                _body = _fb ? _fb : scalePx(_body);
-              }
-              out.push(ns + "{" + _body + "}");
-            }
-          } else if (r.cssRules) {
-            const inner = [];
-            for (let j = 0; j < r.cssRules.length; j++) {
-              const r2 = r.cssRules[j];
-              if (r2.type !== 1) continue;
-              const ns2 = dupSel(r2.selectorText);
-              if (ns2) {
-                const _isPseudo2 = /::?(before|after)/i.test(r2.selectorText);
-                let _body2 = r2.style.cssText;
-                if (_isPseudo2) {
-                  const _fb2 = toFullBg(r2.style);
-                  _body2 = _fb2 ? _fb2 : scalePx(_body2);
-                }
-                inner.push(ns2 + "{" + _body2 + "}");
-              }
-            }
-            if (inner.length) {
-              const cond = r.conditionText || "";
-              const pref = r.cssText.split("{")[0];
-              if (/@media|@supports/.test(pref)) out.push(pref + "{" + inner.join("") + "}");
-            }
-          }
-        }
-      };
-      try { walk(src.sheet.cssRules); } catch (e) { return; }
-      if (!out.length) {
-        const _s0 = document.getElementById("chat-room-screen");
-        if (_s0) _s0.classList.remove("mxg-skin-on");
-        return;
-      }
-      /* 尺寸 / 布局最后写，压过皮肤里的 fit-content；皮肤自己的圆角、边框图保持不动 */
-      out.push(rootSelector.replace(/#chat-room-screen\.chat-active-([\w-]+)/, "#chat-room-screen.chat-active-$1") +
-        " .message-bubble.transfer-card," + rootSelector +
-        " .message-bubble.gift-card{width:236px !important;max-width:236px !important;min-width:0 !important;" +
-        "height:150px !important;max-height:150px !important;min-height:0 !important;" +
-        "padding:10px 12px !important;box-sizing:border-box !important;overflow:visible !important;display:flex !important;}");
-      const st = document.createElement("style");
-      st.id = "mxg-special-skin";
-      st.textContent = out.join("\n");
-      document.head.appendChild(st);
-      const _scr = document.getElementById("chat-room-screen");
-      if (_scr) _scr.classList.add("mxg-skin-on");
-      try { window.__mxgSyncSpecialSkin && window.__mxgSyncSpecialSkin(); } catch (e2) {}
-    } catch (e) {}
-  };
+  /* 转账/礼物是固定白卡、不跟随皮肤；语音是普通小气泡，皮肤 CSS 直接命中，无需派生 */
+  window.__mxgBuildSpecialSkin = function () {};
   function applyBubbleAvatarMode(chat) {
     const _isGroupChat = !!(chat && Array.isArray(chat.members));
     const mode = chat && chat.bubbleAvatarMode && ["none", "all", "first"].includes(chat.bubbleAvatarMode)
@@ -23051,64 +22924,15 @@ function __mxgMain() {
   }
   window.__mxgApplyStreakFirst = mxgApplyStreakFirst;
   /* 特殊气泡跟随当前皮肤：直接抄同屏普通气泡的计算样式，border-image / 整图背景两种模式都吃得到 */
-  window.__mxgSyncSpecialSkin = function () {
-    try {
-      const screen = document.getElementById("chat-room-screen");
-      if (!screen) return;
-      const sel = ".message-bubble.transfer-card,.message-bubble.gift-card,.message-bubble.voice-bubble";
-      screen.querySelectorAll(sel).forEach(function (el) {
-        /* 尺寸先无条件钉死，避免同方向没有普通气泡时被皮肤的 fit-content 改窄 */
-        if (el.classList.contains("transfer-card") || el.classList.contains("gift-card")) {
-          el.style.setProperty("display", "flex", "important");
-          el.style.setProperty("align-items", "center", "important");
-          el.style.setProperty("width", "236px", "important");
-          el.style.setProperty("max-width", "236px", "important");
-          el.style.setProperty("min-width", "0", "important");
-          el.style.setProperty("height", "150px", "important");
-          el.style.setProperty("max-height", "150px", "important");
-          el.style.setProperty("min-height", "0", "important");
-          el.style.setProperty("padding", "14px 16px", "important");
-          el.style.setProperty("box-sizing", "border-box", "important");
-        }
-        const sent = el.classList.contains("sent");
-        const ref = screen.querySelector(".message-bubble." + (sent ? "sent" : "received") + ":not(.transfer-card):not(.gift-card):not(.voice-bubble)");
-        if (!ref || ref === el) return;
-        const cs = getComputedStyle(ref);
-        ["background-image", "background-color", "background-size", "background-repeat", "background-position",
-         "background-origin", "background-clip", "border-image-source", "border-image-slice", "border-image-width",
-         "border-image-outset", "border-image-repeat", "border-radius", "box-shadow",
-         "border-top-width", "border-right-width", "border-bottom-width", "border-left-width",
-         "border-top-style", "border-right-style", "border-bottom-style", "border-left-style",
-         "border-top-color", "border-right-color", "border-bottom-color", "border-left-color"
-        ].forEach(function (p) {
-          const v = cs.getPropertyValue(p);
-          if (!v || v === "none" || v === "transparent") return;
-          if (/^rgba\(0, 0, 0, 0\)$/.test(v)) return;
-          el.style.setProperty(p, v, "important");
-        });
-        el.style.setProperty("color", cs.color, "important");
-      });
-    } catch (e) {}
-  };
-  try {
-    const _maSkin = document.getElementById("message-area");
-    if (_maSkin && !window.__mxgSkinObs) {
-      window.__mqSkinT = null;
-      window.__mxgSkinObs = new MutationObserver(function () {
-        clearTimeout(window.__mqSkinT);
-        window.__mqSkinT = setTimeout(function () { try { window.__mxgSyncSpecialSkin(); } catch (e) {} }, 80);
-      });
-      window.__mxgSkinObs.observe(_maSkin, { childList: true, subtree: true });
-      setTimeout(function () { try { window.__mxgSyncSpecialSkin(); } catch (e) {} }, 300);
-    }
-  } catch (eObs) {}
+  /* 转账/礼物已改为固定白卡，不再跟随气泡皮肤；语音由皮肤 CSS 直接命中，无需同步 */
+  window.__mxgSyncSpecialSkin = function () {};
   /* 时间戳定位：与气泡底边平齐，贴在气泡尾部外侧（对方在右、我方在左） */
   function mxgPlaceTimes(box) {
     if (!box) return;
     box.querySelectorAll(".message-wrapper .msg-time-out").forEach(function (tm) {
       const w = tm.parentNode;
       if (!w || !w.classList) return;
-      const bub = w.querySelector(".message-bubble") || w.querySelector(".sticker-block") || w.querySelector(".image-bubble");
+      const bub = w.querySelector(".message-bubble") || w.querySelector(".transfer-card") || w.querySelector(".gift-card") || w.querySelector(".sticker-block") || w.querySelector(".image-bubble");
       if (!bub) return;
       const bh = bub.offsetHeight, bw = bub.offsetWidth;
       if (!bh || !bw) return;
@@ -23616,7 +23440,7 @@ function __mxgMain() {
     } else if (privateGiftMatch || groupGiftMatch) {
       const match = privateGiftMatch || groupGiftMatch;
       bubbleElement = document.createElement("div");
-      bubbleElement.className = "gift-card message-bubble ".concat(isSent ? "sent" : "received");
+      bubbleElement.className = "gift-card ".concat(isSent ? "sent" : "received");
       if (!chat.useCustomBubbleCss) {
         bubbleElement.style.backgroundColor = bubbleTheme.bg;
         bubbleElement.style.color = bubbleTheme.text;
@@ -23641,6 +23465,11 @@ function __mxgMain() {
     } else if (voiceMatch) {
       bubbleElement = document.createElement("div");
       bubbleElement.className = "voice-bubble message-bubble ".concat(isSent ? "sent" : "received");
+      /* 语音：宽度下限 + 横排（自定义皮肤的 inline-block 会把图标和时长竖着堆起来） */
+      bubbleElement.style.setProperty("min-width", "96px", "important");
+      bubbleElement.style.setProperty("display", "flex", "important");
+      bubbleElement.style.setProperty("align-items", "center", "important");
+      bubbleElement.style.setProperty("gap", "2px", "important");
       if (!chat.useCustomBubbleCss) {
         bubbleElement.style.backgroundColor = bubbleTheme.bg;
         bubbleElement.style.color = bubbleTheme.text;
@@ -23718,7 +23547,7 @@ function __mxgMain() {
         titleText = isSentTransfer ? "\u7ED9\u4F60\u8F6C\u8D26" : "\u8F6C\u8D26";
       }
       bubbleElement = document.createElement("div");
-      bubbleElement.className = "transfer-card message-bubble ".concat(isSentTransfer ? "sent-transfer " : "received-transfer ").concat(isSentTransfer ? "sent" : "received");
+      bubbleElement.className = "transfer-card ".concat(isSentTransfer ? "sent-transfer " : "received-transfer ").concat(isSentTransfer ? "sent" : "received");
       if (!chat.useCustomBubbleCss) {
         bubbleElement.style.backgroundColor = bubbleTheme.bg;
         bubbleElement.style.color = bubbleTheme.text;
