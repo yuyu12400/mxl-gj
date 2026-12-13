@@ -13257,10 +13257,6 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
             <div id="wb2-book-entries"></div>
             <button class="wb2-btnblack" onclick="wb2NewEntry()">＋ 新建条目</button>
             <div class="wb2-actions" style="margin-top:8px;">
-                <button class="wb2-btnghost" style="flex:1" onclick="wb2SetBookTrigger('constant')">整本设为常驻</button>
-                <button class="wb2-btnghost" style="flex:1" onclick="wb2SetBookTrigger('keyword')">整本设为关键词</button>
-            </div>
-            <div class="wb2-actions" style="margin-top:8px;">
                 <button class="wb2-btnghost" style="flex:1" onclick="wb2RenameBook()">重命名世界书</button>
                 <button class="wb2-btnghost" style="flex:1" onclick="wb2DeleteBook()">删除世界书</button>
             </div>
@@ -24330,23 +24326,6 @@ function __mxgMain() {
     });
     return hasConstant ? WB_CONSTANT_RULE_TEXT : "";
   }
-  /* 条目是「规则 / 指令」还是「设定资料」。
-     规则类不能当背景随口带过，必须以硬约束的形式贴在 system 最后。
-     判定：内容里出现两条以上指令词，或短条目里出现明确的禁止/必须。
-     也可以在条目里写 kind:"rule" / "lore" 手动指定，优先级最高。 */
-  function wbIsRuleEntry(b) {
-    if (!b) return false;
-    var k = String(b.kind || b.entryType || "").toLowerCase();
-    if (k === "rule" || k === "rules" || k === "instruction") return true;
-    if (k === "lore" || k === "setting" || k === "world") return false;
-    var t = String(wbBookContent(b) || "");
-    if (!t) return false;
-    var hits = (t.match(/必须|禁止|不得|不许|不允许|不可以|不能|只能|务必|一律|绝不|绝对不|要求|规则|强制|每次|总要|不要/g) || []).length;
-    if (hits >= 2) return true;
-    if (hits === 1 && t.length <= 140 && /必须|禁止|不得|不许|不允许|不能|只能|一律|绝不/.test(t)) return true;
-    return false;
-  }
-  var WB_RULE_HEAD = "【硬性规则 · 必须执行】\n下面每一条都不是设定、不是背景资料，而是本轮必须遵守的约束；它们的优先级高于语气风格、写法要求和其他设定描述。直接照做，不要在回复里解释、复述或声明你看到了这些规则，也不要问对方这样对不对。\n";
   function wbKeyList(value) {
     if (Array.isArray(value)) return value.map(function(x) { return String(x || "").trim(); }).filter(Boolean);
     return String(value || "").split(/[,，\n]/).map(function(x) { return x.trim(); }).filter(Boolean);
@@ -24465,14 +24444,11 @@ function __mxgMain() {
     return result;
   }
   function wbTextFor(chars, mode, extraIds, extraFolderIds, contextText, opts) {
-    const _allBooks = wbBooksFor(chars, mode, extraIds, extraFolderIds, contextText, opts);
-    const _rules = _allBooks.filter(function (b) { return wbIsRuleEntry(b) && wbBookContent(b) });
-    const books = _rules.length ? _allBooks.filter(function (b) { return _rules.indexOf(b) < 0 }) : _allBooks;
+    const books = wbBooksFor(chars, mode, extraIds, extraFolderIds, contextText, opts);
     const text = books.map(function(b) { return wbBookContent(b); }).filter(Boolean).join("\n\n");
-    const ruleTxt = _rules.length ? WB_RULE_HEAD + _rules.map(function (b) { return wbBookContent(b); }).filter(Boolean).join("\n") : "";
-    if (!text && !ruleTxt) return "";
+    if (!text) return "";
     const rule = wbConstantRuleFor(books);
-    return [text, rule, ruleTxt].filter(Boolean).join("\n\n");
+    return text + (rule ? "\n\n" + rule : "");
   }
   function wbBeforeAfter(chars, mode, extraIds, extraFolderIds, contextText, opts) {
     const books = wbBooksFor(chars, mode, extraIds, extraFolderIds, contextText, opts);
@@ -24529,9 +24505,7 @@ function __mxgMain() {
   }
   function wbBlocksFor(chars, mode, extraIds, extraFolderIds, contextText, opts) {
     const list = (Array.isArray(chars) ? chars : [chars]).filter(Boolean);
-    const _allBooks = wbBooksFor(list, mode, extraIds, extraFolderIds, contextText, opts);
-    const _ruleBooks = _allBooks.filter(function (b) { return wbIsRuleEntry(b) && wbBookContent(b) });
-    const books = _ruleBooks.length ? _allBooks.filter(function (b) { return _ruleBooks.indexOf(b) < 0 }) : _allBooks;
+    const books = wbBooksFor(list, mode, extraIds, extraFolderIds, contextText, opts);
     const sharedIds = new Set(extraIds || []);
     wbAddFolderIds(sharedIds, extraFolderIds || []);
     const before = wbRenderPos(books, list, sharedIds, "before");
@@ -24546,10 +24520,6 @@ function __mxgMain() {
     if (rule) after += (after ? "\n" : "") + rule + "\n";
     const htmlHint = wbHtmlHint(books);
     if (htmlHint) after += (after ? "\n" : "") + htmlHint + "\n";
-    /* 规则类条目永远是 system 的最后一段，权重最高 */
-    if (_ruleBooks.length) {
-      after += (after ? "\n" : "") + WB_RULE_HEAD + _ruleBooks.map(function (b) { return wbBookContent(b); }).filter(Boolean).join("\n") + "\n";
-    }
     return { before: before, middle: middle, after: after, books: books, list: list };
   }
   function wbHtmlHint(books) {
@@ -57549,20 +57519,6 @@ function wb2RenderLibrary() {
       + '</div>';
   });
   list.innerHTML = html;
-}
-/* 整本切换「常驻 / 关键词」：书就是同一 folder 下的全部条目 */
-function wb2SetBookTrigger(v) {
-  var id = wb2State.bookId;
-  if (!id) return;
-  var lists = wb2BookEntries(id);
-  if (!lists.length) return;
-  v = v === "keyword" ? "keyword" : "constant";
-  var n = 0;
-  lists.forEach(function (e) { if (String(e.trigger || "constant") !== v) { e.trigger = v; n++; } });
-  if (!n) { try { showToast("这本已经是全部" + (v === "constant" ? "常驻" : "关键词") + "了"); } catch (err) {} return; }
-  try { saveData(); } catch (err) {}
-  wb2RenderBook(); wb2RenderLibrary();
-  try { showToast(n + " 条已改为" + (v === "constant" ? "常驻 · 每轮都注入" : "关键词 · 提到才注入")); } catch (err) {}
 }
 function wb2OpenBook(id) {
   wb2State.bookId = id;
