@@ -5221,7 +5221,10 @@
         #home-screen.day-mode .page-dots .dot { background: rgba(255,255,255,0.4); }
         #home-screen.day-mode .page-dots .dot.on { background: #fff; }
         .page-num { font-size: calc(var(--app-fs, 1) * 10px); color: rgba(120,130,160,0.6); }
+        .page-tail { margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
+        .page-ver { font-size: calc(var(--app-fs, 1) * 8.5px); color: rgba(120,130,160,0.45); letter-spacing: .06em; font-weight: 500; }
         #home-screen.day-mode .page-num { color: rgba(255,255,255,0.6); }
+        #home-screen.day-mode .page-ver { color: rgba(255,255,255,0.42); }
         .home-page-label { color: rgba(120,130,160,0.55); }
         #home-screen.day-mode .home-page-label { color: rgba(255,255,255,0.6); }
 
@@ -14845,7 +14848,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
             <section class="o404-pane is-on" data-offline-pane="meet">
                 <div class="o404-clock-row">
                     <div class="o404-clock" id="o404-time">20:14</div>
-                    <div class="o404-meta"><span id="o404-page-count">01 / 03</span><span id="o404-date">11.25 WED</span><span>V6.3.22</span></div>
+                    <div class="o404-meta"><span id="o404-page-count">01 / 03</span><span id="o404-date">11.25 WED</span><span class="o404-ver">V6.3.22</span></div>
                 </div>
                 <div class="o404-kicker-row">
                     <span class="o404-label">OUR MOMENT</span>
@@ -14878,7 +14881,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
             <section class="o404-pane" data-offline-pane="role">
                 <div class="o404-clock-row">
                     <div class="o404-clock">20:16</div>
-                    <div class="o404-meta"><span>02 / 03</span><span id="o404-date-2">11.25 WED</span><span>V6.3.22</span></div>
+                    <div class="o404-meta"><span>02 / 03</span><span id="o404-date-2">11.25 WED</span><span class="o404-ver">V6.3.22</span></div>
                 </div>
                 <div class="o404-kicker-row">
                     <span class="o404-label">OUR CAST</span>
@@ -14890,7 +14893,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
             <section class="o404-pane" data-offline-pane="story">
                 <div class="o404-clock-row">
                     <div class="o404-clock">20:18</div>
-                    <div class="o404-meta"><span>03 / 03</span><span id="o404-date-3">11.25 WED</span><span>V6.3.22</span></div>
+                    <div class="o404-meta"><span>03 / 03</span><span id="o404-date-3">11.25 WED</span><span class="o404-ver">V6.3.22</span></div>
                 </div>
                 <div class="o404-kicker-row">
                     <span class="o404-label">OUR STORY</span>
@@ -16671,7 +16674,7 @@ function __mxgMain() {
       <div class="stg-eyebrow" id="stg-eyebrow">SETTINGS / 04</div>
       <div class="stg-title" id="stg-title">设置</div>
     </div>
-    <div class="stg-meta"><span>LOCAL ONLY</span><b>V6.3.22</b><span id="stg-status">READY</span></div>
+    <div class="stg-meta"><span>LOCAL ONLY</span><b id="stg-ver">V6.3.22</b><span id="stg-status">READY</span></div>
   </div>
   <div class="stg-views">
     <section class="stg-view active" data-stg-page="home">
@@ -16686,7 +16689,7 @@ function __mxgMain() {
         <button type="button" class="stg-item" data-stg-go="look"><span class="num">03</span><span class="main"><b>外观 / LOOK</b><em>壁纸、日夜、字体与桌面图标</em></span><span class="arrow">↗</span></button>
         <button type="button" class="stg-item" data-stg-go="skin"><span class="num">04</span><span class="main"><b>聊天外观 / SKIN</b><em>气泡皮肤 · 头像框 · 素材库</em></span><span class="arrow">↗</span></button>
       </div>
-      <div class="stg-foot">MXG / SETTINGS — V6.3.22</div>
+      <div class="stg-foot" id="stg-ver-foot">MXG / SETTINGS — V6.3.22</div>
     </section>
 
     <section class="stg-view" data-stg-page="api">
@@ -16937,6 +16940,17 @@ function __mxgMain() {
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
   const APP_VERSION = "v6.42.1";
+  /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
+  function applyVersionLabels() {
+    const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
+    const dotted = raw ? "V" + raw : "V—";
+    try {
+      const sv = document.getElementById("stg-ver"); if (sv) sv.textContent = dotted;
+      const sf = document.getElementById("stg-ver-foot"); if (sf) sf.textContent = "MXG / SETTINGS — " + dotted;
+      const hv = document.getElementById("home-page-ver"); if (hv) hv.textContent = raw ? "v" + raw : "";
+      document.querySelectorAll(".o404-ver").forEach(function (el) { el.textContent = dotted; });
+    } catch (e) {}
+  }
   let db = {
     characters: [],
     groups: [],
@@ -20181,7 +20195,7 @@ function __mxgMain() {
       + '<div class="home-page pg-light">' + hwPage1 + '</div>'
       + '<div class="home-page pg-light">' + hwPage2 + '</div>'
       + '</div>'
-      + '<div class="page-dots" id="home-page-dots"><span class="dot on"></span><span class="dot"></span><span class="page-num" id="home-page-num">1 / 2</span></div>'
+      + '<div class="page-dots" id="home-page-dots"><span class="dot on"></span><span class="dot"></span><span class="page-tail"><span class="page-ver" id="home-page-ver"></span><span class="page-num" id="home-page-num">1 / 2</span></span></div>'
       + '<div class="dock">'
       + '<a href="#" draggable="false" class="app-icon hw-dock-app' + (getIcon('chat-list-screen') ? ' has-img' : '') + '" data-target="chat-list-screen"><button type="button" class="icon-edit-btn" data-icon-id="chat-list-screen" title="换图">' + HW_PEN + '</button><span class="icon-default">' + (appIconSvgs['chat-list-screen'] || '') + '</span><img src="' + (getIcon('chat-list-screen') || PX) + '" alt="聊天" class="icon-img"><span class="app-name">聊天</span><span class="hw-en">CHAT</span></a>'
       + '<a href="#" draggable="false" class="app-icon hw-dock-app' + (getIcon('archive-screen') ? ' has-img' : '') + '" data-target="archive-screen"><button type="button" class="icon-edit-btn" data-icon-id="archive-screen" title="换图">' + HW_PEN + '</button><span class="icon-default">' + (appIconSvgs['archive-screen'] || '') + '</span><img src="' + (getIcon('archive-screen') || PX) + '" alt="档案" class="icon-img"><span class="app-name">档案</span><span class="hw-en">FILE</span></a>'
@@ -20189,6 +20203,7 @@ function __mxgMain() {
       + '</div>';
 
     homeScreen.innerHTML = homeScreenHTML;
+    try { applyVersionLabels(); } catch (e) {}
 
 
     window.hwUploadSong = function () {
@@ -53787,6 +53802,10 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 #home-screen .page-dots .dot.on{width:14px;border-radius:2px;background:rgba(20,20,24,.7)}
 #home-screen .page-num{position:absolute;right:16px;font-size:7px;letter-spacing:1.4px;color:rgba(20,20,24,.45);font-weight:600}
 #home-screen .page-dots{position:relative}
+#home-screen .page-tail{position:absolute;right:16px;top:0;bottom:0;display:flex;align-items:center;gap:7px}
+#home-screen .page-tail .page-num{position:static;right:auto;margin-left:0}
+#home-screen .page-ver{font-size:7px;letter-spacing:1.2px;color:rgba(20,20,24,.32);font-weight:600}
+#home-screen.day-mode .page-ver{color:rgba(255,255,255,.42)}
 #home-screen .dock{min-height:0;margin:4px 14px 10px;padding:8px 18px;border-radius:26px;background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.05);box-shadow:0 2px 12px rgba(0,0,0,.05);display:flex;justify-content:space-evenly;align-items:center}
 #home-screen .dock .app-icon{min-height:0;width:32px;height:32px;padding:0;border-radius:9px;box-shadow:none;background:none;display:flex;align-items:center;justify-content:center;position:relative}
 #home-screen .dock .icon-default,#home-screen .dock .icon-img{width:22px;height:22px;margin:0;border-radius:6px;color:#20202a}
