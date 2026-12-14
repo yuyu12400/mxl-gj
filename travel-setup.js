@@ -110,7 +110,8 @@
       '<i class="calic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5.5" width="17" height="15" rx="4.5"/><path d="M3.5 10.4h17M8.4 3.4v4M15.6 3.4v4"/><circle cx="12" cy="15.3" r="1.7"/></svg></i></button></div>' +
       '<div class="chips">' + ['泉州', '平潭', '青岛', '东山岛', '大理', '威海'].map(function (c) { return '<button class="chip" type="button">' + c + '</button>'; }).join('') + '</div>' +
       '<div class="sech"><b>和谁一起</b><em id="castN">还没选</em></div>' +
-      '<div id="charPick" class="castgrid"></div>' +
+      '<div id="charPick" class="faces pickfaces"></div>' +
+      '<div id="maskPick" class="maskbox"></div>' +
       '<div class="strip" style="margin-top:15px"><span class="dot"></span>怎么去 · <b>按距离自动建议</b>，也可以自己定</div>' +
       '<div class="modes" id="modes">' +
       modeBtn('auto', '自动', '按距离和时长挑', d.mode) +
@@ -122,35 +123,21 @@
 
     var cp = $('#charPick', sec);
     if (!all.length) {
-      cp.innerHTML = '<div class="castempty">没读到角色。请确认是从麻辣香锅鸡桌面进入；也可以先只和「你」出发。</div>';
+      cp.innerHTML = '<span class="sub">没读到角色。请确认是从麻辣香锅鸡桌面进入；也可以先只和「你」出发。</span>';
       d.charIds = d.charIds || [];
     } else {
       cp.innerHTML = all.map(function (c) {
         var on = d.charIds.indexOf(c.id) >= 0;
-        var mks = TV.masksOf(c);
-        var mk = TV.maskOf(d, c.id);
-        var av = c.avatar ? '<img src="' + esc(c.avatar) + '" alt="" loading="lazy">' : '';
-        var sub = mks.length > 1 ? ('面具 · ' + esc(mk ? mk.name : mks[0].name)) : esc(String(c.persona || c.realName || '').slice(0, 22) || '同行');
-        return '<div class="cast' + (on ? ' on' : '') + '" data-id="' + esc(c.id) + '" role="button" tabindex="0" aria-pressed="' + on + '">' +
-          '<span class="castimg">' + av + '<i>' + esc((c.name || '?').slice(0, 1)) + '</i></span>' +
-          '<span class="casttx"><b>' + esc(c.name) + '</b><em>' + sub + '</em></span>' +
-          '<span class="casttick">✓</span>' +
-          (on && mks.length > 1 ? '<span class="castmk">' + mks.map(function (m) {
-            return '<button type="button" class="mkchip' + (mk && mk.id === m.id ? ' on' : '') + '" data-cid="' + esc(c.id) + '" data-mid="' + esc(m.id) + '">' + esc(m.name) + '</button>';
-          }).join('') + '</span>' : '') +
-          '</div>';
+        var col = hueFor(c.id);
+        var av = c.avatar
+          ? '<img src="' + esc(c.avatar) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+          : '';
+        return '<button type="button" class="cpill' + (on ? ' on' : '') + '" data-id="' + esc(c.id) + '" aria-pressed="' + on + '">' +
+          '<i class="cp-av" style="background:linear-gradient(135deg,' + col[0] + ',' + col[1] + ')">' + av + '<b class="cp-fb">' + esc((c.name || '?').slice(0, 1)) + '</b></i>' +
+          esc(c.name) + (on ? '<b class="cp-ok">✓</b>' : '') + '</button>';
       }).join('');
-      $$('.cast', cp).forEach(function (b) {
-        b.onclick = function (e) {
-          var chip = e.target.closest ? e.target.closest('.mkchip') : null;
-          if (chip) {
-            e.stopPropagation();
-            var cid = chip.dataset.cid, mid = chip.dataset.mid;
-            d.maskIds[cid] = mid;
-            if (TV.cur) { TV.cur.maskIds = TV.cur.maskIds || {}; TV.cur.maskIds[cid] = mid; TV.Store.upsert(TV.cur); }
-            TV.render('intake');
-            return;
-          }
+      $$('.cpill', cp).forEach(function (b) {
+        b.onclick = function () {
           var id = b.dataset.id, i = d.charIds.indexOf(id);
           if (i >= 0) d.charIds.splice(i, 1); else {
             d.charIds.push(id);
@@ -160,6 +147,28 @@
           TV.render('intake');
         };
       });
+    }
+    // 多面具：选中的角色在胶囊下方选这次用哪个身份
+    var mp = $('#maskPick', sec);
+    var multi = (d.charIds || []).map(function (id) { return TV.charOf(id); }).filter(function (c) { return c && TV.masksOf(c).length > 1; });
+    if (mp) {
+      if (multi.length) {
+        mp.innerHTML = multi.map(function (c) {
+          var mks = TV.masksOf(c), cur = TV.maskOf(d, c.id);
+          return '<div class="mkrow" data-cid="' + esc(c.id) + '">' +
+            '<div class="mkh"><b>' + esc(c.name) + '</b><span>这次以哪个面具同行</span></div>' +
+            '<div class="mks">' + mks.map(function (m) {
+              return '<button type="button" class="mkchip' + (cur && cur.id === m.id ? ' on' : '') + '" data-cid="' + esc(c.id) + '" data-mid="' + esc(m.id) + '">' + esc(m.name) + '</button>';
+            }).join('') + '</div></div>';
+        }).join('');
+        $$('.mkchip', mp).forEach(function (b) {
+          b.onclick = function () {
+            d.maskIds[b.dataset.cid] = b.dataset.mid;
+            if (TV.cur) { TV.cur.maskIds = TV.cur.maskIds || {}; TV.cur.maskIds[b.dataset.cid] = b.dataset.mid; TV.Store.upsert(TV.cur); }
+            $$('.mkchip', mp).forEach(function (x) { x.classList.toggle('on', x === b); });
+          };
+        });
+      } else mp.innerHTML = '';
     }
     var cnEl = $('#castN', sec);
     if (cnEl) cnEl.textContent = (d.charIds || []).length ? ((d.charIds.length + 1) + ' 人同行') : '只有你一个';

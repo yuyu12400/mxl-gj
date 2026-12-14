@@ -510,6 +510,19 @@ h2.h2{margin:8px 0 0;font-size:19px;font-weight:800;letter-spacing:-.03em;line-h
 .calf button{flex:1;height:44px;border-radius:13px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .caltoday{flex:.7!important;border:1px solid var(--line);background:#fff;color:var(--ink2)}
 .calok{border:0;background:linear-gradient(140deg,#6b4f96,#4f5b8f);color:#fff;box-shadow:0 12px 24px -16px rgba(107,79,150,.95)}
+/* ===== 紧凑角色胶囊 ===== */
+.pickfaces{gap:8px;margin-top:10px}
+.cpill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);cursor:pointer;transition:.18s;box-shadow:0 1px 2px rgba(48,38,70,.04)}
+.cpill:active{transform:scale(.96)}
+.cpill .cp-av{position:relative;width:24px;height:24px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none}
+.cpill .cp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.cpill .cp-fb{font-style:normal;font-size:9.5px;font-weight:800;color:#fff}
+.cpill .cp-av img:not(.broken) ~ .cp-fb{display:none}
+.cpill .cp-ok{font-size:9px;color:var(--lilac-d);font-weight:900;margin-left:1px}
+.cpill.on{border-color:var(--lilac);background:var(--lilac-w);color:var(--ink);box-shadow:0 8px 16px -12px rgba(107,79,150,.8)}
+.cpill.on .cp-ok{color:#fff;background:linear-gradient(140deg,#8f76b4,#6d7bad);width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font-size:8px}
+.maskbox .mkrow{margin-top:9px}
+
 </style>
 </head>
 <body>
