@@ -65007,24 +65007,39 @@ function wb2DeleteEntry() {
     var d=ev.data; if(d && d.__tv==='close') close();
   });
 
-  // 桌面图标：仿时空邮局注入到第三页
+  // 桌面图标：挂到真实桌面网格（2 页版桌面没有 .hw-p3grid，也没有 .app-grid）
   var ICON_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5V6a2.5 2.5 0 0 1 2.5-2.5h2A2.5 2.5 0 0 1 15.5 6v1.5"/><path d="M3 12.5h18"/><circle cx="12" cy="14.6" r="1.3" fill="currentColor" stroke="none"/></svg>';
+  function tvSlot(){
+    var home=document.getElementById('home-screen');
+    if(!home) return null;
+    // 1) 书城/播客台那格通常只有 2 个图标，后面还有空位
+    var beacon=home.querySelector('.hw2g a[data-target="bookstore-screen"]');
+    var grid=beacon?beacon.closest('.hw2g'):null;
+    if(grid && grid.querySelectorAll('a.app-icon').length<4) return grid;
+    // 2) 任意还没排满的 2x2 格子
+    var gs=home.querySelectorAll('.hw2g');
+    for(var i=0;i<gs.length;i++){
+      if(gs[i].querySelectorAll('a.app-icon').length<4) return gs[i];
+    }
+    // 3) 兜底：底部 dock
+    return home.querySelector('.dock');
+  }
   function injectIcon(){
     var home=document.getElementById('home-screen');
     if(!home) return;
-    var grid=home.querySelector('.hw-p3grid');
-    var beacon=home.querySelector('.app-grid a');
-    if(!grid && (!beacon || !beacon.parentNode)) return;
+    var target=tvSlot();
+    if(!target) return;
     var a=home.querySelector('[data-tv-icon]');
     if(!a){
       a=document.createElement('a');
-      a.href='#'; a.className='app-icon hw-app hw-inj'; a.setAttribute('data-tv-icon','1');
-      a.innerHTML='<span class="icon-default">'+ICON_SVG+'</span><span class="app-name">少年游</span>';
+      a.href='#'; a.setAttribute('data-tv-icon','1'); a.setAttribute('draggable','false');
+      // 不加 hw-app / data-target：避开主程序的拖拽排序与 switchScreen 接管
+      a.className='app-icon hw-inj';
+      a.innerHTML='<span class="icon-default">'+ICON_SVG+'</span><span class="app-name">少年游</span><span class="hw-en">TRAVEL</span>';
       a.onclick=function(e){ e.preventDefault(); e.stopPropagation(); open(); };
     }
-    // 优先放进第三页网格；桌面重渲染后自动归位，避免重复图标
-    var target=grid || (beacon && beacon.parentNode);
-    if(target && a.parentNode!==target) target.appendChild(a);
+    // 桌面重渲染后自动归位，避免重复图标
+    if(a.parentNode!==target) target.appendChild(a);
   }
   setInterval(injectIcon, 800);
   try { new MutationObserver(function(){ injectIcon(); }).observe(document.body,{childList:true,subtree:true}); } catch(e){}
