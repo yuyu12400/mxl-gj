@@ -64846,6 +64846,194 @@ function wb2DeleteEntry() {
       setInterval(mount, 900);
     })();
 </script>
+
+<!-- ===================== 旅行 App 入口与桥接 ===================== -->
+<script>
+(function(){
+  if (window.__mxgTravelHost) return;
+  var OV_ID = 'mxg-travel-ov';
+
+  function getDB(){ try { return window.db || (typeof db !== 'undefined' ? db : null); } catch(e){ return null; } }
+  function getSave(){ try { return (typeof saveData === 'function') ? saveData : (window.saveData || null); } catch(e){ return null; } }
+
+  function apiCfg(){
+    var a = null, d = getDB();
+    try { a = (d && d.apiSettings) || null; } catch(e){ a = null; }
+    var gk = function(o){ return o ? (o.key || o.apiKey || o.token || '') : ''; };
+    if (!gk(a)) { try { a = JSON.parse(localStorage.getItem('mxg_api') || localStorage.getItem('apiSettings') || 'null') || a; } catch(e){} }
+    if (!gk(a)) {
+      try {
+        for (var i=0;i<localStorage.length;i++){
+          var v=localStorage.getItem(localStorage.key(i));
+          if(!v || v.indexOf('sk-')<0) continue;
+          var o=JSON.parse(v), cd=o && (o.apiSettings||o.api||o);
+          if(cd && (cd.key||cd.apiKey||cd.token)){ a=cd; break; }
+        }
+      } catch(e){}
+    }
+    if(!a) return {url:'',key:'',model:'',imgUrl:'',imgKey:'',imgModel:'',imgSize:''};
+    return {
+      url: a.url||a.baseUrl||a.apiBase||a.endpoint||'',
+      key: a.key||a.apiKey||a.token||'',
+      model: a.model||a.chatModel||'',
+      imgUrl: a.imgGenUrl||a.imgUrl||a.imageUrl||'',
+      imgKey: a.imgGenKey||a.imgKey||'',
+      imgModel: a.imgGenModel||a.imageModel||'',
+      imgSize: a.imgGenSize||a.imgSize||''
+    };
+  }
+
+  // 统一对话：走主项目 offlineRequest（与生活/健康模块同一通道）
+  async function callAI(system, messages, opts){
+    opts = opts || {};
+    var cfg = opts.cfg || apiCfg();
+    if (!cfg.url || !cfg.key || !cfg.model) {
+      var e0 = new Error('还没在 API 设置里配好接口地址 / 密钥 / 模型');
+      e0.code = 'NO_API'; throw e0;
+    }
+    if (typeof window.offlineRequest !== 'function') {
+      var e1 = new Error('主 API 通道还没加载好，稍等几秒再试'); e1.code='NO_CHANNEL'; throw e1;
+    }
+    var max = opts.maxTokens || 2200;
+    var raw = await window.offlineRequest(system, messages || [{role:'user',content:'开始'}], max, false, null, null,
+      { url:cfg.url, key:cfg.key, model:cfg.model });
+    if (raw && typeof raw === 'object') raw = raw.content || raw.text || raw.result || raw.message || JSON.stringify(raw);
+    return String(raw == null ? '' : raw);
+  }
+
+  // 生图：复用主项目的 images/generations 配置
+  async function genImages(prompt, opts){
+    opts = opts || {};
+    var cfg = apiCfg();
+    var base = (opts.url || cfg.imgUrl || cfg.url || '').replace(/\/$/,'');
+    var key = opts.key || cfg.imgKey || cfg.key;
+    var model = opts.model || cfg.imgModel;
+    if(!base || !key || !model){ var e=new Error('生图未配置：需要生图地址、密钥与生图模型'); e.code='NO_IMG'; throw e; }
+    if(!/\/v1$/.test(base)) base += '/v1';
+    var size = opts.size || cfg.imgSize || '1024x1024';
+    var n = Math.max(1, Math.min(4, opts.n || 1));
+    var body = { model:model, prompt:prompt, n:n, size:size };
+    var res = await fetch(base + '/images/generations', {
+      method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
+      body: JSON.stringify(body)
+    });
+    if(!res.ok){
+      if(n>1) return genImages(prompt, Object.assign({}, opts, {n:1}));
+      var t=''; try{t=await res.text();}catch(e){} throw new Error('生图失败 '+res.status+' '+String(t).slice(0,120));
+    }
+    var j = await res.json();
+    var out = [];
+    (j.data || []).forEach(function(d0){
+      var s = d0.url || (d0.b64_json ? 'data:image/png;base64,'+d0.b64_json : '');
+      if(s) out.push(s);
+    });
+    if(!out.length && j.images){
+      j.images.forEach(function(im){ var s = typeof im==='string' ? im : (im && (im.url || im.b64_json)); if(s) out.push(s); });
+    }
+    if(!out.length && j.image_url) out.push(j.image_url);
+    if(!out.length) throw new Error('生图返回里没有图片');
+    return out;
+  }
+  async function genImage(prompt, opts){ var a = await genImages(prompt, opts); return a[0]; }
+
+  function getChars(){
+    var d = getDB(); if(!d || !Array.isArray(d.characters)) return [];
+    return d.characters.map(function(c){
+      return {
+        id: String(c.id || c.originalCharId || c.realName || c.name || ''),
+        name: c.remarkName || c.realName || c.nickname || c.name || '未命名',
+        realName: c.realName || '',
+        persona: c.persona || c.character || c.setting || '',
+        gender: c.gender || c.sex || '',
+        avatar: c.avatar || c.avatarUrl || '',
+        raw: c
+      };
+    }).filter(function(c){ return c.id; });
+  }
+
+  // 旅行记忆按角色写回 db.memories，并触发主存档
+  function pushMemory(charIds, text, meta){
+    var d = getDB(); if(!d || !Array.isArray(d.memories)) return {ok:false, reason:'NO_DB'};
+    if(!Array.isArray(charIds)) charIds = [charIds];
+    var now = Date.now(), n = 0;
+    charIds.forEach(function(cid){
+      if(!cid) return;
+      d.memories.push({
+        maskId:'', id:'mem_tv_'+now+'_'+Math.random().toString(36).slice(2,7),
+        chatId:cid, charId:cid, source:'travel', type:'fact', protected:true,
+        content:String(text).trim(), createdAt:now, weight:2,
+        travel: meta || {}
+      });
+      n++;
+    });
+    try { var sv = getSave(); if(sv) sv(); } catch(e){}
+    return {ok:n>0, count:n};
+  }
+
+  function toast(msg){
+    try { if(typeof window.showToast==='function') return window.showToast(msg); } catch(e){}
+    try { if(typeof window.showFxError==='function') return window.showFxError(msg); } catch(e){}
+    console.log('[travel]', msg);
+  }
+
+  var ov=null, frame=null, loaded=false;
+  function ensure(){
+    if(ov) return ov;
+    var st=document.createElement('style');
+    st.textContent = '#mxg-travel-ov{position:fixed;inset:0;z-index:9999;display:none;background:#eef4f6;}'
+      + '#mxg-travel-ov.on{display:block;}'
+      + '#mxg-travel-frame{width:100%;height:100%;border:0;display:block;background:#eef4f6;}'
+      + '#mxg-travel-close{position:fixed;top:10px;right:12px;z-index:10000;width:34px;height:34px;border-radius:50%;'
+      + 'border:0;background:rgba(255,255,255,.82);color:#33414a;font-size:18px;line-height:1;box-shadow:0 2px 10px rgba(60,90,100,.18);cursor:pointer;}'
+      + '@media(min-width:520px){#mxg-travel-close{right:calc(50% - 215px + 12px);}}';
+    document.head.appendChild(st);
+    ov=document.createElement('div'); ov.id=OV_ID;
+    ov.innerHTML='<button id="mxg-travel-close" aria-label="返回桌面">✕</button>'
+      + '<iframe id="mxg-travel-frame" title="少年游"></iframe>';
+    document.body.appendChild(ov);
+    frame=ov.querySelector('#mxg-travel-frame');
+    ov.querySelector('#mxg-travel-close').onclick=close;
+    return ov;
+  }
+  function open(){
+    ensure();
+    if(!loaded){ frame.src='./travel.html'; loaded=true; }
+    ov.classList.add('on');
+    try { history.pushState({__tv:1},''); } catch(e){}
+  }
+  function close(){ if(ov) ov.classList.remove('on'); }
+  window.addEventListener('popstate', function(){ if(ov && ov.classList.contains('on')) close(); });
+  window.addEventListener('message', function(ev){
+    var d=ev.data; if(d && d.__tv==='close') close();
+  });
+
+  // 桌面图标：仿时空邮局注入到第三页
+  var ICON_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5V6a2.5 2.5 0 0 1 2.5-2.5h2A2.5 2.5 0 0 1 15.5 6v1.5"/><path d="M3 12.5h18"/><circle cx="12" cy="14.6" r="1.3" fill="currentColor" stroke="none"/></svg>';
+  function injectIcon(){
+    var home=document.getElementById('home-screen');
+    if(!home) return;
+    var grid=home.querySelector('.hw-p3grid');
+    var beacon=home.querySelector('.app-grid a');
+    if(!grid && (!beacon || !beacon.parentNode)) return;
+    var a=home.querySelector('[data-tv-icon]');
+    if(!a){
+      a=document.createElement('a');
+      a.href='#'; a.className='app-icon hw-app hw-inj'; a.setAttribute('data-tv-icon','1');
+      a.innerHTML='<span class="icon-default">'+ICON_SVG+'</span><span class="app-name">少年游</span>';
+      a.onclick=function(e){ e.preventDefault(); e.stopPropagation(); open(); };
+    }
+    // 优先放进第三页网格；桌面重渲染后自动归位，避免重复图标
+    var target=grid || (beacon && beacon.parentNode);
+    if(target && a.parentNode!==target) target.appendChild(a);
+  }
+  setInterval(injectIcon, 800);
+  try { new MutationObserver(function(){ injectIcon(); }).observe(document.body,{childList:true,subtree:true}); } catch(e){}
+  setTimeout(injectIcon, 300);
+
+  window.__mxgTravelHost = { open:open, close:close, getChars:getChars, callAI:callAI, genImage:genImage, genImages:genImages,
+    pushMemory:pushMemory, apiCfg:apiCfg, toast:toast };
+})();
+</script>
 </body>
 
 </html>
