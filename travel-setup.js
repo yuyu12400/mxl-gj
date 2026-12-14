@@ -134,7 +134,7 @@
           : '';
         return '<button type="button" class="cpill' + (on ? ' on' : '') + '" data-id="' + esc(c.id) + '" aria-pressed="' + on + '">' +
           '<i class="cp-av" style="background:linear-gradient(135deg,' + col[0] + ',' + col[1] + ')">' + av + '<b class="cp-fb">' + esc((c.name || '?').slice(0, 1)) + '</b></i>' +
-          esc(c.name) + (on ? '<b class="cp-ok">✓</b>' : '') + '</button>';
+          '<span class="cp-nm">' + esc(c.name) + '</span>' + (on ? '<b class="cp-ok">✓</b>' : '') + '</button>';
       }).join('');
       $$('.cpill', cp).forEach(function (b) {
         b.onclick = function () {
