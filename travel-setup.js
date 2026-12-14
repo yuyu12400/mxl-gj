@@ -14,12 +14,12 @@
 
   function face(cid, me) {
     var name = me ? '你' : (TV.paxInfo(cid).name || '?');
-    var hue = me ? ['#a8d8d0', '#3b7f77'] : hueFor(cid);
+    var hue = me ? ['#cbbfe8', '#5c4c8c'] : hueFor(cid);
     var ch = esc((name || '?').slice(0, 1));
     return '<span class="face"><i style="background:linear-gradient(135deg,' + hue[0] + ',' + hue[1] + ')">' + ch + '</i>' + esc(name) + '</span>';
   }
   function hueFor(id) {
-    var pal = [['#f7c9bb', '#ad6a58'], ['#b3cde8', '#40658c'], ['#c9c2e8', '#6a5f96'], ['#b7e0cf', '#3f8577'], ['#f6d9a8', '#b07d3e']];
+    var pal = [['#ecd7f2', '#7a5f9b'], ['#cfd6f2', '#4f5288'], ['#ddd3f0', '#66588f'], ['#d7d3ef', '#5b5588'], ['#e7d8f2', '#7a5f88']];
     var h = 0; String(id).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; });
     return pal[h % pal.length];
   }
@@ -85,7 +85,7 @@
       }).join('');
       $$('.jcard', rc).forEach(function (b) { b.onclick = function () { var t = TV.Store.trip(b.dataset.id); TV.cur = t; TV.go('note'); }; });
     }
-    $('#tvNew', sec).onclick = function () { TV.cur = null; TV.draft = { mode: 'auto', charIds: [], days: 4, budget: 3000, startDate: TV.Store.data.lastDate || '' }; TV.go(1); };
+    $('#tvNew', sec).onclick = function () { TV.cur = null; TV.draft = { mode: 'auto', charIds: [], maskIds: {}, days: 4, budget: 3000, startDate: TV.Store.data.lastDate || '' }; TV.go(1); };
     paint(sec);
     TV.setFooter({ hidden: true });
   });
@@ -105,10 +105,12 @@
       '<input class="big-in" id="destIn" placeholder="厦门" autocomplete="off" value="' + esc(d.dest || '') + '"></div>' +
       '<div class="bot"><div><span class="k">DAYS / 几天</span><input id="daysIn" inputmode="numeric" value="' + (d.days || 4) + '"></div>' +
       '<div><span class="k">BUDGET / 预算 元</span><input id="budIn" inputmode="numeric" value="' + (d.budget || 3000) + '"></div></div>' +
-      '<div class="bot" style="margin-top:10px"><div style="flex:1"><span class="k">出发日期</span><input id="dateIn" type="date" value="' + esc(d.startDate || TV.Store.data.lastDate || '') + '"></div></div></div>' +
+      '<button type="button" class="daterow" id="dateBtn"><span class="k">DEPART / 出发日期</span>' +
+      '<span class="dv" id="dateVal">' + (d.startDate ? '<b>' + esc(TV.fmtLong(d.startDate)) + '</b><em>' + esc(TV.fmtSub(d.startDate)) + '</em>' : '<b class="ph">选一个日子</b><em>点这里翻日历</em>') + '</span>' +
+      '<i class="calic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5.5" width="17" height="15" rx="4.5"/><path d="M3.5 10.4h17M8.4 3.4v4M15.6 3.4v4"/><circle cx="12" cy="15.3" r="1.7"/></svg></i></button></div>' +
       '<div class="chips">' + ['泉州', '平潭', '青岛', '东山岛', '大理', '威海'].map(function (c) { return '<button class="chip" type="button">' + c + '</button>'; }).join('') + '</div>' +
-      '<div class="lbl" style="margin:16px 2px 8px"><span>和谁一起 / 可多选</span></div>' +
-      '<div id="charPick" class="faces" style="flex-wrap:wrap;gap:8px"></div>' +
+      '<div class="sech"><b>和谁一起</b><em id="castN">还没选</em></div>' +
+      '<div id="charPick" class="castgrid"></div>' +
       '<div class="strip" style="margin-top:15px"><span class="dot"></span>怎么去 · <b>按距离自动建议</b>，也可以自己定</div>' +
       '<div class="modes" id="modes">' +
       modeBtn('auto', '自动', '按距离和时长挑', d.mode) +
@@ -120,27 +122,60 @@
 
     var cp = $('#charPick', sec);
     if (!all.length) {
-      cp.innerHTML = '<span class="sub">没读到角色。请确认是从麻辣香锅鸡桌面进入；也可以先只和「你」出发。</span>';
+      cp.innerHTML = '<div class="castempty">没读到角色。请确认是从麻辣香锅鸡桌面进入；也可以先只和「你」出发。</div>';
       d.charIds = d.charIds || [];
     } else {
       cp.innerHTML = all.map(function (c) {
         var on = d.charIds.indexOf(c.id) >= 0;
-        var col = hueFor(c.id);
-        return '<button type="button" class="face tv-pick" data-id="' + esc(c.id) + '" aria-pressed="' + on + '" style="cursor:pointer;border:0;background:' + (on ? 'rgba(120,180,180,.16)' : 'transparent') + ';padding:5px 8px;border-radius:999px">' +
-          '<i style="background:linear-gradient(135deg,' + col[0] + ',' + col[1] + ')">' + esc((c.name || '?').slice(0, 1)) + '</i>' + esc(c.name) + '</button>';
+        var mks = TV.masksOf(c);
+        var mk = TV.maskOf(d, c.id);
+        var av = c.avatar ? '<img src="' + esc(c.avatar) + '" alt="" loading="lazy">' : '';
+        var sub = mks.length > 1 ? ('面具 · ' + esc(mk ? mk.name : mks[0].name)) : esc(String(c.persona || c.realName || '').slice(0, 22) || '同行');
+        return '<div class="cast' + (on ? ' on' : '') + '" data-id="' + esc(c.id) + '" role="button" tabindex="0" aria-pressed="' + on + '">' +
+          '<span class="castimg">' + av + '<i>' + esc((c.name || '?').slice(0, 1)) + '</i></span>' +
+          '<span class="casttx"><b>' + esc(c.name) + '</b><em>' + sub + '</em></span>' +
+          '<span class="casttick">✓</span>' +
+          (on && mks.length > 1 ? '<span class="castmk">' + mks.map(function (m) {
+            return '<button type="button" class="mkchip' + (mk && mk.id === m.id ? ' on' : '') + '" data-cid="' + esc(c.id) + '" data-mid="' + esc(m.id) + '">' + esc(m.name) + '</button>';
+          }).join('') + '</span>' : '') +
+          '</div>';
       }).join('');
-      $$('.tv-pick', cp).forEach(function (b) {
-        b.onclick = function () {
+      $$('.cast', cp).forEach(function (b) {
+        b.onclick = function (e) {
+          var chip = e.target.closest ? e.target.closest('.mkchip') : null;
+          if (chip) {
+            e.stopPropagation();
+            var cid = chip.dataset.cid, mid = chip.dataset.mid;
+            d.maskIds[cid] = mid;
+            if (TV.cur) { TV.cur.maskIds = TV.cur.maskIds || {}; TV.cur.maskIds[cid] = mid; TV.Store.upsert(TV.cur); }
+            TV.render('intake');
+            return;
+          }
           var id = b.dataset.id, i = d.charIds.indexOf(id);
-          if (i >= 0) d.charIds.splice(i, 1); else d.charIds.push(id);
+          if (i >= 0) d.charIds.splice(i, 1); else {
+            d.charIds.push(id);
+            var c = TV.charOf(id), mks = TV.masksOf(c);
+            if (mks.length) { var act = mks.filter(function (m) { return m.active; })[0] || mks[0]; d.maskIds[id] = act.id; }
+          }
           TV.render('intake');
         };
       });
     }
+    var cnEl = $('#castN', sec);
+    if (cnEl) cnEl.textContent = (d.charIds || []).length ? ((d.charIds.length + 1) + ' 人同行') : '只有你一个';
     $('#destIn', sec).oninput = function () { d.dest = this.value.trim(); refreshBtn(); };
     $('#daysIn', sec).oninput = function () { d.days = Math.max(1, parseInt(this.value, 10) || 1); };
     $('#budIn', sec).oninput = function () { d.budget = Math.max(0, parseInt(this.value, 10) || 0); };
-    $('#dateIn', sec).onchange = function () { d.startDate = this.value; };
+    $('#dateBtn', sec).onclick = function () {
+      TV.pickDate(d.startDate || TV.Store.data.lastDate || '', function (val) {
+        d.startDate = val;
+        TV.Store.data.lastDate = val; TV.Store.save();
+        var box = $('#dateVal', sec);
+        if (box) box.innerHTML = '<b>' + esc(TV.fmtLong(val)) + '</b><em>' + esc(TV.fmtSub(val)) + '</em>';
+        $('#dateBtn', sec).classList.add('set');
+      });
+    };
+    if (d.startDate) $('#dateBtn', sec).classList.add('set');
     $$('.chip', sec).forEach(function (c) {
       c.onclick = function () { d.dest = c.textContent; TV.render('intake'); };
     });
@@ -150,17 +185,16 @@
     function refreshBtn() { TV.setFooter({ text: '开始议事', disabled: !d.dest, onClick: next }); }
     async function next() {
       if (!d.dest) return;
-      var di = $('#daysIn', sec), bi = $('#budIn', sec), da = $('#dateIn', sec);
+      var di = $('#daysIn', sec), bi = $('#budIn', sec);
       if (di && di.value) d.days = Math.max(1, parseInt(di.value, 10) || 4);
       if (bi && bi.value) d.budget = Math.max(0, parseInt(bi.value, 10) || 0);
-      if (da && da.value) d.startDate = da.value;
       if (!d.days) d.days = 4;
       if (!d.budget) d.budget = 3000;
       if (!d.startDate) d.startDate = new Date().toISOString().slice(0, 10);
       TV.Store.data.lastDate = d.startDate;
       var t = TV.cur;
-      if (!t) { t = TV.newTrip({ dest: d.dest, days: d.days, budget: d.budget, mode: d.mode, startDate: d.startDate, charIds: d.charIds }); TV.cur = t; }
-      else { Object.assign(t, { dest: d.dest, days: d.days, budget: d.budget, mode: d.mode, startDate: d.startDate, charIds: d.charIds }); }
+      if (!t) { t = TV.newTrip({ dest: d.dest, days: d.days, budget: d.budget, mode: d.mode, startDate: d.startDate, charIds: d.charIds, maskIds: d.maskIds }); TV.cur = t; }
+      else { Object.assign(t, { dest: d.dest, days: d.days, budget: d.budget, mode: d.mode, startDate: d.startDate, charIds: d.charIds, maskIds: d.maskIds || {} }); }
       TV.Store.upsert(t);
       TV.go(2);
       if (!t.talk || !t.talk.length) await TVJourney.openingTalk(t);
@@ -168,7 +202,7 @@
     refreshBtn();
     paint(sec);
   });
-  function cloneTripDraft(t) { return { dest: t.dest, days: t.days, budget: t.budget, mode: t.mode, startDate: t.startDate, charIds: (t.charIds || []).slice() }; }
+  function cloneTripDraft(t) { return { dest: t.dest, days: t.days, budget: t.budget, mode: t.mode, startDate: t.startDate, charIds: (t.charIds || []).slice(), maskIds: Object.assign({}, t.maskIds || {}) }; }
   function modeBtn(m, b, s, cur) {
     var ic = {
       auto: '<path d="M12 2.6v3.2M12 18.2v3.2M2.6 12h3.2M18.2 12h3.2"/><circle cx="12" cy="12" r="3.4"/>',
@@ -243,9 +277,9 @@
 
   /* ============ 4 票 ============ */
   var VEH = {
-    air: '<svg viewBox="0 0 40 16"><path d="M1.4 10.3c0-.6.5-1 1-1h3.4l3.6-2.8c.4-.3.9-.4 1.4-.4h16.6c1 0 2 .4 2.7 1.1l2 1.9h5.3c.6 0 1 .4 1 1v1.2c0 .6-.5 1-1 1H2.4c-.6 0-1-.4-1-1z" fill="#22343a"/><circle cx="17.4" cy="8.6" r=".72" fill="#fff"/><circle cx="20.2" cy="8.6" r=".72" fill="#fff"/><circle cx="23" cy="8.6" r=".72" fill="#fff"/></svg>',
-    train: '<svg viewBox="0 0 38 17"><path d="M2.2 11.6V7.1c0-1.5 1.1-2.6 2.6-2.6h21.4c1.6 0 2.7.6 3.6 1.8l3.4 4.2c.4.5.7 1.1.7 1.8v1.2c0 .6-.5 1-1 1H3.1c-.5 0-1-.4-1-1z" fill="#22343a"/><rect x="6.4" y="6.6" width="5.8" height="3.4" rx="1" fill="#fff" opacity=".88"/><rect x="13.6" y="6.6" width="5.8" height="3.4" rx="1" fill="#fff" opacity=".88"/><circle cx="9.6" cy="14.2" r="1.7" fill="#22343a"/><circle cx="28.4" cy="14.2" r="1.7" fill="#22343a"/></svg>',
-    car: '<svg viewBox="0 0 38 17"><path d="M2.4 12.2v-2.6c0-.6.2-1.1.5-1.5l2.3-2.9c.5-.7 1.3-1.1 2.2-1.1h10.9c.9 0 1.7.4 2.3 1l3.1 3.4h9.2c.9 0 1.6.7 1.6 1.6v2.1c0 .6-.5 1-1 1H3.4c-.6 0-1-.4-1-1z" fill="#22343a"/><circle cx="10.6" cy="13" r="2" fill="#22343a" stroke="#fff" stroke-width="1"/><circle cx="28.6" cy="13" r="2" fill="#22343a" stroke="#fff" stroke-width="1"/></svg>'
+    air: '<svg viewBox="0 0 40 16"><path d="M1.4 10.3c0-.6.5-1 1-1h3.4l3.6-2.8c.4-.3.9-.4 1.4-.4h16.6c1 0 2 .4 2.7 1.1l2 1.9h5.3c.6 0 1 .4 1 1v1.2c0 .6-.5 1-1 1H2.4c-.6 0-1-.4-1-1z" fill="#2a2340"/><circle cx="17.4" cy="8.6" r=".72" fill="#fff"/><circle cx="20.2" cy="8.6" r=".72" fill="#fff"/><circle cx="23" cy="8.6" r=".72" fill="#fff"/></svg>',
+    train: '<svg viewBox="0 0 38 17"><path d="M2.2 11.6V7.1c0-1.5 1.1-2.6 2.6-2.6h21.4c1.6 0 2.7.6 3.6 1.8l3.4 4.2c.4.5.7 1.1.7 1.8v1.2c0 .6-.5 1-1 1H3.1c-.5 0-1-.4-1-1z" fill="#2a2340"/><rect x="6.4" y="6.6" width="5.8" height="3.4" rx="1" fill="#fff" opacity=".88"/><rect x="13.6" y="6.6" width="5.8" height="3.4" rx="1" fill="#fff" opacity=".88"/><circle cx="9.6" cy="14.2" r="1.7" fill="#2a2340"/><circle cx="28.4" cy="14.2" r="1.7" fill="#2a2340"/></svg>',
+    car: '<svg viewBox="0 0 38 17"><path d="M2.4 12.2v-2.6c0-.6.2-1.1.5-1.5l2.3-2.9c.5-.7 1.3-1.1 2.2-1.1h10.9c.9 0 1.7.4 2.3 1l3.1 3.4h9.2c.9 0 1.6.7 1.6 1.6v2.1c0 .6-.5 1-1 1H3.4c-.6 0-1-.4-1-1z" fill="#2a2340"/><circle cx="10.6" cy="13" r="2" fill="#2a2340" stroke="#fff" stroke-width="1"/><circle cx="28.6" cy="13" r="2" fill="#2a2340" stroke="#fff" stroke-width="1"/></svg>'
   };
   TV.VEH = VEH;
 
@@ -303,7 +337,7 @@
       '<div id="tkBox" style="margin-top:10px"></div>' +
       (m === 'car' ? '' : '<div class="tknav"><button class="nav-b" id="tkPrev">← 上一张</button><span class="mono" id="tkI">' + pad2(tkIdx + 1) + ' / ' + pad2(total) + '</span><button class="nav-b" id="tkNext">下一张 →</button></div>') +
       '<div class="paxrow">' + paxList(t).map(function (p, i) {
-        var col = p.me ? ['#a8d8d0', '#3b7f77'] : hueFor(p.cid);
+        var col = p.me ? ['#cbbfe8', '#5c4c8c'] : hueFor(p.cid);
         var seat = m === 'car' ? (i === 0 ? '司机' : '乘客') : ((tk.items[i] && tk.items[i].seat) || '');
         return '<div class="paxc"><div class="nm"><i style="background:' + col[1] + '">' + esc((p.name || '?').slice(0, 1)) + '</i>' + esc(p.name) + '</div><div class="seat">' + esc(seat) + '</div></div>';
       }).join('') + '</div>' +
@@ -454,7 +488,7 @@
       (t.shop.done ? '<div class="receipt" id="shopReceipt"></div>' :
         '<div class="tap" id="shopTap"><i></i><span>点一下，继续</span></div>' +
         '<div class="typed"><input id="shopIn" placeholder="说点什么，或直接写要买什么…" autocomplete="off"><button id="shopGo">说</button></div>' +
-        '<button class="btn" id="shopSettle" style="width:100%;margin-top:12px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(110,150,155,.3)">结账，自动总结进物品栏</button>');
+        '<button class="btn" id="shopSettle" style="width:100%;margin-top:12px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(133,112,173,.3)">结账，自动总结进物品栏</button>');
     var body = $('#shopBody', sec);
     function draw() {
       body.innerHTML = (t.shop.lines || []).map(function (l) {

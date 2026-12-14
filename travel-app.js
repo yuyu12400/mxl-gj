@@ -11,6 +11,20 @@
   function pad2(n) { return ('0' + n).slice(-2); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function md(d) { if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? (+p[1]) + '.' + (+p[2]) : d; }
+  var WD = ['日', '一', '二', '三', '四', '五', '六'];
+  function parseD(s) { var p = String(s || '').split('-'); if (p.length !== 3) return null; var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d.getTime()) ? null : d; }
+  function fmtLong(s) { var d = parseD(s); return d ? (d.getMonth() + 1) + '月' + d.getDate() + '日' : ''; }
+  function fmtSub(s) {
+    var d = parseD(s); if (!d) return '';
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var dd = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var diff = Math.round((dd - t) / 86400000);
+    var w = '周' + WD[d.getDay()];
+    if (diff === 0) return w + ' · 今天';
+    if (diff === 1) return w + ' · 明天';
+    if (diff > 1) return w + ' · 还有 ' + diff + ' 天';
+    return w + ' · 已经过去';
+  }
   function money(n) { n = Math.round(+n || 0); return n.toLocaleString('zh-CN'); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -49,6 +63,16 @@
   /* ---------------- 角色 / AI / 记忆 ---------------- */
   function chars() { try { return H ? H.getChars() : []; } catch (e) { return []; } }
   function charOf(id) { return chars().filter(function (c) { return c.id === id; })[0] || null; }
+  function masksOf(c) { return (c && Array.isArray(c.masks)) ? c.masks.filter(function (m) { return m && m.id; }) : []; }
+  function maskOf(t, cid) {
+    var c = charOf(cid), list = masksOf(c);
+    if (!list.length) return null;
+    var id = (t && t.maskIds && t.maskIds[cid]) || '';
+    var hit = list.filter(function (m) { return m.id === id; })[0];
+    if (hit) return hit;
+    var act = list.filter(function (m) { return m.active; })[0];
+    return act || list[0];
+  }
   function paxInfo(cid, fallbackName) {
     var p = Store.data.pax[cid] || {};
     var c = charOf(cid);
@@ -111,7 +135,7 @@
     var t = {
       id: uid('tr'), no: String(Math.floor(1000 + Math.random() * 9000)),
       dest: input.dest, days: input.days, budget: input.budget, mode: input.mode,
-      startDate: input.startDate || today(), charIds: input.charIds || [],
+      startDate: input.startDate || today(), charIds: input.charIds || [], maskIds: input.maskIds || {},
       step: 1, status: 'planning',
       talk: [], plan: null, tickets: null, hotel: null,
       shop: { mode: null, lines: [], items: [], total: 0, done: false, summary: '' },
@@ -127,6 +151,7 @@
   var STEPS = ['home', 'intake', 'talk', 'plan', 'ticket', 'stay', 'shop', 'shopstory', 'pack', 'road', 'note'];
   var TV = {
     H: H, $: $, $$: $$, esc: esc, uid: uid, pad2: pad2, md: md, money: money, clone: clone,
+    fmtLong: fmtLong, fmtSub: fmtSub, masksOf: masksOf, maskOf: maskOf,
     Store: Store, chars: chars, charOf: charOf, paxInfo: paxInfo, savePax: savePax,
     AI: AI, parseJSON: parseJSON, SCENES: SCENES, STEPS: STEPS,
     cur: null, view: null, footerCfg: null,
@@ -143,7 +168,7 @@
       var el = $('#tvToast');
       if (!el) {
         el = document.createElement('div'); el.id = 'tvToast';
-        el.style.cssText = 'position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(34,52,58,.92);color:#fff;font-size:12px;padding:9px 15px;border-radius:999px;z-index:12000;max-width:80%;text-align:center;line-height:1.5;pointer-events:none;opacity:0;transition:.25s';
+        el.style.cssText = 'position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(42,35,64,.92);color:#fff;font-size:12px;padding:9px 15px;border-radius:999px;z-index:12000;max-width:80%;text-align:center;line-height:1.5;pointer-events:none;opacity:0;transition:.25s';
         $('.phone').appendChild(el);
       }
       el.textContent = m; el.style.opacity = '1';
@@ -167,6 +192,7 @@
     },
     render: function (name) {
       var self = this;
+      var keep = (this.view === name) ? $('#stage').scrollTop : 0;
       this.view = name;
       var stage = $('#stage'); if (!stage) return;
       stage.scrollTop = 0;
@@ -188,8 +214,66 @@
       var fn = this.V[name];
       if (!fn) { sec.innerHTML = '<p class="sub">该板块还在建设中。</p>'; this.setFooter({ text: '返回主页', onClick: function () { self.go(0); } }); return; }
       fn(sec, this.cur);
+      if (keep) stage.scrollTop = keep;
     },
     openDrawer: function () { var o = $('#setOvl'), d = $('#setD'); if (o) o.classList.add('on'); if (d) d.classList.add('on'); if (window.TVJourney && TVJourney.syncSettings) TVJourney.syncSettings(); },
+    /* ---------------- 日历弹层 ---------------- */
+    pickDate: function (cur, cb) {
+      var old = $('#calOv'); if (old) old.parentNode.removeChild(old);
+      var sel = cur || today();
+      var base = parseD(sel) || new Date();
+      var vy = base.getFullYear(), vm = base.getMonth();
+      var ov = document.createElement('div');
+      ov.id = 'calOv'; ov.className = 'calov';
+      ov.innerHTML =
+        '<div class="calbox" role="dialog" aria-label="选择出发日期">' +
+        '<div class="calh"><b>出发日期</b><span id="calNow">' + (fmtLong(sel) ? fmtLong(sel) + ' · ' + fmtSub(sel) : '还没定') + '</span><button class="calx" id="calX" aria-label="关闭">✕</button></div>' +
+        '<div class="calm"><button id="calPrev" aria-label="上个月">‹</button><b id="calTitle"></b><button id="calNext" aria-label="下个月">›</button></div>' +
+        '<div class="calw">' + ['一', '二', '三', '四', '五', '六', '日'].map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
+        '<div class="calg" id="calGrid"></div>' +
+        '<div class="calf"><button class="caltoday" id="calToday">今天</button><button class="calok" id="calOk">就是这天</button></div>' +
+        '</div>';
+      $('.phone').appendChild(ov);
+      requestAnimationFrame(function () { ov.classList.add('on'); });
+      var grid = $('#calGrid', ov), title = $('#calTitle', ov);
+      function paint() {
+        title.textContent = vy + '年' + (vm + 1) + '月';
+        var first = new Date(vy, vm, 1);
+        var lead = (first.getDay() + 6) % 7;
+        var days = new Date(vy, vm + 1, 0).getDate();
+        var t = new Date(); var tkey = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+        var html = '';
+        for (var i = 0; i < lead; i++) html += '<span class="cald out"></span>';
+        for (var d = 1; d <= days; d++) {
+          var key = vy + '-' + pad2(vm + 1) + '-' + pad2(d);
+          var cls = 'cald';
+          if (key === sel) cls += ' sel';
+          if (key === tkey) cls += ' today';
+          if (key < tkey) cls += ' past';
+          html += '<span class="' + cls + '" data-d="' + key + '">' + d + '</span>';
+        }
+        grid.innerHTML = html;
+        $$('.cald[data-d]', grid).forEach(function (el) {
+          el.onclick = function () {
+            sel = el.dataset.d;
+            $('#calNow', ov).textContent = fmtLong(sel) + ' · ' + fmtSub(sel);
+            paint();
+          };
+        });
+      }
+      paint();
+      $('#calPrev', ov).onclick = function () { vm--; if (vm < 0) { vm = 11; vy--; } paint(); };
+      $('#calNext', ov).onclick = function () { vm++; if (vm > 11) { vm = 0; vy++; } paint(); };
+      $('#calToday', ov).onclick = function () {
+        var t = new Date(); vy = t.getFullYear(); vm = t.getMonth();
+        sel = vy + '-' + pad2(vm + 1) + '-' + pad2(t.getDate());
+        $('#calNow', ov).textContent = fmtLong(sel) + ' · ' + fmtSub(sel); paint();
+      };
+      function close() { ov.classList.remove('on'); setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 260); }
+      $('#calX', ov).onclick = close;
+      ov.onclick = function (e) { if (e.target === ov) close(); };
+      $('#calOk', ov).onclick = function () { close(); if (cb) cb(sel); };
+    },
     closeDrawer: function () { var o = $('#setOvl'), d = $('#setD'); if (o) o.classList.remove('on'); if (d) d.classList.remove('on'); }
   };
   window.TV = TV;

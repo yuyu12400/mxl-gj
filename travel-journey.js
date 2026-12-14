@@ -3,12 +3,16 @@
   'use strict';
   var TV = window.TV, $ = TV.$, $$ = TV.$$, esc = TV.esc, pad2 = TV.pad2, md = TV.md;
   var J = window.TVJourney = {};
-  var SYS = '你是一个多人同行旅行故事的导演与叙事引擎。只输出严格 JSON，不要 markdown 代码块，不要解释。角色必须符合各自人设，用户的任何自由行动都要被接纳并合理推进；不要替用户做决定。';
+  var SYS = '你是一个多人同行旅行故事的导演与叙事引擎。只输出严格 JSON，不要 markdown 代码块，不要解释。角色必须符合各自人设；若同行角色标注了「面具」，这次就按那个面具的身份、说话方式和与你的关系来写，不要混用其它面具的设定。用户的任何自由行动都要被接纳并合理推进；不要替用户做决定。';
 
   function charBrief(t) {
     return t.charIds.map(function (id) {
-      var c = TV.charOf(id), p = TV.paxInfo(id);
-      return { cid: id, name: p.name, persona: c ? String(c.persona || '').slice(0, 600) : '' };
+      var c = TV.charOf(id), p = TV.paxInfo(id), mk = TV.maskOf(t, id);
+      return {
+        cid: id, name: p.name,
+        面具: mk ? mk.name : '',
+        persona: String((mk && mk.persona) ? mk.persona : (c ? (c.persona || '') : '')).slice(0, 600)
+      };
     });
   }
   function hist(t, key, n) {
@@ -109,7 +113,17 @@
       var items = pax.map(function (p, i) {
         return { cid: p.cid, name: p.name, gender: p.gender, idNo: p.idNo, seat: (j.seats || [])[i] || '' };
       });
-      t.tickets = { mode: m, route: j.route || {}, grid: j.grid || [], notes: j.notes || [], eta: j.eta || '', badge: j.badge, cls: j.cls, items: items };
+      // 票面日期必须跟用户选的出发日期一致，不能由模型自由发挥
+      var dstr = TV.md(t.startDate), wd = (function () { var d = new Date(String(t.startDate).replace(/-/g, '/')); return isNaN(d.getTime()) ? '' : '周' + '日一二三四五六'[d.getDay()]; })();
+      var grid = (j.grid || []).map(function (row) {
+        if (!Array.isArray(row)) return row;
+        if (/日期|出发日|date/i.test(String(row[0] || ''))) return [row[0], dstr + (wd ? ' ' + wd : '')];
+        return row;
+      });
+      if (!grid.some(function (row) { return Array.isArray(row) && /日期|出发日|date/i.test(String(row[0] || '')); })) {
+        grid.splice(Math.min(1, grid.length), 0, ['日期', dstr + (wd ? ' ' + wd : '')]);
+      }
+      t.tickets = { mode: m, route: j.route || {}, grid: grid, notes: j.notes || [], eta: j.eta || '', badge: j.badge, cls: j.cls, items: items };
       TV.Store.upsert(t); TV.go(4);
     } catch (e) { fail(e); } finally { TV.busy(false); }
   };
@@ -344,7 +358,7 @@
         return '<button class="act" data-i="' + i + '"><span class="a">' + 'ABC'[i] + '</span><span>' + esc(o) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="typed" style="margin-top:13px"><input id="roadIn" placeholder="或者直接写你要做什么、说什么…" autocomplete="off"><button id="roadGo">写</button></div>' +
-      '<button class="btn" id="endTrip" style="width:100%;margin-top:12px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(110,150,155,.3)">结束旅程，做总结手账</button>';
+      '<button class="btn" id="endTrip" style="width:100%;margin-top:12px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(133,112,173,.3)">结束旅程，做总结手账</button>';
     var body = $('#roadBody', sec);
     body.innerHTML = (r.lines || []).map(renderLine).join('');
     TV.Setup.paint(body);

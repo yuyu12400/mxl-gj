@@ -17032,7 +17032,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.42.1";
+  const APP_VERSION = "v6.43.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -65093,6 +65093,10 @@ function wb2DeleteEntry() {
         persona: c.persona || c.character || c.setting || '',
         gender: c.gender || c.sex || '',
         avatar: c.avatar || c.avatarUrl || '',
+        masks: (c.maskIds || []).map(function(mid){
+          var m = (d.masks || []).filter(function(x){ return String(x.id) === String(mid); })[0];
+          return m ? { id: String(m.id), name: m.name || '面具', avatar: m.avatar || '', persona: m.persona || '', active: String(m.id) === String(d.activeMaskId || '') } : null;
+        }).filter(Boolean),
         raw: c
       };
     }).filter(function(c){ return c.id; });
