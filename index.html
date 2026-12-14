@@ -17024,6 +17024,7 @@ function __mxgMain() {
     "movie-screen": { name: "\u4E00\u8D77\u770B", url: "" },
     "bookstore-screen": { name: "\u4E66\u57CE", url: "" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" },
+    "travel-screen": { name: "\u5C11\u5E74\u6E38", url: "" },
     /* —— 其它入口 —— */
     "chat-list-screen": { name: "404", url: "https://i.postimg.cc/VvQB8dQT/chan-143.png" },
     "api-settings-screen": { name: "\u8BBE\u7F6E", url: "" },
@@ -17517,7 +17518,8 @@ function __mxgMain() {
     flag: '<path d="M4.6 2.6v13"/><path d="M4.6 4h7.8l-1.4 2.8 1.4 2.8H4.6z"/>',
     box: '<path d="M3 6.6 9 3.2l6 3.4v6L9 15.9l-6-3.3z"/><path d="M3 6.6 9 10l6-3.4M9 10v5.9"/>',
     chart: '<path d="M3 15.2h12"/><path d="M5.4 15V9.2M9 15V5.2M12.6 15v-4"/>',
-    arrow: '<path d="M3.4 9h11.2M10.4 4.8 14.6 9l-4.2 4.2"/>'
+    arrow: '<path d="M3.4 9h11.2M10.4 4.8 14.6 9l-4.2 4.2"/>',
+    gear: '<circle cx="9" cy="9" r="2.4"/><path d="M9 2.2v1.7M9 14.1v1.7M2.2 9h1.7M14.1 9h1.7M4.2 4.2l1.2 1.2M12.6 12.6l1.2 1.2M13.8 4.2l-1.2 1.2M5.4 12.6l-1.2 1.2"/>'
   };
   function ico(n, cls) {
     var d = ICON[n] || ICON.token;
@@ -17594,11 +17596,16 @@ function __mxgMain() {
     var cast = (o.cast || []).length
       ? "【带入角色】" + o.cast.join("、") + "。他们在这个世界里是全新身份，只保留姓名与性格气质，禁止沿用任何原作的身份、关系、剧情与记忆。"
       : "【带入角色】无，世界里全是新角色。";
+    var lead = o.lead && o.cast && o.cast.indexOf(o.lead) >= 0
+      ? "【主角】" + o.lead + " 是本世界的主线主角，有独立的性格、行动与目的；开场里按剧情需要自然出现，不必一开始就登场；其余带入角色是配角。"
+      : "【主角】还没有指定主角，带入的角色按剧情自然出现。";
     return [
       "【世界设定】" + (o.seed || "无，请自行发挥一个有质感的设定"),
       "【世界标题】" + (o.title || "留空则由你取一个 4-8 字的名字"),
-      "【开场字数】" + openRange(o.len),
+      "【开场字数】" + lenText(o.chars),
+      "【" + personRule(o.person) + "】开场正文也按这个人称写。",
       cast,
+      lead,
       "",
       "严格按此结构输出 JSON：",
       '{"title":"世界名4-8字","panel":"属性面板名2-4字","attrs":[{"k":"属性名2-3字","v":50,"max":100,"d":"一句话说明"}],"mapLabel":"地图板块名2-4字","mapPrompt":"生图提示词","places":[{"n":"地名","x":45,"y":30,"type":"类型2字","intro":"40-70字介绍","can":"能做什么","often":"通常有谁","mood":"气氛"}],"opening":"开场正文","opts":["选项1","选项2","选项3"],"bag":[{"n":"道具名","icon":"key","type":"consume","count":1,"desc":"20-40字","effect":"用了会怎样"}]}',
@@ -17610,7 +17617,8 @@ function __mxgMain() {
   function normalizeWorld(j, o) {
     var w = {
       id: uid(), title: String(j.title || o.title || "无名之地").slice(0, 20), seed: o.seed || "", len: o.len || "mid",
-      cast: o.cast || [], createdAt: nowS(), updatedAt: nowS(),
+      cast: o.cast || [], cfg: { chars: clampChars(o.chars) || 270, person: o.person || "second", lead: o.lead || "" },
+      createdAt: nowS(), updatedAt: nowS(),
       sys: {
         panel: String(j.panel || "状态").slice(0, 6),
         attrs: []
@@ -17671,7 +17679,8 @@ function __mxgMain() {
   var SYS_PLAY = [
     "你是中文互动叙事《另一夜》的叙述者，正在推进一条 IF 支线。",
     "只输出一个 JSON 对象，不要代码块标记，不要解释。",
-    "写法要求：第二人称「你」；长度严格按用户给的字数，可分 1-2 段用 \\n\\n 分隔；具体、有动作、有感官细节；不要总结、不要说教、不要替用户做重大决定。",
+    "写法要求：人称严格按用户消息里的【人称】那一条写，不要在三种人称之间乱跳；长度按【本轮字数】来，可自然浮动；具体、有动作、有感官细节；不要总结、不要说教、不要替用户做重大决定。",
+    "「主角」是这条支线的主线人物，有独立意志，出场要跟着剧情走，不要每轮都硬塞进来；用户自己也是故事里的一个角色，不要替用户说话或决定。",
     "属性增减克制：每轮最多 2 条有变化，幅度 -8 到 +8，没有变化就给空数组。",
     "道具不是每轮都给。只有剧情真的产生了「拿到某样东西」时才给 item，大多轮次不给。",
     "地点必须从给定地点列表里选一个；角色没移动就原样返回。",
@@ -17685,6 +17694,7 @@ function __mxgMain() {
     var hist = w.log.slice(-8).map(function (m) {
       return (m.r === "me" ? "我：" : m.r === "sys" ? "（" : "正文：") + String(m.t).slice(0, 180);
     }).join("\n");
+    var c = cfgOf(w);
     return [
       "【世界】" + w.title + "｜" + (w.seed || ""),
       "【在场角色】" + (w.cast.length ? w.cast.join("、") : "（本轮出现的都是新角色）"),
@@ -17692,7 +17702,9 @@ function __mxgMain() {
       "【地点列表】" + places,
       "【当前地点】" + w.at,
       "【背包】" + bag,
-      "【本轮字数】" + lenRange(w.len),
+      "【本轮字数】" + lenText(c.chars),
+      "【" + personRule(c.person) + "】",
+      (c.lead ? "【主角】" + c.lead + " 是这个世界的主线主角，有独立的行动、情绪和目的；按剧情自然出场，不必每一轮都在场，不要为了出场而出场。其余带入角色是配角。" : "【主角】还没有指定主角，带入的角色按剧情自然出现。"),
       "",
       "【最近剧情】",
       hist,
@@ -17753,20 +17765,53 @@ function __mxgMain() {
   }
   var PICK = {};
   var LEN = "mid";
-  var LENS = [
-    { k: "short", n: "短", d: "140-190 字" },
-    { k: "mid", n: "中", d: "230-300 字" },
-    { k: "long", n: "长", d: "400-520 字" }
-  ];
-  function lenRange(k) {
-    if (k === "short") return "140-190 字";
-    if (k === "long") return "400-520 字";
-    return "230-300 字";
+  var LEAD = "";
+  var NEWCHARS = "";
+  var NEWPERSON = "second";
+  function leadChips() {
+    var picked = Object.keys(PICK).filter(function (k) { return PICK[k]; });
+    if (!picked.length) return '<span class="vx-tip">先在 02 里选角色</span>';
+    if (picked.indexOf(LEAD) < 0) LEAD = picked[0];
+    return picked.map(function (n) {
+      return '<button class="vx-chip' + (LEAD === n ? " on" : "") + '" data-go="lead" data-n="' + esc(n) + '">' + esc(n) + '</button>';
+    }).join("");
   }
-  function openRange(k) {
-    if (k === "short") return "200-270 字";
-    if (k === "long") return "480-620 字";
-    return "300-420 字";
+  var LENS = [
+    { k: "short", n: "短", d: "140-190 字", c: 170 },
+    { k: "mid", n: "中", d: "230-300 字", c: 270 },
+    { k: "long", n: "长", d: "400-520 字", c: 460 }
+  ];
+  var PERSON_OPTS = [
+    { k: "second", n: "第二人称 · 你" },
+    { k: "first", n: "第一人称 · 我" },
+    { k: "third", n: "第三人称 · 他/她" }
+  ];
+  function clampChars(n) {
+    n = Math.round(Number(n) || 0);
+    if (!n) return 0;
+    return Math.max(80, Math.min(3000, n));
+  }
+  function lenText(n) {
+    n = clampChars(n) || 270;
+    return "约 " + n + " 字（" + Math.max(60, n - 40) + "–" + (n + 80) + " 字都可以）";
+  }
+  function personRule(k) {
+    if (k === "first") return "人称：第一人称「我」，叙述者就是用户自己，用「我」写。";
+    if (k === "third") return "人称：第三人称，用角色名字或「他/她」指代，不要出现「我」和「你」。";
+    return "人称：第二人称「你」，用户是被叙述的那个人。";
+  }
+  function cfgOf(w) {
+    if (!w) return { chars: 270, person: "second", lead: "" };
+    if (!w.cfg || typeof w.cfg !== "object") w.cfg = {};
+    var c = clampChars(w.cfg.chars);
+    if (!c) {
+      c = 270;
+      for (var i = 0; i < LENS.length; i++) if (LENS[i].k === w.len) c = LENS[i].c;
+      w.cfg.chars = c;
+    }
+    if (!w.cfg.person) w.cfg.person = "second";
+    if (w.cfg.lead == null) w.cfg.lead = "";
+    return w.cfg;
   }
 
   function renderNew() {
@@ -17793,9 +17838,18 @@ function __mxgMain() {
       '<div class="vx-tip">选中的角色在这个世界里是全新身份，只保留名字和性格。</div>' +
       '<div class="vx-kick" style="margin-top:20px">03 / 正文长度</div>' +
       '<div class="vx-chips">' + LENS.map(function (l) {
-        return '<button class="vx-chip' + (LEN === l.k ? " on" : "") + '" data-go="len" data-k="' + l.k + '">' + l.n + ' · ' + l.d + '</button>';
+        return '<button class="vx-chip' + (LEN === l.k ? " on" : "") + '" data-go="len" data-k="' + l.k + '" data-c="' + l.c + '">' + l.n + ' · ' + l.d + '</button>';
       }).join("") + '</div>' +
-      '<div class="vx-tip">决定每一轮正文写多长。开场也按这个长度写。</div>' +
+      '<input class="vx-in" id="vwLen" inputmode="numeric" placeholder="自己填一个数字，比如 800" value="' + (NEWCHARS || "") + '" style="margin-top:10px">' +
+      '<div class="vx-tip">上面三个只是快捷填充，最终按你填的数字写。留空就用 270 字。</div>' +
+      '<div class="vx-kick" style="margin-top:20px">04 / 主角</div>' +
+      '<div class="vx-chips" id="vwLeads">' + leadChips() + '</div>' +
+      '<div class="vx-tip">选一个人当这条线的主角。他在故事里有自己的行动，什么时候出场看剧情；你自己也是故事里的一个角色。</div>' +
+      '<div class="vx-kick" style="margin-top:20px">05 / 人称</div>' +
+      '<div class="vx-chips">' + PERSON_OPTS.map(function (p) {
+        return '<button class="vx-chip' + (NEWPERSON === p.k ? " on" : "") + '" data-go="person" data-k="' + p.k + '">' + p.n + '</button>';
+      }).join("") + '</div>' +
+      '<div class="vx-tip">正文用哪种人称叙述。生成后也能在正文页的设置里改。</div>' +
       '</div>' +
       '<div class="vx-foot">' +
       '<button class="vx-go" data-go="gen">开 始 生 成</button>' +
@@ -17840,6 +17894,7 @@ function __mxgMain() {
       '<button class="vx-bk" data-go="list">‹</button>' +
       '<div class="vx-tt sm"><b>' + esc(w.title) + '</b><span>' + esc(w.map.label) + ' · ' + esc(w.at) + '</span></div>' +
       '<span class="vx-sp"></span>' +
+      '<button class="vx-ib" data-go="set" title="正文设置">' + ico("gear") + '</button>' +
       '<button class="vx-ib" data-go="map" title="' + esc(w.map.label) + '">' + ico("map") + '</button>' +
       '<button class="vx-ib" data-go="bag" title="背包">' + ico("box") + '</button>' +
       '<button class="vx-ib" data-go="attr" title="' + esc(w.sys.panel) + '">' + ico("chart") + '</button>' +
@@ -17981,6 +18036,39 @@ function __mxgMain() {
     );
   }
 
+  function openSet() {
+    var w = CUR;
+    if (!w) return;
+    var c = cfgOf(w);
+    var castRow = (w.cast && w.cast.length)
+      ? w.cast.map(function (n) {
+        return '<button class="vx-chip' + (c.lead === n ? " on" : "") + '" data-go="slead" data-n="' + esc(n) + '">' + esc(n) + '</button>';
+      }).join("")
+      : '<div class="vx-tip">这个世界没带角色进来，主角只能由剧情里的新角色担任。</div>';
+    ov(
+      '<div class="vx-pg">' +
+      '<div class="vx-top"><button class="vx-bk" data-go="closesub">‹</button>' +
+      '<div class="vx-tt sm"><b>正文设置</b><span>随时可改</span></div><span class="vx-sp"></span></div>' +
+      '<div class="vx-body">' +
+      '<div class="vx-kick">01 / 每轮字数</div>' +
+      '<div class="vx-chips">' + LENS.map(function (l) {
+        return '<button class="vx-chip' + (Number(c.chars) === l.c ? " on" : "") + '" data-go="slen" data-k="' + l.k + '" data-c="' + l.c + '">' + l.n + ' · ' + l.d + '</button>';
+      }).join("") + '</div>' +
+      '<input class="vx-in" id="vsLen" inputmode="numeric" value="' + c.chars + '" placeholder="自己填一个数字" style="margin-top:10px">' +
+      '<div class="vx-tip">填多少就写多少，80 到 3000 字。点上面的只是快捷填充，最后按你填的数字来。</div>' +
+      '<div class="vx-kick" style="margin-top:18px">02 / 人称</div>' +
+      '<div class="vx-chips">' + PERSON_OPTS.map(function (p) {
+        return '<button class="vx-chip' + (c.person === p.k ? " on" : "") + '" data-go="sperson" data-k="' + p.k + '">' + p.n + '</button>';
+      }).join("") + '</div>' +
+      '<div class="vx-tip">' + esc(personRule(c.person)) + '</div>' +
+      '<div class="vx-kick" style="margin-top:18px">03 / 主角</div>' +
+      '<div class="vx-chips">' + castRow + '</div>' +
+      '<div class="vx-tip">主角在故事里有自己的行动与目的，什么时候出场看剧情；你自己也是故事里的一个角色。</div>' +
+      '<button class="vx-go sm" data-go="ssave" style="margin-top:18px">保 存</button>' +
+      '</div></div>'
+    );
+  }
+
   function openAttr() {
     var w = CUR;
     var rows = w.sys.attrs.map(function (a) {
@@ -18001,18 +18089,24 @@ function __mxgMain() {
 
   /* ---------------- 交互 ---------------- */
   function startGen() {
-    var seedEl = D("vwSeed"), titleEl = D("vwTitle");
+    var seedEl = D("vwSeed"), titleEl = D("vwTitle"), lenEl = D("vwLen");
     var seed = seedEl ? String(seedEl.value || "").trim() : "";
     var title = titleEl ? String(titleEl.value || "").trim() : "";
     if (!seed && !title) { toast("写一句设定，或者给它起个名字"); return; }
     var cast = Object.keys(PICK).filter(function (k) { return PICK[k]; });
     var lenK = LEN;
+    var chars = clampChars(lenEl ? lenEl.value : 0);
+    if (lenEl && String(lenEl.value || "").trim() && !chars) { toast("字数要是 80 到 3000 之间的数字"); return; }
+    if (!chars) chars = 270;
+    NEWCHARS = String(chars);
+    var person = NEWPERSON || "second";
+    var lead = (LEAD && cast.indexOf(LEAD) >= 0) ? LEAD : (cast[0] || "");
     VIEW = "load"; LOADTXT = "读取设定…"; renderLoad();
 
     BUSY = true;
-    callJSON(SYS_GEN, genUser({ seed: seed, title: title, cast: cast, len: lenK }), 5000).then(function (j) {
+    callJSON(SYS_GEN, genUser({ seed: seed, title: title, cast: cast, len: lenK, chars: chars, person: person, lead: lead }), 5000).then(function (j) {
       loadStep("搭骨架：属性 · 地点 · 开场");
-      var w = normalizeWorld(j, { seed: seed || String(j.title || ""), title: title, cast: cast, len: lenK });
+      var w = normalizeWorld(j, { seed: seed || String(j.title || ""), title: title, cast: cast, len: lenK, chars: chars, person: person, lead: lead });
       dbw().worlds.push(w);
       save();
       loadStep("正在画这张" + w.map.label + "…");
@@ -18122,9 +18216,56 @@ function __mxgMain() {
   }
 
   function onGo(act, el) {
-    if (act === "back" || act === "list") { renderList(); return; }
+    if (act === "back") { try { if (typeof switchScreen === "function") switchScreen("home-screen"); } catch (e) { } return; }
+    if (act === "list") { renderList(); return; }
+    if (act === "set") { openSet(); return; }
+    if (act === "ssave") {
+      if (CUR) {
+        var le = D("vsLen");
+        var cv = clampChars(le ? le.value : 0);
+        if (!cv) { toast("填一个字数，80 到 3000"); return; }
+        cfgOf(CUR).chars = cv;
+        save();
+      }
+      closeSub(); renderWorld(); toast("设置已保存"); return;
+    }
+    if (act === "slen") {
+      var si = D("vsLen"), sc = el.getAttribute("data-c");
+      if (si) si.value = sc;
+      var scc = PORT.querySelectorAll('[data-go="slen"]');
+      for (var si2 = 0; si2 < scc.length; si2++) scc[si2].classList.toggle("on", scc[si2] === el);
+      return;
+    }
+    if (act === "sperson") {
+      if (!CUR) return;
+      cfgOf(CUR).person = el.getAttribute("data-k") || "second";
+      save();
+      var pc = PORT.querySelectorAll('[data-go="sperson"]');
+      for (var pi = 0; pi < pc.length; pi++) pc[pi].classList.toggle("on", pc[pi] === el);
+      return;
+    }
+    if (act === "slead") {
+      if (!CUR) return;
+      cfgOf(CUR).lead = el.getAttribute("data-n") || "";
+      save();
+      var lc = PORT.querySelectorAll('[data-go="slead"]');
+      for (var li = 0; li < lc.length; li++) lc[li].classList.toggle("on", lc[li] === el);
+      return;
+    }
     if (act === "new") { renderNew(); return; }
     if (act === "gen") { startGen(); return; }
+    if (act === "person") {
+      NEWPERSON = el.getAttribute("data-k") || "second";
+      var pcs = PORT.querySelectorAll('[data-go="person"]');
+      for (var pj = 0; pj < pcs.length; pj++) pcs[pj].classList.toggle("on", pcs[pj] === el);
+      return;
+    }
+    if (act === "lead") {
+      LEAD = el.getAttribute("data-n") || "";
+      var lcs = PORT.querySelectorAll('[data-go="lead"]');
+      for (var lj = 0; lj < lcs.length; lj++) lcs[lj].classList.toggle("on", lcs[lj] === el);
+      return;
+    }
     if (act === "open") {
       var id = el.getAttribute("data-id");
       var ws = dbw().worlds;
@@ -18136,6 +18277,9 @@ function __mxgMain() {
       var n = el.getAttribute("data-n");
       PICK[n] = !PICK[n];
       el.classList.toggle("on", !!PICK[n]);
+      if (!PICK[n] && LEAD === n) LEAD = "";
+      var lb = D("vwLeads");
+      if (lb) lb.innerHTML = leadChips();
       return;
     }
     if (act === "opt") {
@@ -18156,6 +18300,8 @@ function __mxgMain() {
       LEN = lk;
       var cs = PORT.querySelectorAll('[data-go="len"]');
       for (var q = 0; q < cs.length; q++) cs[q].classList.toggle("on", cs[q].getAttribute("data-k") === lk);
+      var linput = D("vwLen"), lc = el.getAttribute("data-c");
+      if (linput && lc) linput.value = lc;
       return;
     }
     if (act === "map") { openMap(); return; }
@@ -19882,6 +20028,7 @@ function __mxgMain() {
   }
   const appIconSvgs = {
     "vf-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18"/><path d="M8 4v5"/><path d="M6.5 13.5c1.6 0 1.6 2.2 3.2 2.2s1.6-2.2 3.2-2.2 1.6 2.2 3.2 2.2"/></svg>',
+    "travel-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5V6a2.5 2.5 0 0 1 2.5-2.5h2A2.5 2.5 0 0 1 15.5 6v1.5"/><path d="M3 12.5h18"/><circle cx="12" cy="14.6" r="1.3" fill="currentColor" stroke="none"/></svg>',
     "chat-list-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.6 0-3.1-.43-4.4-1.18L3 20l1.18-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg>',
     "api-settings-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     "wallpaper-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
@@ -65029,15 +65176,25 @@ function wb2DeleteEntry() {
     if(!home) return;
     var target=tvSlot();
     if(!target) return;
+    var custom='';
+    try { var D=getDB(); custom=(D && D.customIcons && D.customIcons['travel-screen']) || ''; } catch(e){}
     var a=home.querySelector('[data-tv-icon]');
     if(!a){
       a=document.createElement('a');
       a.href='#'; a.setAttribute('data-tv-icon','1'); a.setAttribute('draggable','false');
       // 不加 hw-app / data-target：避开主程序的拖拽排序与 switchScreen 接管
       a.className='app-icon hw-inj';
-      a.innerHTML='<span class="icon-default">'+ICON_SVG+'</span><span class="app-name">少年游</span><span class="hw-en">TRAVEL</span>';
+      a.innerHTML='<button type="button" class="icon-edit-btn" data-icon-id="travel-screen" title="换图">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg></button>'
+        + '<span class="icon-default">'+ICON_SVG+'</span>'
+        + '<img alt="" class="icon-img">'
+        + '<span class="app-name">少年游</span><span class="hw-en">TRAVEL</span>';
       a.onclick=function(e){ e.preventDefault(); e.stopPropagation(); open(); };
     }
+    // 换图后在桌面实时生效
+    var img=a.querySelector('img.icon-img');
+    if(img && img.getAttribute('src')!==(custom||'')) img.setAttribute('src', custom||'');
+    a.classList.toggle('has-img', !!custom);
     // 桌面重渲染后自动归位，避免重复图标
     if(a.parentNode!==target) target.appendChild(a);
   }
