@@ -292,6 +292,15 @@
     var so = $('#setOvl'), sc = $('#setClose');
     if (so) so.onclick = function () { TV.closeDrawer(); };
     if (sc) sc.onclick = function () { TV.closeDrawer(); };
+    // 没有宿主（直接打开 travel.html）时，给一个明确的回桌面入口，别让人卡在这
+    if (!H) {
+      document.body.classList.add('solo');
+      var bar = document.createElement('div');
+      bar.className = 'soloBar';
+      bar.innerHTML = '<span>独立预览中 · 没读到小手机的角色</span><button id="soloBack">回桌面</button>';
+      document.body.appendChild(bar);
+      bar.querySelector('#soloBack').onclick = function () { location.href = './index.html'; };
+    }
     TV.cur = Store.trip();
     TV.go(TV.cur && TV.cur.step != null ? (TV.cur.step === 'end' ? 'end' : TV.cur.step) : 0);
   }

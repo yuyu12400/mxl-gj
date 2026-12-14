@@ -4,7 +4,7 @@
    - 网络慢/离线（超过 3 秒）回退上一份缓存，保证不白屏
    其他静态资源：缓存优先 + 后台更新
    远端慢、刷新转圈时，这套策略能保证第二次打开不再受网络拖累 */
-const CACHE_NAME = 'mxl-gj-shell-v179-travel';
+const CACHE_NAME = 'mxl-gj-shell-v180-travel';
 const APP_SHELL = ['./manifest.json', './icon.png', './icon-192.png', './icon-maskable.png', './assets/VFSong.woff2',
     './travel.html', './travel-scenes.js', './travel-shell.js', './travel-app.js',
     './travel-setup.js', './travel-journey.js', './travel-journal.js'];
@@ -12,7 +12,12 @@ const APP_SHELL = ['./manifest.json', './icon.png', './icon-192.png', './icon-ma
 self.addEventListener('install', (e) => {
     e.waitUntil(
         caches.open(CACHE_NAME)
-            .then((c) => c.addAll(APP_SHELL))
+            .then((c) => Promise.all(APP_SHELL.map((u) =>
+                // cache:'reload' 绕过 HTTP/CDN 缓存，避免把旧文件装进新缓存
+                fetch(u, { cache: 'reload' })
+                    .then((r) => (r && r.ok ? c.put(u, r.clone()) : null))
+                    .catch(() => null)
+            )))
             .then(() => self.skipWaiting())
             .catch(() => self.skipWaiting())
     );
@@ -46,6 +51,28 @@ self.addEventListener('fetch', (e) => {
             if (late) return late;
             return (await caches.match('./index.html')) ||
                 new Response('离线：请先联网打开一次。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        })());
+        return;
+    }
+
+    // 子页面（travel.html 等 .html）同样网络优先，避免「新 JS + 旧页面」错配
+    let isPage = false;
+    try { isPage = /\.html$/.test(new URL(req.url).pathname); } catch (err) { isPage = false; }
+    if (isPage) {
+        e.respondWith((async () => {
+            const cache = await caches.open(CACHE_NAME);
+            const hit = await cache.match(req);
+            const net = fetch(req, { cache: 'no-store' }).then((res) => {
+                if (res && res.status === 200) cache.put(req, res.clone()).catch(() => {});
+                return res;
+            }).catch(() => null);
+            const timer = new Promise((r) => setTimeout(() => r(null), 2500));
+            const res = await Promise.race([net, timer]);
+            if (res) return res;
+            if (hit) { e.waitUntil(net); return hit; }
+            const late = await net;
+            if (late) return late;
+            return hit || new Response('离线', { status: 503 });
         })());
         return;
     }

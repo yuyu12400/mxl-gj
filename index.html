@@ -17032,7 +17032,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.43.0";
+  const APP_VERSION = "v6.43.1";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -65143,6 +65143,8 @@ function wb2DeleteEntry() {
       + '<iframe id="mxg-travel-frame" title="少年游"></iframe>';
     document.body.appendChild(ov);
     frame=ov.querySelector('#mxg-travel-frame');
+    // 让内页给右上角关闭键留位置（同源，可安全加类）
+    frame.onload=function(){ try{ frame.contentDocument.body.classList.add('hosted'); }catch(e){} };
     ov.querySelector('#mxg-travel-close').onclick=close;
     return ov;
   }
