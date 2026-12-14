@@ -4,10 +4,9 @@
    - 网络慢/离线（超过 3 秒）回退上一份缓存，保证不白屏
    其他静态资源：缓存优先 + 后台更新
    远端慢、刷新转圈时，这套策略能保证第二次打开不再受网络拖累 */
-const CACHE_NAME = 'mxl-gj-shell-v181-travel';
+const CACHE_NAME = 'mxl-gj-shell-v182-travel';
 const APP_SHELL = ['./manifest.json', './icon.png', './icon-192.png', './icon-maskable.png', './assets/VFSong.woff2',
-    './travel.html', './travel-scenes.js', './travel-shell.js', './travel-app.js',
-    './travel-setup.js', './travel-journey.js', './travel-journal.js'];
+    './travel.html', './travel-bundle.js?v=6433'];
 
 self.addEventListener('install', (e) => {
     e.waitUntil(

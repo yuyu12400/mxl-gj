@@ -17032,7 +17032,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.43.2";
+  const APP_VERSION = "v6.43.3";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -65210,6 +65210,21 @@ function wb2DeleteEntry() {
 
   window.__mxgTravelHost = { open:open, close:close, getChars:getChars, callAI:callAI, genImage:genImage, genImages:genImages,
     pushMemory:pushMemory, apiCfg:apiCfg, toast:toast };
+
+  // 桌面空闲后预热少年游（HTML + 合并包），首次点开不再长时间白屏
+  try {
+    var tvWarmed = false;
+    function warmTravel(){
+      if (tvWarmed || (navigator.onLine === false)) return;
+      tvWarmed = true;
+      ['./travel.html', './travel-bundle.js?v=6433'].forEach(function(u){
+        try { fetch(u, { credentials:'same-origin' }).catch(function(){}); } catch(e){}
+      });
+    }
+    if ('requestIdleCallback' in window) requestIdleCallback(warmTravel, { timeout: 6000 });
+    else setTimeout(warmTravel, 3500);
+    window.addEventListener('load', function(){ setTimeout(warmTravel, 4000); });
+  } catch(e){}
 })();
 </script>
 </body>
