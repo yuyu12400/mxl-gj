@@ -8291,7 +8291,7 @@
 .mp-ctrl button{border:none;background:transparent;color:#8D8D8D;display:flex;align-items:center;justify-content:center;}
 .mp-ctrl .c-prev,.mp-ctrl .c-next{font-size: calc(var(--app-fs, 1) * 24px);opacity:.8;}
 .mp-ctrl .c-play{width:66px;height:66px;border-radius:50%;background:#1B1B1B;color:#FFF;font-size: calc(var(--app-fs, 1) * 26px);box-shadow:0 10px 26px rgba(147,147,147,.34);}
-.mp-chat{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.8);border:1px solid #F0F1F3;border-radius:30px;padding:5px 6px 5px 14px;margin-top:auto;margin-bottom:38px;}
+.mp-chat{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.8);border:1px solid #F0F1F3;border-radius:30px;padding:5px 6px 5px 14px;margin-top:auto;margin-bottom:44px;}
 .mp-chat input{flex:1;border:none;background:transparent;color:#5E5E5E;font-size: calc(var(--app-fs, 1) * 12.5px);outline:none;min-width:0;}
 .mp-chat input::placeholder{color:#AEAEAE;}
 .mp-chat .mc-send{border:none;background:#1B1B1B;color:#FFF;font-size: calc(var(--app-fs, 1) * 12px);font-weight:800;padding:9px 18px;border-radius:30px;letter-spacing:1px;}
@@ -14523,7 +14523,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
     foot.className='is-foot';
     foot.innerHTML='<span class="is-count">1 / '+imgs.length+'</span>'+(imgs.length>1?'<button type="button" class="is-toggle">展开</button>':'');
     box.appendChild(foot);
-    var idx=0, items=st.querySelectorAll('.is-item'), cnt=foot.querySelector('.is-count'), tg=foot.querySelector('.is-toggle');
+    var idx=0, items=st.querySelectorAll('.is-item'), cnt=foot.querySelector('.is-count');
     var HM=(function(t){ var d=new Date(t||Date.now()); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); })(h.ts);
     var TRANS=['translate(0px,0px) rotate(0deg) scale(1)','translate(-12px,20px) rotate(-3.5deg) scale(.975)','translate(-22px,38px) rotate(4deg) scale(.95)','translate(-30px,54px) rotate(-4.5deg) scale(.925)'];
     var OPAC=[1,1,.96,.92];
@@ -14531,8 +14531,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       items.forEach(function(it,i){
         var d=(i-idx+items.length)%items.length;
         it.style.zIndex=String(20-d*5);
-        it.style.transform=TRANS[Math.min(d,3)];
-        it.style.opacity=String(OPAC[Math.min(d,3)]);
+        var layer=Math.min(d,2);
+        it.style.transform=TRANS[layer];
+        it.style.opacity=String(OPAC[layer]);
       });
       if(cnt) cnt.textContent=(idx+1)+' / '+items.length+' · '+HM;
     }
@@ -14556,13 +14557,16 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       if(i===idx) return;
       idx=i; layout();
     });
-    if(tg) tg.onclick=function(e){
+    var ftg=foot.querySelector('.is-foot-toggle');
+    function toggleStack(e,force){
       if(e&&e.stopPropagation) e.stopPropagation();
-      var ex=!box.classList.contains('expanded');
+      var ex=(typeof force==='boolean')?force:!box.classList.contains('expanded');
       box.classList.toggle('expanded',ex);
       tg.textContent=ex?'收起':'展开';
-      if(ex){ try{ box.scrollIntoView({block:'nearest'}); }catch(e1){} }
-    };
+      if(ex){ try{ box.scrollIntoView({block:'start'}); }catch(e1){} }
+    }
+    if(tg) tg.onclick=function(e){ toggleStack(e); };
+    if(ftg) ftg.onclick=function(e){ toggleStack(e,false); };
     return box;
   };
   window.__mxgImgCard=function(h){
@@ -14583,11 +14587,13 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       it.innerHTML='<img src="'+esc2(u)+'" alt="">'; st.appendChild(it);
     });
     box.appendChild(st);
-    var foot=document.createElement('div'); foot.className='is-foot';
     var _t=new Date(h.ts||Date.now()); var _hm=String(_t.getHours()).padStart(2,'0')+':'+String(_t.getMinutes()).padStart(2,'0');
-    foot.innerHTML='<span class="is-count">1 / '+imgs.length+' · '+_hm+'</span><button type="button" class="is-toggle">展开</button>';
+    var tg=document.createElement('button'); tg.type='button'; tg.className='is-toggle'; tg.textContent='展开';
+    box.appendChild(tg);
+    var foot=document.createElement('div'); foot.className='is-foot';
+    foot.innerHTML='<span class="is-count">1 / '+imgs.length+' · '+_hm+'</span><button type="button" class="is-foot-toggle">收起</button>';
     box.appendChild(foot);
-    var idx=0, items=st.querySelectorAll('.is-item'), cnt=foot.querySelector('.is-count'), tg=foot.querySelector('.is-toggle');
+    var idx=0, items=st.querySelectorAll('.is-item'), cnt=foot.querySelector('.is-count');
     var HM=(function(t){ var d=new Date(t||Date.now()); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); })(h.ts);
     var TRANS=['translate(0px,0px) rotate(0deg) scale(1)','translate(-12px,20px) rotate(-3.5deg) scale(.975)','translate(-22px,38px) rotate(4deg) scale(.95)','translate(-30px,54px) rotate(-4.5deg) scale(.925)'];
     var OPAC=[1,1,.96,.92];
@@ -14595,8 +14601,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       items.forEach(function(it,i){
         var d=(i-idx+items.length)%items.length;
         it.style.zIndex=String(20-d*5);
-        it.style.transform=TRANS[Math.min(d,3)];
-        it.style.opacity=String(OPAC[Math.min(d,3)]);
+        var layer=Math.min(d,2);
+        it.style.transform=TRANS[layer];
+        it.style.opacity=String(OPAC[layer]);
       });
       if(cnt) cnt.textContent=(idx+1)+' / '+items.length+' · '+HM;
     }
@@ -14617,13 +14624,16 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
       var i=Number(it.getAttribute('data-i'))||0; if(i===idx) return;
       idx=i; layout();
     });
-    if(tg) tg.onclick=function(e){
+    var ftg=foot.querySelector('.is-foot-toggle');
+    function toggleStack(e,force){
       if(e&&e.stopPropagation) e.stopPropagation();
-      var ex=!box.classList.contains('expanded');
+      var ex=(typeof force==='boolean')?force:!box.classList.contains('expanded');
       box.classList.toggle('expanded',ex);
       tg.textContent=ex?'收起':'展开';
-      if(ex){ try{ box.scrollIntoView({block:'nearest'}); }catch(e1){} }
-    };
+      if(ex){ try{ box.scrollIntoView({block:'start'}); }catch(e1){} }
+    }
+    if(tg) tg.onclick=function(e){ toggleStack(e); };
+    if(ftg) ftg.onclick=function(e){ toggleStack(e,false); };
     return box;
   };
 
@@ -17054,7 +17064,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.44.7";
+  const APP_VERSION = "v6.44.8";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -50341,7 +50351,7 @@ function bsRenderCatRight(){
   if(!box) return;
   box.innerHTML = '<div style="font-size:17px;font-weight:800;color:'+BS_T.txt+';margin-bottom:4px;">'+ch.name+'频道</div>'
     +'<div style="font-size:11px;color:'+BS_T.sub+';margin-bottom:14px;">选一个分类，AI 为你生成 6 本</div>'
-    +'<div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:38px;">'
+    +'<div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:44px;">'
     + ch.subs.map(function(s){ return '<div class="bs-sub-opt" data-sub="'+s+'" style="padding:7px 14px;border-radius:16px;background:'+BS_T.card+';font-size:12px;color:'+BS_T.txt+';cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05);">'+s+'</div>'; }).join("")
     +'</div><div id="bs-cat-result"></div>';
   box.querySelectorAll(".bs-sub-opt").forEach(function(el){
@@ -51855,7 +51865,7 @@ function bsRenderCutsBox(){
   if(!cuts){ box.innerHTML=""; return; }
   box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="width:3px;height:14px;border-radius:2px;background:'+BS_T.primary+';"></div>'
     +'<div style="font-size:14px;font-weight:700;color:'+BS_T.txt+';">断屏 · '+cuts.length+' 张</div></div>'
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:38px;">'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:44px;">'
     + cuts.map(function(c,i){
       var p = BS_CP[i % BS_CP.length];
       return '<div style="border-radius:14px;padding:18px 15px;background:linear-gradient(150deg,'+p[0]+','+p[1]+');color:#fff;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 12px rgba(0,0,0,.15);">'
@@ -52211,12 +52221,12 @@ function bsReaderSettings(){
     }).join("")+'</div>'
     /* 亮度 */
     +'<div style="font-size:12px;font-weight:700;color:'+(BS.night?"#aab2ba":"#666")+';margin-bottom:6px;">亮度</div>'
-    +'<input id="bs-set-bright" type="range" min="60" max="100" value="'+(typeof BS.readerBright==="number"?BS.readerBright:100)+'" style="width:100%;margin-bottom:38px;">'
+    +'<input id="bs-set-bright" type="range" min="60" max="100" value="'+(typeof BS.readerBright==="number"?BS.readerBright:100)+'" style="width:100%;margin-bottom:44px;">'
     /* 自定义背景 */
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'
     +'<div style="font-size:12px;font-weight:700;color:'+(BS.night?"#aab2ba":"#666")+';">自定义背景</div>'
     +(bsLoadSettings().bgImage?'<span style="font-size:10px;color:'+BS_T.primary+';">已设置</span>':'')+'</div>'
-    +'<div style="display:flex;gap:10px;margin-bottom:38px;">'
+    +'<div style="display:flex;gap:10px;margin-bottom:44px;">'
     +'<label id="bs-set-bgpick" style="flex:1;text-align:center;padding:12px 4px;border:1.5px dashed '+BS_T.primary+';border-radius:12px;color:'+BS_T.primary+';font-size:12px;cursor:pointer;">上传本地图片<input type="file" id="bs-set-bgfile" accept="image/*" style="display:none;"></label>'
     +(bsLoadSettings().bgImage?'<button id="bs-set-bgclear" style="flex:1;text-align:center;padding:12px 4px;border:1.5px solid '+BS_T.line+';border-radius:12px;background:'+(BS.night?"#33383d":"#f7f8fa")+';color:'+(BS.night?"#e6eaee":"#666")+';font-size:12px;cursor:pointer;">恢复默认</button>':'')
     +'</div>'
@@ -53607,7 +53617,7 @@ function bsPodAvatarPick(body, after){
 function bsPodEditProfile(body, after){
   var x=bsXg();
   var ov=bsPodSheet({title:"编辑我的资料",body:''
-    +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:38px;">'
+    +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:44px;">'
     +'<div id="pod-ed-ava" title="点击换头像" style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,'+POD_AVATARS[(x.avatar||0)][0]+','+POD_AVATARS[(x.avatar||0)][1]+');display:flex;align-items:center;justify-content:center;color:#3d3833;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 0 0 3px #fff;">'+bsEsc((x.myName||"我")[0])+'</div>'
     +'<div style="font-size:12px;color:"'+POD_C.faint+';line-height:1.6;">改个昵称和签名，<br>只对播客台生效。</div></div>'
     +'<div style="font-size:12px;color:"'+POD_C.sub+';margin-bottom:6px;">昵称</div>'
@@ -55096,7 +55106,7 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 #asset-screen .as-rel-c b { display:block; margin-top:5px; font-size:calc(var(--app-fs,1) * 11.5px); color:#101010; font-weight:600; }
 #asset-screen .as-rel-c s { display:block; margin-top:4px; font-size:calc(var(--app-fs,1) * 9px); color:#a5a5a5; text-decoration:none; letter-spacing:.6px; }
 
-#asset-screen .as-banner { position:relative; border:1px solid #101010; padding:17px 14px 15px; margin-bottom:38px; overflow:hidden; }
+#asset-screen .as-banner { position:relative; border:1px solid #101010; padding:17px 14px 15px; margin-bottom:44px; overflow:hidden; }
 #asset-screen .as-banner .bn-k { font-size:calc(var(--app-fs,1) * 8px); letter-spacing:3.4px; color:#B08A4F; }
 #asset-screen .as-banner .bn-t { margin-top:8px; font-family:var(--font-family, serif); font-size:calc(var(--app-fs,1) * 17px); letter-spacing:1px; color:#101010; }
 #asset-screen .as-banner .bn-s { margin-top:6px; font-size:calc(var(--app-fs,1) * 10px); line-height:1.8; color:#5a5a5a; letter-spacing:.5px; }
@@ -55275,12 +55285,16 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 
 /* ===== 聊天内裸堆叠（我发出的，无气泡） ===== */
 .imgstack { width:172px; margin-left:auto; background:none; border:0; padding:0; }
-.imgstack .is-stack { position:relative; width:100%; height:225px; margin-bottom:38px; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+.imgstack .is-stack { position:relative; width:100%; height:225px; margin-bottom:44px; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
 .imgstack .is-item { position:absolute; left:0; top:0; width:100%; height:100%; border-radius:10px; overflow:hidden; box-shadow:0 5px 16px rgba(17,17,17,.12); transition:transform .18s ease, opacity .18s; background:#f2f2f3; }
 .imgstack .is-item img { width:100%; height:100%; object-fit:cover; display:block; }
-.imgstack .is-foot { display:flex; align-items:center; justify-content:space-between; padding:6px 2px 0; }
+.imgstack .is-foot { display:flex; align-items:center; justify-content:flex-end; padding:6px 2px 0; }
 .imgstack .is-count { font-size:10px; letter-spacing:1.4px; color:#8c8c8c; }
-.imgstack .is-toggle { border:0; background:none; padding:0; font-family:inherit; font-size:10px; letter-spacing:1.4px; color:#111; border-bottom:1px solid #111; }
+.imgstack { position:relative; }
+.imgstack .is-toggle { position:absolute; left:-34px; top:50%; transform:translateY(-50%); writing-mode:vertical-rl; -webkit-writing-mode:vertical-rl; text-orientation:upright; font-family:inherit; font-size:10px; letter-spacing:4px; color:#111; background:#fff; border:1px solid #111; border-radius:14px; padding:12px 5px; line-height:1; z-index:30; cursor:pointer; }
+.imgstack.expanded .is-toggle { display:none; }
+.imgstack .is-foot-toggle { display:none; border:0; background:none; padding:0 0 2px; margin-left:12px; font-family:inherit; font-size:10px; letter-spacing:1.4px; color:#111; border-bottom:1px solid #111; }
+.imgstack.expanded .is-foot-toggle { display:inline-block; }
 .imgstack.expanded .is-stack { height:auto; display:flex; flex-direction:column; gap:6px; }
 .imgstack.expanded .is-item { position:relative; height:auto; transform:none!important; opacity:1!important; box-shadow:none; }
 .imgstack.expanded .is-item img { height:auto; object-fit:contain; }
