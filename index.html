@@ -17066,7 +17066,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.47.1";
+  const APP_VERSION = "v6.47.2";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -37785,8 +37785,6 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         messages: [{ role: "system", content: systemPrompt }, ...wbMessages],
         temperature: (_f = base.temperature) != null ? _f : 1,
         stream: wantStream,
-        reasoning_effort: "none",
-        thinking_budget: 0,
         max_tokens: Math.min(16384, Math.max(maxTokens || 2e3, 6144))
         // 超大 token 上限，防截断
       };
