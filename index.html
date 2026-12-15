@@ -14524,14 +14524,17 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
     foot.innerHTML='<span class="is-count">1 / '+imgs.length+'</span>'+(imgs.length>1?'<button type="button" class="is-toggle">展开</button>':'');
     box.appendChild(foot);
     var idx=0, items=st.querySelectorAll('.is-item'), cnt=foot.querySelector('.is-count'), tg=foot.querySelector('.is-toggle');
+    var HM=(function(t){ var d=new Date(t||Date.now()); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); })(h.ts);
+    var TRANS=['translate(0px,0px) rotate(0deg) scale(1)','translate(-16px,12px) rotate(-5deg) scale(.95)','translate(-30px,22px) rotate(6deg) scale(.9)','translate(-42px,30px) rotate(-7deg) scale(.86)'];
+    var OPAC=[1,.92,.8,.7];
     function layout(){
       items.forEach(function(it,i){
         var d=(i-idx+items.length)%items.length;
         it.style.zIndex=String(20-d*5);
-        it.style.transform='translate('+(d*7)+'px,'+(d*9)+'px) scale('+(1-d*0.05)+')';
-        it.style.opacity=String(d===0?1:(d===1?0.66:0.34));
+        it.style.transform=TRANS[Math.min(d,3)];
+        it.style.opacity=String(OPAC[Math.min(d,3)]);
       });
-      if(cnt) cnt.textContent=(idx+1)+' / '+items.length;
+      if(cnt) cnt.textContent=(idx+1)+' / '+items.length+' · '+HM;
     }
     layout();
     var sx=0;
@@ -14564,45 +14567,64 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
   };
   window.__mxgImgCard=function(h){
     var imgs=(h.imgs||[]).slice(0,9);
-    var card=document.createElement('div');
-    card.className='offline-bubble-card sent o-img-card';
-    card.dataset.ts=String(h.ts||'');
-    var body='<div class="is-stack">'+imgs.map(function(u,i){
-      var dep=i===0?'':(i===1?' de1':(i===2?' de2':' de3'));
-      return '<div class="is-item'+(i===0?' on':dep)+'" data-i="'+i+'"><img src="'+esc(u)+'" alt=""></div>';
-    }).join('')+'</div>'
-    +'<div class="is-foot"><span class="is-count">1 / '+imgs.length+'</span><button type="button" class="is-toggle">展开 '+imgs.length+' 张</button></div>';
-    card.innerHTML='<div class="obc-head"><div class="obc-info"><div class="obc-name">我</div><div class="obc-meta">'+esc(hhmm(h.ts))+'</div></div></div><hr class="obc-divider"><div class="obc-body">'+body+'</div>';
-    var idx=0, stack=card.querySelector('.is-stack'), items=card.querySelectorAll('.is-item'), cnt=card.querySelector('.is-count'), tg=card.querySelector('.is-toggle');
+    var box=document.createElement('div');
+    box.dataset.ts=String(h.ts||'');
+    if(!imgs.length) return box;
+    function esc2(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    if(imgs.length===1){
+      box.className='imgstack one';
+      box.innerHTML='<div class="is-stack"><div class="is-item"><img src="'+esc2(imgs[0])+'" alt=""></div></div>';
+      return box;
+    }
+    box.className='imgstack';
+    var st=document.createElement('div'); st.className='is-stack';
+    imgs.forEach(function(u,i){
+      var it=document.createElement('div'); it.className='is-item'; it.setAttribute('data-i',String(i));
+      it.innerHTML='<img src="'+esc2(u)+'" alt="">'; st.appendChild(it);
+    });
+    box.appendChild(st);
+    var foot=document.createElement('div'); foot.className='is-foot';
+    var _t=new Date(h.ts||Date.now()); var _hm=String(_t.getHours()).padStart(2,'0')+':'+String(_t.getMinutes()).padStart(2,'0');
+    foot.innerHTML='<span class="is-count">1 / '+imgs.length+' · '+_hm+'</span><button type="button" class="is-toggle">展开</button>';
+    box.appendChild(foot);
+    var idx=0, items=st.querySelectorAll('.is-item'), cnt=foot.querySelector('.is-count'), tg=foot.querySelector('.is-toggle');
+    var HM=(function(t){ var d=new Date(t||Date.now()); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); })(h.ts);
+    var TRANS=['translate(0px,0px) rotate(0deg) scale(1)','translate(-16px,12px) rotate(-5deg) scale(.95)','translate(-30px,22px) rotate(6deg) scale(.9)','translate(-42px,30px) rotate(-7deg) scale(.86)'];
+    var OPAC=[1,.92,.8,.7];
     function layout(){
       items.forEach(function(it,i){
         var d=(i-idx+items.length)%items.length;
-        it.className='is-item'+(d===0?' on':(d===1?' de1':(d===2?' de2':' de3')));
+        it.style.zIndex=String(20-d*5);
+        it.style.transform=TRANS[Math.min(d,3)];
+        it.style.opacity=String(OPAC[Math.min(d,3)]);
       });
-      if(cnt) cnt.textContent=(idx+1)+' / '+items.length;
+      if(cnt) cnt.textContent=(idx+1)+' / '+items.length+' · '+HM;
     }
-    var sx=0, sy=0;
-    stack.addEventListener('touchstart',function(e){ var t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
-    stack.addEventListener('touchend',function(e){
-      if(card.classList.contains('expanded')) return;
-      var t=e.changedTouches[0]; var dx=t.clientX-sx, dy=t.clientY-sy;
+    layout();
+    box.addEventListener('click',function(e){ e.stopPropagation(); });
+    box.addEventListener('touchend',function(e){ if(!box.classList.contains('expanded')) e.stopPropagation(); });
+    var sx=0,sy=0;
+    st.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+    st.addEventListener('touchend',function(e){
+      if(box.classList.contains('expanded')) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
       if(Math.abs(dx)<26||Math.abs(dy)>Math.abs(dx)*1.5) return;
       idx=(dx<0?(idx+1):(idx-1+items.length))%items.length; layout();
     },{passive:true});
-    stack.addEventListener('click',function(e){
-      if(card.classList.contains('expanded')) return;
-      var it=e.target.closest?e.target.closest('.is-item'):null;
-      if(!it) return;
-      var i=Number(it.getAttribute('data-i'))||0;
-      if(i===idx) return;
+    st.addEventListener('click',function(e){
+      if(box.classList.contains('expanded')) return;
+      var it=e.target.closest?e.target.closest('.is-item'):null; if(!it) return;
+      var i=Number(it.getAttribute('data-i'))||0; if(i===idx) return;
       idx=i; layout();
     });
-    if(tg) tg.onclick=function(){
-      var ex=!card.classList.contains('expanded');
-      card.classList.toggle('expanded',ex);
-      tg.textContent=ex?('收起 '+imgs.length+' 张'):('展开 '+imgs.length+' 张');
+    if(tg) tg.onclick=function(e){
+      if(e&&e.stopPropagation) e.stopPropagation();
+      var ex=!box.classList.contains('expanded');
+      box.classList.toggle('expanded',ex);
+      tg.textContent=ex?'收起':'展开';
+      if(ex){ try{ box.scrollIntoView({block:'nearest'}); }catch(e1){} }
     };
-    return card;
+    return box;
   };
 
   var attach=[];
@@ -17032,7 +17054,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.44.5";
+  const APP_VERSION = "v6.44.6";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -55253,7 +55275,7 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 
 /* ===== 聊天内裸堆叠（我发出的，无气泡） ===== */
 .imgstack { width:172px; margin-left:auto; background:none; border:0; padding:0; }
-.imgstack .is-stack { position:relative; width:100%; height:225px; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+.imgstack .is-stack { position:relative; width:100%; height:225px; margin-bottom:18px; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
 .imgstack .is-item { position:absolute; left:0; top:0; width:100%; height:100%; border-radius:10px; overflow:hidden; box-shadow:0 5px 16px rgba(17,17,17,.12); transition:transform .18s ease, opacity .18s; background:#f2f2f3; }
 .imgstack .is-item img { width:100%; height:100%; object-fit:cover; display:block; }
 .imgstack .is-foot { display:flex; align-items:center; justify-content:space-between; padding:6px 2px 0; }
@@ -55262,6 +55284,13 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 .imgstack.expanded .is-stack { height:auto; display:flex; flex-direction:column; gap:6px; }
 .imgstack.expanded .is-item { position:relative; height:auto; transform:none!important; opacity:1!important; box-shadow:none; }
 .imgstack.expanded .is-item img { height:auto; object-fit:contain; }
+
+/* ===== 多图裸堆叠：单图 / 对齐修正 ===== */
+.mxg-imgwrap { align-items: flex-end !important; }
+.imgstack.one { width: min(62%, 250px); }
+.imgstack.one .is-stack { height: auto; }
+.imgstack.one .is-item { position: relative; height: auto; box-shadow: 0 4px 14px rgba(17,17,17,.10); }
+.imgstack.one .is-item img { height: auto; max-height: 300px; object-fit: cover; }
 
 /* ===== 聊天内亲属卡 ===== */
 .chat-fc-card { width:min(240px,72vw); padding:16px 16px 14px; border-radius:16px; background:#fff; color:#111; border:1px solid #111; box-shadow:0 6px 18px rgba(17,17,17,.08); position:relative; overflow:hidden; }
