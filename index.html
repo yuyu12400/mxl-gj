@@ -14534,6 +14534,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         var layer=Math.min(d,2);
         it.style.transform=TRANS[layer];
         it.style.opacity=String(OPAC[layer]);
+        it.style.boxShadow=(d===0)?'0 5px 16px rgba(17,17,17,.12)':'0 0 0 2px #fff, 0 4px 14px rgba(17,17,17,.16)';
       });
       if(cnt) cnt.textContent=(idx+1)+' / '+items.length+' · '+HM;
     }
@@ -14604,6 +14605,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         var layer=Math.min(d,2);
         it.style.transform=TRANS[layer];
         it.style.opacity=String(OPAC[layer]);
+        it.style.boxShadow=(d===0)?'0 5px 16px rgba(17,17,17,.12)':'0 0 0 2px #fff, 0 4px 14px rgba(17,17,17,.16)';
       });
       if(cnt) cnt.textContent=(idx+1)+' / '+items.length+' · '+HM;
     }
@@ -17064,7 +17066,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.44.8";
+  const APP_VERSION = "v6.44.9";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
