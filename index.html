@@ -17066,7 +17066,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.47.2";
+  const APP_VERSION = "v6.47.3";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -35718,6 +35718,8 @@ function setupPhoneSystem() {
       chain = String(chain).replace(/<\/?(?:think|thinking|thought)[^>]*>/gi, "").replace(/^\s*(?:思维链|思考|内心推理)\s*[：:\-—]?\s*/, "").trim();
       if (chain.replace(/[\s\-—_=*·•:：]/g, "").length < 2) chain = null;
     }
+    /* 模型把全部内容都塞进思考里、正文一片空白时，别给空气泡：把思考落到正文 */
+    if (!body && chain) { body = chain; chain = null; }
     return { chain: chain, body: body };
   }
 
@@ -37780,12 +37782,21 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
           wbMessages = wbInjectAtDepth(wbMessages, wbInfo.chars || [], wbInfo.mode || "online", wbInfo.ids || [], wbInfo.folderIds || [], wbInfo.context || "", _wbOptsR);
         } catch (e) { wbMessages = messages.slice(); }
       }
+      const _pickMsg = (d) => {
+        try {
+          const m = (d.choices && d.choices[0] && d.choices[0].message) || {};
+          const c = String(m.content || "").trim();
+          if (c) return c;
+          const th = String(m.reasoning_content || m.reasoning || "").trim();
+          return th;
+        } catch (e) { return ""; }
+      };
       const body = {
         model,
         messages: [{ role: "system", content: systemPrompt }, ...wbMessages],
         temperature: (_f = base.temperature) != null ? _f : 1,
         stream: wantStream,
-        max_tokens: Math.min(16384, Math.max(maxTokens || 2e3, 6144))
+        max_tokens: Math.min(16384, Math.max(maxTokens || 2e3, 8192))
         // 超大 token 上限，防截断
       };
       const endpoint = "".concat(url, "/v1/chat/completions");
@@ -37793,16 +37804,14 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
         const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer ".concat(key) }, body: JSON.stringify(body), signal });
         if (!res.ok) throw new Error("API Error: ".concat(res.status, " ").concat(await res.text()));
         if (mode === "nonstream" || !wantStream) {
-          const data = await res.json();
-          return ((_i = (_h = (_g = data.choices) == null ? void 0 : _g[0]) == null ? void 0 : _h.message) == null ? void 0 : _i.content) || "";
+          return _pickMsg(await res.json());
         }
         const reader = res.body && res.body.getReader ? res.body.getReader() : null;
         if (!reader) {
-          const data = await res.json();
-          return ((_l = (_k = (_j = data.choices) == null ? void 0 : _j[0]) == null ? void 0 : _k.message) == null ? void 0 : _l.content) || "";
+          return _pickMsg(await res.json());
         }
         const decoder = new TextDecoder();
-        let acc = "", out = "";
+        let acc = "", out = "", thinkOut = "";
         let lastProgress = Date.now();
         const hangGuard = setInterval(() => {
           if (Date.now() - lastProgress > 45e3) {
@@ -37836,7 +37845,10 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
               if (payload === "[DONE]") continue;
               try {
                 const j = JSON.parse(payload);
-                const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                const _d = j.choices && j.choices[0] && j.choices[0].delta;
+                const delta = _d && _d.content;
+                const _th = _d && (_d.reasoning_content || _d.reasoning);
+                if (_th) thinkOut += _th;
                 if (delta) {
                   out += delta;
                   if (onDelta) onDelta(delta);
@@ -37852,7 +37864,10 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
             if (payload !== "[DONE]") {
               try {
                 const j = JSON.parse(payload);
-                const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                const _d = j.choices && j.choices[0] && j.choices[0].delta;
+                const delta = _d && _d.content;
+                const _th = _d && (_d.reasoning_content || _d.reasoning);
+                if (_th) thinkOut += _th;
                 if (delta) {
                   out += delta;
                   if (onDelta) onDelta(delta);
@@ -37869,19 +37884,18 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
           try {
             const r3 = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer ".concat(key) }, body: JSON.stringify({ ...body, stream: false }), signal });
             if (r3.ok) {
-              const d3 = await r3.json();
-              const t3 = ((_o = (_n = (_m = d3.choices) == null ? void 0 : _m[0]) == null ? void 0 : _n.message) == null ? void 0 : _o.content) || "";
+              const t3 = _pickMsg(await r3.json());
               if (t3 && t3.length > out.length) return t3;
             }
           } catch (e3) {
           }
         }
         if (out) return out;
+        if (thinkOut.trim()) return thinkOut.trim();
         if (mode === "auto") {
           const r2 = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer ".concat(key) }, body: JSON.stringify({ ...body, stream: false }), signal });
           if (r2.ok) {
-            const d2 = await r2.json();
-            const t2 = ((_r = (_q = (_p = d2.choices) == null ? void 0 : _p[0]) == null ? void 0 : _q.message) == null ? void 0 : _r.content) || "";
+            const t2 = _pickMsg(await r2.json());
             if (t2) return t2;
           }
         }
@@ -37891,8 +37905,7 @@ prompt += "【正文长度·硬性】HTML 卡片与 ```html 代码块完全不�
           try {
             const r2 = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer ".concat(key) }, body: JSON.stringify({ ...body, stream: false }), signal });
             if (r2.ok) {
-              const d2 = await r2.json();
-              return ((_u = (_t = (_s = d2.choices) == null ? void 0 : _s[0]) == null ? void 0 : _t.message) == null ? void 0 : _u.content) || "";
+              return _pickMsg(await r2.json());
             }
           } catch (e2) {
           }
