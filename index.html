@@ -8291,7 +8291,7 @@
 .mp-ctrl button{border:none;background:transparent;color:#8D8D8D;display:flex;align-items:center;justify-content:center;}
 .mp-ctrl .c-prev,.mp-ctrl .c-next{font-size: calc(var(--app-fs, 1) * 24px);opacity:.8;}
 .mp-ctrl .c-play{width:66px;height:66px;border-radius:50%;background:#1B1B1B;color:#FFF;font-size: calc(var(--app-fs, 1) * 26px);box-shadow:0 10px 26px rgba(147,147,147,.34);}
-.mp-chat{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.8);border:1px solid #F0F1F3;border-radius:30px;padding:5px 6px 5px 14px;margin-top:auto;margin-bottom:18px;}
+.mp-chat{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.8);border:1px solid #F0F1F3;border-radius:30px;padding:5px 6px 5px 14px;margin-top:auto;margin-bottom:38px;}
 .mp-chat input{flex:1;border:none;background:transparent;color:#5E5E5E;font-size: calc(var(--app-fs, 1) * 12.5px);outline:none;min-width:0;}
 .mp-chat input::placeholder{color:#AEAEAE;}
 .mp-chat .mc-send{border:none;background:#1B1B1B;color:#FFF;font-size: calc(var(--app-fs, 1) * 12px);font-weight:800;padding:9px 18px;border-radius:30px;letter-spacing:1px;}
@@ -14525,8 +14525,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
     box.appendChild(foot);
     var idx=0, items=st.querySelectorAll('.is-item'), cnt=foot.querySelector('.is-count'), tg=foot.querySelector('.is-toggle');
     var HM=(function(t){ var d=new Date(t||Date.now()); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); })(h.ts);
-    var TRANS=['translate(0px,0px) rotate(0deg) scale(1)','translate(-16px,12px) rotate(-5deg) scale(.95)','translate(-30px,22px) rotate(6deg) scale(.9)','translate(-42px,30px) rotate(-7deg) scale(.86)'];
-    var OPAC=[1,.92,.8,.7];
+    var TRANS=['translate(0px,0px) rotate(0deg) scale(1)','translate(-12px,20px) rotate(-3.5deg) scale(.975)','translate(-22px,38px) rotate(4deg) scale(.95)','translate(-30px,54px) rotate(-4.5deg) scale(.925)'];
+    var OPAC=[1,1,.96,.92];
     function layout(){
       items.forEach(function(it,i){
         var d=(i-idx+items.length)%items.length;
@@ -14589,8 +14589,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
     box.appendChild(foot);
     var idx=0, items=st.querySelectorAll('.is-item'), cnt=foot.querySelector('.is-count'), tg=foot.querySelector('.is-toggle');
     var HM=(function(t){ var d=new Date(t||Date.now()); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); })(h.ts);
-    var TRANS=['translate(0px,0px) rotate(0deg) scale(1)','translate(-16px,12px) rotate(-5deg) scale(.95)','translate(-30px,22px) rotate(6deg) scale(.9)','translate(-42px,30px) rotate(-7deg) scale(.86)'];
-    var OPAC=[1,.92,.8,.7];
+    var TRANS=['translate(0px,0px) rotate(0deg) scale(1)','translate(-12px,20px) rotate(-3.5deg) scale(.975)','translate(-22px,38px) rotate(4deg) scale(.95)','translate(-30px,54px) rotate(-4.5deg) scale(.925)'];
+    var OPAC=[1,1,.96,.92];
     function layout(){
       items.forEach(function(it,i){
         var d=(i-idx+items.length)%items.length;
@@ -17054,7 +17054,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.44.6";
+  const APP_VERSION = "v6.44.7";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -50341,7 +50341,7 @@ function bsRenderCatRight(){
   if(!box) return;
   box.innerHTML = '<div style="font-size:17px;font-weight:800;color:'+BS_T.txt+';margin-bottom:4px;">'+ch.name+'频道</div>'
     +'<div style="font-size:11px;color:'+BS_T.sub+';margin-bottom:14px;">选一个分类，AI 为你生成 6 本</div>'
-    +'<div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px;">'
+    +'<div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:38px;">'
     + ch.subs.map(function(s){ return '<div class="bs-sub-opt" data-sub="'+s+'" style="padding:7px 14px;border-radius:16px;background:'+BS_T.card+';font-size:12px;color:'+BS_T.txt+';cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05);">'+s+'</div>'; }).join("")
     +'</div><div id="bs-cat-result"></div>';
   box.querySelectorAll(".bs-sub-opt").forEach(function(el){
@@ -51855,7 +51855,7 @@ function bsRenderCutsBox(){
   if(!cuts){ box.innerHTML=""; return; }
   box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="width:3px;height:14px;border-radius:2px;background:'+BS_T.primary+';"></div>'
     +'<div style="font-size:14px;font-weight:700;color:'+BS_T.txt+';">断屏 · '+cuts.length+' 张</div></div>'
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;">'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:38px;">'
     + cuts.map(function(c,i){
       var p = BS_CP[i % BS_CP.length];
       return '<div style="border-radius:14px;padding:18px 15px;background:linear-gradient(150deg,'+p[0]+','+p[1]+');color:#fff;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 12px rgba(0,0,0,.15);">'
@@ -52211,12 +52211,12 @@ function bsReaderSettings(){
     }).join("")+'</div>'
     /* 亮度 */
     +'<div style="font-size:12px;font-weight:700;color:'+(BS.night?"#aab2ba":"#666")+';margin-bottom:6px;">亮度</div>'
-    +'<input id="bs-set-bright" type="range" min="60" max="100" value="'+(typeof BS.readerBright==="number"?BS.readerBright:100)+'" style="width:100%;margin-bottom:18px;">'
+    +'<input id="bs-set-bright" type="range" min="60" max="100" value="'+(typeof BS.readerBright==="number"?BS.readerBright:100)+'" style="width:100%;margin-bottom:38px;">'
     /* 自定义背景 */
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'
     +'<div style="font-size:12px;font-weight:700;color:'+(BS.night?"#aab2ba":"#666")+';">自定义背景</div>'
     +(bsLoadSettings().bgImage?'<span style="font-size:10px;color:'+BS_T.primary+';">已设置</span>':'')+'</div>'
-    +'<div style="display:flex;gap:10px;margin-bottom:18px;">'
+    +'<div style="display:flex;gap:10px;margin-bottom:38px;">'
     +'<label id="bs-set-bgpick" style="flex:1;text-align:center;padding:12px 4px;border:1.5px dashed '+BS_T.primary+';border-radius:12px;color:'+BS_T.primary+';font-size:12px;cursor:pointer;">上传本地图片<input type="file" id="bs-set-bgfile" accept="image/*" style="display:none;"></label>'
     +(bsLoadSettings().bgImage?'<button id="bs-set-bgclear" style="flex:1;text-align:center;padding:12px 4px;border:1.5px solid '+BS_T.line+';border-radius:12px;background:'+(BS.night?"#33383d":"#f7f8fa")+';color:'+(BS.night?"#e6eaee":"#666")+';font-size:12px;cursor:pointer;">恢复默认</button>':'')
     +'</div>'
@@ -53607,7 +53607,7 @@ function bsPodAvatarPick(body, after){
 function bsPodEditProfile(body, after){
   var x=bsXg();
   var ov=bsPodSheet({title:"编辑我的资料",body:''
-    +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">'
+    +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:38px;">'
     +'<div id="pod-ed-ava" title="点击换头像" style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,'+POD_AVATARS[(x.avatar||0)][0]+','+POD_AVATARS[(x.avatar||0)][1]+');display:flex;align-items:center;justify-content:center;color:#3d3833;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 0 0 3px #fff;">'+bsEsc((x.myName||"我")[0])+'</div>'
     +'<div style="font-size:12px;color:"'+POD_C.faint+';line-height:1.6;">改个昵称和签名，<br>只对播客台生效。</div></div>'
     +'<div style="font-size:12px;color:"'+POD_C.sub+';margin-bottom:6px;">昵称</div>'
@@ -55096,7 +55096,7 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 #asset-screen .as-rel-c b { display:block; margin-top:5px; font-size:calc(var(--app-fs,1) * 11.5px); color:#101010; font-weight:600; }
 #asset-screen .as-rel-c s { display:block; margin-top:4px; font-size:calc(var(--app-fs,1) * 9px); color:#a5a5a5; text-decoration:none; letter-spacing:.6px; }
 
-#asset-screen .as-banner { position:relative; border:1px solid #101010; padding:17px 14px 15px; margin-bottom:18px; overflow:hidden; }
+#asset-screen .as-banner { position:relative; border:1px solid #101010; padding:17px 14px 15px; margin-bottom:38px; overflow:hidden; }
 #asset-screen .as-banner .bn-k { font-size:calc(var(--app-fs,1) * 8px); letter-spacing:3.4px; color:#B08A4F; }
 #asset-screen .as-banner .bn-t { margin-top:8px; font-family:var(--font-family, serif); font-size:calc(var(--app-fs,1) * 17px); letter-spacing:1px; color:#101010; }
 #asset-screen .as-banner .bn-s { margin-top:6px; font-size:calc(var(--app-fs,1) * 10px); line-height:1.8; color:#5a5a5a; letter-spacing:.5px; }
@@ -55275,7 +55275,7 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 
 /* ===== 聊天内裸堆叠（我发出的，无气泡） ===== */
 .imgstack { width:172px; margin-left:auto; background:none; border:0; padding:0; }
-.imgstack .is-stack { position:relative; width:100%; height:225px; margin-bottom:18px; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+.imgstack .is-stack { position:relative; width:100%; height:225px; margin-bottom:38px; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
 .imgstack .is-item { position:absolute; left:0; top:0; width:100%; height:100%; border-radius:10px; overflow:hidden; box-shadow:0 5px 16px rgba(17,17,17,.12); transition:transform .18s ease, opacity .18s; background:#f2f2f3; }
 .imgstack .is-item img { width:100%; height:100%; object-fit:cover; display:block; }
 .imgstack .is-foot { display:flex; align-items:center; justify-content:space-between; padding:6px 2px 0; }
@@ -55287,7 +55287,7 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 
 /* ===== 多图裸堆叠：单图 / 对齐修正 ===== */
 .mxg-imgwrap { align-items: flex-end !important; }
-.imgstack.one { width: min(62%, 250px); }
+.imgstack.one { width: min(52%, 208px); }
 .imgstack.one .is-stack { height: auto; }
 .imgstack.one .is-item { position: relative; height: auto; box-shadow: 0 4px 14px rgba(17,17,17,.10); }
 .imgstack.one .is-item img { height: auto; max-height: 300px; object-fit: cover; }
