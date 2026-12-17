@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "packId": "mxl-furniture-vol2",
+  "name": "精致3D游戏风卧室家具包 Vol.2",
+  "version": "2.0.0",
+  "coordinateSystem": "glTF Y-up",
+  "units": "meters",
+  "tags": ["fairytale", "dreamy", "bedroom", "game-style"],
+  "models": [
+    {"id":"canopy-bed","name":"星月雕花公主床","file":"models/fairytale_canopy_bed.glb","category":"bed","tags":["fairytale","romantic","dreamy"],"approxSize":[2.4,2.8,2.8]},
+    {"id":"moon-nightstand","name":"月光雕花床头柜","file":"models/moon_nightstand.glb","category":"nightstand","tags":["fairytale","dreamy"],"approxSize":[1.1,1.4,0.9]},
+    {"id":"starlight-wardrobe","name":"星光双门衣柜","file":"models/starlight_wardrobe.glb","category":"wardrobe","tags":["fairytale","storage"],"approxSize":[2.0,2.9,0.9]},
+    {"id":"fairy-desk","name":"精灵书桌","file":"models/fairy_writing_desk.glb","category":"desk","tags":["study","fairytale","creative"],"approxSize":[1.9,1.9,1.0]},
+    {"id":"cloud-chair","name":"云朵靠背椅","file":"models/cloud_back_chair.glb","category":"chair","tags":["soft","dreamy"],"approxSize":[0.9,1.8,0.9]},
+    {"id":"mooncloud-loveseat","name":"月云双人沙发","file":"models/mooncloud_loveseat.glb","category":"sofa","tags":["romantic","dreamy"],"approxSize":[2.0,1.6,1.0]},
+    {"id":"stardust-lamp","name":"星尘落地灯","file":"models/stardust_floor_lamp.glb","category":"lighting","tags":["warm","dreamy"],"approxSize":[1.2,2.5,1.2]},
+    {"id":"stardust-rug","name":"星尘圆形地毯","file":"models/stardust_round_rug.glb","category":"rug","tags":["dreamy","soft"],"approxSize":[2.2,0.2,2.2]},
+    {"id":"fairy-plant","name":"精灵花盆栽","file":"models/fairy_blossom_plant.glb","category":"plant","tags":["nature","fairytale"],"approxSize":[1.2,1.3,1.2]},
+    {"id":"storybook-bookshelf","name":"童话故事书架","file":"models/storybook_bookshelf.glb","category":"shelf","tags":["bookish","study","fairytale"],"approxSize":[1.7,2.5,0.8]}
+  ]
+}
