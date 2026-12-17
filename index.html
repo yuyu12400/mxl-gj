@@ -9385,6 +9385,21 @@
   font-size:9px !important; font-weight:700 !important; letter-spacing:.06em;
   text-transform:none !important;
 }
+/* 整页 CSS（单聊 + 群聊设置共用） */
+.mxg-page-css-tools { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:2px 0 8px; }
+.mxg-page-css-copy {
+  width:auto !important; padding:0 0 3px !important;
+  border:0 !important; border-bottom:1px solid #0a0a0a !important;
+  background:transparent !important; color:#0a0a0a !important;
+  font-size:9px !important; font-weight:700 !important; letter-spacing:.06em;
+  text-transform:none !important; cursor:pointer;
+}
+.mxg-page-css-copy:active { opacity:.55; }
+.mxg-page-css-tip { font-size:9px; color:#8a8f98; line-height:1.7; margin-top:7px; }
+#setting-custom-page-css, #setting-group-custom-page-css {
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size:10.5px; line-height:1.6;
+}
 
 /* ============================================================
    404 / 动态页 · Threads 白底结构
@@ -13696,6 +13711,18 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     <textarea id="setting-custom-bubble-css" rows="6" placeholder="在此输入CSS代码...&#10;例如：&#10;.message-bubble.sent { background-color: #A5D6A7; }&#10;.message-bubble.received { background-color: #E1E1E1; }" disabled></textarea>
                     <div style="font-size:8px; letter-spacing:.04em; margin-top:7px; line-height:1.5;">复制后修改，再粘贴回输入框，保存后生效。</div>
                 </div>
+                <div class="settings-subhead">PAGE CSS / 整页样式</div>
+                <div class="form-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <label for="setting-use-page-css" style="margin-bottom:0;">自定义整个聊天页样式</label>
+                        <input type="checkbox" id="setting-use-page-css" class="ios-sw">
+                    </div>
+                    <div class="mxg-page-css-tools">
+                        <button type="button" class="mxg-page-css-copy" id="copy-original-page-css-btn">复制聊天页源码 CSS</button>
+                    </div>
+                    <textarea id="setting-custom-page-css" rows="8" placeholder="作用于整个聊天页（顶栏 / 消息区 / 底部输入栏），例如：&#10;#chat-room-header-default { background:#ffffff; }&#10;.chat-input-wrapper { background:#f6f4fb; }" disabled></textarea>
+                    <div class="mxg-page-css-tip">开启后输入即时预览，点底部「保存设置」持久化。样式只作用于当前角色的聊天页，不影响桌面和其他页面；「复制聊天页源码 CSS」会把当前聊天页的内置样式复制出来当底稿。</div>
+                </div>
                 <div class="settings-section-head"><span class="no">03</span><span class="ttl">记忆 / MEMORY</span><span class="note">线上单聊</span></div>
                 <div class="form-group"><label for="setting-max-memory">最大记忆轮数</label><input type="number" id="setting-max-memory" value="10" min="1"></div>
                 <div class="settings-subhead settings-legacy-title">记忆总结</div>
@@ -13905,6 +13932,18 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     <div id="group-bubble-css-preview" class="bubble-css-preview" style="background: #ffffff; border: 1px solid #eee; border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px;"></div>
                     <textarea id="setting-group-custom-bubble-css" rows="6" placeholder="在此输入CSS代码...&#10;例如：&#10;.message-bubble.sent { background-color: #A5D6A7; }&#10;.message-bubble.received { background-color: #E1E1E1; }" disabled></textarea>
                     <button type="button" class="btn btn-neutral" id="reset-group-custom-bubble-css-btn" style="margin-top: 10px; width: auto; padding: 5px 15px; font-size: 14px;">恢复默认</button>
+                </div>
+                <div class="settings-subhead">PAGE CSS / 整页样式</div>
+                <div class="form-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <label for="setting-group-use-page-css" style="margin-bottom:0;">自定义整个群聊页样式</label>
+                        <input type="checkbox" id="setting-group-use-page-css" class="ios-sw">
+                    </div>
+                    <div class="mxg-page-css-tools">
+                        <button type="button" class="mxg-page-css-copy" id="copy-original-group-page-css-btn">复制聊天页源码 CSS</button>
+                    </div>
+                    <textarea id="setting-group-custom-page-css" rows="8" placeholder="作用于整个群聊页（顶栏 / 消息区 / 底部输入栏），例如：&#10;#chat-room-header-default { background:#ffffff; }&#10;.chat-input-wrapper { background:#f6f4fb; }" disabled></textarea>
+                    <div class="mxg-page-css-tip">开启后输入即时预览，点底部「保存设置」持久化。样式只作用于当前群的聊天页，不影响桌面和其他页面；「复制聊天页源码 CSS」会把当前聊天页的内置样式复制出来当底稿。</div>
                 </div>
                 <div class="form-group"><label for="setting-group-max-memory">最大记忆轮数</label><input type="number" id="setting-group-max-memory" value="10" min="1"></div>
                 <div class="form-group"><label for="setting-group-chat-bg-upload" class="btn btn-primary">更换聊天背景</label><input type="file" id="setting-group-chat-bg-upload" accept="image/*" style="display:none;"></div>
@@ -17066,7 +17105,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.47.9";
+  const APP_VERSION = "v6.48.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -18502,6 +18541,8 @@ function __mxgMain() {
       if (!c.worldBookIds) c.worldBookIds = [];
       if (c.customBubbleCss === void 0) c.customBubbleCss = "";
       if (c.useCustomBubbleCss === void 0) c.useCustomBubbleCss = false;
+      if (c.pageCss === void 0) c.pageCss = "";
+      if (c.usePageCss === void 0) c.usePageCss = false;
       if (!c.maskIds) c.maskIds = [];
     });
     db.groups.forEach((g) => {
@@ -18510,6 +18551,8 @@ function __mxgMain() {
       if (!g.worldBookFolderIds) g.worldBookFolderIds = [];
       if (g.customBubbleCss === void 0) g.customBubbleCss = "";
       if (g.useCustomBubbleCss === void 0) g.useCustomBubbleCss = false;
+      if (g.pageCss === void 0) g.pageCss = "";
+      if (g.usePageCss === void 0) g.usePageCss = false;
       if (!g.maskIds) g.maskIds = [];
       if (!g.offlineCfg) g.offlineCfg = { summaryRounds: 6, summaryEnabled: true, summaryCount: 4, summaryPrompt: "", onlineRounds: 0, rememberOnline: true };
     });
@@ -19497,6 +19540,177 @@ function __mxgMain() {
       if (_derived) _derived.remove();
       const _scrOff = document.getElementById("chat-room-screen");
       if (_scrOff) _scrOff.classList.remove("mxg-skin-on");
+    }
+  }
+  /* ============================================================
+     整页自定义 CSS（PAGE CSS）
+     - 按聊天 id 注入，选择器自动限定到 #chat-room-screen.chat-active-<id>
+     - 不影响桌面 / 其他页面；切换聊天后旧规则因缺少 active 类自动失配
+     ============================================================ */
+  function splitCssSelectors(text) {
+    const parts = [];
+    let depth = 0, buf = "";
+    for (const ch of String(text || "")) {
+      if (ch === "(" || ch === "[" || ch === "{") depth++;
+      else if (ch === ")" || ch === "]" || ch === "}") depth = Math.max(0, depth - 1);
+      if (ch === "," && depth === 0) { parts.push(buf); buf = ""; }
+      else buf += ch;
+    }
+    if (buf.trim()) parts.push(buf);
+    return parts;
+  }
+  function scopePageSelector(sel, rootSelector) {
+    let s = String(sel || "").trim();
+    if (!s) return s;
+    s = s.replace(/#chat-room-screen\.chat-active-[A-Za-z0-9_-]+/g, "__MXG_ROOT__");
+    s = s.replace(/#chat-room-screen(?![\w-])/g, "__MXG_ROOT__");
+    if (s.indexOf("__MXG_ROOT__") !== -1) {
+      return s.replace(/__MXG_ROOT__/g, rootSelector);
+    }
+    if (/^(?:html|body|:root)(?![\w-])/.test(s)) {
+      return s.replace(/^(?:html|body|:root)(?![\w-])/, rootSelector);
+    }
+    return rootSelector + " " + s;
+  }
+  function scopePageCss(css, rootSelector) {
+    const host = document.createElement("style");
+    host.textContent = String(css || "");
+    document.head.appendChild(host);
+    try {
+      const sheet = host.sheet;
+      const mutate = (rules) => {
+        for (const rule of Array.from(rules || [])) {
+          if (rule.type === 1 && rule.selectorText) {
+            try {
+              const sels = splitCssSelectors(rule.selectorText).map((s) => scopePageSelector(s, rootSelector));
+              rule.selectorText = sels.join(", ");
+            } catch (e) {}
+          } else if (rule.cssRules && (rule.type === 4 || rule.type === 12 || rule.type === 11 || rule.type === 13)) {
+            mutate(rule.cssRules);
+          }
+        }
+      };
+      mutate(sheet.cssRules);
+      const out = Array.from(sheet.cssRules).map((r) => r.cssText).join("\n");
+      host.remove();
+      return out;
+    } catch (e) {
+      host.remove();
+      return String(css || "");
+    }
+  }
+  function updatePageCssStyle(chatId, css, enabled) {
+    if (!chatId) return;
+    const styleId = "custom-page-style-for-" + chatId;
+    let el = document.getElementById(styleId);
+    if (enabled && css && String(css).trim()) {
+      if (!el) {
+        el = document.createElement("style");
+        el.id = styleId;
+        el.setAttribute("data-mxg-page-css", "1");
+        document.head.appendChild(el);
+      }
+      const rootSelector = "#chat-room-screen.chat-active-" + chatId;
+      try { el.textContent = scopePageCss(css, rootSelector); }
+      catch (e) { el.textContent = String(css); }
+    } else if (el) {
+      el.remove();
+    }
+  }
+  /* 从当前文档样式表里提取所有命中聊天页的内置规则，作为用户修改底稿 */
+  function collectChatPageCss() {
+    const root = document.getElementById("chat-room-screen");
+    if (!root) return "";
+    const stripPseudo = (sel) => sel.replace(/::?(?:before|after|placeholder|selection|first-line|first-letter|marker|backdrop|scrollbar(?:-[\w-]+)?)(?:\([^)]*\))?/gi, "");
+    const hitCache = new Map();
+    const hits = (sel) => {
+      const key = String(sel || "");
+      if (!key.trim()) return false;
+      if (hitCache.has(key)) return hitCache.get(key);
+      let ok = false;
+      if (/#chat-room-screen(?![\w-])/.test(key)) ok = true;
+      else {
+        const test = stripPseudo(key);
+        try {
+          const els = document.querySelectorAll(test);
+          for (const el of els) {
+            if (el === root || root.contains(el)) { ok = true; break; }
+          }
+        } catch (e) {
+          ok = /chat-room|chat-input|message-area|message-bubble|message-wrapper|chat-header|app-header|typing-indicator|quote-bar|sticker-/.test(key);
+        }
+      }
+      hitCache.set(key, ok);
+      return ok;
+    };
+    const seen = new Set();
+    const varChunks = [];
+    const keyframes = new Map();
+    const walk = (rules) => {
+      const chunks = [];
+      for (const rule of Array.from(rules || [])) {
+        try {
+          if (rule.type === 1) {
+            const txt = rule.cssText || "";
+            const sels = splitCssSelectors(rule.selectorText || "");
+            const isGlobalVar = sels.some((s) => /(^|[\s,>+~])(?::root|html)(?![\w-])/.test(s));
+            if (isGlobalVar && txt.indexOf("--") !== -1 && !seen.has("v:" + txt)) {
+              seen.add("v:" + txt);
+              varChunks.push(txt);
+            }
+            if (sels.some(hits) && !seen.has("r:" + txt)) {
+              seen.add("r:" + txt);
+              chunks.push(txt);
+            }
+          } else if (rule.type === 4 && rule.cssRules) {
+            const inner = walk(rule.cssRules);
+            if (inner.length) chunks.push("@media " + rule.media.mediaText + " {\n" + inner.join("\n") + "\n}");
+          } else if (rule.type === 12 && rule.cssRules) {
+            const inner = walk(rule.cssRules);
+            if (inner.length) chunks.push("@supports " + rule.conditionText + " {\n" + inner.join("\n") + "\n}");
+          } else if (rule.type === 7 && rule.name) {
+            keyframes.set(rule.name, rule.cssText);
+          }
+        } catch (e) {}
+      }
+      return chunks;
+    };
+    let main = [];
+    for (const sheet of Array.from(document.styleSheets)) {
+      const node = sheet.ownerNode;
+      if (node && node.id && /^custom-(?:page|bubble)-style-for-/.test(node.id)) continue;
+      let rules = null;
+      try { rules = sheet.cssRules; } catch (e) { continue; }
+      if (!rules) continue;
+      main = main.concat(walk(rules));
+    }
+    let out = "/* ============================================================\n";
+    out += "   麻辣香锅鸡 · 聊天页内置 CSS 源码（自动提取，复制后自行修改）\n";
+    out += "   选择器无需加前缀，保存时会自动限定到当前聊天页。\n";
+    out += "   ============================================================ */\n\n";
+    if (varChunks.length) out += "/* ===== 主题变量 ===== */\n" + varChunks.join("\n") + "\n\n";
+    out += "/* ===== 聊天页规则 ===== */\n" + main.join("\n");
+    const referenced = [];
+    keyframes.forEach((txt, name) => { if (out.indexOf(name) !== -1) referenced.push(txt); });
+    if (referenced.length) out += "\n\n/* ===== 动画关键帧 ===== */\n" + referenced.join("\n");
+    return out;
+  }
+  async function mxgCopyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch (e2) { return false; }
     }
   }
   /* 把当前皮肤里所有 .message-bubble 规则复制一份，靶向到转账 / 礼物 / 语音卡片上：
@@ -22976,6 +23190,7 @@ function __mxgMain() {
     chatRoomScreen.className = chatRoomScreen.className.replace(/\bchat-active-[^ ]+\b/g, "");
     chatRoomScreen.classList.add("chat-active-".concat(chatId));
     updateCustomBubbleStyle(chatId, chat.customBubbleCss, chat.useCustomBubbleCss);
+    updatePageCssStyle(chatId, chat.pageCss, chat.usePageCss);
     applyBubbleAvatarMode(chat);
     try { mxgRenderGroupBoard(chat); } catch (eGB1) {}
     renderMessages(false, true);
@@ -27463,6 +27678,41 @@ function __mxgMain() {
         showToast("\u6837\u5F0F\u5DF2\u91CD\u7F6E\u4E3A\u9ED8\u8BA4");
       }
     });
+    const usePageCssCheckbox = document.getElementById("setting-use-page-css"),
+      pageCssTextarea = document.getElementById("setting-custom-page-css"),
+      copyPageCssBtn = document.getElementById("copy-original-page-css-btn");
+    if (usePageCssCheckbox && pageCssTextarea) {
+      usePageCssCheckbox.addEventListener("change", (e) => {
+        pageCssTextarea.disabled = !e.target.checked;
+        updatePageCssStyle(currentChatId, pageCssTextarea.value, e.target.checked);
+      });
+      pageCssTextarea.addEventListener("input", (e) => {
+        if (usePageCssCheckbox.checked) updatePageCssStyle(currentChatId, e.target.value, true);
+      });
+    }
+    if (copyPageCssBtn) {
+      copyPageCssBtn.addEventListener("click", async () => {
+        const oldText = copyPageCssBtn.textContent;
+        copyPageCssBtn.textContent = "提取中…";
+        await new Promise((r) => setTimeout(r, 40));
+        let css = "";
+        try { css = collectChatPageCss(); } catch (err) { css = ""; }
+        copyPageCssBtn.textContent = oldText;
+        if (!css) { showToast("没提取到聊天页样式，请确认已进入过聊天"); return; }
+        const ok = await mxgCopyText(css);
+        if (ok) {
+          showToast("已复制聊天页源码（约 " + Math.round(css.length / 1024) + "KB），可粘贴修改");
+        } else if (pageCssTextarea && !pageCssTextarea.value.trim()) {
+          pageCssTextarea.value = css;
+          pageCssTextarea.disabled = false;
+          if (usePageCssCheckbox) usePageCssCheckbox.checked = true;
+          updatePageCssStyle(currentChatId, css, true);
+          showToast("剪贴板不可用，已直接填入输入框");
+        } else {
+          showToast("复制失败，请长按文本框手动选择复制");
+        }
+      });
+    }
     document.getElementById("setting-char-avatar-upload").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (file) {
@@ -27734,6 +27984,13 @@ function __mxgMain() {
       customCssTextarea.disabled = !useCustomCssCheckbox.checked;
       const theme = colorThemes[e.theme || "white_pink"];
       updateBubbleCssPreview(privatePreviewBox, e.customBubbleCss, !e.useCustomBubbleCss, theme);
+      const usePageCssFill = document.getElementById("setting-use-page-css"),
+        pageCssFill = document.getElementById("setting-custom-page-css");
+      if (usePageCssFill && pageCssFill) {
+        usePageCssFill.checked = !!e.usePageCss;
+        pageCssFill.value = e.pageCss || "";
+        pageCssFill.disabled = !usePageCssFill.checked;
+      }
     }
   }
   async function saveSettingsFromSidebar() {
@@ -27802,6 +28059,13 @@ function __mxgMain() {
       if (cb2) e.allowCharBlock = cb2.checked;
       e.useCustomBubbleCss = document.getElementById("setting-use-custom-css").checked;
       e.customBubbleCss = document.getElementById("setting-custom-bubble-css").value;
+      const pageUseEl = document.getElementById("setting-use-page-css"),
+        pageCssEl = document.getElementById("setting-custom-page-css");
+      if (pageUseEl && pageCssEl) {
+        e.usePageCss = pageUseEl.checked;
+        e.pageCss = pageCssEl.value;
+        updatePageCssStyle(currentChatId, e.pageCss, e.usePageCss);
+      }
       await saveData();
       const sCursorSaved = summaryCursorOf(e);
       const sCurElSave = document.getElementById("setting-sum-cursor");
@@ -28622,6 +28886,41 @@ function __mxgMain() {
         showToast("\u6837\u5F0F\u5DF2\u91CD\u7F6E\u4E3A\u9ED8\u8BA4");
       }
     });
+    const useGroupPageCssCheckbox = document.getElementById("setting-group-use-page-css"),
+      groupPageCssTextarea = document.getElementById("setting-group-custom-page-css"),
+      copyGroupPageCssBtn = document.getElementById("copy-original-group-page-css-btn");
+    if (useGroupPageCssCheckbox && groupPageCssTextarea) {
+      useGroupPageCssCheckbox.addEventListener("change", (e) => {
+        groupPageCssTextarea.disabled = !e.target.checked;
+        updatePageCssStyle(currentChatId, groupPageCssTextarea.value, e.target.checked);
+      });
+      groupPageCssTextarea.addEventListener("input", (e) => {
+        if (useGroupPageCssCheckbox.checked) updatePageCssStyle(currentChatId, e.target.value, true);
+      });
+    }
+    if (copyGroupPageCssBtn) {
+      copyGroupPageCssBtn.addEventListener("click", async () => {
+        const oldText = copyGroupPageCssBtn.textContent;
+        copyGroupPageCssBtn.textContent = "提取中…";
+        await new Promise((r) => setTimeout(r, 40));
+        let css = "";
+        try { css = collectChatPageCss(); } catch (err) { css = ""; }
+        copyGroupPageCssBtn.textContent = oldText;
+        if (!css) { showToast("没提取到聊天页样式，请确认已进入过群聊"); return; }
+        const ok = await mxgCopyText(css);
+        if (ok) {
+          showToast("已复制聊天页源码（约 " + Math.round(css.length / 1024) + "KB），可粘贴修改");
+        } else if (groupPageCssTextarea && !groupPageCssTextarea.value.trim()) {
+          groupPageCssTextarea.value = css;
+          groupPageCssTextarea.disabled = false;
+          if (useGroupPageCssCheckbox) useGroupPageCssCheckbox.checked = true;
+          updatePageCssStyle(currentChatId, css, true);
+          showToast("剪贴板不可用，已直接填入输入框");
+        } else {
+          showToast("复制失败，请长按文本框手动选择复制");
+        }
+      });
+    }
     document.getElementById("setting-group-avatar-upload").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (file) {
@@ -29003,6 +29302,13 @@ function __mxgMain() {
     groupCustomCssTextarea.disabled = !useGroupCustomCssCheckbox.checked;
     const theme = colorThemes[group.theme || "white_pink"];
     updateBubbleCssPreview(groupPreviewBox, group.customBubbleCss, !group.useCustomBubbleCss, theme);
+    const useGroupPageFill = document.getElementById("setting-group-use-page-css"),
+      groupPageFill = document.getElementById("setting-group-custom-page-css");
+    if (useGroupPageFill && groupPageFill) {
+      useGroupPageFill.checked = !!group.usePageCss;
+      groupPageFill.value = group.pageCss || "";
+      groupPageFill.disabled = !useGroupPageFill.checked;
+    }
   }
   function renderGroupMembersInSettings(group) {
     groupMembersListContainer.innerHTML = "";
@@ -29071,6 +29377,12 @@ function __mxgMain() {
     } catch (ePR2) {}
     group.useCustomBubbleCss = document.getElementById("setting-group-use-custom-css").checked;
     group.customBubbleCss = document.getElementById("setting-group-custom-bubble-css").value;
+    const gPageUseEl = document.getElementById("setting-group-use-page-css"),
+      gPageCssEl = document.getElementById("setting-group-custom-page-css");
+    if (gPageUseEl && gPageCssEl) {
+      group.usePageCss = gPageUseEl.checked;
+      group.pageCss = gPageCssEl.value;
+    }
     if (!group.offlineCfg) group.offlineCfg = {};
     group.offlineCfg.summaryEnabled = document.getElementById("setting-group-summary-enabled").checked;
     group.offlineCfg.summaryRounds = parseInt(document.getElementById("setting-group-summary-rounds").value) || 6;
@@ -29085,6 +29397,7 @@ function __mxgMain() {
       if (Number.isFinite(gsv) && gsv >= 1) applySummaryCursor(group, gsv - 1, resolveMaskForChat(group));
     }
     updateCustomBubbleStyle(currentChatId, group.customBubbleCss, group.useCustomBubbleCss);
+    updatePageCssStyle(currentChatId, group.pageCss, group.usePageCss);
     await saveData();
     const gCursorSaved = summaryCursorOf(group);
     const gCurElSave = document.getElementById("setting-group-sum-cursor");
