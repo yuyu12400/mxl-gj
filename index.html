@@ -65496,30 +65496,6 @@ function wb2DeleteEntry() {
   try { new MutationObserver(function(){ injectIcon(); }).observe(document.body,{childList:true,subtree:true}); } catch(e){}
   setTimeout(injectIcon, 300);
 
-  // 3D 小屋桌面入口
-  (function injectHouseIcon(){
-    var HOUSE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/><path d="M16.5 5.8V3.8h2v3.7"/></svg>';
-    function houseTarget(){
-      var home=document.getElementById('home-screen'); if(!home) return null;
-      var gs=home.querySelectorAll('.hw2g');
-      for(var i=0;i<gs.length;i++) if(gs[i].querySelectorAll('a.app-icon').length<4) return gs[i];
-      return home.querySelector('.dock');
-    }
-    function addHouseIcon(){
-      var home=document.getElementById('home-screen'), target=houseTarget(); if(!home||!target) return;
-      var a=home.querySelector('[data-house-icon]');
-      if(!a){
-        a=document.createElement('a'); a.href='./house.html'; a.setAttribute('data-house-icon','1'); a.setAttribute('draggable','false'); a.className='app-icon hw-inj';
-        a.innerHTML='<span class="icon-default">'+HOUSE_ICON+'</span><span class="app-name">小屋</span><span class="hw-en">HOUSE</span>';
-        a.onclick=function(e){e.preventDefault();e.stopPropagation();window.location.href='./house.html';};
-      }
-      if(a.parentNode!==target) target.appendChild(a);
-    }
-    setInterval(addHouseIcon,800);
-    try{new MutationObserver(addHouseIcon).observe(document.body,{childList:true,subtree:true});}catch(e){}
-    setTimeout(addHouseIcon,300);
-  })();
-
   function getMe(){
     var d = getDB() || {}, n = '', g = '';
     try {
