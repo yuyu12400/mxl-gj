@@ -10914,13 +10914,13 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
 
         <!-- 登录 -->
         <div class="mxg-view mxg-active" id="mxg-view-login" role="tabpanel" aria-labelledby="mxg-tab-login">
-          <p class="mxg-view-note">输入账户名和密码。</p>
+          <p class="mxg-view-note">输入 QQ 号和密码。</p>
 
           <form id="mxg-login-form" novalidate>
             <div class="mxg-field">
-              <label for="mxg-login-account">账户名</label>
+              <label for="mxg-login-account">QQ 号</label>
               <div class="mxg-control">
-                <input id="mxg-login-account" name="account" type="text" autocomplete="username" placeholder="输入账户名">
+                <input id="mxg-login-account" name="account" type="text" inputmode="numeric" autocomplete="username" placeholder="输入 QQ 号">
               </div>
             </div>
 
@@ -10945,7 +10945,7 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
 
         <!-- 注册 -->
         <div class="mxg-view" id="mxg-view-register" role="tabpanel" aria-labelledby="mxg-tab-register">
-          <p class="mxg-view-note">填写激活码、QQ 号，设置账户名和密码。</p>
+          <p class="mxg-view-note">填写激活码和绑定的 QQ 号，设置密码。</p>
 
           <form id="mxg-register-form" novalidate>
             <div class="mxg-field">
@@ -10962,19 +10962,11 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
               </div>
             </div>
 
-            <div class="mxg-grid-2">
-              <div class="mxg-field">
-                <label for="mxg-reg-qq">绑定 QQ 号</label>
-                <div class="mxg-control mxg-has-prefix">
-                  <span class="mxg-input-prefix">QQ</span>
-                  <input id="mxg-reg-qq" name="qq" type="text" inputmode="numeric" autocomplete="off" placeholder="输入 QQ 号">
-                </div>
-              </div>
-              <div class="mxg-field">
-                <label for="mxg-reg-account">账户名</label>
-                <div class="mxg-control">
-                  <input id="mxg-reg-account" name="account" type="text" autocomplete="username" placeholder="设置账户名">
-                </div>
+            <div class="mxg-field">
+              <label for="mxg-reg-qq">绑定 QQ 号 <em>注册后账号就是你的 QQ 号</em></label>
+              <div class="mxg-control mxg-has-prefix">
+                <span class="mxg-input-prefix">QQ</span>
+                <input id="mxg-reg-qq" name="qq" type="text" inputmode="numeric" autocomplete="off" placeholder="输入激活码对应的 QQ 号">
               </div>
             </div>
 
@@ -11005,7 +10997,7 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
               </div>
             </div>
 
-            <div class="mxg-hint"><b>QQ 号与账号一一绑定：</b>一个 QQ 号只能绑定一个账号。</div>
+            <div class="mxg-hint"><b>账号就是你的 QQ 号：</b>激活码已经绑定了 QQ 号，必须填写对应的 QQ 号；填错会提示“请输入对应的 QQ 号”。</div>
 
             <button class="mxg-submit-btn" type="submit">注册</button>
           </form>
@@ -11059,8 +11051,8 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
   var toastTimer = null;
 
   var TIPS = {
-    login: '<b>提示：</b>一个账号最多同时登录 3 台设备或浏览器；第 4 台登录时，最早登录的那一台会自动退出。',
-    register: '<b>提示：</b>首次注册需要激活码；一个激活码只能注册一个账号，一个 QQ 号只能绑定一个账号。'
+    login: '<b>提示：</b>登录账号是你的 QQ 号；一个账号最多同时登录 3 台设备或浏览器，第 4 台登录时，最早登录的那台会自动退出。',
+    register: '<b>提示：</b>首次注册需要后台生成的激活码；激活码已经绑定 QQ 号，注册后账号就是你的 QQ 号。'
   };
 
   function showToast(msg, ms) {
@@ -11292,7 +11284,8 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
     e.preventDefault();
     var account = document.getElementById('mxg-login-account').value.trim();
     var pw = document.getElementById('mxg-login-password').value;
-    if (!account || !pw) { showToast('请先填写账户名和密码'); return; }
+    if (!account || !pw) { showToast('请先填写 QQ 号和密码'); return; }
+    if (!/^\d{5,12}$/.test(account)) { showToast('QQ 号需要是 5 到 12 位数字'); return; }
     setMsg('');
     setBusy(loginForm, true);
     var deviceId = getDeviceId();
@@ -11315,25 +11308,23 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
     e.preventDefault();
     var code = document.getElementById('mxg-reg-code').value.trim();
     var qq = document.getElementById('mxg-reg-qq').value.trim();
-    var account = document.getElementById('mxg-reg-account').value.trim();
     var pw = document.getElementById('mxg-reg-password').value;
     var pw2 = document.getElementById('mxg-reg-password2').value;
-    if (!code || !qq || !account || !pw || !pw2) { showToast('请把激活码、QQ、账户名和密码填完整'); return; }
+    if (!code || !qq || !pw || !pw2) { showToast('请把激活码、QQ 号和密码填完整'); return; }
     if (!/^\d{5,12}$/.test(qq)) { showToast('QQ 号需要是 5 到 12 位数字'); return; }
-    if (account.length < 2 || account.length > 20) { showToast('账户名需要 2 到 20 个字符'); return; }
     if (pw.length < 6) { showToast('密码至少 6 位'); return; }
     if (pw !== pw2) { showToast('两次输入的密码不一样'); return; }
     setMsg('');
     setBusy(registerForm, true);
-    api('register', { code: code, qq: qq, username: account, password: pw }).then(function (r) {
+    api('register', { code: code, qq: qq, password: pw }).then(function (r) {
       if (!r || !r.ok) {
         setBusy(registerForm, false);
         showToast((r && r.error) || '注册失败，请稍后再试');
         return;
       }
-      // 注册成功：直接用刚设置的账户名和密码登录
+      // 注册成功：账号就是 QQ 号，直接用这个 QQ 号和刚设置的密码登录
       var deviceId = getDeviceId();
-      return api('login', { username: account, password: pw, deviceId: deviceId, deviceLabel: getDeviceLabel() }).then(function (lr) {
+      return api('login', { username: qq, password: pw, deviceId: deviceId, deviceLabel: getDeviceLabel() }).then(function (lr) {
         setBusy(registerForm, false);
         if (lr && lr.ok) {
           writeSession({ sid: lr.sid, deviceId: lr.deviceId || deviceId, username: lr.username, qq: lr.qq });
@@ -11342,14 +11333,14 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
           unlock({ username: lr.username, qq: lr.qq });
         } else {
           switchTab('login');
-          document.getElementById('mxg-login-account').value = account;
-          setMsg('注册成功，请用刚才设置的密码登录。');
+          document.getElementById('mxg-login-account').value = qq;
+          setMsg('注册成功，请用 QQ 号和刚才设置的密码登录。');
         }
       }, function () {
         setBusy(registerForm, false);
         switchTab('login');
-        document.getElementById('mxg-login-account').value = account;
-        setMsg('注册成功，请用刚才设置的密码登录。');
+        document.getElementById('mxg-login-account').value = qq;
+        setMsg('注册成功，请用 QQ 号和刚才设置的密码登录。');
       });
     }, function () {
       setBusy(registerForm, false);
