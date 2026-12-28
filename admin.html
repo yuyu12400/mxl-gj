@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>麻辣香锅鸡 · 管理后台</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#F3EFFB;--white:#FFFFFF;--ink:#3F3A58;--muted:#8C86A3;--line:#E8E4F2;--field:#F5F4FA;
+    --lilac:#E4DCF5;--lilac-soft:#F2EEFB;--lilac-deep:#8B7DB8;
+    --mint:#DDF1E9;--mint-deep:#5F9D85;--sky:#DCEAF7;--butter:#FBF0D4;--butter-deep:#A2874A;
+    --rose:#F7E1E8;--rose-deep:#B56A7E;
+    --primary:#C6B8E8;--primary-hover:#B8A8E0;
+    --serif:"Noto Serif SC","Songti SC",serif;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;min-height:100%;}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden;}
+  .bg-shape{position:fixed;border-radius:50%;pointer-events:none;z-index:0;}
+  .bg-shape.a{width:340px;height:340px;background:var(--lilac);left:-150px;top:-150px;}
+  .bg-shape.b{width:280px;height:280px;background:var(--mint);right:-120px;bottom:-120px;}
+  .bg-shape.c{width:90px;height:90px;background:var(--butter);right:9%;top:8%;}
+  .bg-shape.d{width:46px;height:46px;background:var(--sky);left:8%;bottom:10%;}
+  button,input{font:inherit;}
+  button{cursor:pointer;}
+
+  .page{position:relative;z-index:1;width:min(1080px,100%);margin:0 auto;padding:22px 16px 48px;}
+
+  /* 顶部品牌 */
+  .topbar{display:flex;align-items:center;gap:11px;margin-bottom:18px;}
+  .brand-avatar{width:44px;height:44px;border-radius:15px;background:#fff;box-shadow:0 6px 16px rgba(132,121,168,.16);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}
+  .brand-avatar img{width:88%;height:88%;object-fit:contain;display:block;}
+  .brand-text strong{display:block;font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.05em;color:#403A5D;line-height:1.2;}
+  .brand-text span{font-size:11px;color:var(--muted);letter-spacing:.08em;}
+  .topbar .spacer{flex:1;}
+  .ghost-btn{border:1.5px solid #E3DDF1;background:#fff;color:#6C648C;border-radius:11px;padding:8px 13px;font-size:12px;font-weight:600;transition:background .16s,border-color .16s;}
+  .ghost-btn:hover{background:var(--lilac-soft);border-color:#D3C8EC;}
+
+  /* 登录卡片 */
+  .login-box{max-width:380px;margin:8vh auto 0;background:#fff;border-radius:26px;padding:24px 22px 22px;box-shadow:0 16px 42px rgba(132,121,168,.16);}
+  .login-box h1{margin:0 0 6px;font-family:var(--serif);font-size:19px;color:#403A5D;letter-spacing:.04em;}
+  .login-box p{margin:0 0 18px;font-size:12px;line-height:1.6;color:var(--muted);}
+  .login-box label{display:block;font-size:11.5px;font-weight:600;color:#5E587A;margin-bottom:6px;}
+  .input{width:100%;height:44px;border:1.5px solid transparent;border-radius:13px;background:var(--field);padding:0 13px;color:var(--ink);font-size:14px;outline:none;transition:background .16s,border-color .16s,box-shadow .16s;}
+  .input::placeholder{color:#ACA6BE;}
+  .input:focus{background:#fff;border-color:#C9BCE8;box-shadow:0 0 0 3px var(--lilac-soft);}
+  .primary-btn{width:100%;height:45px;border:0;border-radius:14px;background:var(--primary);color:#3C335B;font-size:14px;font-weight:600;letter-spacing:.04em;transition:background .16s,transform .12s;}
+  .primary-btn:hover{background:var(--primary-hover);}
+  .primary-btn:active{transform:translateY(1px);}
+  .primary-btn:disabled{opacity:.6;cursor:default;}
+  .login-box .primary-btn{margin-top:14px;}
+  .login-tip{margin-top:13px;font-size:10.5px;color:#8C86A3;line-height:1.6;}
+
+  /* 主体 */
+  .main{display:none;}
+  .main.show{display:block;}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+  .stat{background:#fff;border-radius:18px;padding:14px 15px;box-shadow:0 8px 24px rgba(132,121,168,.09);}
+  .stat .num{font-family:var(--serif);font-size:24px;font-weight:700;color:#403A5D;line-height:1.1;}
+  .stat .lab{font-size:11px;color:var(--muted);margin-top:5px;}
+  .stat.lilac{background:#F8F5FF;}
+  .stat.mint{background:#F1FAF6;}
+  .stat.butter{background:#FFFBEF;}
+
+  .panel{background:#fff;border-radius:22px;padding:16px 16px 14px;box-shadow:0 10px 30px rgba(132,121,168,.1);margin-bottom:16px;}
+  .panel-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .panel-head h2{margin:0;font-family:var(--serif);font-size:16px;color:#403A5D;letter-spacing:.04em;}
+  .panel-head .sub{font-size:11px;color:var(--muted);}
+  .panel-head .spacer{flex:1;}
+
+  .gen-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#FAF8FE;border:1.5px solid #EFEAF8;border-radius:15px;padding:10px 12px;margin-bottom:12px;}
+  .gen-bar label{font-size:11.5px;font-weight:600;color:#5E587A;display:flex;align-items:center;gap:6px;}
+  .gen-bar .input{height:38px;border-radius:10px;font-size:12.5px;width:auto;}
+  .gen-bar .num-input{width:72px;text-align:center;padding:0 6px;}
+  .gen-bar .note-input{flex:1;min-width:150px;}
+  .pill-btn{border:0;border-radius:10px;background:var(--primary);color:#3C335B;font-size:12.5px;font-weight:600;padding:9px 15px;transition:background .16s;}
+  .pill-btn:hover{background:var(--primary-hover);}
+  .pill-btn:disabled{opacity:.6;cursor:default;}
+  .pill-btn.soft{background:var(--lilac-soft);color:#6B5F96;}
+  .pill-btn.soft:hover{background:#E8E0F8;}
+  .pill-btn.mint{background:var(--mint);color:#3D7662;}
+  .pill-btn.mint:hover{background:#CDEADF;}
+  .pill-btn.rose{background:var(--rose);color:#95566A;}
+  .pill-btn.rose:hover{background:#F2D3DD;}
+
+  .fresh-box{display:none;background:#F4FBF8;border:1.5px dashed #BFE3D4;border-radius:14px;padding:11px 12px;margin-bottom:12px;}
+  .fresh-box.show{display:block;}
+  .fresh-box .fb-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11.5px;font-weight:600;color:#3D7662;}
+  .fresh-box .fb-head .spacer{flex:1;}
+  .fresh-codes{display:flex;flex-wrap:wrap;gap:7px;}
+  .code-chip{background:#fff;border:1px solid #D6EEE4;border-radius:9px;padding:6px 9px;font:600 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#2F5E4E;letter-spacing:.03em;}
+
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:13px;border:1px solid #F0EDF7;}
+  table{width:100%;border-collapse:collapse;min-width:720px;}
+  th{background:#FAF8FE;color:#77708F;font-size:11px;font-weight:600;text-align:left;padding:10px 11px;white-space:nowrap;letter-spacing:.03em;}
+  td{padding:10px 11px;border-top:1px solid #F3F0F9;font-size:12.5px;vertical-align:top;color:#4A4466;}
+  tr:hover td{background:#FCFBFF;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.02em;}
+  .muted{color:#9A94AE;font-size:11px;}
+  .badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:600;white-space:nowrap;}
+  .badge.unused{background:var(--mint);color:#3D7662;}
+  .badge.used{background:#EDE9F7;color:#7A70A0;}
+  .badge.online{background:var(--mint);color:#3D7662;}
+  .badge.offline{background:#F1EFF6;color:#9A94AE;}
+  .badge.warn{background:var(--butter);color:#8A7444;}
+  .dev-list{display:flex;flex-direction:column;gap:5px;min-width:160px;}
+  .dev-item{background:#FAF8FE;border:1px solid #EFEAF8;border-radius:9px;padding:5px 8px;font-size:11px;line-height:1.45;color:#5B5479;}
+  .dev-item b{font-weight:600;color:#4C456B;}
+  .dev-item small{display:block;color:#9A94AE;font-size:10px;}
+  .acts{display:flex;flex-wrap:wrap;gap:6px;}
+  .mini-btn{border:1.5px solid #E6E0F2;background:#fff;color:#6C648C;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s;}
+  .mini-btn:hover{background:var(--lilac-soft);border-color:#D4C9ED;}
+  .mini-btn.danger{color:#A25D71;border-color:#F0D7DF;}
+  .mini-btn.danger:hover{background:#FCEFF3;}
+  .pw-cell{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .pw-val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:#3F3A58;background:#FAF8FE;border-radius:7px;padding:3px 6px;}
+  .empty{padding:26px 10px;text-align:center;color:#9A94AE;font-size:12px;}
+
+  .loading-line{font-size:11.5px;color:var(--muted);padding:4px 2px;}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:#4F4869;color:#fff;padding:10px 16px;border-radius:12px;font-size:12px;box-shadow:0 10px 24px rgba(70,60,100,.18);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;max-width:calc(100vw - 32px);text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* 弹层 */
+  .modal-mask{position:fixed;inset:0;background:rgba(63,58,88,.32);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:60;padding:16px;}
+  .modal-mask.show{display:flex;}
+  .modal{width:min(360px,100%);background:#fff;border-radius:22px;padding:20px 18px 16px;box-shadow:0 18px 44px rgba(70,60,100,.2);animation:pop .18s ease;}
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98);}to{opacity:1;transform:none;}}
+  .modal h3{margin:0 0 5px;font-family:var(--serif);font-size:16px;color:#403A5D;}
+  .modal p{margin:0 0 13px;font-size:11.5px;line-height:1.6;color:var(--muted);}
+  .modal label{display:block;font-size:11px;font-weight:600;color:#5E587A;margin:0 0 5px;}
+  .modal .input{margin-bottom:10px;}
+  .modal .tip-line{font-size:10.5px;color:#9A94AE;margin:-4px 0 12px;line-height:1.55;}
+  .modal-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;}
+  .modal-acts .pill-btn{height:38px;border-radius:11px;padding:0 15px;}
+
+  @media (max-width:760px){
+    .stats{grid-template-columns:1fr 1fr;}
+    .page{padding:16px 12px 40px;}
+    .panel{padding:13px 12px 12px;border-radius:18px;}
+    .gen-bar .note-input{flex:1 1 100%;}
+  }
+  @media (max-width:420px){
+    .brand-text strong{font-size:18px;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-shape a" aria-hidden="true"></div>
+<div class="bg-shape b" aria-hidden="true"></div>
+<div class="bg-shape c" aria-hidden="true"></div>
+<div class="bg-shape d" aria-hidden="true"></div>
+
+<div class="page">
+  <div class="topbar">
+    <div class="brand-avatar"><img src="./assets/xiangguo.png" alt="麻辣香锅"></div>
+    <div class="brand-text">
+      <strong>麻辣香锅鸡</strong>
+      <span>管理后台</span>
+    </div>
+    <span class="spacer"></span>
+    <button class="ghost-btn" id="logoutBtn" type="button" style="display:none;">退出后台</button>
+  </div>
+
+  <!-- 管理员登录 -->
+  <div class="login-box" id="loginBox">
+    <h1>进入管理后台</h1>
+    <p>这里可以生成激活码、查看账号和 QQ 绑定、查看或重置密码。</p>
+    <label for="adminPw">管理员密码</label>
+    <input class="input" id="adminPw" type="password" placeholder="输入管理员密码" autocomplete="current-password">
+    <button class="primary-btn" id="loginBtn" type="button">进入后台</button>
+    <div class="login-tip">仅站长使用，请不要把后台地址和管理员密码发给其他人。</div>
+  </div>
+
+  <!-- 后台主体 -->
+  <div class="main" id="mainPanel">
+    <div class="stats">
+      <div class="stat lilac"><div class="num" id="statAccounts">0</div><div class="lab">已注册账号</div></div>
+      <div class="stat mint"><div class="num" id="statOnline">0</div><div class="lab">当前在线设备</div></div>
+      <div class="stat butter"><div class="num" id="statUnused">0</div><div class="lab">未使用激活码</div></div>
+      <div class="stat"><div class="num" id="statUsed">0</div><div class="lab">已使用激活码</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>激活码</h2>
+        <span class="sub">一码一账号 · 生成后发给要注册的人</span>
+        <span class="spacer"></span>
+        <button class="pill-btn soft" id="refreshCodes" type="button">刷新</button>
+      </div>
+      <div class="gen-bar">
+        <label>生成数量 <input class="input num-input" id="genCount" type="number" min="1" max="50" value="1"></label>
+        <input class="input note-input" id="genNote" type="text" maxlength="60" placeholder="备注（可选，比如：给某某 / QQ群活动）">
+        <button class="pill-btn" id="genBtn" type="button">生成激活码</button>
+      </div>
+      <div class="fresh-box" id="freshBox">
+        <div class="fb-head">
+          <span>刚生成的激活码（点击可复制单个）</span>
+          <span class="spacer"></span>
+          <button class="pill-btn mint" id="copyFresh" type="button">复制全部</button>
+        </div>
+        <div class="fresh-codes" id="freshCodes"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>激活码</th><th>备注</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+          <tbody id="codesBody"><tr><td colspan="5"><div class="empty">加载中…</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>账号</h2>
+        <span class="sub">密码仅管理员可见 · 一个账号最多同时登录 3 台设备</span>
+        <span class="spacer"></span>
+        <button class="pill-btn soft" id="refreshAccounts" type="button">刷新</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>账户名</th><th>绑定 QQ</th><th>密码</th><th>激活码</th><th>注册时间</th><th>在线设备</th><th>操作</th></tr></thead>
+          <tbody id="accountsBody"><tr><td colspan="7"><div class="empty">加载中…</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 重置密码弹层 -->
+<div class="modal-mask" id="resetMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <h3 id="resetTitle">重置密码</h3>
+    <p id="resetDesc">给账号设置一个新密码，重置后该账号在所有设备上都需要重新登录。</p>
+    <label for="resetPw">新密码（至少 6 位）</label>
+    <input class="input" id="resetPw" type="text" placeholder="输入新密码" autocomplete="off" spellcheck="false">
+    <div class="tip-line">新密码会直接显示在账号列表里，方便你发给对方。</div>
+    <div class="modal-acts">
+      <button class="pill-btn soft" id="resetCancel" type="button">取消</button>
+      <button class="pill-btn" id="resetOk" type="button">确认重置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var API = 'https://xingguo-d8ggmkjfy0c2e86f3-1571442004.ap-shanghai.app.tcloudbase.com/api';
+  var TOKEN_KEY = 'mxg_admin_token_v1';
+  var token = '';
+  try { token = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+  var accountsCache = [];
+  var codesCache = [];
+  var freshList = [];
+  var resetTarget = null;
+  var toastTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtTime(s) {
+    if (!s) return '-';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return String(s);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function showToast(msg, ms) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, ms || 2200);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { showToast('已复制：' + text); }, function () { fallbackCopy(text); });
+    }
+    fallbackCopy(text);
+    return Promise.resolve();
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已复制：' + text);
+    } catch (e) { showToast('复制失败，请手动选中复制'); }
+  }
+
+  function api(action, payload) {
+    var body = {};
+    if (payload) for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
+    body.action = action;
+    var headers = { 'Content-Type': 'application/json' };
+    if (token) headers['x-admin-token'] = token;
+    return fetch(API, { method: 'POST', headers: headers, body: JSON.stringify(body), cache: 'no-store' }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (!data) throw new Error('服务器返回异常');
+        if (res.status === 401) { logoutLocal(); throw new Error(data.error || '管理员身份已过期，请重新登录'); }
+        return data;
+      });
+    });
+  }
+
+  function logoutLocal() {
+    token = '';
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    $('mainPanel').classList.remove('show');
+    $('logoutBtn').style.display = 'none';
+    $('loginBox').style.display = '';
+    $('adminPw').value = '';
+  }
+
+  function showMain() {
+    $('loginBox').style.display = 'none';
+    $('mainPanel').classList.add('show');
+    $('logoutBtn').style.display = '';
+  }
+
+  function renderCodes() {
+    var tbody = $('codesBody');
+    if (!codesCache.length) {
+      tbody.innerHTML = '<tr><td colspan="5"><div class="empty">还没有激活码，点上面的「生成激活码」创建。</div></td></tr>';
+    } else {
+      tbody.innerHTML = codesCache.map(function (c) {
+        var used = c.used_by != null;
+        var badge = used
+          ? '<span class="badge used">已使用' + (c.used_by_name ? ' · ' + esc(c.used_by_name) : '') + '</span>'
+          : '<span class="badge unused">未使用</span>';
+        var acts = '<div class="acts"><button class="mini-btn" data-copy-code="' + esc(c.code) + '" type="button">复制</button>' +
+          (used ? '' : '<button class="mini-btn danger" data-del-code="' + esc(c.code) + '" type="button">删除</button>') + '</div>';
+        return '<tr><td class="mono">' + esc(c.code) + '</td><td>' + (c.note ? esc(c.note) : '<span class="muted">—</span>') + '</td><td>' + badge + '</td><td class="muted">' + fmtTime(c.created_at) + '</td><td>' + acts + '</td></tr>';
+      }).join('');
+    }
+    var unused = codesCache.filter(function (c) { return c.used_by == null; }).length;
+    $('statUnused').textContent = unused;
+    $('statUsed').textContent = codesCache.length - unused;
+  }
+
+  function renderAccounts() {
+    var tbody = $('accountsBody');
+    var onlineTotal = 0;
+    accountsCache.forEach(function (a) { onlineTotal += (a.sessions || []).length; });
+    $('statAccounts').textContent = accountsCache.length;
+    $('statOnline').textContent = onlineTotal;
+    if (!accountsCache.length) {
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty">还没有人注册。</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = accountsCache.map(function (a) {
+      var sessions = a.sessions || [];
+      var devHtml;
+      if (!sessions.length) {
+        devHtml = '<span class="badge offline">没有在线设备</span>';
+      } else {
+        devHtml = '<div class="dev-list">' + sessions.map(function (s) {
+          return '<div class="dev-item"><b>' + esc(s.deviceLabel || '未知设备') + '</b> <span class="badge online">在线</span><small>登录 ' + fmtTime(s.loginAt) + ' · 活跃 ' + fmtTime(s.lastSeen) + '</small></div>';
+        }).join('') + '</div>';
+      }
+      var acts = '<div class="acts">' +
+        '<button class="mini-btn" data-reset-id="' + a.id + '" type="button">重置密码</button>' +
+        (sessions.length ? '<button class="mini-btn danger" data-kick-id="' + a.id + '" type="button">踢下线</button>' : '') +
+        '</div>';
+      return '<tr>' +
+        '<td><b>' + esc(a.username) + '</b></td>' +
+        '<td class="mono">' + esc(a.qq) + '</td>' +
+        '<td><div class="pw-cell"><span class="pw-val">' + esc(a.password || '（无法解密）') + '</span><button class="mini-btn" data-copy-text="' + esc(a.password || '') + '" type="button">复制</button></div></td>' +
+        '<td class="mono muted">' + esc(a.code || '-') + '</td>' +
+        '<td class="muted">' + fmtTime(a.createdAt) + '</td>' +
+        '<td>' + devHtml + '</td>' +
+        '<td>' + acts + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function loadAll() {
+    if (!token) return Promise.resolve();
+    return Promise.all([api('admin_codes'), api('admin_accounts')]).then(function (arr) {
+      var c = arr[0], a = arr[1];
+      if (!c || !c.ok || !a || !a.ok) throw new Error((c && c.error) || (a && a.error) || '加载失败');
+      codesCache = c.codes || [];
+      accountsCache = a.accounts || [];
+      renderCodes();
+      renderAccounts();
+    }, function (e) {
+      if (token) showToast((e && e.message) || '加载失败，请重试');
+    });
+  }
+
+  // 登录后台
+  function adminLogin() {
+    var pw = $('adminPw').value;
+    if (!pw) { showToast('请先输入管理员密码'); return; }
+    $('loginBtn').disabled = true;
+    $('loginBtn').textContent = '登录中…';
+    api('admin_login', { password: pw }).then(function (r) {
+      $('loginBtn').disabled = false;
+      $('loginBtn').textContent = '进入后台';
+      if (!r || !r.ok) { showToast((r && r.error) || '登录失败'); return; }
+      token = r.token;
+      try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+      showMain();
+      loadAll();
+    }, function () {
+      $('loginBtn').disabled = false;
+      $('loginBtn').textContent = '进入后台';
+      showToast('连接服务器失败，请检查网络');
+    });
+  }
+
+  $('loginBtn').addEventListener('click', adminLogin);
+  $('adminPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') adminLogin(); });
+  $('logoutBtn').addEventListener('click', function () { logoutLocal(); showToast('已退出后台'); });
+
+  // 生成激活码
+  $('genBtn').addEventListener('click', function () {
+    var count = parseInt($('genCount').value, 10);
+    if (!isFinite(count) || count < 1) count = 1;
+    if (count > 50) count = 50;
+    var note = $('genNote').value.trim();
+    $('genBtn').disabled = true;
+    $('genBtn').textContent = '生成中…';
+    api('admin_gen_codes', { count: count, note: note }).then(function (r) {
+      $('genBtn').disabled = false;
+      $('genBtn').textContent = '生成激活码';
+      if (!r || !r.ok) { showToast((r && r.error) || '生成失败'); loadAll(); return; }
+      freshList = r.added || [];
+      if (freshList.length) {
+        $('freshBox').classList.add('show');
+        $('freshCodes').innerHTML = freshList.map(function (code) {
+          return '<span class="code-chip" data-fresh-code="' + esc(code) + '" title="点击复制">' + esc(code) + '</span>';
+        }).join('');
+        $('genNote').value = '';
+        showToast('已生成 ' + freshList.length + ' 个激活码');
+      } else {
+        showToast('没有新生成（可能重复了），请再试一次');
+      }
+      loadAll();
+    }, function () {
+      $('genBtn').disabled = false;
+      $('genBtn').textContent = '生成激活码';
+      showToast('连接服务器失败，请重试');
+    });
+  });
+  $('copyFresh').addEventListener('click', function () {
+    if (!freshList.length) return;
+    copyText(freshList.join('\n'));
+  });
+  $('freshCodes').addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-fresh-code]');
+    if (chip) copyText(chip.getAttribute('data-fresh-code'));
+  });
+
+  // 表格内的复制 / 删除 / 重置 / 踢下线
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    var copyCode = t.getAttribute('data-copy-code');
+    if (copyCode) { copyText(copyCode); return; }
+    var copyTextVal = t.getAttribute('data-copy-text');
+    if (copyTextVal !== null) { copyText(copyTextVal); return; }
+    var delCode = t.getAttribute('data-del-code');
+    if (delCode) {
+      if (!confirm('确定删除未使用的激活码 ' + delCode + ' 吗？')) return;
+      api('admin_delete_code', { code: delCode }).then(function (r) {
+        if (r && r.ok) { showToast('已删除'); loadAll(); } else { showToast((r && r.error) || '删除失败'); }
+      }, function () { showToast('连接服务器失败'); });
+      return;
+    }
+    var resetId = t.getAttribute('data-reset-id');
+    if (resetId) {
+      resetTarget = accountsCache.find(function (a) { return String(a.id) === String(resetId); });
+      if (!resetTarget) return;
+      $('resetDesc').textContent = '给账号「' + resetTarget.username + '」设置一个新密码，重置后该账号在所有设备上都需要重新登录。';
+      $('resetPw').value = '';
+      $('resetMask').classList.add('show');
+      setTimeout(function () { $('resetPw').focus(); }, 30);
+      return;
+    }
+    var kickId = t.getAttribute('data-kick-id');
+    if (kickId) {
+      var acc = accountsCache.find(function (a) { return String(a.id) === String(kickId); });
+      if (!confirm('确定把账号「' + (acc ? acc.username : '') + '」的所有在线设备踢下线吗？')) return;
+      api('admin_kick', { id: parseInt(kickId, 10) }).then(function (r) {
+        if (r && r.ok) { showToast('已全部踢下线'); loadAll(); } else { showToast((r && r.error) || '操作失败'); }
+      }, function () { showToast('连接服务器失败'); });
+    }
+  });
+
+  // 重置密码弹层
+  function closeReset() { $('resetMask').classList.remove('show'); resetTarget = null; }
+  $('resetCancel').addEventListener('click', closeReset);
+  $('resetMask').addEventListener('click', function (e) { if (e.target === $('resetMask')) closeReset(); });
+  $('resetPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('resetOk').click(); });
+  $('resetOk').addEventListener('click', function () {
+    if (!resetTarget) return;
+    var pw = $('resetPw').value;
+    if (pw.length < 6) { showToast('新密码至少 6 位'); return; }
+    $('resetOk').disabled = true;
+    api('admin_reset_password', { id: resetTarget.id, newPassword: pw }).then(function (r) {
+      $('resetOk').disabled = false;
+      if (r && r.ok) {
+        showToast('密码已重置，旧设备已全部下线');
+        closeReset();
+        loadAll();
+      } else {
+        showToast((r && r.error) || '重置失败');
+      }
+    }, function () {
+      $('resetOk').disabled = false;
+      showToast('连接服务器失败');
+    });
+  });
+
+  $('refreshCodes').addEventListener('click', function () { loadAll().then(function () { showToast('已刷新'); }); });
+  $('refreshAccounts').addEventListener('click', function () { loadAll().then(function () { showToast('已刷新'); }); });
+
+  // 初始化：sessionStorage 里有 token 就直接拉数据
+  if (token) {
+    showMain();
+    loadAll();
+  }
+})();
+</script>
+</body>
+</html>

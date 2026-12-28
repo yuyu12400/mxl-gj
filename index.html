@@ -10711,9 +10711,700 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 
 
 
+<style id="mxg-auth-gate-style">
+/* ===== 麻辣香锅鸡 · 整站登录门禁（仅作用于 #mxg-auth-gate 内部） ===== */
+html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
+#mxg-auth-gate{
+  --bg:#F3EFFB;
+  --white:#FFFFFF;
+  --ink:#3F3A58;
+  --muted:#8C86A3;
+  --line:#E8E4F2;
+  --field:#F5F4FA;
+  --lilac:#E4DCF5;
+  --lilac-soft:#F2EEFB;
+  --lilac-deep:#8B7DB8;
+  --mint:#DDF1E9;
+  --sky:#DCEAF7;
+  --butter:#FBF0D4;
+  --primary:#C6B8E8;
+  --primary-hover:#B8A8E0;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  position:fixed;inset:0;z-index:2147483000;overflow:hidden;
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+#mxg-auth-gate.mxg-hidden{display:none !important;}
+#mxg-auth-gate *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+#mxg-auth-gate button,#mxg-auth-gate input{font:inherit;}
+#mxg-auth-gate button{cursor:pointer;}
+
+#mxg-auth-gate .mxg-bg-shape{position:absolute;border-radius:50%;pointer-events:none;z-index:0;}
+#mxg-auth-gate .mxg-bg-shape.mxg-a{width:320px;height:320px;background:var(--lilac);left:-130px;top:-130px;}
+#mxg-auth-gate .mxg-bg-shape.mxg-b{width:260px;height:260px;background:var(--mint);right:-110px;bottom:-100px;}
+#mxg-auth-gate .mxg-bg-shape.mxg-c{width:86px;height:86px;background:var(--butter);right:8%;top:10%;}
+#mxg-auth-gate .mxg-bg-shape.mxg-d{width:44px;height:44px;background:var(--sky);left:10%;bottom:13%;}
+#mxg-auth-gate .mxg-bg-shape.mxg-e{width:18px;height:18px;background:var(--lilac);right:12%;bottom:24%;opacity:.9;}
+
+#mxg-auth-gate .mxg-wrap{
+  position:relative;z-index:1;width:min(400px,100%);height:100%;margin:0 auto;padding:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+#mxg-auth-gate .mxg-brand-row{flex:none;display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+#mxg-auth-gate .mxg-brand-avatar{
+  width:44px;height:44px;border-radius:15px;background:var(--white);
+  box-shadow:0 6px 16px rgba(132,121,168,.16);display:flex;align-items:center;justify-content:center;
+  overflow:hidden;flex:none;
+}
+#mxg-auth-gate .mxg-brand-avatar img{width:88%;height:88%;object-fit:contain;display:block;}
+#mxg-auth-gate .mxg-brand-row strong{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.06em;color:#403A5D;}
+
+#mxg-auth-gate .mxg-card{
+  width:100%;flex:none;background:var(--white);border-radius:28px;padding:14px 18px 18px;
+  box-shadow:0 16px 42px rgba(132,121,168,.16);display:flex;flex-direction:column;min-height:398px;
+}
+#mxg-auth-gate .mxg-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#F1EFF8;border-radius:14px;padding:4px;}
+#mxg-auth-gate .mxg-tab-btn{
+  border:0;background:transparent;border-radius:10px;padding:10px 8px;font-size:13.5px;font-weight:600;
+  color:#948DAB;letter-spacing:.06em;transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+#mxg-auth-gate .mxg-tab-btn[aria-selected="true"]{background:var(--white);color:var(--ink);box-shadow:0 3px 9px rgba(118,105,155,.12);}
+#mxg-auth-gate .mxg-tab-btn:focus-visible,#mxg-auth-gate .mxg-text-link:focus-visible,#mxg-auth-gate .mxg-pw-toggle:focus-visible,#mxg-auth-gate input:focus-visible,#mxg-auth-gate .mxg-submit-btn:focus-visible{outline:2px solid var(--lilac-deep);outline-offset:2px;}
+
+#mxg-auth-gate .mxg-body{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:14px;}
+#mxg-auth-gate .mxg-gate-msg{
+  margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#FFF7E6;border:1px solid #F0E3C2;
+  font-size:11px;line-height:1.55;color:#8A7444;
+}
+#mxg-auth-gate .mxg-gate-msg[hidden]{display:none;}
+#mxg-auth-gate .mxg-view{display:none;flex:1;min-height:0;flex-direction:column;}
+#mxg-auth-gate .mxg-view.mxg-active{display:flex;animation:mxgFadeUp .2s ease;}
+@keyframes mxgFadeUp{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+#mxg-auth-gate .mxg-view-note{margin:0 0 12px;font-size:11.5px;line-height:1.55;color:var(--muted);}
+#mxg-auth-gate .mxg-field{margin-bottom:11px;}
+#mxg-auth-gate .mxg-field label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:11.5px;font-weight:600;color:#5E587A;}
+#mxg-auth-gate .mxg-field label em{font-style:normal;font-weight:400;font-size:9.5px;color:#A19BB6;}
+#mxg-auth-gate .mxg-control{position:relative;display:flex;align-items:center;}
+#mxg-auth-gate .mxg-control input{
+  width:100%;height:45px;border:1.5px solid transparent;border-radius:13px;background:var(--field);padding:0 13px;
+  color:var(--ink);font-size:14px;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+#mxg-auth-gate .mxg-control input::placeholder{color:#ACA6BE;}
+#mxg-auth-gate .mxg-control input:focus{background:#fff;border-color:#C9BCE8;box-shadow:0 0 0 3px #F2EEFB;outline:none;}
+#mxg-auth-gate .mxg-control.mxg-has-prefix input{padding-left:48px;}
+#mxg-auth-gate .mxg-control.mxg-has-toggle input{padding-right:42px;}
+#mxg-auth-gate .mxg-input-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);padding-right:7px;border-right:1px solid #DED9EA;font-size:10px;font-weight:700;color:var(--lilac-deep);pointer-events:none;}
+#mxg-auth-gate .mxg-pw-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:transparent;border-radius:9px;color:#9992B0;display:grid;place-items:center;}
+#mxg-auth-gate .mxg-pw-toggle:hover{background:var(--lilac-soft);color:var(--lilac-deep);}
+#mxg-auth-gate .mxg-ticket{display:flex;align-items:stretch;background:#FFFCF4;border-radius:14px;overflow:hidden;border:1.5px solid #F0E3C2;transition:border-color .16s ease,box-shadow .16s ease;}
+#mxg-auth-gate .mxg-ticket:focus-within{border-color:#DCC68C;box-shadow:0 0 0 3px #FDF7E8;}
+#mxg-auth-gate .mxg-ticket-stub{flex:none;display:flex;align-items:center;gap:5px;padding:0 11px;border-right:1.5px dashed #DCC98F;background:var(--butter);font-size:10px;font-weight:600;color:#947E48;white-space:nowrap;}
+#mxg-auth-gate .mxg-ticket-stub svg{width:13px;height:13px;}
+#mxg-auth-gate .mxg-ticket input{flex:1;min-width:0;height:45px;border:0;background:#FFFCF4;padding:0 12px;font-size:13.5px;color:var(--ink);}
+#mxg-auth-gate .mxg-ticket input::placeholder{color:#B6A77F;}
+#mxg-auth-gate .mxg-ticket input:focus{outline:none;background:#fff;}
+#mxg-auth-gate .mxg-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+#mxg-auth-gate .mxg-grid-2 .mxg-field{margin-bottom:11px;}
+#mxg-auth-gate .mxg-hint{margin:-2px 0 11px;font-size:10px;line-height:1.55;color:#948EA9;}
+#mxg-auth-gate .mxg-hint b{color:#7A71A0;font-weight:600;}
+#mxg-auth-gate .mxg-submit-btn{
+  flex:none;width:100%;height:47px;margin-top:2px;border:0;border-radius:15px;background:var(--primary);
+  color:#3C335B;font-size:14.5px;font-weight:600;letter-spacing:.06em;transition:background .16s ease,transform .12s ease;
+}
+#mxg-auth-gate .mxg-submit-btn:hover{background:var(--primary-hover);}
+#mxg-auth-gate .mxg-submit-btn:active{transform:translateY(1px);}
+#mxg-auth-gate .mxg-submit-btn:disabled{opacity:.62;cursor:default;transform:none;}
+#mxg-auth-gate .mxg-switch-line{margin:11px 0 0;text-align:center;font-size:11.5px;color:var(--muted);}
+#mxg-auth-gate .mxg-text-link{border:0;background:transparent;padding:0;font-size:11.5px;font-weight:600;color:#786FA2;text-decoration:underline;text-underline-offset:3px;}
+#mxg-auth-gate .mxg-admin-line{margin:10px 0 0;text-align:center;}
+#mxg-auth-gate .mxg-admin-link{display:inline-block;padding:3px 10px;border-radius:999px;font-size:10.5px;line-height:1.5;color:#8E86A8;text-decoration:none;background:#F7F5FC;border:1px solid #ECE7F6;transition:background .16s ease,color .16s ease;}
+#mxg-auth-gate .mxg-admin-link:hover{background:#fff;color:#6E6298;border-color:#DCD3EF;}
+#mxg-auth-gate .mxg-admin-link:focus-visible{outline:2px solid var(--lilac-deep);outline-offset:2px;}
+#mxg-auth-gate .mxg-tip{flex:none;margin-top:14px;max-width:360px;display:flex;align-items:flex-start;justify-content:center;gap:8px;padding:0 6px;font-size:10.5px;line-height:1.65;color:#817B9B;text-align:left;}
+#mxg-auth-gate .mxg-tip-dots{display:flex;flex:none;margin-top:3px;}
+#mxg-auth-gate .mxg-tip-dots span{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--bg);margin-left:-4px;}
+#mxg-auth-gate .mxg-tip-dots span:first-child{margin-left:0;background:var(--sky);}
+#mxg-auth-gate .mxg-tip-dots span:nth-child(2){background:var(--mint);}
+#mxg-auth-gate .mxg-tip-dots span:nth-child(3){background:var(--butter);}
+#mxg-auth-gate .mxg-tip-text b{color:#615A80;font-weight:600;}
+#mxg-auth-gate .mxg-toast{
+  position:absolute;left:50%;bottom:26px;transform:translate(-50%,12px);background:#4F4869;color:#fff;
+  padding:10px 15px;border-radius:12px;font-size:12px;box-shadow:0 10px 24px rgba(70,60,100,.18);
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:30;max-width:calc(100vw - 36px);text-align:center;
+}
+#mxg-auth-gate .mxg-toast.show{opacity:1;transform:translate(-50%,0);}
+@media (max-height:700px){
+  #mxg-auth-gate .mxg-wrap{padding:10px 14px;}
+  #mxg-auth-gate .mxg-brand-row{margin-bottom:9px;}
+  #mxg-auth-gate .mxg-brand-avatar{width:38px;height:38px;border-radius:13px;}
+  #mxg-auth-gate .mxg-brand-row strong{font-size:19px;}
+  #mxg-auth-gate .mxg-card{padding:11px 15px 13px;border-radius:24px;min-height:374px;}
+  #mxg-auth-gate .mxg-body{padding-top:10px;}
+  #mxg-auth-gate .mxg-view-note{margin-bottom:8px;font-size:11px;}
+  #mxg-auth-gate .mxg-field{margin-bottom:8px;}
+  #mxg-auth-gate .mxg-control input,#mxg-auth-gate .mxg-ticket input{height:42px;}
+  #mxg-auth-gate .mxg-grid-2 .mxg-field{margin-bottom:8px;}
+  #mxg-auth-gate .mxg-submit-btn{height:44px;}
+  #mxg-auth-gate .mxg-switch-line{margin-top:8px;}
+  #mxg-auth-gate .mxg-admin-line{margin-top:7px;}
+  #mxg-auth-gate .mxg-tip{margin-top:9px;font-size:10px;}
+}
+@media (max-height:600px){
+  #mxg-auth-gate .mxg-wrap{padding:8px 12px;}
+  #mxg-auth-gate .mxg-brand-row{margin-bottom:5px;gap:8px;}
+  #mxg-auth-gate .mxg-brand-avatar{width:32px;height:32px;border-radius:11px;}
+  #mxg-auth-gate .mxg-brand-row strong{font-size:17px;}
+  #mxg-auth-gate .mxg-card{padding:9px 13px 10px;min-height:0;border-radius:22px;}
+  #mxg-auth-gate .mxg-tab-btn{padding:8px 6px;font-size:12.5px;}
+  #mxg-auth-gate .mxg-body{padding-top:8px;}
+  #mxg-auth-gate .mxg-view-note{margin-bottom:6px;font-size:10.5px;}
+  #mxg-auth-gate .mxg-field label{margin-bottom:4px;font-size:10.5px;}
+  #mxg-auth-gate .mxg-control input,#mxg-auth-gate .mxg-ticket input{height:39px;font-size:13px;}
+  #mxg-auth-gate .mxg-field{margin-bottom:6px;}
+  #mxg-auth-gate .mxg-grid-2 .mxg-field{margin-bottom:6px;}
+  #mxg-auth-gate .mxg-hint{margin-bottom:6px;font-size:9.5px;}
+  #mxg-auth-gate .mxg-submit-btn{height:41px;font-size:13.5px;}
+  #mxg-auth-gate .mxg-switch-line{margin-top:6px;font-size:10.5px;}
+  #mxg-auth-gate .mxg-admin-line{margin-top:5px;}
+  #mxg-auth-gate .mxg-admin-link{padding:2px 9px;font-size:9.5px;}
+  #mxg-auth-gate .mxg-tip{margin-top:7px;font-size:9.5px;line-height:1.5;}
+}
+@media (prefers-reduced-motion:reduce){#mxg-auth-gate .mxg-view.mxg-active{animation:none;}}
+
+/* 已登录后的迷你账号条 */
+#mxg-auth-user{
+  position:fixed;right:10px;bottom:10px;z-index:2147482000;display:none;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid #E8E4F2;
+  box-shadow:0 4px 14px rgba(132,121,168,.14);font:500 11px/1.2 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  color:#6C648C;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+#mxg-auth-user.show{display:flex;}
+#mxg-auth-user button{border:0;background:transparent;padding:2px 4px;border-radius:6px;color:#8B7DB8;font:600 11px/1.2 inherit;cursor:pointer;}
+#mxg-auth-user button:hover{background:#F2EEFB;}
+</style>
 </head>
 
 <body>
+<!-- MXG_AUTH_GATE_START -->
+<!-- ===== 麻辣香锅鸡 · 登录 / 注册 门禁 ===== -->
+<div id="mxg-auth-gate" role="dialog" aria-modal="true" aria-label="麻辣香锅鸡登录注册">
+  <div class="mxg-bg-shape mxg-a" aria-hidden="true"></div>
+  <div class="mxg-bg-shape mxg-b" aria-hidden="true"></div>
+  <div class="mxg-bg-shape mxg-c" aria-hidden="true"></div>
+  <div class="mxg-bg-shape mxg-d" aria-hidden="true"></div>
+  <div class="mxg-bg-shape mxg-e" aria-hidden="true"></div>
+
+  <div class="mxg-wrap">
+    <div class="mxg-brand-row">
+      <div class="mxg-brand-avatar">
+        <img src="./assets/xiangguo.png" alt="麻辣香锅">
+      </div>
+      <strong>麻辣香锅鸡</strong>
+    </div>
+
+    <main class="mxg-card">
+      <div class="mxg-tabs" role="tablist" aria-label="登录或注册">
+        <button class="mxg-tab-btn" id="mxg-tab-login" role="tab" aria-selected="true" aria-controls="mxg-view-login" data-view="login" type="button">登录</button>
+        <button class="mxg-tab-btn" id="mxg-tab-register" role="tab" aria-selected="false" aria-controls="mxg-view-register" data-view="register" type="button">注册</button>
+      </div>
+
+      <div class="mxg-body">
+        <div class="mxg-gate-msg" id="mxg-auth-msg" hidden></div>
+
+        <!-- 登录 -->
+        <div class="mxg-view mxg-active" id="mxg-view-login" role="tabpanel" aria-labelledby="mxg-tab-login">
+          <p class="mxg-view-note">输入账户名和密码。</p>
+
+          <form id="mxg-login-form" novalidate>
+            <div class="mxg-field">
+              <label for="mxg-login-account">账户名</label>
+              <div class="mxg-control">
+                <input id="mxg-login-account" name="account" type="text" autocomplete="username" placeholder="输入账户名">
+              </div>
+            </div>
+
+            <div class="mxg-field">
+              <label for="mxg-login-password">密码</label>
+              <div class="mxg-control mxg-has-toggle">
+                <input id="mxg-login-password" name="password" type="password" autocomplete="current-password" placeholder="输入密码">
+                <button class="mxg-pw-toggle" type="button" aria-label="显示密码" data-target="mxg-login-password">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path>
+                    <circle cx="12" cy="12" r="2.8"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button class="mxg-submit-btn" type="submit">登录</button>
+          </form>
+
+          <p class="mxg-switch-line">还没有账号？<button class="mxg-text-link" type="button" data-goto="register">用激活码注册</button></p>
+          <p class="mxg-admin-line"><a class="mxg-admin-link" href="./admin/">管理后台</a></p>
+        </div>
+
+        <!-- 注册 -->
+        <div class="mxg-view" id="mxg-view-register" role="tabpanel" aria-labelledby="mxg-tab-register">
+          <p class="mxg-view-note">填写激活码、QQ 号，设置账户名和密码。</p>
+
+          <form id="mxg-register-form" novalidate>
+            <div class="mxg-field">
+              <label for="mxg-reg-code">激活码 <em>一个激活码只能注册一个账号</em></label>
+              <div class="mxg-ticket">
+                <span class="mxg-ticket-stub">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z"></path>
+                    <path d="M14 6v12" stroke-dasharray="2 3"></path>
+                  </svg>
+                  激活码
+                </span>
+                <input id="mxg-reg-code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="输入激活码">
+              </div>
+            </div>
+
+            <div class="mxg-grid-2">
+              <div class="mxg-field">
+                <label for="mxg-reg-qq">绑定 QQ 号</label>
+                <div class="mxg-control mxg-has-prefix">
+                  <span class="mxg-input-prefix">QQ</span>
+                  <input id="mxg-reg-qq" name="qq" type="text" inputmode="numeric" autocomplete="off" placeholder="输入 QQ 号">
+                </div>
+              </div>
+              <div class="mxg-field">
+                <label for="mxg-reg-account">账户名</label>
+                <div class="mxg-control">
+                  <input id="mxg-reg-account" name="account" type="text" autocomplete="username" placeholder="设置账户名">
+                </div>
+              </div>
+            </div>
+
+            <div class="mxg-grid-2">
+              <div class="mxg-field">
+                <label for="mxg-reg-password">密码</label>
+                <div class="mxg-control mxg-has-toggle">
+                  <input id="mxg-reg-password" name="password" type="password" autocomplete="new-password" placeholder="至少 6 位">
+                  <button class="mxg-pw-toggle" type="button" aria-label="显示密码" data-target="mxg-reg-password">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path>
+                      <circle cx="12" cy="12" r="2.8"></circle>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="mxg-field">
+                <label for="mxg-reg-password2">确认密码</label>
+                <div class="mxg-control mxg-has-toggle">
+                  <input id="mxg-reg-password2" name="password2" type="password" autocomplete="new-password" placeholder="再输一次">
+                  <button class="mxg-pw-toggle" type="button" aria-label="显示确认密码" data-target="mxg-reg-password2">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path>
+                      <circle cx="12" cy="12" r="2.8"></circle>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mxg-hint"><b>QQ 号与账号一一绑定：</b>一个 QQ 号只能绑定一个账号。</div>
+
+            <button class="mxg-submit-btn" type="submit">注册</button>
+          </form>
+
+          <p class="mxg-switch-line">已经有账号？<button class="mxg-text-link" type="button" data-goto="login">直接登录</button></p>
+        </div>
+      </div>
+    </main>
+
+    <div class="mxg-tip" id="mxg-tip">
+      <span class="mxg-tip-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="mxg-tip-text" id="mxg-tip-text"></span>
+    </div>
+
+    <div class="mxg-toast" id="mxg-auth-toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="mxg-auth-user" aria-label="当前登录账号">
+  <span id="mxg-auth-user-name"></span>
+  <button type="button" id="mxg-auth-logout">退出登录</button>
+</div>
+<script id="mxg-auth-gate-script">
+(function () {
+  'use strict';
+
+  var API = window.MXG_AUTH_API || 'https://xingguo-d8ggmkjfy0c2e86f3-1571442004.ap-shanghai.app.tcloudbase.com/api';
+  var SESSION_KEY = 'mxg_auth_session_v1';
+  var DEVICE_KEY = 'mxg_auth_device_v1';
+
+  var gate = document.getElementById('mxg-auth-gate');
+  if (!gate) return;
+  var docEl = document.documentElement;
+  docEl.classList.add('mxg-locked');
+
+  var tabs = gate.querySelectorAll('.mxg-tab-btn');
+  var views = gate.querySelectorAll('.mxg-view');
+  var tipText = document.getElementById('mxg-tip-text');
+  var toastEl = document.getElementById('mxg-auth-toast');
+  var msgEl = document.getElementById('mxg-auth-msg');
+  var userBar = document.getElementById('mxg-auth-user');
+  var userNameEl = document.getElementById('mxg-auth-user-name');
+  var logoutBtn = document.getElementById('mxg-auth-logout');
+
+  var locked = true;
+  var manualLoggingOut = false;
+  var session = null;
+  var pollTimer = null;
+  var verifying = false;
+  var lastVerifyAt = 0;
+  var toastTimer = null;
+
+  var TIPS = {
+    login: '<b>提示：</b>一个账号最多同时登录 3 台设备或浏览器；第 4 台登录时，最早登录的那一台会自动退出。',
+    register: '<b>提示：</b>首次注册需要激活码；一个激活码只能注册一个账号，一个 QQ 号只能绑定一个账号。'
+  };
+
+  function showToast(msg, ms) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 2200);
+  }
+
+  function setMsg(text) {
+    if (!msgEl) return;
+    if (text) {
+      msgEl.textContent = text;
+      msgEl.hidden = false;
+    } else {
+      msgEl.textContent = '';
+      msgEl.hidden = true;
+    }
+  }
+
+  function switchTab(name) {
+    tabs.forEach(function (tab) {
+      tab.setAttribute('aria-selected', tab.dataset.view === name ? 'true' : 'false');
+    });
+    views.forEach(function (view) {
+      view.classList.toggle('mxg-active', view.id === 'mxg-view-' + name);
+    });
+    if (tipText) tipText.innerHTML = TIPS[name] || TIPS.login;
+  }
+
+  function storageGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storageSet(key, val) {
+    try { window.localStorage.setItem(key, val); } catch (e) {}
+  }
+  function storageRemove(key) {
+    try { window.localStorage.removeItem(key); } catch (e) {}
+  }
+
+  function getDeviceId() {
+    var id = storageGet(DEVICE_KEY);
+    if (!id) {
+      var rnd = '';
+      try {
+        var arr = new Uint8Array(12);
+        (window.crypto || window.msCrypto).getRandomValues(arr);
+        for (var i = 0; i < arr.length; i++) rnd += ('0' + arr[i].toString(16)).slice(-2);
+      } catch (e) {
+        rnd = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      }
+      id = 'dev_' + rnd;
+      storageSet(DEVICE_KEY, id);
+    }
+    return id;
+  }
+
+  function getDeviceLabel() {
+    var ua = navigator.userAgent || '';
+    var browser = '浏览器';
+    if (/Edg\//.test(ua)) browser = 'Edge';
+    else if (/MicroMessenger/i.test(ua)) browser = '微信';
+    else if (/QQ\//i.test(ua)) browser = 'QQ';
+    else if (/Chrome\//.test(ua) && !/Chromium/.test(ua)) browser = 'Chrome';
+    else if (/Firefox\//.test(ua)) browser = 'Firefox';
+    else if (/Safari\//.test(ua)) browser = 'Safari';
+    var os = '';
+    if (/Windows NT/.test(ua)) os = 'Windows';
+    else if (/iPhone/i.test(ua)) os = 'iPhone';
+    else if (/iPad/i.test(ua)) os = 'iPad';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Mac OS X/.test(ua)) os = 'Mac';
+    else if (/Linux/.test(ua)) os = 'Linux';
+    return os ? browser + ' · ' + os : browser;
+  }
+
+  function readSession() {
+    var raw = storageGet(SESSION_KEY);
+    if (!raw) return null;
+    try {
+      var s = JSON.parse(raw);
+      if (s && s.sid && s.deviceId) return s;
+    } catch (e) {}
+    return null;
+  }
+  function writeSession(s) {
+    session = s;
+    storageSet(SESSION_KEY, JSON.stringify(s));
+  }
+  function clearSession() {
+    session = null;
+    storageRemove(SESSION_KEY);
+  }
+
+  function api(action, payload, timeoutMs) {
+    var ctrl = null;
+    var timer = null;
+    try {
+      ctrl = new AbortController();
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 15000);
+    } catch (e) {}
+    var body = {};
+    if (payload) for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
+    body.action = action;
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined,
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        if (!data) throw new Error('服务器返回异常');
+        return data;
+      });
+    }).then(function (data) {
+      if (timer) clearTimeout(timer);
+      return data;
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function stopPoll() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+  function startPoll() {
+    stopPoll();
+    pollTimer = setInterval(function () { verifyNow(true); }, 20000);
+  }
+
+  function unlock(info) {
+    locked = false;
+    setMsg('');
+    gate.classList.add('mxg-hidden');
+    docEl.classList.remove('mxg-locked');
+    if (userBar) {
+      userBar.classList.add('show');
+      userNameEl.textContent = info && info.username ? info.username : '已登录';
+    }
+    startPoll();
+    try { window.dispatchEvent(new CustomEvent('mxg-auth-unlocked', { detail: info || {} })); } catch (e) {}
+  }
+
+  function lock(reason) {
+    locked = true;
+    stopPoll();
+    gate.classList.remove('mxg-hidden');
+    docEl.classList.add('mxg-locked');
+    if (userBar) userBar.classList.remove('show');
+    switchTab('login');
+    setMsg(reason || '');
+    try { window.dispatchEvent(new CustomEvent('mxg-auth-locked', { detail: { reason: reason || '' } })); } catch (e) {}
+  }
+
+  function verifyNow(silent) {
+    if (locked && !session) return Promise.resolve(false);
+    if (verifying) return Promise.resolve(!locked);
+    var s = session || readSession();
+    if (!s) { lock(''); return Promise.resolve(false); }
+    verifying = true;
+    lastVerifyAt = Date.now();
+    return api('verify', { sid: s.sid, deviceId: s.deviceId }).then(function (r) {
+      verifying = false;
+      if (r && r.ok) {
+        if (!locked) {
+          if (userNameEl) userNameEl.textContent = r.username || s.username || '已登录';
+        } else {
+          unlock({ username: r.username || s.username, qq: r.qq || s.qq });
+        }
+        return true;
+      }
+      // 会话已失效：被其他设备挤下线或管理员踢下线
+      var wasLocked = locked;
+      clearSession();
+      if (!manualLoggingOut) {
+        lock(wasLocked ? '' : '你的账号已在其他设备登录，这台设备已退出。');
+        if (!wasLocked) showToast('已在其他设备登录，这台设备已退出', 3000);
+      }
+      return false;
+    }, function (err) {
+      verifying = false;
+      // 网络异常：不误踢已登录用户；首次加载时若本地有会话但验证失败，则停在门禁页
+      if (!silent && locked) setMsg('连接服务器失败，请检查网络后再登录。');
+      return false;
+    });
+  }
+
+  /* ---------- 表单交互 ---------- */
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { setMsg(''); switchTab(tab.dataset.view); });
+  });
+  gate.querySelectorAll('[data-goto]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setMsg('');
+      switchTab(btn.dataset.goto);
+      var first = gate.querySelector('#mxg-view-' + btn.dataset.goto + ' input');
+      if (first) first.focus();
+    });
+  });
+  gate.querySelectorAll('.mxg-pw-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.dataset.target);
+      if (!input) return;
+      var showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.setAttribute('aria-label', showing ? '显示密码' : '隐藏密码');
+    });
+  });
+
+  function setBusy(form, busy) {
+    var btn = form.querySelector('.mxg-submit-btn');
+    if (!btn) return;
+    btn.disabled = !!busy;
+    if (busy) {
+      btn.dataset.oldText = btn.textContent;
+      btn.textContent = '请稍候…';
+    } else if (btn.dataset.oldText) {
+      btn.textContent = btn.dataset.oldText;
+    }
+  }
+
+  var loginForm = document.getElementById('mxg-login-form');
+  loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var account = document.getElementById('mxg-login-account').value.trim();
+    var pw = document.getElementById('mxg-login-password').value;
+    if (!account || !pw) { showToast('请先填写账户名和密码'); return; }
+    setMsg('');
+    setBusy(loginForm, true);
+    var deviceId = getDeviceId();
+    api('login', { username: account, password: pw, deviceId: deviceId, deviceLabel: getDeviceLabel() }).then(function (r) {
+      setBusy(loginForm, false);
+      if (!r || !r.ok) { showToast((r && r.error) || '登录失败，请稍后再试'); return; }
+      writeSession({ sid: r.sid, deviceId: r.deviceId || deviceId, username: r.username, qq: r.qq });
+      document.getElementById('mxg-login-password').value = '';
+      setMsg('');
+      unlock({ username: r.username, qq: r.qq });
+      if (r.kicked) showToast('已登录，最早登录的设备已退出', 2600);
+    }, function () {
+      setBusy(loginForm, false);
+      showToast('连接服务器失败，请检查网络后再试');
+    });
+  });
+
+  var registerForm = document.getElementById('mxg-register-form');
+  registerForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = document.getElementById('mxg-reg-code').value.trim();
+    var qq = document.getElementById('mxg-reg-qq').value.trim();
+    var account = document.getElementById('mxg-reg-account').value.trim();
+    var pw = document.getElementById('mxg-reg-password').value;
+    var pw2 = document.getElementById('mxg-reg-password2').value;
+    if (!code || !qq || !account || !pw || !pw2) { showToast('请把激活码、QQ、账户名和密码填完整'); return; }
+    if (!/^\d{5,12}$/.test(qq)) { showToast('QQ 号需要是 5 到 12 位数字'); return; }
+    if (account.length < 2 || account.length > 20) { showToast('账户名需要 2 到 20 个字符'); return; }
+    if (pw.length < 6) { showToast('密码至少 6 位'); return; }
+    if (pw !== pw2) { showToast('两次输入的密码不一样'); return; }
+    setMsg('');
+    setBusy(registerForm, true);
+    api('register', { code: code, qq: qq, username: account, password: pw }).then(function (r) {
+      if (!r || !r.ok) {
+        setBusy(registerForm, false);
+        showToast((r && r.error) || '注册失败，请稍后再试');
+        return;
+      }
+      // 注册成功：直接用刚设置的账户名和密码登录
+      var deviceId = getDeviceId();
+      return api('login', { username: account, password: pw, deviceId: deviceId, deviceLabel: getDeviceLabel() }).then(function (lr) {
+        setBusy(registerForm, false);
+        if (lr && lr.ok) {
+          writeSession({ sid: lr.sid, deviceId: lr.deviceId || deviceId, username: lr.username, qq: lr.qq });
+          registerForm.reset();
+          setMsg('');
+          unlock({ username: lr.username, qq: lr.qq });
+        } else {
+          switchTab('login');
+          document.getElementById('mxg-login-account').value = account;
+          setMsg('注册成功，请用刚才设置的密码登录。');
+        }
+      }, function () {
+        setBusy(registerForm, false);
+        switchTab('login');
+        document.getElementById('mxg-login-account').value = account;
+        setMsg('注册成功，请用刚才设置的密码登录。');
+      });
+    }, function () {
+      setBusy(registerForm, false);
+      showToast('连接服务器失败，请检查网络后再试');
+    });
+  });
+
+  logoutBtn.addEventListener('click', function () {
+    manualLoggingOut = true;
+    var s = session || readSession();
+    var p = s ? api('logout', { sid: s.sid }).catch(function () {}) : Promise.resolve();
+    p.then(function () {
+      clearSession();
+      manualLoggingOut = false;
+      lock('');
+    });
+  });
+
+  // 门禁期间拦截键盘事件，避免操作到底下的应用
+  window.addEventListener('keydown', function (e) {
+    if (!locked) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('#mxg-auth-gate')) return;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+
+  window.addEventListener('focus', function () {
+    if (!locked && Date.now() - lastVerifyAt > 1500) verifyNow(true);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !locked && Date.now() - lastVerifyAt > 1500) verifyNow(true);
+  });
+
+  // 初始化：先隐藏门禁后面的应用，再校验本地登录状态
+  session = readSession();
+  switchTab(location.hash === '#register' ? 'register' : 'login');
+  if (session) {
+    lock('');
+    verifyNow(false);
+  } else {
+    lock('');
+  }
+
+  window.__mxgAuth = {
+    api: API,
+    verifyNow: verifyNow,
+    isLocked: function () { return locked; },
+    getUser: function () { return session ? { username: session.username, qq: session.qq } : null; }
+  };
+})();
+</script>
+<!-- MXG_AUTH_GATE_END -->
+
     <!-- 加载遮罩：JS执行前就显示，init完成后移除；白屏时用户能看到是加载中还是崩溃 -->
 <div id="ce-splash">
       <div class="lp">
