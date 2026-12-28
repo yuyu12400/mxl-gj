@@ -76,6 +76,7 @@
   .gen-bar label{font-size:11.5px;font-weight:600;color:#5E587A;display:flex;align-items:center;gap:6px;}
   .gen-bar .input{height:38px;border-radius:10px;font-size:12.5px;width:auto;}
   .gen-bar .num-input{width:72px;text-align:center;padding:0 6px;}
+  .gen-bar .qq-input{width:150px;padding:0 10px;}
   .gen-bar .note-input{flex:1;min-width:150px;}
   .pill-btn{border:0;border-radius:10px;background:var(--primary);color:#3C335B;font-size:12.5px;font-weight:600;padding:9px 15px;transition:background .16s;}
   .pill-btn:hover{background:var(--primary-hover);}
@@ -188,18 +189,18 @@
     <div class="panel">
       <div class="panel-head">
         <h2>激活码</h2>
-        <span class="sub">一码一账号 · 生成后发给要注册的人</span>
+        <span class="sub">一码一账号 · 每个激活码绑定一个 QQ 号</span>
         <span class="spacer"></span>
         <button class="pill-btn soft" id="refreshCodes" type="button">刷新</button>
       </div>
       <div class="gen-bar">
-        <label>生成数量 <input class="input num-input" id="genCount" type="number" min="1" max="50" value="1"></label>
+        <label>绑定 QQ 号 <input class="input qq-input" id="genQq" type="text" inputmode="numeric" maxlength="12" placeholder="输入对应 QQ 号"></label>
         <input class="input note-input" id="genNote" type="text" maxlength="60" placeholder="备注（可选，比如：给某某 / QQ群活动）">
         <button class="pill-btn" id="genBtn" type="button">生成激活码</button>
       </div>
       <div class="fresh-box" id="freshBox">
         <div class="fb-head">
-          <span>刚生成的激活码（点击可复制单个）</span>
+          <span id="freshTitle">刚生成的激活码（点击可复制单个）</span>
           <span class="spacer"></span>
           <button class="pill-btn mint" id="copyFresh" type="button">复制全部</button>
         </div>
@@ -207,8 +208,8 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>激活码</th><th>备注</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
-          <tbody id="codesBody"><tr><td colspan="5"><div class="empty">加载中…</div></td></tr></tbody>
+          <thead><tr><th>激活码</th><th>绑定 QQ</th><th>备注</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+          <tbody id="codesBody"><tr><td colspan="6"><div class="empty">加载中…</div></td></tr></tbody>
         </table>
       </div>
     </div>
@@ -222,7 +223,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>账户名</th><th>状态</th><th>绑定 QQ</th><th>密码</th><th>激活码</th><th>注册时间</th><th>在线设备</th><th>操作</th></tr></thead>
+          <thead><tr><th>账号（QQ号）</th><th>状态</th><th>绑定 QQ</th><th>密码</th><th>激活码</th><th>注册时间</th><th>在线设备</th><th>操作</th></tr></thead>
           <tbody id="accountsBody"><tr><td colspan="8"><div class="empty">加载中…</div></td></tr></tbody>
         </table>
       </div>
@@ -335,7 +336,7 @@
   function renderCodes() {
     var tbody = $('codesBody');
     if (!codesCache.length) {
-      tbody.innerHTML = '<tr><td colspan="5"><div class="empty">还没有激活码，点上面的「生成激活码」创建。</div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty">还没有激活码，点上面的「生成激活码」创建。</div></td></tr>';
     } else {
       tbody.innerHTML = codesCache.map(function (c) {
         var used = c.used_by != null;
@@ -344,7 +345,7 @@
           : '<span class="badge unused">未使用</span>';
         var acts = '<div class="acts"><button class="mini-btn" data-copy-code="' + esc(c.code) + '" type="button">复制</button>' +
           (used ? '' : '<button class="mini-btn danger" data-del-code="' + esc(c.code) + '" type="button">删除</button>') + '</div>';
-        return '<tr><td class="mono">' + esc(c.code) + '</td><td>' + (c.note ? esc(c.note) : '<span class="muted">—</span>') + '</td><td>' + badge + '</td><td class="muted">' + fmtTime(c.created_at) + '</td><td>' + acts + '</td></tr>';
+        return '<tr><td class="mono">' + esc(c.code) + '</td><td class="mono">' + (c.qq ? esc(c.qq) : '<span class="muted">未绑定</span>') + '</td><td>' + (c.note ? esc(c.note) : '<span class="muted">—</span>') + '</td><td>' + badge + '</td><td class="muted">' + fmtTime(c.created_at) + '</td><td>' + acts + '</td></tr>';
       }).join('');
     }
     var unused = codesCache.filter(function (c) { return c.used_by == null; }).length;
@@ -433,26 +434,27 @@
   $('adminPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') adminLogin(); });
   $('logoutBtn').addEventListener('click', function () { logoutLocal(); showToast('已退出后台'); });
 
-  // 生成激活码
+  // 生成激活码（生成时绑定 QQ 号）
   $('genBtn').addEventListener('click', function () {
-    var count = parseInt($('genCount').value, 10);
-    if (!isFinite(count) || count < 1) count = 1;
-    if (count > 50) count = 50;
+    var qq = $('genQq').value.trim();
+    if (!/^\d{5,12}$/.test(qq)) { showToast('请填写要绑定的 QQ 号（5 到 12 位数字）'); return; }
     var note = $('genNote').value.trim();
     $('genBtn').disabled = true;
     $('genBtn').textContent = '生成中…';
-    api('admin_gen_codes', { count: count, note: note }).then(function (r) {
+    api('admin_gen_codes', { qq: qq, note: note }).then(function (r) {
       $('genBtn').disabled = false;
       $('genBtn').textContent = '生成激活码';
       if (!r || !r.ok) { showToast((r && r.error) || '生成失败'); loadAll(); return; }
       freshList = r.added || [];
       if (freshList.length) {
         $('freshBox').classList.add('show');
+        $('freshTitle').textContent = '刚生成的激活码（已绑定 QQ：' + (r.qq || qq) + '，点击可复制单个）';
         $('freshCodes').innerHTML = freshList.map(function (code) {
           return '<span class="code-chip" data-fresh-code="' + esc(code) + '" title="点击复制">' + esc(code) + '</span>';
         }).join('');
+        $('genQq').value = '';
         $('genNote').value = '';
-        showToast('已生成 ' + freshList.length + ' 个激活码');
+        showToast('已生成激活码，绑定 QQ ' + (r.qq || qq));
       } else {
         showToast('没有新生成（可能重复了），请再试一次');
       }
