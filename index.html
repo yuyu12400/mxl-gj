@@ -10872,16 +10872,7 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
 }
 @media (prefers-reduced-motion:reduce){#mxg-auth-gate .mxg-view.mxg-active{animation:none;}}
 
-/* 已登录后的迷你账号条 */
-#mxg-auth-user{
-  position:fixed;right:10px;bottom:10px;z-index:2147482000;display:none;align-items:center;gap:6px;
-  padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid #E8E4F2;
-  box-shadow:0 4px 14px rgba(132,121,168,.14);font:500 11px/1.2 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-  color:#6C648C;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-}
-#mxg-auth-user.show{display:flex;}
-#mxg-auth-user button{border:0;background:transparent;padding:2px 4px;border-radius:6px;color:#8B7DB8;font:600 11px/1.2 inherit;cursor:pointer;}
-#mxg-auth-user button:hover{background:#F2EEFB;}
+
 </style>
 </head>
 
@@ -11016,10 +11007,7 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
   </div>
 </div>
 
-<div id="mxg-auth-user" aria-label="当前登录账号">
-  <span id="mxg-auth-user-name"></span>
-  <button type="button" id="mxg-auth-logout">退出登录</button>
-</div>
+
 <script id="mxg-auth-gate-script">
 (function () {
   'use strict';
@@ -11038,9 +11026,6 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
   var tipText = document.getElementById('mxg-tip-text');
   var toastEl = document.getElementById('mxg-auth-toast');
   var msgEl = document.getElementById('mxg-auth-msg');
-  var userBar = document.getElementById('mxg-auth-user');
-  var userNameEl = document.getElementById('mxg-auth-user-name');
-  var logoutBtn = document.getElementById('mxg-auth-logout');
 
   var locked = true;
   var manualLoggingOut = false;
@@ -11193,10 +11178,6 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
     setMsg('');
     gate.classList.add('mxg-hidden');
     docEl.classList.remove('mxg-locked');
-    if (userBar) {
-      userBar.classList.add('show');
-      userNameEl.textContent = info && info.username ? info.username : '已登录';
-    }
     startPoll();
     try { window.dispatchEvent(new CustomEvent('mxg-auth-unlocked', { detail: info || {} })); } catch (e) {}
   }
@@ -11206,7 +11187,6 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
     stopPoll();
     gate.classList.remove('mxg-hidden');
     docEl.classList.add('mxg-locked');
-    if (userBar) userBar.classList.remove('show');
     switchTab('login');
     setMsg(reason || '');
     try { window.dispatchEvent(new CustomEvent('mxg-auth-locked', { detail: { reason: reason || '' } })); } catch (e) {}
@@ -11223,7 +11203,7 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
       verifying = false;
       if (r && r.ok) {
         if (!locked) {
-          if (userNameEl) userNameEl.textContent = r.username || s.username || '已登录';
+          // 已登录状态下不再显示右下角账号条/退出按钮
         } else {
           unlock({ username: r.username || s.username, qq: r.qq || s.qq });
         }
@@ -11348,17 +11328,7 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
     });
   });
 
-  logoutBtn.addEventListener('click', function () {
-    manualLoggingOut = true;
-    var s = session || readSession();
-    var p = s ? api('logout', { sid: s.sid }).catch(function () {}) : Promise.resolve();
-    p.then(function () {
-      clearSession();
-      manualLoggingOut = false;
-      lock('');
-    });
-  });
-
+  
   // 门禁期间拦截键盘事件，避免操作到底下的应用
   window.addEventListener('keydown', function (e) {
     if (!locked) return;
