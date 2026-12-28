@@ -106,6 +106,7 @@
   .badge.used{background:#EDE9F7;color:#7A70A0;}
   .badge.online{background:var(--mint);color:#3D7662;}
   .badge.offline{background:#F1EFF6;color:#9A94AE;}
+  .badge.banned{background:#FCEFF3;color:#A25D71;}
   .badge.warn{background:var(--butter);color:#8A7444;}
   .dev-list{display:flex;flex-direction:column;gap:5px;min-width:160px;}
   .dev-item{background:#FAF8FE;border:1px solid #EFEAF8;border-radius:9px;padding:5px 8px;font-size:11px;line-height:1.45;color:#5B5479;}
@@ -168,7 +169,7 @@
   <!-- 管理员登录 -->
   <div class="login-box" id="loginBox">
     <h1>进入管理后台</h1>
-    <p>这里可以生成激活码、查看账号和 QQ 绑定、查看或重置密码。</p>
+    <p>这里可以生成激活码、查看账号和 QQ 绑定、查看或重置密码，也可以封禁、解封或删除账号。</p>
     <label for="adminPw">管理员密码</label>
     <input class="input" id="adminPw" type="password" placeholder="输入管理员密码" autocomplete="current-password">
     <button class="primary-btn" id="loginBtn" type="button">进入后台</button>
@@ -221,8 +222,8 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>账户名</th><th>绑定 QQ</th><th>密码</th><th>激活码</th><th>注册时间</th><th>在线设备</th><th>操作</th></tr></thead>
-          <tbody id="accountsBody"><tr><td colspan="7"><div class="empty">加载中…</div></td></tr></tbody>
+          <thead><tr><th>账户名</th><th>状态</th><th>绑定 QQ</th><th>密码</th><th>激活码</th><th>注册时间</th><th>在线设备</th><th>操作</th></tr></thead>
+          <tbody id="accountsBody"><tr><td colspan="8"><div class="empty">加载中…</div></td></tr></tbody>
         </table>
       </div>
     </div>
@@ -358,11 +359,12 @@
     $('statAccounts').textContent = accountsCache.length;
     $('statOnline').textContent = onlineTotal;
     if (!accountsCache.length) {
-      tbody.innerHTML = '<tr><td colspan="7"><div class="empty">还没有人注册。</div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8"><div class="empty">还没有人注册。</div></td></tr>';
       return;
     }
     tbody.innerHTML = accountsCache.map(function (a) {
       var sessions = a.sessions || [];
+      var banned = !!a.banned;
       var devHtml;
       if (!sessions.length) {
         devHtml = '<span class="badge offline">没有在线设备</span>';
@@ -374,9 +376,14 @@
       var acts = '<div class="acts">' +
         '<button class="mini-btn" data-reset-id="' + a.id + '" type="button">重置密码</button>' +
         (sessions.length ? '<button class="mini-btn danger" data-kick-id="' + a.id + '" type="button">踢下线</button>' : '') +
+        (banned
+          ? '<button class="mini-btn" data-ban-id="' + a.id + '" data-ban-val="0" type="button">解封</button>'
+          : '<button class="mini-btn danger" data-ban-id="' + a.id + '" data-ban-val="1" type="button">封禁</button>') +
+        '<button class="mini-btn danger" data-delete-id="' + a.id + '" type="button">删除账号</button>' +
         '</div>';
       return '<tr>' +
         '<td><b>' + esc(a.username) + '</b></td>' +
+        '<td>' + (banned ? '<span class="badge banned">已封禁</span>' : '<span class="badge online">正常</span>') + '</td>' +
         '<td class="mono">' + esc(a.qq) + '</td>' +
         '<td><div class="pw-cell"><span class="pw-val">' + esc(a.password || '（无法解密）') + '</span><button class="mini-btn" data-copy-text="' + esc(a.password || '') + '" type="button">复制</button></div></td>' +
         '<td class="mono muted">' + esc(a.code || '-') + '</td>' +
@@ -497,6 +504,29 @@
       if (!confirm('确定把账号「' + (acc ? acc.username : '') + '」的所有在线设备踢下线吗？')) return;
       api('admin_kick', { id: parseInt(kickId, 10) }).then(function (r) {
         if (r && r.ok) { showToast('已全部踢下线'); loadAll(); } else { showToast((r && r.error) || '操作失败'); }
+      }, function () { showToast('连接服务器失败'); });
+      return;
+    }
+    var banId = t.getAttribute('data-ban-id');
+    if (banId) {
+      var banTarget = accountsCache.find(function (a) { return String(a.id) === String(banId); });
+      var willBan = t.getAttribute('data-ban-val') === '1';
+      var banName = banTarget ? banTarget.username : '';
+      if (!confirm(willBan
+        ? '确定封禁账号「' + banName + '」吗？封禁后该账号不能登录，已登录的设备会立刻下线。'
+        : '确定解除账号「' + banName + '」的封禁吗？解封后对方可以重新登录。')) return;
+      api('admin_ban_account', { id: parseInt(banId, 10), banned: willBan }).then(function (r) {
+        if (r && r.ok) { showToast(willBan ? '已封禁，设备已全部下线' : '已解封'); loadAll(); } else { showToast((r && r.error) || '操作失败'); }
+      }, function () { showToast('连接服务器失败'); });
+      return;
+    }
+    var deleteId = t.getAttribute('data-delete-id');
+    if (deleteId) {
+      var delTarget = accountsCache.find(function (a) { return String(a.id) === String(deleteId); });
+      var delName = delTarget ? delTarget.username : '';
+      if (!confirm('确定彻底删除账号「' + delName + '」吗？删除后账号和登录会话都会被清除，无法再登录，也不能恢复。')) return;
+      api('admin_delete_account', { id: parseInt(deleteId, 10) }).then(function (r) {
+        if (r && r.ok) { showToast('账号已删除'); loadAll(); } else { showToast((r && r.error) || '删除失败'); }
       }, function () { showToast('连接服务器失败'); });
     }
   });
