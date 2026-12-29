@@ -65971,7 +65971,7 @@ function wb2DeleteEntry() {
     if(img && img.getAttribute('src')!==(custom||'')) img.setAttribute('src', custom||'');
     a.classList.toggle('has-img', !!custom);
     // 桌面重渲染后自动归位，避免重复图标
-    if(a.parentNode!==target) target.appendChild(a);
+    if(!a.isConnected) target.appendChild(a);
   }
   setInterval(injectIcon, 800);
   try { new MutationObserver(function(){ injectIcon(); }).observe(document.body,{childList:true,subtree:true}); } catch(e){}
