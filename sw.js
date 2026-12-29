@@ -4,8 +4,8 @@
    - 网络慢/离线（超过 3 秒）回退上一份缓存，保证不白屏
    其他静态资源：缓存优先 + 后台更新
    远端慢、刷新转圈时，这套策略能保证第二次打开不再受网络拖累 */
-const CACHE_NAME = 'mxl-gj-shell-v259-minlen';
-const APP_SHELL = ['./manifest.json', './icon.png', './icon-192.png', './icon-maskable.png', './assets/VFSong.woff2', './assets/xiangguo.png'];
+const CACHE_NAME = 'mxl-gj-shell-v214-zt';
+const APP_SHELL = ['./manifest.json', './icon.png', './icon-192.png', './icon-maskable.png', './assets/VFSong.woff2'];
 
 self.addEventListener('install', (e) => {
     e.waitUntil(
@@ -26,11 +26,6 @@ self.addEventListener('activate', (e) => {
         caches.keys()
             .then((keys) => Promise.all(keys.map((k) => (k !== CACHE_NAME ? caches.delete(k) : null))))
             .then(() => self.clients.claim())
-            /* 旧缓存里可能还留着带右下角账号条的旧页面；激活新版本后让已打开的页面重新载入一次 */
-            .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
-            .then((clients) => Promise.all(clients.map((client) => {
-                try { return client.navigate(client.url).catch(() => null); } catch (err) { return null; }
-            })))
     );
 });
 

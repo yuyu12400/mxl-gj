@@ -10711,169 +10711,6 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 
 
 
-<style id="mxg-auth-gate-style">
-/* ===== 麻辣香锅鸡 · 整站登录门禁（仅作用于 #mxg-auth-gate 内部） ===== */
-html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
-#mxg-auth-gate{
-  --bg:#F3EFFB;
-  --white:#FFFFFF;
-  --ink:#3F3A58;
-  --muted:#8C86A3;
-  --line:#E8E4F2;
-  --field:#F5F4FA;
-  --lilac:#E4DCF5;
-  --lilac-soft:#F2EEFB;
-  --lilac-deep:#8B7DB8;
-  --mint:#DDF1E9;
-  --sky:#DCEAF7;
-  --butter:#FBF0D4;
-  --primary:#C6B8E8;
-  --primary-hover:#B8A8E0;
-  --serif:"Noto Serif SC","Songti SC","STSong",serif;
-  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-  position:fixed;inset:0;z-index:2147483000;overflow:hidden;
-  background:var(--bg);color:var(--ink);font-family:var(--sans);
-  -webkit-font-smoothing:antialiased;
-}
-#mxg-auth-gate.mxg-hidden{display:none !important;}
-#mxg-auth-gate *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-#mxg-auth-gate button,#mxg-auth-gate input{font:inherit;}
-#mxg-auth-gate button{cursor:pointer;}
-
-#mxg-auth-gate .mxg-bg-shape{position:absolute;border-radius:50%;pointer-events:none;z-index:0;}
-#mxg-auth-gate .mxg-bg-shape.mxg-a{width:320px;height:320px;background:var(--lilac);left:-130px;top:-130px;}
-#mxg-auth-gate .mxg-bg-shape.mxg-b{width:260px;height:260px;background:var(--mint);right:-110px;bottom:-100px;}
-#mxg-auth-gate .mxg-bg-shape.mxg-c{width:86px;height:86px;background:var(--butter);right:8%;top:10%;}
-#mxg-auth-gate .mxg-bg-shape.mxg-d{width:44px;height:44px;background:var(--sky);left:10%;bottom:13%;}
-#mxg-auth-gate .mxg-bg-shape.mxg-e{width:18px;height:18px;background:var(--lilac);right:12%;bottom:24%;opacity:.9;}
-
-#mxg-auth-gate .mxg-wrap{
-  position:relative;z-index:1;width:min(400px,100%);height:100%;margin:0 auto;padding:16px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-}
-#mxg-auth-gate .mxg-brand-row{flex:none;display:flex;align-items:center;gap:10px;margin-bottom:12px;}
-#mxg-auth-gate .mxg-brand-avatar{
-  width:44px;height:44px;border-radius:15px;background:var(--white);
-  box-shadow:0 6px 16px rgba(132,121,168,.16);display:flex;align-items:center;justify-content:center;
-  overflow:hidden;flex:none;
-}
-#mxg-auth-gate .mxg-brand-avatar img{width:88%;height:88%;object-fit:contain;display:block;}
-#mxg-auth-gate .mxg-brand-row strong{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.06em;color:#403A5D;}
-
-#mxg-auth-gate .mxg-card{
-  width:100%;flex:none;background:var(--white);border-radius:28px;padding:14px 18px 18px;
-  box-shadow:0 16px 42px rgba(132,121,168,.16);display:flex;flex-direction:column;min-height:398px;
-}
-#mxg-auth-gate .mxg-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#F1EFF8;border-radius:14px;padding:4px;}
-#mxg-auth-gate .mxg-tab-btn{
-  border:0;background:transparent;border-radius:10px;padding:10px 8px;font-size:13.5px;font-weight:600;
-  color:#948DAB;letter-spacing:.06em;transition:background .18s ease,color .18s ease,box-shadow .18s ease;
-}
-#mxg-auth-gate .mxg-tab-btn[aria-selected="true"]{background:var(--white);color:var(--ink);box-shadow:0 3px 9px rgba(118,105,155,.12);}
-#mxg-auth-gate .mxg-tab-btn:focus-visible,#mxg-auth-gate .mxg-text-link:focus-visible,#mxg-auth-gate .mxg-pw-toggle:focus-visible,#mxg-auth-gate input:focus-visible,#mxg-auth-gate .mxg-submit-btn:focus-visible{outline:2px solid var(--lilac-deep);outline-offset:2px;}
-
-#mxg-auth-gate .mxg-body{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:14px;}
-#mxg-auth-gate .mxg-gate-msg{
-  margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#FFF7E6;border:1px solid #F0E3C2;
-  font-size:11px;line-height:1.55;color:#8A7444;
-}
-#mxg-auth-gate .mxg-gate-msg[hidden]{display:none;}
-#mxg-auth-gate .mxg-view{display:none;flex:1;min-height:0;flex-direction:column;}
-#mxg-auth-gate .mxg-view.mxg-active{display:flex;animation:mxgFadeUp .2s ease;}
-@keyframes mxgFadeUp{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
-#mxg-auth-gate .mxg-view-note{margin:0 0 12px;font-size:11.5px;line-height:1.55;color:var(--muted);}
-#mxg-auth-gate .mxg-field{margin-bottom:11px;}
-#mxg-auth-gate .mxg-field label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:11.5px;font-weight:600;color:#5E587A;}
-#mxg-auth-gate .mxg-field label em{font-style:normal;font-weight:400;font-size:9.5px;color:#A19BB6;}
-#mxg-auth-gate .mxg-control{position:relative;display:flex;align-items:center;}
-#mxg-auth-gate .mxg-control input{
-  width:100%;height:45px;border:1.5px solid transparent;border-radius:13px;background:var(--field);padding:0 13px;
-  color:var(--ink);font-size:14px;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease;
-}
-#mxg-auth-gate .mxg-control input::placeholder{color:#ACA6BE;}
-#mxg-auth-gate .mxg-control input:focus{background:#fff;border-color:#C9BCE8;box-shadow:0 0 0 3px #F2EEFB;outline:none;}
-#mxg-auth-gate .mxg-control.mxg-has-prefix input{padding-left:48px;}
-#mxg-auth-gate .mxg-control.mxg-has-toggle input{padding-right:42px;}
-#mxg-auth-gate .mxg-input-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);padding-right:7px;border-right:1px solid #DED9EA;font-size:10px;font-weight:700;color:var(--lilac-deep);pointer-events:none;}
-#mxg-auth-gate .mxg-pw-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:transparent;border-radius:9px;color:#9992B0;display:grid;place-items:center;}
-#mxg-auth-gate .mxg-pw-toggle:hover{background:var(--lilac-soft);color:var(--lilac-deep);}
-#mxg-auth-gate .mxg-ticket{display:flex;align-items:stretch;background:#FFFCF4;border-radius:14px;overflow:hidden;border:1.5px solid #F0E3C2;transition:border-color .16s ease,box-shadow .16s ease;}
-#mxg-auth-gate .mxg-ticket:focus-within{border-color:#DCC68C;box-shadow:0 0 0 3px #FDF7E8;}
-#mxg-auth-gate .mxg-ticket-stub{flex:none;display:flex;align-items:center;gap:5px;padding:0 11px;border-right:1.5px dashed #DCC98F;background:var(--butter);font-size:10px;font-weight:600;color:#947E48;white-space:nowrap;}
-#mxg-auth-gate .mxg-ticket-stub svg{width:13px;height:13px;}
-#mxg-auth-gate .mxg-ticket input{flex:1;min-width:0;height:45px;border:0;background:#FFFCF4;padding:0 12px;font-size:13.5px;color:var(--ink);}
-#mxg-auth-gate .mxg-ticket input::placeholder{color:#B6A77F;}
-#mxg-auth-gate .mxg-ticket input:focus{outline:none;background:#fff;}
-#mxg-auth-gate .mxg-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-#mxg-auth-gate .mxg-grid-2 .mxg-field{margin-bottom:11px;}
-#mxg-auth-gate .mxg-hint{margin:-2px 0 11px;font-size:10px;line-height:1.55;color:#948EA9;}
-#mxg-auth-gate .mxg-hint b{color:#7A71A0;font-weight:600;}
-#mxg-auth-gate .mxg-submit-btn{
-  flex:none;width:100%;height:47px;margin-top:2px;border:0;border-radius:15px;background:var(--primary);
-  color:#3C335B;font-size:14.5px;font-weight:600;letter-spacing:.06em;transition:background .16s ease,transform .12s ease;
-}
-#mxg-auth-gate .mxg-submit-btn:hover{background:var(--primary-hover);}
-#mxg-auth-gate .mxg-submit-btn:active{transform:translateY(1px);}
-#mxg-auth-gate .mxg-submit-btn:disabled{opacity:.62;cursor:default;transform:none;}
-#mxg-auth-gate .mxg-switch-line{margin:11px 0 0;text-align:center;font-size:11.5px;color:var(--muted);}
-#mxg-auth-gate .mxg-text-link{border:0;background:transparent;padding:0;font-size:11.5px;font-weight:600;color:#786FA2;text-decoration:underline;text-underline-offset:3px;}
-#mxg-auth-gate .mxg-admin-line{margin:10px 0 0;text-align:center;}
-#mxg-auth-gate .mxg-admin-link{display:inline-block;padding:3px 10px;border-radius:999px;font-size:10.5px;line-height:1.5;color:#8E86A8;text-decoration:none;background:#F7F5FC;border:1px solid #ECE7F6;transition:background .16s ease,color .16s ease;}
-#mxg-auth-gate .mxg-admin-link:hover{background:#fff;color:#6E6298;border-color:#DCD3EF;}
-#mxg-auth-gate .mxg-admin-link:focus-visible{outline:2px solid var(--lilac-deep);outline-offset:2px;}
-#mxg-auth-gate .mxg-tip{flex:none;margin-top:14px;max-width:360px;display:flex;align-items:flex-start;justify-content:center;gap:8px;padding:0 6px;font-size:10.5px;line-height:1.65;color:#817B9B;text-align:left;}
-#mxg-auth-gate .mxg-tip-dots{display:flex;flex:none;margin-top:3px;}
-#mxg-auth-gate .mxg-tip-dots span{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--bg);margin-left:-4px;}
-#mxg-auth-gate .mxg-tip-dots span:first-child{margin-left:0;background:var(--sky);}
-#mxg-auth-gate .mxg-tip-dots span:nth-child(2){background:var(--mint);}
-#mxg-auth-gate .mxg-tip-dots span:nth-child(3){background:var(--butter);}
-#mxg-auth-gate .mxg-tip-text b{color:#615A80;font-weight:600;}
-#mxg-auth-gate .mxg-toast{
-  position:absolute;left:50%;bottom:26px;transform:translate(-50%,12px);background:#4F4869;color:#fff;
-  padding:10px 15px;border-radius:12px;font-size:12px;box-shadow:0 10px 24px rgba(70,60,100,.18);
-  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:30;max-width:calc(100vw - 36px);text-align:center;
-}
-#mxg-auth-gate .mxg-toast.show{opacity:1;transform:translate(-50%,0);}
-@media (max-height:700px){
-  #mxg-auth-gate .mxg-wrap{padding:10px 14px;}
-  #mxg-auth-gate .mxg-brand-row{margin-bottom:9px;}
-  #mxg-auth-gate .mxg-brand-avatar{width:38px;height:38px;border-radius:13px;}
-  #mxg-auth-gate .mxg-brand-row strong{font-size:19px;}
-  #mxg-auth-gate .mxg-card{padding:11px 15px 13px;border-radius:24px;min-height:374px;}
-  #mxg-auth-gate .mxg-body{padding-top:10px;}
-  #mxg-auth-gate .mxg-view-note{margin-bottom:8px;font-size:11px;}
-  #mxg-auth-gate .mxg-field{margin-bottom:8px;}
-  #mxg-auth-gate .mxg-control input,#mxg-auth-gate .mxg-ticket input{height:42px;}
-  #mxg-auth-gate .mxg-grid-2 .mxg-field{margin-bottom:8px;}
-  #mxg-auth-gate .mxg-submit-btn{height:44px;}
-  #mxg-auth-gate .mxg-switch-line{margin-top:8px;}
-  #mxg-auth-gate .mxg-admin-line{margin-top:7px;}
-  #mxg-auth-gate .mxg-tip{margin-top:9px;font-size:10px;}
-}
-@media (max-height:600px){
-  #mxg-auth-gate .mxg-wrap{padding:8px 12px;}
-  #mxg-auth-gate .mxg-brand-row{margin-bottom:5px;gap:8px;}
-  #mxg-auth-gate .mxg-brand-avatar{width:32px;height:32px;border-radius:11px;}
-  #mxg-auth-gate .mxg-brand-row strong{font-size:17px;}
-  #mxg-auth-gate .mxg-card{padding:9px 13px 10px;min-height:0;border-radius:22px;}
-  #mxg-auth-gate .mxg-tab-btn{padding:8px 6px;font-size:12.5px;}
-  #mxg-auth-gate .mxg-body{padding-top:8px;}
-  #mxg-auth-gate .mxg-view-note{margin-bottom:6px;font-size:10.5px;}
-  #mxg-auth-gate .mxg-field label{margin-bottom:4px;font-size:10.5px;}
-  #mxg-auth-gate .mxg-control input,#mxg-auth-gate .mxg-ticket input{height:39px;font-size:13px;}
-  #mxg-auth-gate .mxg-field{margin-bottom:6px;}
-  #mxg-auth-gate .mxg-grid-2 .mxg-field{margin-bottom:6px;}
-  #mxg-auth-gate .mxg-hint{margin-bottom:6px;font-size:9.5px;}
-  #mxg-auth-gate .mxg-submit-btn{height:41px;font-size:13.5px;}
-  #mxg-auth-gate .mxg-switch-line{margin-top:6px;font-size:10.5px;}
-  #mxg-auth-gate .mxg-admin-line{margin-top:5px;}
-  #mxg-auth-gate .mxg-admin-link{padding:2px 9px;font-size:9.5px;}
-  #mxg-auth-gate .mxg-tip{margin-top:7px;font-size:9.5px;line-height:1.5;}
-}
-@media (prefers-reduced-motion:reduce){#mxg-auth-gate .mxg-view.mxg-active{animation:none;}}
-
-
-</style>
 <style id="cs-tabs-style">
 #chat-settings-screen .cs-tabs{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 24px 12px;margin:0 -24px 2px;background:#fff;border-bottom:1px solid #ececee}
 #chat-settings-screen .cs-tab{height:34px;border:1px solid #0a0a0a;border-radius:999px;background:#fff;color:#0a0a0a;font-family:inherit;font-size:11.5px;font-weight:600;letter-spacing:.06em;cursor:pointer;padding:0}
@@ -10884,497 +10721,153 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
 #chat-settings-screen .cs-savewrap{position:sticky;bottom:0;z-index:8;margin:18px -24px -38px;padding:12px 24px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(255,255,255,0) 0%,#fff 24%);}
 #chat-settings-screen #chat-settings-save-btn{width:100%;height:46px;border:0;border-radius:999px;background:#0a0a0a;color:#fff;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.16em;}
 </style>
+<style id="zt-app-style">
+/* ===== 铸调 App ===== */
+#zt-screen{
+  --ztf:'MXSerif','Songti SC','Noto Serif SC',Georgia,serif;
+  --zt-ink:#171610; --zt-ink2:#3a3830; --zt-ink3:#6b675c; --zt-ink4:#93907f;
+  --zt-line:#c9c5b6; --zt-line2:#dedacb; --zt-red:#b5231f; --zt-red2:#8e1a17;
+  background:#fff; color:var(--zt-ink); font-family:var(--ztf);
+  display:flex; flex-direction:column; height:100%; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+#zt-screen *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+#zt-screen .zt-mast{flex:none; padding:9px 16px 0; background:#fff;}
+#zt-screen .zt-top{display:flex; align-items:flex-end; justify-content:space-between; gap:8px;}
+#zt-screen .zt-back{width:30px; height:30px; border:none; background:none; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--zt-ink2); flex:none;}
+#zt-screen .zt-back svg{width:20px; height:20px;}
+#zt-screen .zt-title{display:flex; align-items:flex-end; gap:8px; flex:1; min-width:0;}
+#zt-screen .zt-logo{font-size:32px; line-height:1; letter-spacing:.12em; margin:0; font-weight:400; color:var(--zt-ink);}
+#zt-screen .zt-logo em{font-style:normal; color:var(--zt-red);}
+#zt-screen .zt-issue{text-align:right; font-size:9px; line-height:1.55; color:var(--zt-ink3); letter-spacing:.04em; padding-bottom:1px; flex:none;}
+#zt-screen .zt-sub{margin:5px 0 0; display:flex; align-items:center; gap:7px; font-size:9px; color:var(--zt-ink3); letter-spacing:.2em;}
+#zt-screen .zt-sub i{flex:1; height:1px; background:var(--zt-line2);}
+#zt-screen .zt-rule{flex:none; margin:7px 16px 0; border-top:3px double var(--zt-ink); height:3px;}
+
+#zt-screen .zt-tabs{flex:none; display:flex; margin:7px 16px 0; border-bottom:1px solid var(--zt-line);}
+#zt-screen .zt-tabs button{flex:1; border:0; background:none; padding:7px 0 7px; font-family:var(--ztf); cursor:pointer; display:flex; align-items:baseline; justify-content:center; gap:4px; position:relative;}
+#zt-screen .zt-tabs button i{font-style:normal; font-size:8px; letter-spacing:.1em; color:var(--zt-ink4);}
+#zt-screen .zt-tabs button b{font-size:12.5px; font-weight:400; letter-spacing:.06em; color:var(--zt-ink2);}
+#zt-screen .zt-tabs button.on{background:var(--zt-ink);}
+#zt-screen .zt-tabs button.on i{color:rgba(255,255,255,.6);}
+#zt-screen .zt-tabs button.on b{color:#fff;}
+
+#zt-screen .zt-body{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 16px 26px;}
+#zt-screen .zt-kicker{display:inline-flex; align-items:center; gap:5px; font-size:9px; letter-spacing:.22em; color:var(--zt-red); margin-top:13px;}
+#zt-screen .zt-kicker::before{content:''; width:13px; height:2px; background:var(--zt-red);}
+#zt-screen .zt-h1{font-size:24px; line-height:1.35; margin:9px 0 0; font-weight:400; letter-spacing:.02em;}
+#zt-screen .zt-h1 .dc{color:var(--zt-red);}
+#zt-screen .zt-deck{margin:6px 0 0; font-size:11.5px; line-height:1.8; color:var(--zt-ink3);}
+#zt-screen .zt-thick{height:0; border-top:2px solid var(--zt-ink); margin:12px 0 0;}
+
+#zt-screen .zt-item{padding:13px 0 12px; border-bottom:1px solid var(--zt-line2); display:flex; gap:10px; cursor:pointer;}
+#zt-screen .zt-item:last-of-type{border-bottom:1px solid var(--zt-line);}
+#zt-screen .zt-num{flex:none; width:28px;}
+#zt-screen .zt-num b{display:block; font-size:20px; color:var(--zt-red); font-weight:400; line-height:1.1;}
+#zt-screen .zt-num i{display:block; margin-top:3px; font-style:normal; font-size:7px; letter-spacing:.1em; color:var(--zt-ink4);}
+#zt-screen .zt-mid{flex:1; min-width:0;}
+#zt-screen .zt-name{margin:0; font-size:17px; font-weight:400; letter-spacing:.04em; line-height:1.45; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+#zt-screen .zt-meta{display:flex; align-items:center; gap:5px; margin-top:4px; font-size:9px; color:var(--zt-ink4); letter-spacing:.08em;}
+#zt-screen .zt-quote{margin:6px 0 0; padding-left:8px; border-left:2px solid var(--zt-line2); font-size:11px; line-height:1.85; color:var(--zt-ink3); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+#zt-screen .zt-plan{display:flex; align-items:center; gap:3px; margin-top:7px;}
+#zt-screen .zt-plan i{height:3px; flex:1; background:rgba(23,22,16,.13);}
+#zt-screen .zt-plan i.on{background:var(--zt-ink);}
+#zt-screen .zt-plan span{flex:none; font-size:8px; color:var(--zt-ink4); letter-spacing:.06em; margin-left:3px;}
+
+#zt-screen .zt-box{border:1px solid var(--zt-line); background:#fff; padding:9px 11px 10px; margin-top:12px;}
+#zt-screen .zt-lb{font-size:9px; letter-spacing:.2em; color:var(--zt-ink4);}
+#zt-screen .zt-row{display:flex; gap:8px; align-items:flex-end; margin-top:6px;}
+#zt-screen textarea.zt-in{flex:1; min-width:0; border:0; border-bottom:1px solid var(--zt-line); background:none; outline:none; resize:none; overflow:auto; font-family:var(--ztf); font-size:13px; line-height:1.65; color:var(--zt-ink); padding:3px 0 4px; height:26px; max-height:92px;}
+#zt-screen textarea.zt-in::placeholder{color:var(--zt-ink4);}
+#zt-screen .zt-go{flex:none; border:0; background:var(--zt-red); color:#fff; padding:8px 15px; font-family:var(--ztf); font-size:13px; letter-spacing:.12em; cursor:pointer; line-height:1.35;}
+#zt-screen .zt-go[disabled]{opacity:.55;}
+
+#zt-screen .zt-bar{display:flex; align-items:center; gap:7px; margin-top:11px;}
+#zt-screen .zt-bar .t{flex:1; min-width:0; font-size:9px; color:var(--zt-ink4); letter-spacing:.14em;}
+#zt-screen .zt-bar button.act{flex:none; border:1px solid var(--zt-ink); background:#fff; font-family:var(--ztf); font-size:11px; padding:6px 12px; cursor:pointer; color:var(--zt-ink); letter-spacing:.06em;}
+#zt-screen .zt-bar button.act.solid{background:var(--zt-ink); color:#fff;}
+#zt-screen .zt-swap{margin-top:10px; padding:8px 10px; background:#fdeeed; border-left:2px solid var(--zt-red); display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--zt-red2); line-height:1.6;}
+#zt-screen .zt-swap button{flex:none; margin-left:auto; border:0; background:var(--zt-red); color:#fff; font-family:var(--ztf); font-size:10.5px; padding:5px 9px; cursor:pointer;}
+
+#zt-screen .zt-sheet{margin-top:10px; border-top:3px double var(--zt-ink); border-bottom:1px solid var(--zt-line); padding:11px 0 14px; outline:none;}
+#zt-screen .zt-flag{display:flex; align-items:center; gap:6px; font-size:8.5px; letter-spacing:.18em; color:var(--zt-ink4);}
+#zt-screen .zt-flag i{flex:1; height:1px; background:var(--zt-line2);}
+#zt-screen .zt-sheet h1{font-size:23px; line-height:1.4; font-weight:400; letter-spacing:.03em; margin:7px 0 0;}
+#zt-screen .zt-sheet h1.lg{font-size:18px; line-height:1.55;}
+#zt-screen .zt-lead{margin:10px 0 0; font-size:11px; line-height:1.8; color:var(--zt-ink2); background:#f4f4f4; padding:8px 10px; border-left:2px solid var(--zt-ink);}
+#zt-screen .zt-sheet h2{font-size:14px; font-weight:400; letter-spacing:.06em; margin:17px 0 5px; padding-top:8px; border-top:1px solid var(--zt-line2); display:flex; align-items:center; gap:6px;}
+#zt-screen .zt-sheet h2::before{content:''; flex:none; width:5px; height:5px; background:var(--zt-red);}
+#zt-screen .zt-sheet p{margin:0 0 6px; font-size:12px; line-height:1.85; color:var(--zt-ink2); text-align:justify;}
+#zt-screen .zt-sheet p:last-child{margin-bottom:0;}
+#zt-screen .zt-sheet ul{margin:4px 0 0; padding:0; list-style:none;}
+#zt-screen .zt-sheet ul li{position:relative; padding-left:12px; font-size:12px; line-height:1.85; color:var(--zt-ink2); margin-bottom:3px; text-align:justify;}
+#zt-screen .zt-sheet ul li::before{content:''; position:absolute; left:0; top:8px; width:4px; height:4px; background:var(--zt-ink3);}
+#zt-screen .zt-sheet ol{margin:4px 0 0; padding:0; list-style:none; counter-reset:zo;}
+#zt-screen .zt-sheet ol li{position:relative; counter-increment:zo; padding-left:17px; font-size:12px; line-height:1.85; color:var(--zt-ink2); margin-bottom:4px; text-align:justify;}
+#zt-screen .zt-sheet ol li::before{content:counter(zo)"."; position:absolute; left:0; top:1px; font-size:9.5px; color:var(--zt-red);}
+#zt-screen .zt-sheet strong{font-weight:400; color:var(--zt-ink); box-shadow:inset 0 -2px 0 rgba(181,35,31,.22);}
+#zt-screen .zt-sheet .endmark{text-align:center; color:var(--zt-ink4); font-size:10px; letter-spacing:.3em; margin-top:10px;}
+#zt-screen .zt-sheet[contenteditable="true"]{background:#fff; box-shadow:inset 0 0 0 1px var(--zt-line);}
+#zt-screen .zt-foot{margin-top:9px; font-size:9px; color:var(--zt-ink4); letter-spacing:.06em; line-height:1.8;}
+#zt-screen .zt-foot b{font-weight:400; color:var(--zt-ink3); border:1px solid var(--zt-line2); padding:1px 5px; margin-right:5px;}
+
+#zt-screen .zt-editbar{margin-top:10px; padding:9px 10px; border:1px solid var(--zt-ink); display:flex; align-items:center; gap:8px; background:#fff;}
+#zt-screen .zt-editbar .tip{flex:1; font-size:10.5px; color:var(--zt-ink3); line-height:1.7;}
+#zt-screen .zt-editbar button{flex:none; border:1px solid var(--zt-ink); background:#fff; font-family:var(--ztf); font-size:11.5px; padding:6px 11px; cursor:pointer; color:var(--zt-ink);}
+#zt-screen .zt-editbar button.solid{background:var(--zt-ink); color:#fff;}
+
+#zt-screen .zt-write{margin-top:10px; padding:9px 10px 10px; border:1px dashed var(--zt-line); background:#fff;}
+#zt-screen .zt-write .hint{margin-top:6px; font-size:9.5px; color:var(--zt-ink4); line-height:1.7;}
+#zt-screen .zt-write input{flex:1; border:0; border-bottom:1px solid var(--zt-line); background:none; outline:none; font-family:var(--ztf); font-size:12.5px; color:var(--zt-ink); padding:3px 0 4px;}
+#zt-screen .zt-write .send{flex:none; border:0; background:var(--zt-ink); color:#fff; font-family:var(--ztf); font-size:11px; padding:7px 12px; cursor:pointer;}
+
+/* 模板页 */
+#zt-screen .zt-tpl{padding:13px 0 12px; border-bottom:1px solid var(--zt-line2);}
+#zt-screen .zt-tpl .th{display:flex; align-items:center; gap:8px;}
+#zt-screen .zt-tpl .mark{flex:none; width:16px; height:16px; border:1px solid var(--zt-ink); display:flex; align-items:center; justify-content:center; font-size:10px; line-height:1;}
+#zt-screen .zt-tpl.on .mark{background:var(--zt-ink); color:#fff;}
+#zt-screen .zt-tpl .th b{flex:1; font-size:16px; font-weight:400; letter-spacing:.04em;}
+#zt-screen .zt-tpl .th span{flex:none; font-size:9px; color:var(--zt-ink4); letter-spacing:.1em;}
+#zt-screen .zt-tpl .d{margin:6px 0 0 24px; font-size:11px; line-height:1.8; color:var(--zt-ink3);}
+#zt-screen .zt-outline{margin:7px 0 0 24px; display:flex; flex-wrap:wrap; gap:4px;}
+#zt-screen .zt-outline span{font-size:9.5px; letter-spacing:.04em; padding:2px 6px; border:1px solid var(--zt-line2); color:var(--zt-ink2);}
+#zt-screen .zt-outline span.hot{background:var(--zt-ink); color:#fff; border-color:var(--zt-ink);}
+#zt-screen .zt-custom{margin-top:8px;}
+#zt-screen .zt-custom .lb{font-size:9px; color:var(--zt-ink3); display:flex; align-items:center; justify-content:space-between;}
+#zt-screen .zt-custom .lb button{border:0; background:none; font-family:var(--ztf); font-size:10px; color:var(--zt-red); cursor:pointer; text-decoration:underline;}
+#zt-screen .zt-custom textarea{width:100%; height:104px; margin-top:6px; border:1px solid var(--zt-line2); background:#fff; padding:8px; font-family:var(--ztf); font-size:10.5px; line-height:1.8; outline:none; resize:vertical;}
+#zt-screen .zt-custom .parsed{margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;}
+#zt-screen .zt-custom .parsed span{font-size:9.5px; padding:2px 6px; border:1px solid var(--zt-line2); color:var(--zt-ink2);}
+
+/* 试笔 */
+#zt-screen .zt-probehead{margin-top:13px;}
+#zt-screen .zt-probehead .q{font-size:16px; margin-top:5px; letter-spacing:.04em;}
+#zt-screen .zt-cols{display:flex; gap:0; margin-top:10px; border-top:1px solid var(--zt-line); border-bottom:1px solid var(--zt-line);}
+#zt-screen .zt-col{flex:1; min-width:0; padding:10px 9px 12px;}
+#zt-screen .zt-col + .zt-col{border-left:1px solid var(--zt-line2);}
+#zt-screen .zt-col .ct{display:flex; align-items:baseline; justify-content:space-between; gap:5px;}
+#zt-screen .zt-col .ct b{font-size:9.5px; font-weight:400; letter-spacing:.1em; color:var(--zt-ink2);}
+#zt-screen .zt-col.now .ct b{color:var(--zt-red);}
+#zt-screen .zt-col .ct em{font-style:normal; font-size:8px; color:var(--zt-ink4); letter-spacing:.06em;}
+#zt-screen .zt-col .tx{margin:7px 0 0; font-size:11px; line-height:1.95; color:var(--zt-ink2); text-align:justify;}
+#zt-screen .zt-col .tx mark{background:rgba(181,35,31,.13); color:var(--zt-red2);}
+#zt-screen .zt-col .fn{margin-top:9px; padding-top:7px; border-top:1px dashed var(--zt-line2); display:flex; flex-direction:column; gap:4px;}
+#zt-screen .zt-col .ck{display:flex; gap:4px; font-size:9px; line-height:1.7; color:var(--zt-ink3);}
+#zt-screen .zt-col .ck i{flex:none; font-style:normal;}
+#zt-screen .zt-col .ck.bad i{color:var(--zt-red);}
+#zt-screen .zt-col .ck.ok i{color:#3f6b3f;}
+#zt-screen .zt-note{margin-top:9px; font-size:10.5px; line-height:1.8; color:var(--zt-ink3); padding-left:9px; border-left:2px solid var(--zt-line2);}
+
+#zt-screen .zt-toast{position:absolute; left:50%; bottom:24px; transform:translateX(-50%); background:var(--zt-ink); color:#fff; font-family:var(--ztf); font-size:11px; padding:7px 13px; z-index:80; opacity:0; pointer-events:none; transition:opacity .18s;}
+#zt-screen .zt-toast.on{opacity:1;}
+#zt-screen .zt-mask{position:absolute; inset:0; background:rgba(255,255,255,.72); display:flex; align-items:center; justify-content:center; z-index:70;}
+#zt-screen .zt-mask .tx{font-size:11px; letter-spacing:.24em; color:var(--zt-ink3);}
+#zt-screen .zt-mask .tx b{display:block; font-size:15px; color:var(--zt-ink); letter-spacing:.1em; margin-bottom:6px; font-weight:400;}
+
+</style>
 </head>
 
 <body>
-<!-- MXG_AUTH_GATE_START -->
-<!-- ===== 麻辣香锅鸡 · 登录 / 注册 门禁 ===== -->
-<div id="mxg-auth-gate" role="dialog" aria-modal="true" aria-label="麻辣香锅鸡登录注册">
-  <div class="mxg-bg-shape mxg-a" aria-hidden="true"></div>
-  <div class="mxg-bg-shape mxg-b" aria-hidden="true"></div>
-  <div class="mxg-bg-shape mxg-c" aria-hidden="true"></div>
-  <div class="mxg-bg-shape mxg-d" aria-hidden="true"></div>
-  <div class="mxg-bg-shape mxg-e" aria-hidden="true"></div>
-
-  <div class="mxg-wrap">
-    <div class="mxg-brand-row">
-      <div class="mxg-brand-avatar">
-        <img src="./assets/xiangguo.png" alt="麻辣香锅">
-      </div>
-      <strong>麻辣香锅鸡</strong>
-    </div>
-
-    <main class="mxg-card">
-      <div class="mxg-tabs" role="tablist" aria-label="登录或注册">
-        <button class="mxg-tab-btn" id="mxg-tab-login" role="tab" aria-selected="true" aria-controls="mxg-view-login" data-view="login" type="button">登录</button>
-        <button class="mxg-tab-btn" id="mxg-tab-register" role="tab" aria-selected="false" aria-controls="mxg-view-register" data-view="register" type="button">注册</button>
-      </div>
-
-      <div class="mxg-body">
-        <div class="mxg-gate-msg" id="mxg-auth-msg" hidden></div>
-
-        <!-- 登录 -->
-        <div class="mxg-view mxg-active" id="mxg-view-login" role="tabpanel" aria-labelledby="mxg-tab-login">
-          <p class="mxg-view-note">输入 QQ 号和密码。</p>
-
-          <form id="mxg-login-form" novalidate>
-            <div class="mxg-field">
-              <label for="mxg-login-account">QQ 号</label>
-              <div class="mxg-control">
-                <input id="mxg-login-account" name="account" type="text" inputmode="numeric" autocomplete="username" placeholder="输入 QQ 号">
-              </div>
-            </div>
-
-            <div class="mxg-field">
-              <label for="mxg-login-password">密码</label>
-              <div class="mxg-control mxg-has-toggle">
-                <input id="mxg-login-password" name="password" type="password" autocomplete="current-password" placeholder="输入密码">
-                <button class="mxg-pw-toggle" type="button" aria-label="显示密码" data-target="mxg-login-password">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path>
-                    <circle cx="12" cy="12" r="2.8"></circle>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <button class="mxg-submit-btn" type="submit">登录</button>
-          </form>
-
-          <p class="mxg-switch-line">还没有账号？<button class="mxg-text-link" type="button" data-goto="register">用激活码注册</button></p>
-        </div>
-
-        <!-- 注册 -->
-        <div class="mxg-view" id="mxg-view-register" role="tabpanel" aria-labelledby="mxg-tab-register">
-          <p class="mxg-view-note">填写激活码和绑定的 QQ 号，设置密码。</p>
-
-          <form id="mxg-register-form" novalidate>
-            <div class="mxg-field">
-              <label for="mxg-reg-code">激活码 <em>一个激活码只能注册一个账号</em></label>
-              <div class="mxg-ticket">
-                <span class="mxg-ticket-stub">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z"></path>
-                    <path d="M14 6v12" stroke-dasharray="2 3"></path>
-                  </svg>
-                  激活码
-                </span>
-                <input id="mxg-reg-code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="输入激活码">
-              </div>
-            </div>
-
-            <div class="mxg-field">
-              <label for="mxg-reg-qq">绑定 QQ 号 <em>注册后账号就是你的 QQ 号</em></label>
-              <div class="mxg-control mxg-has-prefix">
-                <span class="mxg-input-prefix">QQ</span>
-                <input id="mxg-reg-qq" name="qq" type="text" inputmode="numeric" autocomplete="off" placeholder="输入激活码对应的 QQ 号">
-              </div>
-            </div>
-
-            <div class="mxg-grid-2">
-              <div class="mxg-field">
-                <label for="mxg-reg-password">密码</label>
-                <div class="mxg-control mxg-has-toggle">
-                  <input id="mxg-reg-password" name="password" type="password" autocomplete="new-password" placeholder="至少 6 位">
-                  <button class="mxg-pw-toggle" type="button" aria-label="显示密码" data-target="mxg-reg-password">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path>
-                      <circle cx="12" cy="12" r="2.8"></circle>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-              <div class="mxg-field">
-                <label for="mxg-reg-password2">确认密码</label>
-                <div class="mxg-control mxg-has-toggle">
-                  <input id="mxg-reg-password2" name="password2" type="password" autocomplete="new-password" placeholder="再输一次">
-                  <button class="mxg-pw-toggle" type="button" aria-label="显示确认密码" data-target="mxg-reg-password2">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path>
-                      <circle cx="12" cy="12" r="2.8"></circle>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="mxg-hint"><b>账号就是你的 QQ 号：</b>激活码已经绑定了 QQ 号，必须填写对应的 QQ 号；填错会提示“请输入对应的 QQ 号”。</div>
-
-            <button class="mxg-submit-btn" type="submit">注册</button>
-          </form>
-
-          <p class="mxg-switch-line">已经有账号？<button class="mxg-text-link" type="button" data-goto="login">直接登录</button></p>
-        </div>
-      </div>
-    </main>
-
-    <div class="mxg-tip" id="mxg-tip">
-      <span class="mxg-tip-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span class="mxg-tip-text" id="mxg-tip-text"></span>
-    </div>
-
-    <div class="mxg-toast" id="mxg-auth-toast" role="status" aria-live="polite"></div>
-  </div>
-</div>
-
-
-<script id="mxg-auth-gate-script">
-(function () {
-  'use strict';
-
-  var API = window.MXG_AUTH_API || 'https://xingguo-d8ggmkjfy0c2e86f3-1571442004.ap-shanghai.app.tcloudbase.com/api';
-  var SESSION_KEY = 'mxg_auth_session_v1';
-  var DEVICE_KEY = 'mxg_auth_device_v1';
-
-  var gate = document.getElementById('mxg-auth-gate');
-  if (!gate) return;
-  var docEl = document.documentElement;
-  docEl.classList.add('mxg-locked');
-
-  var tabs = gate.querySelectorAll('.mxg-tab-btn');
-  var views = gate.querySelectorAll('.mxg-view');
-  var tipText = document.getElementById('mxg-tip-text');
-  var toastEl = document.getElementById('mxg-auth-toast');
-  var msgEl = document.getElementById('mxg-auth-msg');
-
-  var locked = true;
-  var manualLoggingOut = false;
-  var session = null;
-  var pollTimer = null;
-  var verifying = false;
-  var lastVerifyAt = 0;
-  var toastTimer = null;
-
-  var TIPS = {
-    login: '<b>提示：</b>登录账号是你的 QQ 号；一个账号最多同时登录 3 台设备或浏览器，第 4 台登录时，最早登录的那台会自动退出。',
-    register: '<b>提示：</b>首次注册需要后台生成的激活码；激活码已经绑定 QQ 号，注册后账号就是你的 QQ 号。'
-  };
-
-  function showToast(msg, ms) {
-    if (!toastEl) return;
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 2200);
-  }
-
-  function setMsg(text) {
-    if (!msgEl) return;
-    if (text) {
-      msgEl.textContent = text;
-      msgEl.hidden = false;
-    } else {
-      msgEl.textContent = '';
-      msgEl.hidden = true;
-    }
-  }
-
-  function switchTab(name) {
-    tabs.forEach(function (tab) {
-      tab.setAttribute('aria-selected', tab.dataset.view === name ? 'true' : 'false');
-    });
-    views.forEach(function (view) {
-      view.classList.toggle('mxg-active', view.id === 'mxg-view-' + name);
-    });
-    if (tipText) tipText.innerHTML = TIPS[name] || TIPS.login;
-  }
-
-  function storageGet(key) {
-    try { return window.localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function storageSet(key, val) {
-    try { window.localStorage.setItem(key, val); } catch (e) {}
-  }
-  function storageRemove(key) {
-    try { window.localStorage.removeItem(key); } catch (e) {}
-  }
-
-  function getDeviceId() {
-    var id = storageGet(DEVICE_KEY);
-    if (!id) {
-      var rnd = '';
-      try {
-        var arr = new Uint8Array(12);
-        (window.crypto || window.msCrypto).getRandomValues(arr);
-        for (var i = 0; i < arr.length; i++) rnd += ('0' + arr[i].toString(16)).slice(-2);
-      } catch (e) {
-        rnd = Math.random().toString(36).slice(2) + Date.now().toString(36);
-      }
-      id = 'dev_' + rnd;
-      storageSet(DEVICE_KEY, id);
-    }
-    return id;
-  }
-
-  function getDeviceLabel() {
-    var ua = navigator.userAgent || '';
-    var browser = '浏览器';
-    if (/Edg\//.test(ua)) browser = 'Edge';
-    else if (/MicroMessenger/i.test(ua)) browser = '微信';
-    else if (/QQ\//i.test(ua)) browser = 'QQ';
-    else if (/Chrome\//.test(ua) && !/Chromium/.test(ua)) browser = 'Chrome';
-    else if (/Firefox\//.test(ua)) browser = 'Firefox';
-    else if (/Safari\//.test(ua)) browser = 'Safari';
-    var os = '';
-    if (/Windows NT/.test(ua)) os = 'Windows';
-    else if (/iPhone/i.test(ua)) os = 'iPhone';
-    else if (/iPad/i.test(ua)) os = 'iPad';
-    else if (/Android/i.test(ua)) os = 'Android';
-    else if (/Mac OS X/.test(ua)) os = 'Mac';
-    else if (/Linux/.test(ua)) os = 'Linux';
-    return os ? browser + ' · ' + os : browser;
-  }
-
-  function readSession() {
-    var raw = storageGet(SESSION_KEY);
-    if (!raw) return null;
-    try {
-      var s = JSON.parse(raw);
-      if (s && s.sid && s.deviceId) return s;
-    } catch (e) {}
-    return null;
-  }
-  function writeSession(s) {
-    session = s;
-    storageSet(SESSION_KEY, JSON.stringify(s));
-  }
-  function clearSession() {
-    session = null;
-    storageRemove(SESSION_KEY);
-  }
-
-  function api(action, payload, timeoutMs) {
-    var ctrl = null;
-    var timer = null;
-    try {
-      ctrl = new AbortController();
-      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 15000);
-    } catch (e) {}
-    var body = {};
-    if (payload) for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
-    body.action = action;
-    return fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: ctrl ? ctrl.signal : undefined,
-      cache: 'no-store'
-    }).then(function (res) {
-      return res.text().then(function (txt) {
-        var data = null;
-        try { data = JSON.parse(txt); } catch (e) {}
-        if (!data) throw new Error('服务器返回异常');
-        return data;
-      });
-    }).then(function (data) {
-      if (timer) clearTimeout(timer);
-      return data;
-    }, function (err) {
-      if (timer) clearTimeout(timer);
-      throw err;
-    });
-  }
-
-  function stopPoll() {
-    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-  }
-  function startPoll() {
-    stopPoll();
-    pollTimer = setInterval(function () { verifyNow(true); }, 20000);
-  }
-
-  function unlock(info) {
-    locked = false;
-    setMsg('');
-    gate.classList.add('mxg-hidden');
-    docEl.classList.remove('mxg-locked');
-    startPoll();
-    try { window.dispatchEvent(new CustomEvent('mxg-auth-unlocked', { detail: info || {} })); } catch (e) {}
-  }
-
-  function lock(reason) {
-    locked = true;
-    stopPoll();
-    gate.classList.remove('mxg-hidden');
-    docEl.classList.add('mxg-locked');
-    switchTab('login');
-    setMsg(reason || '');
-    try { window.dispatchEvent(new CustomEvent('mxg-auth-locked', { detail: { reason: reason || '' } })); } catch (e) {}
-  }
-
-  function verifyNow(silent) {
-    if (locked && !session) return Promise.resolve(false);
-    if (verifying) return Promise.resolve(!locked);
-    var s = session || readSession();
-    if (!s) { lock(''); return Promise.resolve(false); }
-    verifying = true;
-    lastVerifyAt = Date.now();
-    return api('verify', { sid: s.sid, deviceId: s.deviceId }).then(function (r) {
-      verifying = false;
-      if (r && r.ok) {
-        if (!locked) {
-          // 已登录状态下不再显示右下角账号条/退出按钮
-        } else {
-          unlock({ username: r.username || s.username, qq: r.qq || s.qq });
-        }
-        return true;
-      }
-      // 会话已失效：被其他设备挤下线或管理员踢下线
-      var wasLocked = locked;
-      clearSession();
-      if (!manualLoggingOut) {
-        lock(wasLocked ? '' : '你的账号已在其他设备登录，这台设备已退出。');
-        if (!wasLocked) showToast('已在其他设备登录，这台设备已退出', 3000);
-      }
-      return false;
-    }, function (err) {
-      verifying = false;
-      // 网络异常：不误踢已登录用户；首次加载时若本地有会话但验证失败，则停在门禁页
-      if (!silent && locked) setMsg('连接服务器失败，请检查网络后再登录。');
-      return false;
-    });
-  }
-
-  /* ---------- 表单交互 ---------- */
-  tabs.forEach(function (tab) {
-    tab.addEventListener('click', function () { setMsg(''); switchTab(tab.dataset.view); });
-  });
-  gate.querySelectorAll('[data-goto]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      setMsg('');
-      switchTab(btn.dataset.goto);
-      var first = gate.querySelector('#mxg-view-' + btn.dataset.goto + ' input');
-      if (first) first.focus();
-    });
-  });
-  gate.querySelectorAll('.mxg-pw-toggle').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var input = document.getElementById(btn.dataset.target);
-      if (!input) return;
-      var showing = input.type === 'text';
-      input.type = showing ? 'password' : 'text';
-      btn.setAttribute('aria-label', showing ? '显示密码' : '隐藏密码');
-    });
-  });
-
-  function setBusy(form, busy) {
-    var btn = form.querySelector('.mxg-submit-btn');
-    if (!btn) return;
-    btn.disabled = !!busy;
-    if (busy) {
-      btn.dataset.oldText = btn.textContent;
-      btn.textContent = '请稍候…';
-    } else if (btn.dataset.oldText) {
-      btn.textContent = btn.dataset.oldText;
-    }
-  }
-
-  var loginForm = document.getElementById('mxg-login-form');
-  loginForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var account = document.getElementById('mxg-login-account').value.trim();
-    var pw = document.getElementById('mxg-login-password').value;
-    if (!account || !pw) { showToast('请先填写 QQ 号和密码'); return; }
-    if (!/^\d{5,12}$/.test(account)) { showToast('QQ 号需要是 5 到 12 位数字'); return; }
-    setMsg('');
-    setBusy(loginForm, true);
-    var deviceId = getDeviceId();
-    api('login', { username: account, password: pw, deviceId: deviceId, deviceLabel: getDeviceLabel() }).then(function (r) {
-      setBusy(loginForm, false);
-      if (!r || !r.ok) { showToast((r && r.error) || '登录失败，请稍后再试'); return; }
-      writeSession({ sid: r.sid, deviceId: r.deviceId || deviceId, username: r.username, qq: r.qq });
-      document.getElementById('mxg-login-password').value = '';
-      setMsg('');
-      unlock({ username: r.username, qq: r.qq });
-      if (r.kicked) showToast('已登录，最早登录的设备已退出', 2600);
-    }, function () {
-      setBusy(loginForm, false);
-      showToast('连接服务器失败，请检查网络后再试');
-    });
-  });
-
-  var registerForm = document.getElementById('mxg-register-form');
-  registerForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var code = document.getElementById('mxg-reg-code').value.trim();
-    var qq = document.getElementById('mxg-reg-qq').value.trim();
-    var pw = document.getElementById('mxg-reg-password').value;
-    var pw2 = document.getElementById('mxg-reg-password2').value;
-    if (!code || !qq || !pw || !pw2) { showToast('请把激活码、QQ 号和密码填完整'); return; }
-    if (!/^\d{5,12}$/.test(qq)) { showToast('QQ 号需要是 5 到 12 位数字'); return; }
-    if (pw.length < 6) { showToast('密码至少 6 位'); return; }
-    if (pw !== pw2) { showToast('两次输入的密码不一样'); return; }
-    setMsg('');
-    setBusy(registerForm, true);
-    api('register', { code: code, qq: qq, password: pw }).then(function (r) {
-      if (!r || !r.ok) {
-        setBusy(registerForm, false);
-        showToast((r && r.error) || '注册失败，请稍后再试');
-        return;
-      }
-      // 注册成功：账号就是 QQ 号，直接用这个 QQ 号和刚设置的密码登录
-      var deviceId = getDeviceId();
-      return api('login', { username: qq, password: pw, deviceId: deviceId, deviceLabel: getDeviceLabel() }).then(function (lr) {
-        setBusy(registerForm, false);
-        if (lr && lr.ok) {
-          writeSession({ sid: lr.sid, deviceId: lr.deviceId || deviceId, username: lr.username, qq: lr.qq });
-          registerForm.reset();
-          setMsg('');
-          unlock({ username: lr.username, qq: lr.qq });
-        } else {
-          switchTab('login');
-          document.getElementById('mxg-login-account').value = qq;
-          setMsg('注册成功，请用 QQ 号和刚才设置的密码登录。');
-        }
-      }, function () {
-        setBusy(registerForm, false);
-        switchTab('login');
-        document.getElementById('mxg-login-account').value = qq;
-        setMsg('注册成功，请用 QQ 号和刚才设置的密码登录。');
-      });
-    }, function () {
-      setBusy(registerForm, false);
-      showToast('连接服务器失败，请检查网络后再试');
-    });
-  });
-
-  
-  // 门禁期间拦截键盘事件，避免操作到底下的应用
-  window.addEventListener('keydown', function (e) {
-    if (!locked) return;
-    var t = e.target;
-    if (t && t.closest && t.closest('#mxg-auth-gate')) return;
-    e.stopPropagation();
-    e.preventDefault();
-  }, true);
-
-  window.addEventListener('focus', function () {
-    if (!locked && Date.now() - lastVerifyAt > 1500) verifyNow(true);
-  });
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && !locked && Date.now() - lastVerifyAt > 1500) verifyNow(true);
-  });
-
-  // 初始化：先隐藏门禁后面的应用，再校验本地登录状态
-  session = readSession();
-  switchTab(location.hash === '#register' ? 'register' : 'login');
-  if (session) {
-    lock('');
-    verifyNow(false);
-  } else {
-    lock('');
-  }
-
-  window.__mxgAuth = {
-    api: API,
-    verifyNow: verifyNow,
-    isLocked: function () { return locked; },
-    getUser: function () { return session ? { username: session.username, qq: session.qq } : null; }
-  };
-})();
-</script>
-<!-- MXG_AUTH_GATE_END -->
-
     <!-- 加载遮罩：JS执行前就显示，init完成后移除；白屏时用户能看到是加载中还是崩溃 -->
 <div id="ce-splash">
       <div class="lp">
@@ -16562,6 +16055,7 @@ html.mxg-locked, html.mxg-locked body{overflow:hidden !important;}
     <div id="music-player-screen" class="screen"></div>
     <div id="movie-screen" class="screen"></div>
     <div id="bookstore-screen" class="screen"></div>
+    <div id="zt-screen" class="screen"></div>
     <div id="podcast-screen" class="screen"></div>
     <div id="couple-screen" class="screen couple-screen"></div>
     <div id="couple-diary-screen" class="screen couple-screen"></div>
@@ -17766,6 +17260,7 @@ function __mxgMain() {
     "pdd-screen": { name: "\u62FC\u591A\u591A", url: "" },
     "movie-screen": { name: "\u4E00\u8D77\u770B", url: "" },
     "bookstore-screen": { name: "\u4E66\u57CE", url: "" },
+    "zt-screen": { name: "\u94F8\u8C03", url: "" },
     "podcast-screen": { name: "\u64AD\u5BA2\u53F0", url: "" },
     "travel-screen": { name: "\u5C11\u5E74\u6E38", url: "" },
     /* —— 其它入口 —— */
@@ -17775,7 +17270,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.48.0";
+  const APP_VERSION = "v6.49.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -19411,6 +18906,7 @@ function __mxgMain() {
     }
     if (targetId === "music-app-screen") { try { renderMusicApp(); } catch (err) { showFxError("\u97F3\u4E50\u52A0\u8F7D\u5931\u8D25\uFF1A" + (err && err.message || err)); } }
     if (targetId === "movie-screen") { try { renderMovieApp(); } catch (err) { showToast("一起看加载失败：" + (err && err.message || err)); } }
+    if (targetId === "zt-screen") { try { window.renderZtApp && window.renderZtApp(); } catch (err) { showToast("\u94F8\u8C03\u52A0\u8F7D\u5931\u8D25\uFF1A" + (err && err.message || err)); } }
     if (targetId === "bookstore-screen") { try { renderBookstoreApp(); } catch (err) { showToast("书城加载失败：" + (err && err.message || err)); } }
     if (targetId === "podcast-screen") { try { renderPodcastApp(); } catch (err) { showToast("播客台加载失败：" + (err && err.message || err)); } }
     if (targetId === "forum-my-screen") renderForumMy();
@@ -20969,6 +20465,7 @@ function __mxgMain() {
     "bookstore-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
     "podcast-screen": '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="11" rx="3"/><path d="M9 11h6M9 14h4"/><path d="M8 4.5 4.8 7M16 4.5 19.2 7" /></svg>'
   };
+  appIconSvgs["zt-screen"] = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h9.5L19 8v12.5H5z"/><path d="M14.2 3.5V8H19"/><path d="M8 12h8"/><path d="M8 15.2h5"/></svg>';
   appIconSvgs["life-screen"] = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c4.6-2.2 7-5.6 7-9.4A4.2 4.2 0 0 0 12 7.8a4.2 4.2 0 0 0-7 2.8C5 14.4 7.4 17.8 12 20Z"/><path d="M12 20V8.6"/><path d="M9.4 11.6h5.2"/></svg>';
   appIconSvgs["vf-screen"] = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16"/><path d="M4 12h6l3-5 3 9 3-4h5"/><circle cx="14" cy="7" r="1.1"/></svg>';
   appIconSvgs["wb2-library-screen"] = appIconSvgs["world-book-screen"];
@@ -21342,7 +20839,7 @@ function __mxgMain() {
       + '<span data-edit-key="hw2-now">' + hwTxt('hw2-now', '正在播放《生きてるだけでえらいよ》') + '</span></div>'
       + '</div>'
       + '<div class="hw2-slot" style="left:22px;top:512px">'
-      + hwGrid('p2b', [['bookstore-screen', '书城'], ['podcast-screen', '播客台']], 'hw2g')
+      + hwGrid('p2b', [['bookstore-screen', '书城'], ['podcast-screen', '播客台'], ['zt-screen', '\u94F8\u8C03', 'ZT']], 'hw2g')
       + '</div>'
       + '<div class="hw2-slot3"><div class="hw2-vinyl">'
       + '<div class="discwrap"><div class="disc"></div><div class="grooves"></div><div class="sheen"></div>'
@@ -67614,6 +67111,628 @@ function wb2DeleteEntry() {
     var c=document.querySelector('#chat-settings-screen .content'); if(c) c.scrollTop=0;
   });
 })();
+</script>
+<script id="zt-app-js">
+/* ================= 铸调 App · 文风协议报 ================= */
+(function () {
+  if (window.__mxgZtReady) return;
+  window.__mxgZtReady = true;
+
+  var K = 'mxg_zt_v1';
+  var SEGDEF = { tone: '核心基调', sny: '句法节奏', lex: '词汇偏好', rht: '修辞风格', emo: '情绪基调', pov: '叙事视角', ex: '范例', ban: '绝对禁令', guard: '生成前自检', call: '调用语法' };
+  var ORDER = ['tone', 'sny', 'lex', 'rht', 'emo', 'pov', 'ex', 'ban'];
+
+  var TPL = [
+    { id: 't1', name: '标准八段', n: '栏目一', segs: ORDER.slice(), guard: true, call: false,
+      d: '八段写全，末尾带四步生成前自检。适合长文、连载、要反复复用的调子。' },
+    { id: 't2', name: '精简五段', n: '栏目二', segs: ['tone', 'sny', 'lex', 'ex', 'ban'], guard: false, call: false,
+      d: '只留最能约束输出的五段。适合短篇、短视频文案、一次性段落试写。' },
+    { id: 't3', name: '顾问版', n: '栏目三', segs: ORDER.slice(), guard: true, call: true,
+      d: '多一个调用语法块：精准调用、模糊调用、双调融合。适合一次管很多张调。' },
+    { id: 't4', name: '你的模板', n: '投稿', segs: [], guard: false, call: false, custom: true,
+      d: '把整份模板粘进来或选文件，认到几个板块就按几个板块出卡。' }
+  ];
+
+  var GUARD = [
+    '意象脱敏：只取这张调的氛围质地，不准自动绑定到某类刻板场景（校园／机场／雨天／暗恋等）。',
+    '情绪受力自检：动笔前判断这句话是向内压的还是向外放的？变直白、变倾诉，删掉重写。',
+    '反 AI 作文病：禁止用抽象情绪词直接命名感受；禁止段尾升华、总结、点题。',
+    '范例隔离：范例只示范配方比例，禁止照搬其中的具体动作与物品。'
+  ];
+  var CALL = [
+    '精准调用：//Request: 调名 → 直接按本协议输出文字。',
+    '模糊调用：//Request: 一半这种感觉 + 几句模糊描述 → 先问清方向，再按本协议输出。',
+    '双调融合：//Fuse: 调A + 调B → 只取 B 的一项（如冷、细）叠加到 A，不取平均。'
+  ];
+
+  var SEED = [
+    { id: 'c1', name: '锈糖体', tpl: 't1', ver: 3,
+      segs: {
+        tone: '调子是「锈」和「糖」的混合物：表面是旧的、带一点金属冷味的克制，底下压着一层黏甜的、说不出口的亲近。叙述者不解释感情，只把注意力钉在近处的物件上——一只开合的易拉罐、脱线的袖口、结在杯底的糖。读起来安静，安静里带一点点不舒服的甜。',
+        sny: '以短句为主，一句一个动作或一个物件，连续两到三个短句之后跟一个稍长的句子把呼吸放下。句号用得干净，少用分号；破折号只在话没说完、被打断时用；省略号最多一段一次。不写「因为……所以……」这种因果长链。',
+        lexPre: '锈、锡、糖霜、塑料、胶带、发烫、粘、凉、缝隙、暗处；以名词和动词为主，形容词尽量少。',
+        lexBan: ['温情', '治愈', '心动', '破碎感', '宠溺', '心疼', '氛围感', '宿命感', '绝美', '极致'],
+        rht: '比喻必须落在能摸到的东西上，不拿抽象概念作比体。一段最多一个比喻，且不用「像……一样」的完整明喻，多用「是」直接等同。同一件器物可以反复出现作为情绪载体，但每次出现要改变它的状态。不用排比，不用反问，不写景物抒情。',
+        emo: '情绪全部向内压，只从身体反应和手边物件的状态透出来——指节发白、喉咙干、杯子被捏出响声。情绪不给名号，也不写内心独白式的长句；段落写完就停在那儿。',
+        pov: '第一人称，贴着角色的感官；镜头几乎不离手边三十厘米。可以有回忆，但回忆也只给物件和动作，不给结论。',
+        exGood: '易拉罐拉开的时候，气泡在口沿上炸了一下。她把罐子推到我手边，指甲边缘有一道新剪的口子。我没接。罐身的水汽顺着桌面走了一小段，停在她袖口旁边。糖霜味的。',
+        exBad: '她递来一罐汽水，我忽然觉得心里一暖，那些压抑的情绪像潮水一样涌上来。这一刻，友情与心动在空气中交织，让我感到无比治愈。',
+        exWhy: '直接点名「心里一暖」「压抑」「心动」「治愈」，又用了潮水比喻和结尾升华——三处都是这套文字不会做的事；全是长句与抽象词，没有一件能碰到的东西。',
+        ban: ['这套文字里没有情绪的抽象名号——「心动」「心疼」「治愈」这类词不出现，情绪只从手上的东西透出来',
+          '一段写完就断，不补结论、不往上升：一补，前面写的那堆物件就成了摆设',
+          '比喻不用「像……一样」铺开，直接说「是」，把距离压掉',
+          '词以名词和动词为主，形容词按需才用，不堆']
+      } },
+    { id: 'c2', name: '凌晨三点的短句体', tpl: 't2', ver: 2,
+      segs: {
+        tone: '凌晨三点还没睡的人看东西的方式：不抒情，只报数。调子是干的、清醒的、带一点自嘲但不抱怨。所有感受都换算成可以计量的东西——还剩几格电、几步路、几个小时。',
+        sny: '极短句，一句不超过十二个字，段与段之间可以没有过渡。多用句号与数字，几乎不用感叹号。允许一段只有四个字。',
+        lexPre: '格、剩、块、度、分钟、关灯、楼道、便利店、冷柜；以量词和具体物名为多。',
+        lexBan: ['孤独', '失眠', '心酸', '眼眶', '绷不住', '破防', '煽情', '治愈'],
+        rht: '不用比喻，用换算（把情绪换成数量）。偶尔用一次极短的重复来强调节奏。不用排比与铺陈。',
+        emo: '情绪不外露，全部转成动作和数字；可以有半句自嘲，但立刻被下一句打断。',
+        pov: '第二人称「你」，像在跟自己说话，保持半步距离。',
+        exGood: '三点。手机剩 11%。楼下便利店还开着，冷柜嗡嗡响。你买了一瓶水，没买烟。回去的路上，楼道灯亮了两层就灭了。',
+        exBad: '凌晨三点的城市，孤独感如潮水般涌来，你望着窗外的霓虹，心里泛起一阵说不清的心酸，眼泪差点绷不住。',
+        exWhy: '一口气用了四个这里不该出现的词，还用了「如潮水般」这种明喻和「说不清」这种含糊——这张调的力气全在被删掉的那些词上。',
+        ban: ['这套文字不做比喻，情绪一律换算成能计量的东西',
+          '情绪不给名号，只给格数、步数、分钟',
+          '一段最多两句，短的可以只有四个字',
+          '夜景只写具体的门牌、灯管、冷柜，不写「城市的霓虹」这类通用意象']
+      } }
+  ];
+
+  var PROBE = {
+    q: '雨夜，便利店门口',
+    v2: { label: '改短句之前', meta: '旧一版', html: '雨下得很大，便利店的灯把雨丝照得<span class="m">像一层薄薄的纱</span>。她站在门口，手里捏着一罐还热着的咖啡，<span class="m">心里忽然一阵说不清的难过</span>。我看着她，<span class="m">忽然觉得这样的夜晚很温柔</span>，好像所有的疲惫都被这场雨冲淡了。玻璃门开合，冷气涌出来，她抬眼看我，我们都笑了。这一刻，城市很安静，安静得让人想哭。', notes: [['bad', '「像一层薄薄的纱」完整明喻，本调不要它'], ['bad', '「说不清的难过」直接命名情绪'], ['bad', '「安静得让人想哭」结尾升华']] },
+    v3: { label: '现在这份', meta: '现协议', html: '雨斜着落，把门口的灯切成一条一条。她站在门边，手里那罐咖啡已经凉了，罐身的水汽在指缝里积成一小片。玻璃门开，冷气扑出来，把她额前的头发吹起一点。她没看我。罐子换到左手，右手去推门。门轴响了一声。她把右手插回口袋，指尖捏了一下口袋里的东西，没拿出来。', notes: [['ok', '比喻全落在能摸到的物件上'], ['ok', '情绪只从手、罐子、门轴透出来'], ['ok', '没有一句解释']] }
+  };
+
+  var S = { page: 'list', tab: 'list', cardId: 'c1', tpl: 't1', customRaw: '', customSegs: [], editing: false, probe: 'v3', busy: false, probeText: null };
+  var cards = [];
+
+  /* ---------- 存取 ---------- */
+  function load() {
+    var raw = null;
+    try { raw = window.__mxgLVGet ? window.__mxgLVGet(K) : localStorage.getItem(K); } catch (e) { raw = null; }
+    var o = null;
+    try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; }
+    if (o && Array.isArray(o.cards) && o.cards.length) {
+      cards = o.cards;
+      S.tpl = o.tpl || 't1'; S.customRaw = o.customRaw || ''; S.customSegs = o.customSegs || [];
+      S.cardId = o.cardId || cards[0].id;
+    } else {
+      cards = JSON.parse(JSON.stringify(SEED));
+    }
+  }
+  function save() {
+    var o = { cards: cards, tpl: S.tpl, customRaw: S.customRaw, customSegs: S.customSegs, cardId: S.cardId };
+    var str = JSON.stringify(o);
+    try { if (window.__mxgLVSet) window.__mxgLVSet(K, str); else localStorage.setItem(K, str); } catch (e) {}
+  }
+  function card() {
+    for (var i = 0; i < cards.length; i++) if (cards[i].id === S.cardId) return cards[i];
+    return cards[0];
+  }
+  function tplById(id) { for (var i = 0; i < TPL.length; i++) if (TPL[i].id === id) return TPL[i]; return TPL[0]; }
+  function curTpl() { return tplById(S.tpl); }
+  function activeSegs(c) {
+    var t = tplById(c.tpl || 't1');
+    if (t.custom) return (S.customSegs && S.customSegs.length) ? S.customSegs : [];
+    return t.segs;
+  }
+  function hasGuard(c) { var t = tplById(c.tpl || 't1'); return !t.custom && !!t.guard; }
+  function hasCall(c) { var t = tplById(c.tpl || 't1'); return !t.custom && !!t.call; }
+
+  /* ---------- 文本生成 ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function segTitle(k) { return k.indexOf('x:') === 0 ? k.slice(2) : (SEGDEF[k] || k); }
+
+  function buildRaw(c) {
+    if (c.rawOverride) return c.rawOverride;
+    var t = tplById(c.tpl || 't1'), segs = activeSegs(c), out = [];
+    var struct = t.custom ? (segs.length + ' 个板块（自定义模板）') : (t.name + '（' + segs.length + ' 板块' + (t.guard ? ' + 自检' : '') + '）');
+    out.push('# 文风协议 · ' + (c.name || ''));
+    out.push('');
+    out.push('> 结构：' + struct + ' · v' + (c.ver || 1));
+    out.push('> 用法：整份当作系统提示词；写前读末尾自检，写完逐条复查。');
+    for (var i = 0; i < segs.length; i++) {
+      var k = segs[i], n = i + 1;
+      out.push('');
+      if (k === 'lex') {
+        out.push('## ' + n + '. 词汇偏好');
+        out.push('');
+        out.push('偏好词：' + (c.segs.lexPre || ''));
+        if (c.segs.lexBan && c.segs.lexBan.length) out.push('禁用词（出现即判废，整段重写）：' + c.segs.lexBan.join('、'));
+      } else if (k === 'ex') {
+        out.push('## ' + n + '. 范例');
+        out.push('');
+        out.push('**正面范例**');
+        out.push(c.segs.exGood || '');
+        out.push('**负面范例**');
+        out.push(c.segs.exBad || '');
+        out.push('**错在哪**：' + (c.segs.exWhy || ''));
+      } else if (k === 'ban') {
+        out.push('## ' + n + '. 绝对禁令');
+        out.push('');
+        (c.segs.ban || []).forEach(function (b) { out.push('- ' + b); });
+      } else if (k.indexOf('x:') === 0) {
+        out.push('## ' + n + '. ' + k.slice(2));
+        out.push('');
+        out.push((c.segs.cust || {})[k.slice(2)] || '（本板块待铸）');
+      } else {
+        out.push('## ' + n + '. ' + SEGDEF[k]);
+        out.push('');
+        out.push(c.segs[k] || '');
+      }
+    }
+    if (hasGuard(c)) {
+      out.push('');
+      out.push('附：生成前自检');
+      GUARD.forEach(function (g, i) { out.push((i + 1) + '. ' + g); });
+    }
+    if (hasCall(c)) {
+      out.push('');
+      out.push('附：调用语法');
+      CALL.forEach(function (g, i) { out.push((i + 1) + '. ' + g); });
+    }
+    out.push('');
+    out.push('完');
+    return out.join('\n');
+  }
+
+  function inline(s) { return esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+  function mdToHtml(md) {
+    var lines = String(md || '').split('\n'), out = [], i = 0;
+    var buf = [];
+    function flushP() { if (buf.length) { out.push('<p>' + buf.map(inline).join('<br>') + '</p>'); buf = []; } }
+    function flushL(tag, arr) { if (arr.length) out.push('<' + tag + '>' + arr.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</' + tag + '>'); }
+    var ul = [], ol = [];
+    function flushList() { flushL('ul', ul); ul = []; flushL('ol', ol); ol = []; }
+    while (i < lines.length) {
+      var ln = lines[i];
+      if (/^#\s/.test(ln)) { flushP(); flushList(); out.push('<h1' + (String(ln).length > 26 ? ' class="lg"' : '') + '>' + inline(ln.replace(/^#\s/, '')) + '</h1>'); i++; continue; }
+      if (/^##\s/.test(ln)) { flushP(); flushList(); out.push('<h2>' + inline(ln.replace(/^##\s/, '')) + '</h2>'); i++; continue; }
+      if (/^附：/.test(ln)) { flushP(); flushList(); out.push('<h2>' + inline(ln) + '</h2>'); i++; continue; }
+      if (/^>\s?/.test(ln)) {
+        flushP(); flushList();
+        var qs = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) { qs.push(inline(lines[i].replace(/^>\s?/, ''))); i++; }
+        out.push('<div class="zt-lead">' + qs.join('<br>') + '</div>');
+        continue;
+      }
+      if (/^[-*]\s/.test(ln)) { flushP(); ol = []; ul.push(ln.replace(/^[-*]\s/, '')); i++; continue; }
+      if (/^\d+[.、]\s?/.test(ln)) { flushP(); ul = []; ol.push(ln.replace(/^\d+[.、]\s?/, '')); i++; continue; }
+      if (!ln.trim()) { flushP(); flushList(); i++; continue; }
+      if (/^完$/.test(ln.trim())) { flushP(); flushList(); out.push('<div class="endmark">完</div>'); i++; continue; }
+      buf.push(ln); i++;
+    }
+    flushP(); flushList();
+    return out.join('');
+  }
+
+  /* ---------- AI ---------- */
+  function apiCfg() {
+    var d = null; try { d = window.db || null; } catch (e) { d = null; }
+    var a = (d && d.apiSettings) || null;
+    if (!a) { try { a = JSON.parse(localStorage.getItem('mxg_api') || 'null'); } catch (e) { a = null; } }
+    if (!a) return { url: '', key: '', model: '' };
+    return { url: a.url || a.baseUrl || a.apiBase || a.endpoint || '', key: a.key || a.apiKey || a.token || '', model: a.model || a.chatModel || '' };
+  }
+  async function ztAI(system, user, maxTokens) {
+    var c = apiCfg();
+    if (!c.url || !c.key || !c.model) { var e0 = new Error('还没在 API 设置里配好接口地址 / 密钥 / 模型'); e0.code = 'NO_API'; throw e0; }
+    if (typeof window.offlineRequest !== 'function') { var e1 = new Error('主 API 通道还没准备好，等几秒再试'); e1.code = 'NO_CHANNEL'; throw e1; }
+    var raw = await window.offlineRequest(system, [{ role: 'user', content: user }], maxTokens || 3200, true, null, null,
+      { url: c.url, key: c.key, model: c.model });
+    if (raw && typeof raw === 'object') raw = raw.content || raw.text || raw.result || raw.message || JSON.stringify(raw);
+    return String(raw == null ? '' : raw);
+  }
+  function pickJson(txt) {
+    var s = String(txt || '').replace(/```json/gi, '```').replace(/```/g, '');
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a < 0 || b <= a) return null;
+    var body = s.slice(a, b + 1);
+    try { return JSON.parse(body); } catch (e) {}
+    // 去掉中文引号/尾逗号再试
+    try { return JSON.parse(body.replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, '$1')); } catch (e) { return null; }
+  }
+
+  var SYS_CAST = [
+    '你是「铸调」——把一句模糊的调子铸成一整份可直接复制使用的文风协议。',
+    '铁律：文风是文字本身的组织方式（选词、句法、段落推进、节奏、语气），属于写作，不属于被写的人。协议只能约束文字怎么写，绝不规定人物性格、身份、情节、题材。',
+    '用冷静的文风可以写一个热烈的人；用华丽的文风可以写一个寡言的人——人不变，变的是文字形态。',
+    '禁忌条目要写成「这套文字不做的事」的陈述句，不写成「禁止XX」的命令句。',
+    '文字要具体、能落地，不用形容词堆砌，不出现「氛围感」这类空话。',
+    '只输出一个 JSON 对象，不要任何解释、不要 markdown 代码块围栏。'
+  ].join('\n');
+
+  function castUserPrompt(desc, tpl, exist) {
+    var segs = tpl.custom ? (S.customSegs || []) : tpl.segs;
+    var need = segs.map(function (k) {
+      if (k === 'lex') return 'lexPre(偏好词,用顿号分隔) / lexBan(禁用词数组)';
+      if (k === 'ex') return 'exGood(正面范例一段) / exBad(负面范例一段) / exWhy(错在哪一句)';
+      if (k === 'ban') return 'ban(4条数组,陈述句)';
+      if (k.indexOf('x:') === 0) return 'cust["' + k.slice(2) + '"](该板块正文)';
+      return k + '(该板块正文)';
+    }).join('；');
+    var p = '要铸的调子：' + desc + '\n\n当前模板「' + tpl.name + '」需要的板块字段：' + need + '\n';
+    if (exist) p += '\n这是上一版协议全文（改动方向见上，保留其中仍然有效的部分，只改需要的）：\n' + buildRaw(exist) + '\n';
+    p += '\n输出 JSON 结构：{"name":"调子名(简短,不超过12字)","segs":{...上面要的字段...}}';
+    return p;
+  }
+
+  function fillCard(nc, obj) {
+    var sg = obj.segs || obj;
+    var s = nc.segs || {};
+    ['tone', 'sny', 'rht', 'emo', 'pov', 'exGood', 'exBad', 'exWhy'].forEach(function (k) {
+      if (typeof sg[k] === 'string' && sg[k].trim()) s[k] = String(sg[k]).trim();
+    });
+    if (typeof sg.lexPre === 'string') s.lexPre = sg.lexPre.trim();
+    if (Array.isArray(sg.lexBan)) s.lexBan = sg.lexBan;
+    if (Array.isArray(sg.ban)) s.ban = sg.ban;
+    if (sg.cust && typeof sg.cust === 'object') s.cust = Object.assign({}, s.cust || {}, sg.cust);
+    nc.segs = s;
+    if (obj.name) nc.name = String(obj.name).trim();
+    return nc;
+  }
+
+  /* ---------- 模板解析（整份文本） ---------- */
+  var FUZZ = [
+    [/(禁|红线|底线|不做|不要)/, 'ban'],
+    [/(范例|示例|示范|样例|例子)/, 'ex'],
+    [/(修辞|意象|比喻)/, 'rht'],
+    [/(情绪|语气|感受)/, 'emo'],
+    [/(视角|叙事|人称|距离)/, 'pov'],
+    [/(词|用词|词汇|偏好词)/, 'lex'],
+    [/(句|节奏|标点|语法)/, 'sny'],
+    [/(基调|气质|氛围|核心|总)/, 'tone']
+  ];
+  function fuzzySeg(name) {
+    for (var i = 0; i < FUZZ.length; i++) if (FUZZ[i][0].test(name)) return FUZZ[i][1];
+    return null;
+  }
+  function parseSegs(txt) {
+    var lines = String(txt || '').split('\n'), blocks = [], cur = null;
+    function start(name) { cur = { name: name.trim(), key: null, lines: [] }; blocks.push(cur); }
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i], m = null;
+      if ((m = ln.match(/^#{2,4}\s*(.+)$/))) { start(m[1].replace(/^[\d.、）)\s]+/, '')); continue; }
+      if ((m = ln.match(/^\s*([一二三四五六七八九十]+)\s*[、.．]\s*(.+)$/))) { start(m[2]); continue; }
+      if ((m = ln.match(/^\s*(\d{1,2})\s*[、.．)]\s*(.+)$/))) { start(m[2]); continue; }
+      if (/^#\s/.test(ln)) continue;
+      if (cur) cur.lines.push(ln);
+    }
+    var out = [];
+    blocks.forEach(function (b) {
+      var body = b.lines.join('\n').trim();
+      var k = fuzzySeg(b.name);
+      if (!body && !k) return;
+      if (k && out.indexOf(k) < 0 && ORDER.indexOf(k) >= 0) { out.push(k); b.key = k; }
+      else { var key = 'x:' + b.name; out.push(key); b.key = key; }
+      b.body = body;
+    });
+    return { order: out, blocks: blocks.filter(function (b) { return b.body; }) };
+  }
+
+  /* ---------- 渲染 ---------- */
+  function toast(msg) {
+    var el = document.getElementById('zt-toast');
+    if (!el) return;
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(el.__t); el.__t = setTimeout(function () { el.classList.remove('on'); }, 1800);
+  }
+  function mask(on, txt) {
+    var el = document.getElementById('zt-mask');
+    if (!el) return;
+    if (!on) { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    el.innerHTML = '<div class="tx"><b>' + esc(txt || '正在铸') + '</b>整份协议一次出完，稍等</div>';
+  }
+
+  function shell(bodyHtml) {
+    var t = curTpl();
+    var d = new Date();
+    var ymd = ['二〇二六年', '十二月', '三十日'];
+    try {
+      var mm = d.getMonth() + 1, dd = d.getDate();
+      var cn = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+      ymd = ['二〇' + String(d.getFullYear()).slice(2).replace(/(\d)/g, function (x) { var m = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return m[+x]; }) + '年', cn[mm - 1] + '月', dd + '日'];
+    } catch (e) {}
+    var tabs = [['list', '第一版', '我的调'], ['tpl', '第二版', '模板'], ['probe', '第三版', '试笔']];
+    return '<div class="zt-mast">'
+      + '<div class="zt-top">'
+      + '<button class="zt-back" id="zt-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
+      + '<div class="zt-title"><h1 class="zt-logo">铸<em>调</em></h1></div>'
+      + '<div class="zt-issue">第 ' + (cards.length + 6) + ' 期<br>' + ymd.join('') + '<br>文风协议报</div>'
+      + '</div>'
+      + '<div class="zt-sub"><span>原创文风</span><span>·</span><span>按模板成章</span><i></i><span>' + esc(t.name) + '</span></div>'
+      + '</div>'
+      + '<div class="zt-rule"></div>'
+      + '<div class="zt-tabs">' + tabs.map(function (x) {
+        return '<button data-zt-tab="' + x[0] + '" class="' + (S.tab === x[0] ? 'on' : '') + '"><i>' + x[1] + '</i><b>' + x[2] + '</b></button>';
+      }).join('') + '</div>'
+      + '<div class="zt-body" id="zt-body">' + bodyHtml + '</div>'
+      + '<div class="zt-toast" id="zt-toast"></div>'
+      + '<div class="zt-mask" id="zt-mask" style="display:none"></div>';
+  }
+
+  function pageList() {
+    var items = cards.map(function (c, i) {
+      var segs = activeSegs(c), t = tplById(c.tpl || 't1');
+      var first = '';
+      try { first = String(c.segs.tone || '').replace(/\s+/g, '').slice(0, 56) + '…'; } catch (e) {}
+      var dots = '';
+      for (var d = 0; d < 8; d++) dots += '<i class="' + (d < segs.length ? 'on' : '') + '"></i>';
+      return '<div class="zt-item" data-zt-open="' + c.id + '">'
+        + '<div class="zt-num"><b>' + (i < 9 ? '0' : '') + (i + 1) + '</b><i>版</i></div>'
+        + '<div class="zt-mid">'
+        + '<h3 class="zt-name">' + esc(c.name || '未名') + '</h3>'
+        + '<div class="zt-meta">' + esc(t.name) + '｜v' + (c.ver || 1) + '｜' + segs.length + ' 板块</div>'
+        + (first ? '<div class="zt-quote">' + esc(first) + '</div>' : '')
+        + '<div class="zt-plan">' + dots + '<span>' + segs.length + '/8</span></div>'
+        + '</div></div>';
+    }).join('');
+    return '<div class="zt-kicker">本期要目</div>'
+      + '<h2 class="zt-h1"><span class="dc">我</span>的调：一句形容，铸成一份协议</h2>'
+      + '<p class="zt-deck">每份协议都能整份复制走；纸上点哪改哪，不用另开编辑页。</p>'
+      + '<div class="zt-thick"></div>'
+      + items
+      + '<div class="zt-box"><div class="zt-lb">铸一份新调</div>'
+      + '<div class="zt-row"><textarea class="zt-in" id="zt-new" rows="1" placeholder="一句想要的调子，越具体越好；写多长都行"></textarea>'
+      + '<button class="zt-go" id="zt-cast">铸</button></div></div>'
+      + '<div class="zt-foot">按「' + esc(curTpl().name) + '」出卡 · 铸造后可在纸上直接改 · 不满意就回来说个方向</div>';
+  }
+
+  function pageCard() {
+    var c = card(), t = tplById(c.tpl || 't1'), raw = buildRaw(c);
+    var body = c.rawHtml ? c.rawHtml : mdToHtml(raw);
+    return '<div class="zt-bar"><div class="t">协议原稿 · ' + activeSegs(c).length + ' 板块</div>'
+      + '<button class="act" id="zt-copy">复制</button>'
+      + '<button class="act solid" id="zt-edit">' + (S.editing ? '完成' : '改稿') + '</button></div>'
+      + (S.tplTouched && c.tpl !== S.tpl ? '<div class="zt-swap">当前模板「' + esc(curTpl().name) + '」· 这张还是「' + esc(t.name) + '」<button id="zt-swap">按新模板重排</button></div>' : '')
+      + '<article class="zt-sheet" id="zt-sheet"' + (S.editing ? ' contenteditable="true" spellcheck="false"' : '') + '>'
+      + '<div class="zt-flag"><span>' + esc(t.name) + '</span><i></i><span>v' + (c.ver || 1) + '</span><i></i><span>铸调</span></div>'
+      + body + '</article>'
+      + '<div class="zt-foot"><b>可复制</b>整份 ' + raw.length + ' 字符 · ' + (hasGuard(c) ? '含生成前自检' : '无自检') + ' · ' + (S.editing ? '正在改稿，点「完成」保存' : '点「改稿」直接在纸上改') + '</div>'
+      + (S.editing
+        ? '<div class="zt-editbar"><div class="tip">直接在纸上改：删段、改禁词、换范例都行。</div><button id="zt-cancel">放弃</button><button class="solid" id="zt-save">保存 v' + ((c.ver || 1) + 1) + '</button></div>'
+        : '<div class="zt-write"><div class="zt-lb">说方向重铸</div><div class="zt-row"><input id="zt-tweak" placeholder="更短句 / 去形容词 / 这几条再收紧"><button class="send" id="zt-recast">重铸</button></div><div class="hint">重铸是整份重出；只想改一两处，用上面的「改稿」。</div></div>');
+  }
+
+  function pageTpl() {
+    var list = TPL.map(function (t) {
+      var on = S.tpl === t.id;
+      var segs = t.custom ? (S.customSegs || []) : t.segs;
+      var outline = segs.map(function (k) { return '<span' + (ORDER.indexOf(k) >= 0 ? '' : '') + '>' + esc(segTitle(k)) + '</span>'; }).join('');
+      if (!t.custom && t.guard) outline += '<span class="hot">生成前自检</span>';
+      if (!t.custom && t.call) outline += '<span class="hot">调用语法</span>';
+      return '<div class="zt-tpl' + (on ? ' on' : '') + '" data-zt-tpl="' + t.id + '">'
+        + '<div class="th"><span class="mark">' + (on ? '✓' : '') + '</span><b>' + esc(t.name) + '</b><span>' + esc(t.n) + ' · ' + segs.length + ' 板块</span></div>'
+        + '<div class="d">' + esc(t.d) + '</div>'
+        + '<div class="zt-outline">' + outline + '</div>'
+        + (t.custom ? customBox() : '')
+        + '</div>';
+    }).join('');
+    return '<div class="zt-kicker">版面设置</div>'
+      + '<h2 class="zt-h1">换模板，就是换这份协议的栏目结构</h2>'
+      + '<p class="zt-deck">已铸好的调不会自己变，回第一版点「重排」即可按新结构重出。</p>'
+      + '<div class="zt-thick"></div>'
+      + list;
+  }
+  function customBox() {
+    var segs = S.customSegs || [];
+    var parsed = segs.length ? segs.map(function (k) { return '<span>' + esc(segTitle(k)) + '</span>'; }).join('') : '<span>还没认到板块</span>';
+    return '<div class="zt-custom">'
+      + '<div class="lb">整份模板·粘进来自动分栏<button id="zt-read">读文件</button></div>'
+      + '<textarea id="zt-raw" placeholder="把整份模板粘在这里。以 ## / 一、二、 / 1. 开头的行会被认成板块。">' + esc(S.customRaw || '') + '</textarea>'
+      + '<div class="parsed">' + parsed + '</div>'
+      + '<input type="file" id="zt-file" accept=".txt,.md,text/plain,text/markdown" style="display:none">'
+      + '</div>';
+  }
+
+  function probeCol(v, now) {
+    return '<div class="zt-col' + (now ? ' now' : '') + '"><div class="ct"><b>' + esc(v.label) + '</b><em>' + esc(v.meta) + '</em></div>'
+      + '<p class="tx">' + String(v.html).replace(/<span class="m">(.*?)<\/span>/g, '<mark>$1</mark>') + '</p>'
+      + '<div class="fn">' + (v.notes || []).map(function (n) { return '<div class="ck ' + n[0] + '"><i>' + (n[0] === 'ok' ? '✓' : '✕') + '</i><span>' + esc(n[1]) + '</span></div>'; }).join('') + '</div></div>';
+  }
+  function pageProbe() {
+    var a = S.probe === 'v3' ? PROBE.v2 : PROBE.v3, b = S.probe === 'v3' ? PROBE.v3 : PROBE.v2;
+    var cur = card();
+    var own = S.probeText;
+    return '<div class="zt-kicker">同题对照</div>'
+      + '<div class="zt-probehead"><div class="zt-lb">本期题目</div><div class="q">' + esc(PROBE.q) + '</div></div>'
+      + '<div class="zt-cols">' + probeCol(a, false) + probeCol(b, true) + '</div>'
+      + '<div class="zt-note">同一题目、同一模型，差别只在协议。左边是旧一版，右边是现在——所以能看出协议到底改没改对。</div>'
+      + '<div class="zt-bar"><div class="t">对照版本</div>'
+      + '<button class="act' + (S.probe === 'v2' ? ' solid' : '') + '" data-zt-pv="v2">旧版在前</button>'
+      + '<button class="act' + (S.probe === 'v3' ? ' solid' : '') + '" data-zt-pv="v3">新版在前</button></div>'
+      + '<div class="zt-write"><div class="zt-lb">用「' + esc(cur.name) + '」写一遍</div>'
+      + '<div class="zt-row"><input id="zt-probe-in" placeholder="给个题目，比如：雨夜，便利店门口"><button class="send" id="zt-probe-go">试笔</button></div>'
+      + '<div class="hint">会用这张调现写一段，和右边现在这份对照看差在哪。</div></div>'
+      + (own ? '<div class="zt-sheet"><div class="zt-flag"><span>这一笔</span><i></i><span>' + esc(own.meta || '') + '</span><i></i><span>铸调</span></div>' + mdToHtml('# ' + own.q + '\n' + own.text) + '</div>' : '');
+  }
+
+  function render() {
+    var root = document.getElementById('zt-screen');
+    if (!root) return;
+    var body = S.page === 'card' ? pageCard() : (S.tab === 'tpl' ? pageTpl() : (S.tab === 'probe' ? pageProbe() : pageList()));
+    root.innerHTML = shell(body);
+    bind();
+  }
+  window.renderZtApp = function () { load(); S.page = 'list'; render(); };
+
+  function bind() {
+    var root = document.getElementById('zt-screen');
+    if (!root) return;
+    var back = root.querySelector('#zt-back');
+    if (back) back.onclick = function () {
+      if (S.page === 'card') { S.page = 'list'; S.tab = 'list'; S.editing = false; render(); }
+      else { try { if (typeof switchScreen === 'function') switchScreen('home-screen'); } catch (e) {} }
+    };
+    root.querySelectorAll('[data-zt-tab]').forEach(function (el) {
+      el.onclick = function () { S.tab = el.dataset.ztTab; S.page = 'list'; S.editing = false; render(); };
+    });
+    root.querySelectorAll('[data-zt-open]').forEach(function (el) {
+      el.onclick = function () { S.cardId = el.dataset.ztOpen; S.page = 'card'; S.editing = false; save(); render(); };
+    });
+
+    var nt = root.querySelector('#zt-new');
+    if (nt) {
+      nt.oninput = function () { nt.style.height = 'auto'; nt.style.height = Math.min(nt.scrollHeight, 92) + 'px'; };
+      nt.onkeydown = function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); doCast(); } };
+    }
+    var cast = root.querySelector('#zt-cast'); if (cast) cast.onclick = doCast;
+
+    var cp = root.querySelector('#zt-copy'); if (cp) cp.onclick = function () { doCopy(); };
+    var ed = root.querySelector('#zt-edit');
+    if (ed) ed.onclick = function () {
+      var sheet = document.getElementById('zt-sheet');
+      if (S.editing && sheet) {
+        var c = card();
+        c.rawHtml = sheet.innerHTML; c.rawOverride = sheet.innerText; c.ver = (c.ver || 1) + 1;
+        S.editing = false; save(); render(); toast('已保存 · v' + c.ver);
+      } else { S.editing = true; render(); }
+    };
+    var cancel = root.querySelector('#zt-cancel'); if (cancel) cancel.onclick = function () { S.editing = false; render(); };
+    var sv = root.querySelector('#zt-save');
+    if (sv) sv.onclick = function () {
+      var sheet = document.getElementById('zt-sheet'); if (!sheet) return;
+      var c = card();
+      c.rawHtml = sheet.innerHTML; c.rawOverride = sheet.innerText; c.ver = (c.ver || 1) + 1;
+      S.editing = false; save(); render(); toast('已保存 · v' + c.ver);
+    };
+    var sw = root.querySelector('#zt-swap');
+    if (sw) sw.onclick = function () {
+      var c = card(); c.tpl = S.tpl; c.ver = (c.ver || 1) + 1; c.rawOverride = null; c.rawHtml = null;
+      save(); render(); toast('已按「' + curTpl().name + '」重排 · v' + c.ver);
+    };
+    var rc = root.querySelector('#zt-recast'); if (rc) rc.onclick = doRecast;
+
+    root.querySelectorAll('[data-zt-tpl]').forEach(function (el) {
+      el.onclick = function (e) {
+        if (e.target.closest('.zt-custom')) return;
+        S.tpl = el.dataset.ztTpl; S.tplTouched = true; save(); render();
+      };
+    });
+    var ta = root.querySelector('#zt-raw');
+    if (ta) {
+      ta.oninput = function () { S.customRaw = ta.value; applyCustom(S.customRaw); };
+      ta.onblur = function () { S.customRaw = ta.value; applyCustom(S.customRaw); save(); };
+    }
+    var rd = root.querySelector('#zt-read'), fi = root.querySelector('#zt-file');
+    if (rd && fi) {
+      rd.onclick = function () { fi.click(); };
+      fi.onchange = function () {
+        var f = fi.files && fi.files[0]; if (!f) return;
+        var r = new FileReader();
+        r.onload = function () {
+          S.customRaw = String(r.result || ''); applyCustom(S.customRaw); S.tpl = 't4'; save(); render();
+          toast('已读入，认到 ' + (S.customSegs || []).length + ' 个板块');
+        };
+        r.readAsText(f);
+      };
+    }
+    root.querySelectorAll('[data-zt-pv]').forEach(function (el) {
+      el.onclick = function () { S.probe = el.dataset.ztPv; render(); };
+    });
+    var pg = root.querySelector('#zt-probe-go'); if (pg) pg.onclick = doProbe;
+  }
+
+  function applyCustom(txt) {
+    var p = parseSegs(txt);
+    var order = p.order, blocks = p.blocks;
+    S.customSegs = order;
+    S.customBlocks = {};
+    blocks.forEach(function (b) { if (b.key) S.customBlocks[b.key] = b.body; });
+    S.tpl = 't4'; S.tplTouched = true;
+  }
+
+  /* ---------- 动作 ---------- */
+  function showAPI() {
+    toast('还没配 API，先去「设置 → API」里填接口');
+    setTimeout(function () { try { switchScreen('api-settings-screen'); } catch (e) {} }, 700);
+  }
+
+  async function doCast() {
+    var inp = document.getElementById('zt-new');
+    var desc = inp && inp.value.trim();
+    if (!desc) { toast('先写一句想要什么调子'); return; }
+    var t = curTpl();
+    if (t.custom && !(S.customSegs && S.customSegs.length)) { toast('先把整份模板粘到第二版里'); return; }
+    if (S.busy) return;
+    S.busy = true; mask(true, '正在铸');
+    try {
+      var txt = await ztAI(SYS_CAST, castUserPrompt(desc, t, null), 3600);
+      var obj = pickJson(txt);
+      if (!obj) throw new Error('模型没按 JSON 回，稍后再试一次');
+      var nc = { id: 'c' + Date.now(), name: (obj.name || desc).slice(0, 24), tpl: S.tpl, ver: 1, segs: Object.assign({}, JSON.parse(JSON.stringify(SEED[0].segs)), { cust: {} }) };
+      if (t.custom) nc.segs.cust = Object.assign({}, S.customBlocks || {});
+      fillCard(nc, obj);
+      if (t.custom) { (S.customSegs || []).forEach(function (k) { if (k.indexOf('x:') === 0 && !(nc.segs.cust || {})[k.slice(2)]) nc.segs.cust[k.slice(2)] = (S.customBlocks || {})[k] || ''; }); }
+      cards.unshift(nc); S.cardId = nc.id; S.page = 'card'; S.tab = 'list'; S.editing = false;
+      save(); mask(false); render();
+      toast('已铸出，按「' + t.name + '」');
+    } catch (e) {
+      mask(false);
+      if (e && e.code === 'NO_API') { showAPI(); }
+      else toast('铸造失败：' + ((e && e.message) || e));
+    } finally { S.busy = false; }
+  }
+
+  async function doRecast() {
+    var inp = document.getElementById('zt-tweak');
+    var dir = inp && inp.value.trim();
+    if (!dir) { toast('说个方向：更短句 / 去形容词 / 再收紧'); return; }
+    if (S.busy) return;
+    var c = card(); S.busy = true; mask(true, '正在重铸');
+    try {
+      var txt = await ztAI(SYS_CAST, '改动方向：' + dir + '\n\n' + castUserPrompt(c.name, tplById(c.tpl || 't1'), c), 3800);
+      var obj = pickJson(txt);
+      if (!obj) throw new Error('模型没按 JSON 回，稍后再试');
+      fillCard(c, obj);
+      c.rawOverride = null; c.rawHtml = null; c.ver = (c.ver || 1) + 1;
+      save(); mask(false); render(); toast('已按方向重铸 · v' + c.ver);
+    } catch (e) {
+      mask(false);
+      if (e && e.code === 'NO_API') showAPI(); else toast('重铸失败：' + ((e && e.message) || e));
+    } finally { S.busy = false; }
+  }
+
+  async function doProbe() {
+    var inp = document.getElementById('zt-probe-in');
+    var q = inp && inp.value.trim();
+    if (!q) { toast('先给个题目'); return; }
+    if (S.busy) return;
+    var c = card(); S.busy = true; mask(true, '正在试笔');
+    try {
+      var sys = buildRaw(c) + '\n\n只输出正文，不要标题、不要解释、不要分点，按上面的协议写。';
+      var txt = await ztAI(sys, q, 1200);
+      var clean = String(txt || '').replace(/^#.*$/gm, '').trim();
+      S.probeText = { q: q, text: clean, meta: '按「' + c.name + '」现写' };
+      mask(false); render(); toast('写完了');
+    } catch (e) {
+      mask(false);
+      if (e && e.code === 'NO_API') showAPI(); else toast('试笔失败：' + ((e && e.message) || e));
+    } finally { S.busy = false; }
+  }
+
+  function doCopy() {
+    var raw = buildRaw(card());
+    var done = function () { toast('整份已复制'); };
+    var fail = function () {
+      try {
+        var ta = document.createElement('textarea'); ta.value = raw; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
+      } catch (e) { toast('复制失败，长按正文手动选'); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).then(done, fail);
+    else fail();
+  }
+
+  load();
+})();
+
 </script>
 </body>
 
