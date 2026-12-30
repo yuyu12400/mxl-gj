@@ -10723,14 +10723,17 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 </style>
 <style id="zt-app-style">
 /* ===== 铸调 App ===== */
+@font-face{font-family:'ZTJianSong';src:url('assets/ZTJianSong.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
 #zt-screen{
-  --ztf:'MXSerif','Songti SC','Noto Serif SC',Georgia,serif;
+  --ztf:'ZTJianSong','Songti SC','Noto Serif SC',Georgia,serif;
   --zt-ink:#171610; --zt-ink2:#3a3830; --zt-ink3:#6b675c; --zt-ink4:#93907f;
   --zt-line:#c9c5b6; --zt-line2:#dedacb; --zt-red:#b5231f; --zt-red2:#8e1a17;
   background:#fff; color:var(--zt-ink); font-family:var(--ztf);
   overflow:hidden; -webkit-font-smoothing:antialiased;
 }
 #zt-screen *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+/* 主项目用 html,body,body *{font-family:var(--font-family)!important} 全局压字体，这里用 id 前缀夺回 */
+#zt-screen, #zt-screen *{font-family:var(--ztf) !important;}
 #zt-screen .zt-mast{flex:none; padding:9px 16px 0; background:#fff;}
 #zt-screen .zt-top{display:flex; align-items:flex-end; justify-content:space-between; gap:8px;}
 #zt-screen .zt-back{width:30px; height:30px; border:none; background:none; padding:0; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--zt-ink2); flex:none;}
@@ -10807,6 +10810,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 #zt-screen .zt-sheet strong{font-weight:400; color:var(--zt-ink); box-shadow:inset 0 -2px 0 rgba(181,35,31,.22);}
 #zt-screen .zt-sheet .endmark{text-align:center; color:var(--zt-ink4); font-size:10px; letter-spacing:.3em; margin-top:10px;}
 #zt-screen .zt-sheet[contenteditable="true"]{background:#fff; box-shadow:inset 0 0 0 1px var(--zt-line);}
+#zt-screen .zt-empty{padding:26px 0 30px; font-size:12.8px; line-height:1.95; color:var(--zt-ink3); text-align:center;}
+#zt-screen .zt-empty b{color:var(--zt-red); font-weight:400;}
 #zt-screen .zt-foot{margin-top:9px; font-size:9px; color:var(--zt-ink4); letter-spacing:.06em; line-height:1.8;}
 #zt-screen .zt-foot b{font-weight:400; color:var(--zt-ink3); border:1px solid var(--zt-line2); padding:1px 5px; margin-right:5px;}
 
@@ -67144,50 +67149,10 @@ function wb2DeleteEntry() {
     '双调融合：//Fuse: 调A + 调B → 只取 B 的一项（如冷、细）叠加到 A，不取平均。'
   ];
 
-  var SEED = [
-    { id: 'c1', name: '锈糖体', tpl: 't1', ver: 3,
-      segs: {
-        tone: '调子是「锈」和「糖」的混合物：表面是旧的、带一点金属冷味的克制，底下压着一层黏甜的、说不出口的亲近。叙述者不解释感情，只把注意力钉在近处的物件上——一只开合的易拉罐、脱线的袖口、结在杯底的糖。读起来安静，安静里带一点点不舒服的甜。',
-        sny: '以短句为主，一句一个动作或一个物件，连续两到三个短句之后跟一个稍长的句子把呼吸放下。句号用得干净，少用分号；破折号只在话没说完、被打断时用；省略号最多一段一次。不写「因为……所以……」这种因果长链。',
-        lexPre: '锈、锡、糖霜、塑料、胶带、发烫、粘、凉、缝隙、暗处；以名词和动词为主，形容词尽量少。',
-        lexBan: ['温情', '治愈', '心动', '破碎感', '宠溺', '心疼', '氛围感', '宿命感', '绝美', '极致'],
-        rht: '比喻必须落在能摸到的东西上，不拿抽象概念作比体。一段最多一个比喻，且不用「像……一样」的完整明喻，多用「是」直接等同。同一件器物可以反复出现作为情绪载体，但每次出现要改变它的状态。不用排比，不用反问，不写景物抒情。',
-        emo: '情绪全部向内压，只从身体反应和手边物件的状态透出来——指节发白、喉咙干、杯子被捏出响声。情绪不给名号，也不写内心独白式的长句；段落写完就停在那儿。',
-        pov: '第一人称，贴着角色的感官；镜头几乎不离手边三十厘米。可以有回忆，但回忆也只给物件和动作，不给结论。',
-        exGood: '易拉罐拉开的时候，气泡在口沿上炸了一下。她把罐子推到我手边，指甲边缘有一道新剪的口子。我没接。罐身的水汽顺着桌面走了一小段，停在她袖口旁边。糖霜味的。',
-        exBad: '她递来一罐汽水，我忽然觉得心里一暖，那些压抑的情绪像潮水一样涌上来。这一刻，友情与心动在空气中交织，让我感到无比治愈。',
-        exWhy: '直接点名「心里一暖」「压抑」「心动」「治愈」，又用了潮水比喻和结尾升华——三处都是这套文字不会做的事；全是长句与抽象词，没有一件能碰到的东西。',
-        ban: ['这套文字里没有情绪的抽象名号——「心动」「心疼」「治愈」这类词不出现，情绪只从手上的东西透出来',
-          '一段写完就断，不补结论、不往上升：一补，前面写的那堆物件就成了摆设',
-          '比喻不用「像……一样」铺开，直接说「是」，把距离压掉',
-          '词以名词和动词为主，形容词按需才用，不堆']
-      } },
-    { id: 'c2', name: '凌晨三点的短句体', tpl: 't2', ver: 2,
-      segs: {
-        tone: '凌晨三点还没睡的人看东西的方式：不抒情，只报数。调子是干的、清醒的、带一点自嘲但不抱怨。所有感受都换算成可以计量的东西——还剩几格电、几步路、几个小时。',
-        sny: '极短句，一句不超过十二个字，段与段之间可以没有过渡。多用句号与数字，几乎不用感叹号。允许一段只有四个字。',
-        lexPre: '格、剩、块、度、分钟、关灯、楼道、便利店、冷柜；以量词和具体物名为多。',
-        lexBan: ['孤独', '失眠', '心酸', '眼眶', '绷不住', '破防', '煽情', '治愈'],
-        rht: '不用比喻，用换算（把情绪换成数量）。偶尔用一次极短的重复来强调节奏。不用排比与铺陈。',
-        emo: '情绪不外露，全部转成动作和数字；可以有半句自嘲，但立刻被下一句打断。',
-        pov: '第二人称「你」，像在跟自己说话，保持半步距离。',
-        exGood: '三点。手机剩 11%。楼下便利店还开着，冷柜嗡嗡响。你买了一瓶水，没买烟。回去的路上，楼道灯亮了两层就灭了。',
-        exBad: '凌晨三点的城市，孤独感如潮水般涌来，你望着窗外的霓虹，心里泛起一阵说不清的心酸，眼泪差点绷不住。',
-        exWhy: '一口气用了四个这里不该出现的词，还用了「如潮水般」这种明喻和「说不清」这种含糊——这张调的力气全在被删掉的那些词上。',
-        ban: ['这套文字不做比喻，情绪一律换算成能计量的东西',
-          '情绪不给名号，只给格数、步数、分钟',
-          '一段最多两句，短的可以只有四个字',
-          '夜景只写具体的门牌、灯管、冷柜，不写「城市的霓虹」这类通用意象']
-      } }
-  ];
+  /* 不内置任何文风：列表一开始是空的，全部由用户自己铸 */
+  var SKEL = { tone: '', sny: '', lexPre: '', lexBan: [], rht: '', emo: '', pov: '', exGood: '', exBad: '', exWhy: '', ban: [], cust: {} };
 
-  var PROBE = {
-    q: '雨夜，便利店门口',
-    v2: { label: '改短句之前', meta: '旧一版', html: '雨下得很大，便利店的灯把雨丝照得<span class="m">像一层薄薄的纱</span>。她站在门口，手里捏着一罐还热着的咖啡，<span class="m">心里忽然一阵说不清的难过</span>。我看着她，<span class="m">忽然觉得这样的夜晚很温柔</span>，好像所有的疲惫都被这场雨冲淡了。玻璃门开合，冷气涌出来，她抬眼看我，我们都笑了。这一刻，城市很安静，安静得让人想哭。', notes: [['bad', '「像一层薄薄的纱」完整明喻，本调不要它'], ['bad', '「说不清的难过」直接命名情绪'], ['bad', '「安静得让人想哭」结尾升华']] },
-    v3: { label: '现在这份', meta: '现协议', html: '雨斜着落，把门口的灯切成一条一条。她站在门边，手里那罐咖啡已经凉了，罐身的水汽在指缝里积成一小片。玻璃门开，冷气扑出来，把她额前的头发吹起一点。她没看我。罐子换到左手，右手去推门。门轴响了一声。她把右手插回口袋，指尖捏了一下口袋里的东西，没拿出来。', notes: [['ok', '比喻全落在能摸到的物件上'], ['ok', '情绪只从手、罐子、门轴透出来'], ['ok', '没有一句解释']] }
-  };
-
-  var S = { page: 'list', tab: 'list', cardId: 'c1', tpl: 't1', customRaw: '', customSegs: [], editing: false, probe: 'v3', busy: false, probeText: null };
+  var S = { page: 'list', tab: 'list', cardId: '', tpl: 't1', customRaw: '', customSegs: [], editing: false, busy: false, probes: {} };
   var cards = [];
 
   /* ---------- 存取 ---------- */
@@ -67196,22 +67161,26 @@ function wb2DeleteEntry() {
     try { raw = window.__mxgLVGet ? window.__mxgLVGet(K) : localStorage.getItem(K); } catch (e) { raw = null; }
     var o = null;
     try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; }
-    if (o && Array.isArray(o.cards) && o.cards.length) {
-      cards = o.cards;
+    if (o && Array.isArray(o.cards)) {
+      // 旧版内置的两张示例卡清掉，只留用户自己铸的
+      cards = o.cards.filter(function (c) { return c && c.id !== 'c1' && c.id !== 'c2'; });
       S.tpl = o.tpl || 't1'; S.customRaw = o.customRaw || ''; S.customSegs = o.customSegs || [];
-      S.cardId = o.cardId || cards[0].id;
+      S.probes = o.probes || {};
+      var keep = '';
+      for (var q = 0; q < cards.length; q++) if (cards[q].id === o.cardId) { keep = o.cardId; break; }
+      S.cardId = keep || (cards.length ? cards[0].id : '');
     } else {
-      cards = JSON.parse(JSON.stringify(SEED));
+      cards = []; S.probes = {}; S.cardId = '';
     }
   }
   function save() {
-    var o = { cards: cards, tpl: S.tpl, customRaw: S.customRaw, customSegs: S.customSegs, cardId: S.cardId };
+    var o = { cards: cards, tpl: S.tpl, customRaw: S.customRaw, customSegs: S.customSegs, cardId: S.cardId, probes: S.probes };
     var str = JSON.stringify(o);
     try { if (window.__mxgLVSet) window.__mxgLVSet(K, str); else localStorage.setItem(K, str); } catch (e) {}
   }
   function card() {
     for (var i = 0; i < cards.length; i++) if (cards[i].id === S.cardId) return cards[i];
-    return cards[0];
+    return cards.length ? cards[0] : null;
   }
   function tplById(id) { for (var i = 0; i < TPL.length; i++) if (TPL[i].id === id) return TPL[i]; return TPL[0]; }
   function curTpl() { return tplById(S.tpl); }
@@ -67443,7 +67412,7 @@ function wb2DeleteEntry() {
       + '<div class="zt-top">'
       + '<button class="zt-back" id="zt-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
       + '<div class="zt-title"><h1 class="zt-logo">铸<em>调</em></h1></div>'
-      + '<div class="zt-issue">第 ' + (cards.length + 6) + ' 期<br>' + ymd.join('') + '<br>文风协议报</div>'
+      + '<div class="zt-issue">第 ' + Math.max(cards.length, 1) + ' 期<br>' + ymd.join('') + '<br>文风协议报</div>'
       + '</div>'
       + '<div class="zt-sub"><span>原创文风</span><span>·</span><span>按模板成章</span><i></i><span>' + esc(t.name) + '</span></div>'
       + '</div>'
@@ -67457,7 +67426,7 @@ function wb2DeleteEntry() {
   }
 
   function pageList() {
-    var items = cards.map(function (c, i) {
+    var items = cards.length ? cards.map(function (c, i) {
       var segs = activeSegs(c), t = tplById(c.tpl || 't1');
       var first = '';
       try { first = String(c.segs.tone || '').replace(/\s+/g, '').slice(0, 56) + '…'; } catch (e) {}
@@ -67471,7 +67440,7 @@ function wb2DeleteEntry() {
         + (first ? '<div class="zt-quote">' + esc(first) + '</div>' : '')
         + '<div class="zt-plan">' + dots + '<span>' + segs.length + '/8</span></div>'
         + '</div></div>';
-    }).join('');
+    }).join('') : '<div class="zt-empty">还没有调。<br>写一句想要的调子，<b>铸</b>第一张 —— 模板在第二版里换。</div>';
     return '<div class="zt-kicker">本期要目</div>'
       + '<h2 class="zt-h1"><span class="dc">我</span>的调：一句形容，铸成一份协议</h2>'
       + '<p class="zt-deck">每份协议都能整份复制走；纸上点哪改哪，不用另开编辑页。</p>'
@@ -67530,31 +67499,36 @@ function wb2DeleteEntry() {
       + '</div>';
   }
 
-  function probeCol(v, now) {
-    return '<div class="zt-col' + (now ? ' now' : '') + '"><div class="ct"><b>' + esc(v.label) + '</b><em>' + esc(v.meta) + '</em></div>'
-      + '<p class="tx">' + String(v.html).replace(/<span class="m">(.*?)<\/span>/g, '<mark>$1</mark>') + '</p>'
-      + '<div class="fn">' + (v.notes || []).map(function (n) { return '<div class="ck ' + n[0] + '"><i>' + (n[0] === 'ok' ? '✓' : '✕') + '</i><span>' + esc(n[1]) + '</span></div>'; }).join('') + '</div></div>';
+  function probeCol2(item, label, now) {
+    return '<div class="zt-col' + (now ? ' now' : '') + '">'
+      + '<div class="ct"><b>' + esc(label) + '</b><em>v' + (item.ver || 1) + '</em></div>'
+      + '<div class="tx">' + esc(String(item.text || '')).replace(/\n+/g, '<br>') + '</div></div>';
   }
+
   function pageProbe() {
-    var a = S.probe === 'v3' ? PROBE.v2 : PROBE.v3, b = S.probe === 'v3' ? PROBE.v3 : PROBE.v2;
     var cur = card();
-    var own = S.probeText;
-    return '<div class="zt-kicker">同题对照</div>'
-      + '<div class="zt-probehead"><div class="zt-lb">本期题目</div><div class="q">' + esc(PROBE.q) + '</div></div>'
-      + '<div class="zt-cols">' + probeCol(a, false) + probeCol(b, true) + '</div>'
-      + '<div class="zt-note">同一题目、同一模型，差别只在协议。左边是旧一版，右边是现在——所以能看出协议到底改没改对。</div>'
-      + '<div class="zt-bar"><div class="t">对照版本</div>'
-      + '<button class="act' + (S.probe === 'v2' ? ' solid' : '') + '" data-zt-pv="v2">旧版在前</button>'
-      + '<button class="act' + (S.probe === 'v3' ? ' solid' : '') + '" data-zt-pv="v3">新版在前</button></div>'
-      + '<div class="zt-write"><div class="zt-lb">用「' + esc(cur.name) + '」写一遍</div>'
+    var head = '<div class="zt-kicker">同题对照</div>';
+    if (!cur) return head + '<div class="zt-empty">先去第一版铸一张调，再回来写。</div>';
+    var hist = (S.probes && S.probes[cur.id]) || [];
+    var wbox = '<div class="zt-write"><div class="zt-lb">用「' + esc(cur.name) + '」写一遍</div>'
       + '<div class="zt-row"><input id="zt-probe-in" placeholder="给个题目，比如：雨夜，便利店门口"><button class="send" id="zt-probe-go">试笔</button></div>'
-      + '<div class="hint">会用这张调现写一段，和右边现在这份对照看差在哪。</div></div>'
-      + (own ? '<div class="zt-sheet"><div class="zt-flag"><span>这一笔</span><i></i><span>' + esc(own.meta || '') + '</span><i></i><span>铸调</span></div>' + mdToHtml('# ' + own.q + '\n' + own.text) + '</div>' : '');
+      + '<div class="hint">' + (hist.length ? '这一次写出来，会和上一版左右对照。' : '第一遍没有对照，写完再写一遍就能比。') + '</div></div>';
+    if (!hist.length) {
+      return head + '<div class="zt-empty">还没写过。<br>给个题目，用这张调写一段；写第二遍时，左边就是上一版。</div>' + wbox;
+    }
+    var now = hist[0], prev = hist[1];
+    var body = '<div class="zt-probehead"><div class="zt-lb">本期题目</div><div class="q">' + esc(now.q || '') + '</div></div>';
+    body += prev
+      ? '<div class="zt-cols">' + probeCol2(prev, '上一版', false) + probeCol2(now, '这一版', true) + '</div>'
+      : '<div class="zt-cols">' + probeCol2(now, '这一版', true) + '</div>';
+    body += '<div class="zt-note">' + (prev ? '同一题目、同一模型，差别只在协议：左边是上一次写的，右边是这一次。' : '这是第一遍。改完协议再写一次，就会和它左右对照。') + '</div>';
+    return head + body + wbox;
   }
 
   function render() {
     var root = document.getElementById('zt-screen');
     if (!root) return;
+    if (S.page === 'card' && !card()) { S.page = 'list'; S.tab = 'list'; }
     var body = S.page === 'card' ? pageCard() : (S.tab === 'tpl' ? pageTpl() : (S.tab === 'probe' ? pageProbe() : pageList()));
     root.innerHTML = shell(body);
     bind();
@@ -67588,7 +67562,7 @@ function wb2DeleteEntry() {
     if (ed) ed.onclick = function () {
       var sheet = document.getElementById('zt-sheet');
       if (S.editing && sheet) {
-        var c = card();
+        var c = card(); if (!c) return;
         c.rawHtml = sheet.innerHTML; c.rawOverride = sheet.innerText; c.ver = (c.ver || 1) + 1;
         S.editing = false; save(); render(); toast('已保存 · v' + c.ver);
       } else { S.editing = true; render(); }
@@ -67597,13 +67571,14 @@ function wb2DeleteEntry() {
     var sv = root.querySelector('#zt-save');
     if (sv) sv.onclick = function () {
       var sheet = document.getElementById('zt-sheet'); if (!sheet) return;
-      var c = card();
+      var c = card(); if (!c) return;
       c.rawHtml = sheet.innerHTML; c.rawOverride = sheet.innerText; c.ver = (c.ver || 1) + 1;
       S.editing = false; save(); render(); toast('已保存 · v' + c.ver);
     };
     var sw = root.querySelector('#zt-swap');
     if (sw) sw.onclick = function () {
-      var c = card(); c.tpl = S.tpl; c.ver = (c.ver || 1) + 1; c.rawOverride = null; c.rawHtml = null;
+      var c = card(); if (!c) return;
+      c.tpl = S.tpl; c.ver = (c.ver || 1) + 1; c.rawOverride = null; c.rawHtml = null;
       save(); render(); toast('已按「' + curTpl().name + '」重排 · v' + c.ver);
     };
     var rc = root.querySelector('#zt-recast'); if (rc) rc.onclick = doRecast;
@@ -67632,9 +67607,6 @@ function wb2DeleteEntry() {
         r.readAsText(f);
       };
     }
-    root.querySelectorAll('[data-zt-pv]').forEach(function (el) {
-      el.onclick = function () { S.probe = el.dataset.ztPv; render(); };
-    });
     var pg = root.querySelector('#zt-probe-go'); if (pg) pg.onclick = doProbe;
   }
 
@@ -67665,7 +67637,7 @@ function wb2DeleteEntry() {
       var txt = await ztAI(SYS_CAST, castUserPrompt(desc, t, null), 3600);
       var obj = pickJson(txt);
       if (!obj) throw new Error('模型没按 JSON 回，稍后再试一次');
-      var nc = { id: 'c' + Date.now(), name: (obj.name || desc).slice(0, 24), tpl: S.tpl, ver: 1, segs: Object.assign({}, JSON.parse(JSON.stringify(SEED[0].segs)), { cust: {} }) };
+      var nc = { id: 'c' + Date.now(), name: (obj.name || desc).slice(0, 24), tpl: S.tpl, ver: 1, segs: Object.assign({}, JSON.parse(JSON.stringify(SKEL))) };
       if (t.custom) nc.segs.cust = Object.assign({}, S.customBlocks || {});
       fillCard(nc, obj);
       if (t.custom) { (S.customSegs || []).forEach(function (k) { if (k.indexOf('x:') === 0 && !(nc.segs.cust || {})[k.slice(2)]) nc.segs.cust[k.slice(2)] = (S.customBlocks || {})[k] || ''; }); }
@@ -67684,7 +67656,8 @@ function wb2DeleteEntry() {
     var dir = inp && inp.value.trim();
     if (!dir) { toast('说个方向：更短句 / 去形容词 / 再收紧'); return; }
     if (S.busy) return;
-    var c = card(); S.busy = true; mask(true, '正在重铸');
+    var c = card(); if (!c) { toast('先铸一张调'); return; }
+    S.busy = true; mask(true, '正在重铸');
     try {
       var txt = await ztAI(SYS_CAST, '改动方向：' + dir + '\n\n' + castUserPrompt(c.name, tplById(c.tpl || 't1'), c), 3800);
       var obj = pickJson(txt);
@@ -67703,13 +67676,17 @@ function wb2DeleteEntry() {
     var q = inp && inp.value.trim();
     if (!q) { toast('先给个题目'); return; }
     if (S.busy) return;
-    var c = card(); S.busy = true; mask(true, '正在试笔');
+    var c = card(); if (!c) { toast('先铸一张调'); return; }
+    S.busy = true; mask(true, '正在试笔');
     try {
       var sys = buildRaw(c) + '\n\n只输出正文，不要标题、不要解释、不要分点，按上面的协议写。';
       var txt = await ztAI(sys, q, 1200);
       var clean = String(txt || '').replace(/^#.*$/gm, '').trim();
-      S.probeText = { q: q, text: clean, meta: '按「' + c.name + '」现写' };
-      mask(false); render(); toast('写完了');
+      var arr = (S.probes && S.probes[c.id]) || [];
+      arr.unshift({ q: q, text: clean, name: c.name, ver: c.ver || 1 });
+      if (arr.length > 4) arr = arr.slice(0, 4);
+      S.probes[c.id] = arr;
+      save(); mask(false); render(); toast('写完了');
     } catch (e) {
       mask(false);
       if (e && e.code === 'NO_API') showAPI(); else toast('试笔失败：' + ((e && e.message) || e));
