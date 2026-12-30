@@ -10868,6 +10868,26 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 #zt-screen .zt-mask .tx{font-size:11px; letter-spacing:.24em; color:var(--zt-ink3);}
 #zt-screen .zt-mask .tx b{display:block; font-size:15px; color:var(--zt-ink); letter-spacing:.1em; margin-bottom:6px; font-weight:400;}
 
+/* 思路块 */
+#zt-screen .zt-why{margin:8px 0 2px; border-left:2px solid var(--zt-red); padding:4px 0 4px 11px;}
+#zt-screen .zt-why .lb{font-size:11px; letter-spacing:.14em; color:var(--zt-red); margin-bottom:5px;}
+#zt-screen .zt-why ol{margin:0; padding-left:15px;}
+#zt-screen .zt-why li{font-size:12.2px; line-height:1.95; color:var(--zt-ink2); margin:3px 0;}
+#zt-screen .zt-why p{margin:4px 0 0; font-size:11.5px; line-height:1.9; color:var(--zt-ink3);}
+/* 示例页：选调 */
+#zt-screen .zt-picks{display:flex; gap:6px; overflow-x:auto; padding:2px 0 9px; margin-top:-2px;}
+#zt-screen .zt-picks::-webkit-scrollbar{display:none;}
+#zt-screen .zt-picks button{flex:none; border:1px solid var(--zt-line); background:#fff; color:var(--zt-ink2); font-family:var(--ztf); font-size:11.5px; padding:5px 11px; cursor:pointer; white-space:nowrap; letter-spacing:.04em;}
+#zt-screen .zt-picks button.on{background:var(--zt-ink); border-color:var(--zt-ink); color:#fff;}
+/* 示例页：整篇 */
+#zt-screen .zt-article{margin-top:12px; padding:14px 15px 16px;}
+#zt-screen .zt-article .at-h{font-size:17.5px; line-height:1.55; letter-spacing:.02em; margin:10px 0 8px; font-weight:400; color:var(--zt-ink);}
+#zt-screen .zt-article .at-body{font-size:13.6px; line-height:2.05; color:var(--zt-ink2); text-align:justify;}
+#zt-screen .zt-foot .dt-copy{border:0; background:none; font-family:var(--ztf); font-size:11px; color:var(--zt-red); text-decoration:underline; cursor:pointer; padding:0 2px;}
+/* 四个版签略收紧 */
+#zt-screen .zt-tabs button i{font-size:8.5px;}
+#zt-screen .zt-tabs button b{font-size:12.5px;}
+
 </style>
 </head>
 
@@ -67152,7 +67172,7 @@ function wb2DeleteEntry() {
   /* 不内置任何文风：列表一开始是空的，全部由用户自己铸 */
   var SKEL = { tone: '', sny: '', lexPre: '', lexBan: [], rht: '', emo: '', pov: '', exGood: '', exBad: '', exWhy: '', ban: [], cust: {} };
 
-  var S = { page: 'list', tab: 'list', cardId: '', tpl: 't1', customRaw: '', customSegs: [], editing: false, busy: false, probes: {} };
+  var S = { page: 'list', tab: 'list', cardId: '', tpl: 't1', customRaw: '', customSegs: [], editing: false, busy: false, probes: {}, demos: {}, demoCard: '', why: false };
   var cards = [];
 
   /* ---------- 存取 ---------- */
@@ -67165,18 +67185,22 @@ function wb2DeleteEntry() {
       // 旧版内置的两张示例卡清掉，只留用户自己铸的
       cards = o.cards.filter(function (c) { return c && c.id !== 'c1' && c.id !== 'c2'; });
       S.tpl = o.tpl || 't1'; S.customRaw = o.customRaw || ''; S.customSegs = o.customSegs || [];
-      S.probes = o.probes || {};
+      S.probes = o.probes || {}; S.demos = o.demos || {};
       var keep = '';
       for (var q = 0; q < cards.length; q++) if (cards[q].id === o.cardId) { keep = o.cardId; break; }
       S.cardId = keep || (cards.length ? cards[0].id : '');
     } else {
-      cards = []; S.probes = {}; S.cardId = '';
+      cards = []; S.probes = {}; S.demos = {}; S.cardId = '';
     }
   }
   function save() {
-    var o = { cards: cards, tpl: S.tpl, customRaw: S.customRaw, customSegs: S.customSegs, cardId: S.cardId, probes: S.probes };
+    var o = { cards: cards, tpl: S.tpl, customRaw: S.customRaw, customSegs: S.customSegs, cardId: S.cardId, probes: S.probes, demos: S.demos };
     var str = JSON.stringify(o);
     try { if (window.__mxgLVSet) window.__mxgLVSet(K, str); else localStorage.setItem(K, str); } catch (e) {}
+  }
+  function cardById(id) {
+    for (var i = 0; i < cards.length; i++) if (cards[i].id === id) return cards[i];
+    return null;
   }
   function card() {
     for (var i = 0; i < cards.length; i++) if (cards[i].id === S.cardId) return cards[i];
@@ -67310,8 +67334,10 @@ function wb2DeleteEntry() {
     '你是「铸调」——把一句模糊的调子铸成一整份可直接复制使用的文风协议。',
     '铁律：文风是文字本身的组织方式（选词、句法、段落推进、节奏、语气），属于写作，不属于被写的人。协议只能约束文字怎么写，绝不规定人物性格、身份、情节、题材。',
     '用冷静的文风可以写一个热烈的人；用华丽的文风可以写一个寡言的人——人不变，变的是文字形态。',
+    '同一张调能拿去写任何题材：一悲的调也能写甜蜜恋爱，只是用它的方式写。所以协议里不出现「适合写…」「用于…场景」这类限定，也不绑定情绪对象；任何一句会让人看出「这只能写某种故事」的话，都得改掉。',
     '禁忌条目要写成「这套文字不做的事」的陈述句，不写成「禁止XX」的命令句。',
     '文字要具体、能落地，不用形容词堆砌，不出现「氛围感」这类空话。',
+    '另外要为这张调留下思路：每条判断给一句依据——为什么这样定句子长短、为什么禁这几个词、为什么范例这么写，说人话，第一人称「我」，不要流程套话。',
     '只输出一个 JSON 对象，不要任何解释、不要 markdown 代码块围栏。'
   ].join('\n');
 
@@ -67326,7 +67352,8 @@ function wb2DeleteEntry() {
     }).join('；');
     var p = '要铸的调子：' + desc + '\n\n当前模板「' + tpl.name + '」需要的板块字段：' + need + '\n';
     if (exist) p += '\n这是上一版协议全文（改动方向见上，保留其中仍然有效的部分，只改需要的）：\n' + buildRaw(exist) + '\n';
-    p += '\n输出 JSON 结构：{"name":"调子名(简短,不超过12字)","segs":{...上面要的字段...}}';
+    p += '\n输出 JSON 结构：{"name":"调子名(简短,不超过12字)","why":["为什么这样定句式：...","为什么禁这几个词：...","为什么范例这么写：..."],"segs":{...上面要的字段...}}';
+    p += '\nwhy 写 3 到 6 条，每条一句话，讲你怎么判断的，不要复述条款。';
     return p;
   }
 
@@ -67341,6 +67368,7 @@ function wb2DeleteEntry() {
     if (Array.isArray(sg.ban)) s.ban = sg.ban;
     if (sg.cust && typeof sg.cust === 'object') s.cust = Object.assign({}, s.cust || {}, sg.cust);
     nc.segs = s;
+    if (Array.isArray(obj.why)) nc.why = obj.why.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 8);
     if (obj.name) nc.name = String(obj.name).trim();
     return nc;
   }
@@ -67407,7 +67435,7 @@ function wb2DeleteEntry() {
       var cn = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
       ymd = ['二〇' + String(d.getFullYear()).slice(2).replace(/(\d)/g, function (x) { var m = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return m[+x]; }) + '年', cn[mm - 1] + '月', dd + '日'];
     } catch (e) {}
-    var tabs = [['list', '第一版', '我的调'], ['tpl', '第二版', '模板'], ['probe', '第三版', '试笔']];
+    var tabs = [['list', '第一版', '我的调'], ['tpl', '第二版', '模板'], ['probe', '第三版', '试笔'], ['demo', '第四版', '示例']];
     return '<div class="zt-mast">'
       + '<div class="zt-top">'
       + '<button class="zt-back" id="zt-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
@@ -67452,12 +67480,22 @@ function wb2DeleteEntry() {
       + '<div class="zt-foot">按「' + esc(curTpl().name) + '」出卡 · 铸造后可在纸上直接改 · 不满意就回来说个方向</div>';
   }
 
+  function whyBox(c) {
+    var list = (c.why || []);
+    var inner = list.length
+      ? '<div class="lb">这张调是怎么想出来的</div><ol>' + list.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ol>'
+      : '<div class="lb">这张调没留思路</div><p>早先铸的卡没存思路。回下面「说方向重铸」随便给个方向重出一遍，就会带上它为什么这么定。</p>';
+    return '<div class="zt-why" id="zt-whybox"' + (S.why ? '' : ' style="display:none"') + '>' + inner + '</div>';
+  }
+
   function pageCard() {
     var c = card(), t = tplById(c.tpl || 't1'), raw = buildRaw(c);
     var body = c.rawHtml ? c.rawHtml : mdToHtml(raw);
     return '<div class="zt-bar"><div class="t">协议原稿 · ' + activeSegs(c).length + ' 板块</div>'
+      + '<button class="act' + (S.why ? ' solid' : '') + '" id="zt-why">思路</button>'
       + '<button class="act" id="zt-copy">复制</button>'
       + '<button class="act solid" id="zt-edit">' + (S.editing ? '完成' : '改稿') + '</button></div>'
+      + whyBox(c)
       + (S.tplTouched && c.tpl !== S.tpl ? '<div class="zt-swap">当前模板「' + esc(curTpl().name) + '」· 这张还是「' + esc(t.name) + '」<button id="zt-swap">按新模板重排</button></div>' : '')
       + '<article class="zt-sheet" id="zt-sheet"' + (S.editing ? ' contenteditable="true" spellcheck="false"' : '') + '>'
       + '<div class="zt-flag"><span>' + esc(t.name) + '</span><i></i><span>v' + (c.ver || 1) + '</span><i></i><span>铸调</span></div>'
@@ -67525,11 +67563,60 @@ function wb2DeleteEntry() {
     return head + body + wbox;
   }
 
+  function pageDemo() {
+    var head = '<div class="zt-kicker">整篇示例</div>';
+    if (!cards.length) return head + '<div class="zt-empty">先去第一版铸一张调，再回来写整篇。</div>';
+    if (!cardById(S.demoCard)) S.demoCard = S.cardId || cards[0].id;
+    var cur = cardById(S.demoCard) || cards[0];
+    var picks = '<div class="zt-picks">' + cards.map(function (c) {
+      return '<button data-zt-pick="' + c.id + '" class="' + (c.id === cur.id ? 'on' : '') + '">' + esc(c.name || '未名') + '</button>';
+    }).join('') + '</div>';
+    var one = (S.demos && S.demos[cur.id]) || null;
+    var article = '';
+    if (one) {
+      article = '<article class="zt-sheet zt-article" id="zt-demo-sheet"><div class="zt-flag"><span>' + esc(cur.name) + '</span><i></i><span>v' + (cur.ver || 1) + '</span><i></i><span>' + esc(one.q || '') + '</span></div>'
+        + '<h1 class="at-h">' + esc(one.q || '') + '</h1>'
+        + '<div class="at-body">' + esc(String(one.text || '')).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>') + '</div></article>'
+        + '<div class="zt-foot"><b>整篇</b>' + String(one.text || '').length + ' 字 · 用的是「' + esc(cur.name) + '」v' + (cur.ver || 1) + ' · <button class="dt-copy" id="zt-demo-copy">复制全文</button></div>';
+    }
+    return head
+      + '<h2 class="zt-h1">拿一张调，写一整篇</h2>'
+      + '<p class="zt-deck">和第三版不同：这里是完整文章，可以随时换调，也可以换题材——同一张调能写任何事，只是用它的方式写。</p>'
+      + '<div class="zt-thick"></div>'
+      + '<div class="zt-lb">这篇用哪张调</div>' + picks
+      + '<div class="zt-write"><div class="zt-lb">题材 / 场景</div>'
+      + '<div class="zt-row"><input id="zt-demo-in" placeholder="写什么事都行，反差越大越能看出调子，比如：告白成功那天"><button class="send" id="zt-demo-go">写一篇</button></div>'
+      + '<div class="hint">整篇一次出完，长一点；写完可复制，也能换张调再写同一题材比着看。</div></div>'
+      + article;
+  }
+
+  async function doDemo() {
+    var inp = document.getElementById('zt-demo-in');
+    var q = inp && inp.value.trim();
+    if (!q) { toast('给个题材或场景'); return; }
+    var c = cardById(S.demoCard) || card();
+    if (!c) { toast('先铸一张调'); return; }
+    if (S.busy) return;
+    S.busy = true; mask(true, '正在写整篇');
+    try {
+      var sys = buildRaw(c) + '\n\n只输出正文：不要标题、不要解释、不要分点提纲、不要在文末总结或抒情收尾。按这套文字，把这个题材写成完整的一篇。';
+      var txt = await ztAI(sys, '题材 / 场景：' + q + '\n同一张调可以写任何题材，包括跟它气质差很远的那种——用它的方式写。', 4000);
+      var clean = String(txt || '').replace(/^#.*$/gm, '').trim();
+      if (!clean) throw new Error('模型没出内容');
+      S.demos = S.demos || {};
+      S.demos[c.id] = { q: q, text: clean, name: c.name, ver: c.ver || 1, at: Date.now() };
+      save(); mask(false); render(); toast('写好了');
+    } catch (e) {
+      mask(false);
+      if (e && e.code === 'NO_API') showAPI(); else toast('写失败：' + ((e && e.message) || e));
+    } finally { S.busy = false; }
+  }
+
   function render() {
     var root = document.getElementById('zt-screen');
     if (!root) return;
     if (S.page === 'card' && !card()) { S.page = 'list'; S.tab = 'list'; }
-    var body = S.page === 'card' ? pageCard() : (S.tab === 'tpl' ? pageTpl() : (S.tab === 'probe' ? pageProbe() : pageList()));
+    var body = S.page === 'card' ? pageCard() : (S.tab === 'tpl' ? pageTpl() : (S.tab === 'probe' ? pageProbe() : (S.tab === 'demo' ? pageDemo() : pageList())));
     root.innerHTML = shell(body);
     bind();
   }
@@ -67557,6 +67644,8 @@ function wb2DeleteEntry() {
     }
     var cast = root.querySelector('#zt-cast'); if (cast) cast.onclick = doCast;
 
+    var wy = root.querySelector('#zt-why');
+    if (wy) wy.onclick = function () { S.why = !S.why; render(); };
     var cp = root.querySelector('#zt-copy'); if (cp) cp.onclick = function () { doCopy(); };
     var ed = root.querySelector('#zt-edit');
     if (ed) ed.onclick = function () {
@@ -67608,6 +67697,16 @@ function wb2DeleteEntry() {
       };
     }
     var pg = root.querySelector('#zt-probe-go'); if (pg) pg.onclick = doProbe;
+    root.querySelectorAll('[data-zt-pick]').forEach(function (el) {
+      el.onclick = function () { S.demoCard = el.dataset.ztPick; render(); };
+    });
+    var dg = root.querySelector('#zt-demo-go'); if (dg) dg.onclick = doDemo;
+    var dc = root.querySelector('#zt-demo-copy');
+    if (dc) dc.onclick = function () {
+      var c = cardById(S.demoCard) || card();
+      var one = c && S.demos && S.demos[c.id];
+      if (one) copyText(one.text);
+    };
   }
 
   function applyCustom(txt) {
@@ -67693,9 +67792,8 @@ function wb2DeleteEntry() {
     } finally { S.busy = false; }
   }
 
-  function doCopy() {
-    var raw = buildRaw(card());
-    var done = function () { toast('整份已复制'); };
+  function copyText(raw, okTxt) {
+    var done = function () { toast(okTxt || '已复制'); };
     var fail = function () {
       try {
         var ta = document.createElement('textarea'); ta.value = raw; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -67704,6 +67802,10 @@ function wb2DeleteEntry() {
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).then(done, fail);
     else fail();
+  }
+  function doCopy() {
+    var c = card(); if (!c) return;
+    copyText(buildRaw(c), '整份已复制');
   }
 
   load();
