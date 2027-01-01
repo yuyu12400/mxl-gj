@@ -14143,7 +14143,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                     </div>
                     <div class="cs-sec">
                       <div class="cs-h"><b>PLAYBACK</b><em>新消息到了就念</em></div>
-                      <div class="cs-sw"><span>新消息自动朗读</span><i class="tg" id="cs-vo-autoread"></i></div>
+                      <div class="cs-sw"><span>新语音自动播放</span><i class="tg" id="cs-vo-autoread"></i></div>
                       <div class="cs-sw"><span>旁白不读</span><i class="tg" id="cs-vo-skipnar"></i></div>
                     </div>
                     <button type="button" class="cs-link" id="cs-vo-open">去设置里加新声音 / 填 Key</button>
@@ -14573,6 +14573,30 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .voA #vo-pull-open{border:1px solid var(--ink);background:#fff;border-radius:999px;font-family:inherit;font-size:11.5px;padding:8px 13px;letter-spacing:.02em;cursor:pointer;color:var(--ink)}
 .voA #vo-pull-open.off{border-color:#c9c9cd;color:#a8a8b0;cursor:default}
 .voA #vo-pull-meta{font-style:normal;font-size:10px;color:#9a9aa2;letter-spacing:.04em;text-align:right;line-height:1.35}
+/* ===== 语音总开关（master） ===== */
+.voA .vo-master{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;background:#0b0b0c;color:#fff;border:1px solid #0b0b0c;border-radius:0;padding:14px 15px;margin:13px 0 2px;font-family:inherit;text-align:left;cursor:pointer;}
+.voA .vo-master .l{min-width:0}
+.voA .vo-master .l b{display:block;font-size:15.5px;font-weight:600;letter-spacing:.01em;line-height:1.2}
+.voA .vo-master .l em{display:block;font-style:normal;font-size:9.5px;color:rgba(255,255,255,.62);margin-top:4px;letter-spacing:.02em;line-height:1.45}
+.voA .vo-master .tg{width:46px;height:26px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);position:relative;flex:none;transition:.18s}
+.voA .vo-master .tg:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.65);transition:.18s}
+.voA .vo-master .tg.on{border-color:#fff;background:#fff}
+.voA .vo-master .tg.on:after{left:23px;background:#0b0b0c}
+.voA .vo-master.off{background:#fff;color:#0b0b0c;border-color:rgba(11,11,12,.28)}
+.voA .vo-master.off .l em{color:#9a9aa2}
+.voA .vo-master.off .tg{border-color:rgba(11,11,12,.3);background:none}
+.voA .vo-master.off .tg:after{background:#c9c9d1}
+.voA .vo-master.off .tg.on{border-color:#0b0b0c;background:#0b0b0c}
+.voA .vo-master.off .tg.on:after{background:#fff}
+.voA .vo-offhint{font-size:10px;color:#a4443c;letter-spacing:.02em;line-height:1.65;margin:7px 0 0;display:none}
+.voA .vo-offhint.show{display:block}
+/* 语音条播放态 */
+.voice-bubble.mgv-playing{position:relative}
+.voice-bubble.mgv-playing .vw i{animation:mgvWave .7s ease-in-out infinite}
+.voice-bubble.mgv-playing .vw i:nth-child(2){animation-delay:.1s}
+.voice-bubble.mgv-playing .vw i:nth-child(3){animation-delay:.2s}
+.voice-bubble.mgv-playing .vw i:nth-child(4){animation-delay:.3s}
+@keyframes mgvWave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
 #mxg-voice-drawer[hidden]{display:none!important}
 #mxg-voice-drawer{position:fixed;inset:0;z-index:999999}
 #mgv-mask{position:absolute;inset:0;background:rgba(10,10,10,.38)}
@@ -17646,6 +17670,12 @@ function __mxgMain() {
       </div>
       <div class="vo-hero"><span class="pill">TEXT&nbsp;TO&nbsp;SPEECH</span><span class="sl">save a voice, keep it.</span></div>
 
+      <button type="button" class="vo-master off" id="vo-master" aria-pressed="false">
+        <span class="l"><b>启用语音</b><em>关闭后不出声，点语音条也不读，设置照旧留着</em></span>
+        <i class="tg" id="vo-master-tg"></i>
+      </button>
+      <p class="vo-offhint" id="vo-offhint">语音已关闭 · 想听声音就先把上面打开</p>
+
       <div class="vo-sec">
         <div class="vo-h"><b>01 PROVIDER</b><em>二选一，另一家留空</em></div>
         <button type="button" class="vo-prow" id="vo-prov-minimax" data-vprov="minimax"><span class="l"><b>MiniMax</b><em>speech-2.8 · 中文自然 · 音色可克隆</em></span><span class="r">SELECT</span></button>
@@ -17717,8 +17747,8 @@ function __mxgMain() {
       </div>
 
       <div class="vo-sec">
-        <div class="vo-h"><b>05 PLAYBACK</b><em>新消息到了就念</em></div>
-        <div class="vo-sw"><span>新消息自动朗读</span><i class="tg" id="vo-autoread"></i></div>
+        <div class="vo-h"><b>05 PLAYBACK</b><em>角色发语音才念 · 点语音条可重听</em></div>
+        <div class="vo-sw"><span>新语音自动播放</span><i class="tg" id="vo-autoread"></i></div>
         <div class="vo-sw"><span>旁白不读</span><i class="tg" id="vo-skipnar"></i></div>
       </div>
     </section>
@@ -17811,7 +17841,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.57.0";
+  const APP_VERSION = "v6.57.1";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -24055,13 +24085,8 @@ function __mxgMain() {
       } else {
         const voiceBubble = e.target.closest(".voice-bubble");
         if (voiceBubble) {
-          const transcript = voiceBubble.querySelector(".voice-transcript")
-            || voiceBubble.closest(".message-wrapper").querySelector(".voice-transcript");
-          if (transcript) {
-            transcript.classList.toggle("active");
-            /* 气泡高度变了，时间戳要重新贴边 */
-            try { setTimeout(function () { window.__mxgPlaceTimes && window.__mxgPlaceTimes(messageArea); }, 30); } catch (eT) {}
-          }
+          /* 点语音条 = 出声；语音关掉时只给提示。转写原文常显，不做收起 */
+          try { if (window.__mgVoicePlayBubble) window.__mgVoicePlayBubble(voiceBubble); } catch (eVb) {}
         }
         const pvCard = e.target.closest(".pv-card");
         if (pvCard) {
@@ -25721,6 +25746,8 @@ function __mxgMain() {
       const transcriptDiv = document.createElement("span");
       transcriptDiv.className = "voice-transcript";
       transcriptDiv.textContent = voiceMatch[1].trim();
+      /* 语音条默认就把原文摆出来（外语角色看原文，中文看转写），点文字可收起 */
+      transcriptDiv.classList.add("active");
       bubbleElement.appendChild(transcriptDiv);
     } else if (photoVideoMatch) {
       const pvDesc2 = photoVideoMatch[1].trim();
@@ -27201,9 +27228,10 @@ function __mxgMain() {
       if (_olRaw && !mxgIsChineseLang(_olRaw)) {
         const _ol = mxgLangLabel(_olRaw);
         if (character && character.autoTranslate) {
-          prompt += "翻译（硬性要求）：整条回复的最后，另起一行单独写「【译】」，紧接着把这一整条回复完整译成简体中文——原文和译文一一对应，不省略、不改写、不加解释。[旁白：…] 这类标记原样保留，标记里的内容本来就是中文，照抄即可。除了这一处【译】，正文任何位置都不允许出现译文或别处的中文。\n";
+          prompt += "翻译（硬性要求）：整条回复的最后，另起一行单独写「【译】」，接着按上面消息的先后顺序逐条给出中文译文：每条消息的译文单独占一行，条与条之间用单独一行 --- 隔开。译文只写译成中文的话本身，不要保留 [xx的语音：…]、[xx的消息：…] 这类包装标记，不要写表情包名称，也不要译【心声】。行数要和上面消息的条数一致，不省略、不改写、不加解释。[旁白：…] 原样保留，标记里的内容本来就是中文，照抄即可。除了这一处【译】，正文任何位置都不允许出现译文或别处的中文。\n";
         }
         prompt += "语言（硬性要求）：你的每一条回复都必须用" + _ol + "书写——对话与正文全部用" + _ol + "，不能出现中文句子。语气、口语感和网络用词都按" + _ol + "母语者的自然说法来，不要写成翻译腔。只允许三处用中文：①以 [旁白： 开头、以 ] 结尾的旁白——旁白是给我看的画面提示，不是你说出口的话，必须用简体中文写；②我在括号里明确要求你说中文；③引用中文原文（书名、歌名、聊天截图里的内容）。\n";
+        prompt += "语音（硬性要求）：[" + rn + "的语音：…] 里的内容是我亲耳听到的声音，必须用" + _ol + "书写，不能出现中文；它的中文意思放进【译】里对应的那一行。语音条只会显示和朗读这段原文。\n";
       } else {
         prompt += "语言：你的回复使用简体中文书写。\n";
       }
@@ -28817,14 +28845,8 @@ function __mxgMain() {
     }
     if (__inlineTrans) {
       try {
-        const __h = chat && chat.history ? chat.history : [];
-        for (let i = __h.length - 1; i >= 0; i--) {
-          const m = __h[i];
-          if (m && m.role === "assistant" && m.type !== "system" && m.type !== "action" && m.type !== "meta" && m.status !== "revoked") {
-            if (!m.trans) m.trans = __inlineTrans;
-            break;
-          }
-        }
+        /* v6.57.1：整段【译】按本轮消息逐条拆开，拆不齐就丢弃交给逐条补翻 */
+        mxgApplyInlineTrans(__inlineTrans, __trArr.slice(__trStart), chat);
       } catch (eITa) {}
     }
     saveData();
@@ -28864,6 +28886,8 @@ function __mxgMain() {
               const __msgs = __news.map(function (mid) { return (chat.history || []).find(function (x) { return x.id === mid; }); })
                 .filter(function (m) {
                   if (!m || m.role !== "assistant" || m.trans || m.loading || m.type === "system" || m.type === "meta") return false;
+                  /* 表情包名称不翻译：它不是角色说的话 */
+                  if (/^\s*\[[^\]]{0,24}?(?:发送的表情包|的表情包)[：:][\s\S]*\]\s*$/.test(String(m.content || ""))) return false;
                   /* v6.54.1：中文旁白不翻译，只有外语旁白才需要转中文 */
                   if (m.type === "action") return /[A-Za-z\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF]/.test(String(m.content || ""));
                   return true;
@@ -34762,6 +34786,55 @@ function __mxgMain() {
     return { has: false, main: s, trans: "" };
   }
 
+  /* ===== 同一次回复里带的【译】：按本轮消息逐条拆开 =====
+     拆不齐就整段丢弃，交给逐条补翻——绝不能把一大坨包装 + 心声塞给最后一条 */
+  function mxgTransSegs(raw) {
+    let t = String(raw || "");
+    /* 心声不译：从【心声】/[心声： 开始到结尾全切掉 */
+    t = t.replace(/[【\[]\s*心声\s*[】\]]?[：:]?[\s\S]*$/, " ");
+    /* 旁白单独成段，保留标记（渲染端要按 [旁白：…] 分段显示） */
+    t = t.replace(/\[(旁白|动作)[：:]([\s\S]*?)\]/g, function (all, tag, inner) {
+      return "\n[" + tag + "：" + inner + "]\n";
+    });
+    /* [xx的语音：…] [xx的消息：…] 之类包装 → 只留内容，并各自成段；表情包不占译文 */
+    t = t.replace(/\[[^\]]{0,24}?(?:的语音|的消息|发送的表情包|的表情包|发来的照片\/视频|转发了一个论坛帖)[：:]([\s\S]*?)\]/g, function (all, inner) {
+      if (/表情包/.test(all)) return "\n";
+      return "\n" + inner + "\n";
+    });
+    /* 残余包装（不含旁白）与标签 */
+    t = t.replace(/\[(?!旁白|动作)[^\]]{0,24}?[：:][\s\S]*?\]/g, " ");
+    t = t.replace(/【[^】]{0,12}】/g, " ");
+    /* 分隔线、列表编号、空行统一当段落边界 */
+    t = t.replace(/^[ \t]*[-—–－]{3,}[ \t]*$/gm, "\n");
+    t = t.replace(/^[ \t]*(?:\d+[.、)]|[-·•])[ \t]*/gm, "");
+    return t.split(/\r?\n+/).map(function (s) { return s.replace(/[ \t]+/g, " ").trim(); }).filter(Boolean);
+  }
+  function mxgApplyInlineTrans(raw, ids, chat) {
+    try {
+      if (!raw) return;
+      const h = (chat && chat.history) || [];
+      const list = (ids || []).map(function (id) {
+        return h.find(function (x) { return String(x.id) === String(id); });
+      }).filter(function (m) {
+        if (!m || m.role !== "assistant" || m.type === "system" || m.type === "meta" || m.status === "revoked") return false;
+        /* 表情包 / 图片 / 转账这类卡片不占译文行，别让它把对位错开 */
+        if (/^\s*\[[^\]]{0,24}?(?:的表情包|发送的表情包|发来的照片\/视频|转发了一个论坛帖)[：:][\s\S]*\]\s*$/.test(String(m.content || ""))) return false;
+        return true;
+      });
+      if (!list.length) return;
+      const segs = mxgTransSegs(raw);
+      if (!segs.length) return;
+      if (segs.length === list.length) {
+        list.forEach(function (m, i) { if (!m.trans) m.trans = segs[i]; });
+        return;
+      }
+      /* 一条对一条（模型把整段写成一段译文） */
+      if (segs.length === 1 && list.length === 1 && !list[0].trans) {
+        list[0].trans = segs[0];
+      }
+    } catch (e) {}
+  }
+
   /* ===== 语音（TTS）：MiniMax / ElevenLabs · 预设音色 ===== */
   const mgVoiceCache = new Map();
   let mgVoiceAudio = null, mgVoiceBusy = false;
@@ -34802,6 +34875,7 @@ function __mxgMain() {
   }
   function mgVoiceReady() {
     const v = mgVoiceCfg();
+    if (v.enabled === false) return false;
     if (v.provider === "minimax") return !!String(v.mm.key || "").trim();
     if (v.provider === "elevenlabs") return !!String(v.el.key || "").trim();
     return false;
@@ -34845,7 +34919,46 @@ function __mxgMain() {
     for (let i = 0; i < n; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
     return out;
   }
-  async function mgVoiceTTS(text, charIdOrVid, byVoice) {
+  /* 角色设的输出语言 → MiniMax language_boost / ElevenLabs language_code */
+  function mgvLangEnum(raw) {
+    const s = String(raw || "").toLowerCase();
+    if (!s) return "";
+    const T = [
+      [/^(日语|日文|日本語|japanese|ja|jp)$/i, "Japanese"],
+      [/^(韩语|韩文|朝鲜语|한국어|korean|ko|kr)$/i, "Korean"],
+      [/^(英语|英文|english|en|us|uk)$/i, "English"],
+      [/^(法语|法文|français|french|fr)$/i, "French"],
+      [/^(德语|德文|deutsch|german|de)$/i, "German"],
+      [/^(西班牙语|español|spanish|es)$/i, "Spanish"],
+      [/^(葡萄牙语|português|portuguese|pt)$/i, "Portuguese"],
+      [/^(意大利语|italiano|italian|it)$/i, "Italian"],
+      [/^(俄语|俄文|русский|russian|ru)$/i, "Russian"],
+      [/^(泰语|ไทย|thai|th)$/i, "Thai"],
+      [/^(越南语|tiếng việt|vietnamese|vi)$/i, "Vietnamese"],
+      [/^(阿拉伯语|العربية|arabic|ar)$/i, "Arabic"],
+      [/^(土耳其语|türkçe|turkish|tr)$/i, "Turkish"],
+      [/^(荷兰语|nederlands|dutch|nl)$/i, "Dutch"],
+      [/^(希腊语|ελληνικά|greek|el)$/i, "Greek"],
+      [/^(粤语|广东话|cantonese|yue)$/i, "Chinese,Yue"],
+      [/^(中文|简体中文|繁体中文|汉语|普通话|chinese|zh)$/i, "Chinese"]
+    ];
+    for (let i = 0; i < T.length; i++) if (T[i][0].test(s)) return T[i][1];
+    return "";
+  }
+  function mgvLangTag2(raw) {
+    const e = mgvLangEnum(raw);
+    const m = { Japanese: "ja", Korean: "ko", English: "en", French: "fr", German: "de", Spanish: "es",
+      Portuguese: "pt", Italian: "it", Russian: "ru", Thai: "th", Vietnamese: "vi", Arabic: "ar",
+      Turkish: "tr", Dutch: "nl", Greek: "el", Chinese: "zh" };
+    return m[e] || "";
+  }
+  function mgvCharLang(cid) {
+    try {
+      const c = (db.characters || []).find(function (x) { return String(x.id) === String(cid); });
+      return String((c && c.outputLang) || "").trim();
+    } catch (e) { return ""; }
+  }
+  async function mgVoiceTTS(text, charIdOrVid, byVoice, langHint) {
     const cfg = mgVoiceCfg();
     const plain = String(text || "").trim();
     if (!plain) throw new Error("没有可朗读的文字");
@@ -34853,7 +34966,10 @@ function __mxgMain() {
     const vid = byVoice ? String(charIdOrVid || "").trim() : mgVoiceIdFor(charIdOrVid);
     if (!vid) throw new Error("缺少 voice_id");
     const model = cfg.provider === "minimax" ? (cfg.mm.model || "speech-2.8-turbo") : (cfg.el.model || "eleven_v4_turbo");
-    const ck = cfg.provider + "|" + model + "|" + vid + "|" + plain;
+    const langRaw = String(langHint || (byVoice ? "" : mgvCharLang(charIdOrVid)) || "").trim();
+    const mmLang = mgvLangEnum(langRaw);
+    const elLang = mgvLangTag2(langRaw);
+    const ck = cfg.provider + "|" + model + "|" + vid + "|" + mmLang + "|" + plain;
     if (mgVoiceCache.has(ck)) return mgVoiceCache.get(ck);
     let blob = null;
     if (cfg.provider === "minimax") {
@@ -34862,23 +34978,41 @@ function __mxgMain() {
       const base = mm.region === "overseas" ? "https://api.minimax.io" : "https://api.minimaxi.com";
       let url = base + "/v1/t2a_v2";
       if (String(mm.groupId || "").trim()) url += "?GroupId=" + encodeURIComponent(String(mm.groupId).trim());
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + String(mm.key).trim() },
-        body: JSON.stringify({
-          model,
-          text: plain,
-          stream: false,
-          voice_setting: { voice_id: vid, speed: Number(mm.speed) || 1, vol: 1, pitch: Number(mm.pitch) || 0 },
-          audio_setting: { sample_rate: 32000, bitrate: 128000, format: "mp3" }
-        })
-      });
+      const mmBody = {
+        model: model,
+        text: plain,
+        stream: false,
+        voice_setting: { voice_id: vid, speed: Number(mm.speed) || 1, vol: 1, pitch: Number(mm.pitch) || 0 },
+        audio_setting: { sample_rate: 32000, bitrate: 128000, format: "mp3" }
+      };
+      if (mmLang) mmBody.language_boost = mmLang;
+      const mmCall = async function (useLang) {
+        const b = Object.assign({}, mmBody);
+        if (!useLang) delete b.language_boost;
+        return fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + String(mm.key).trim() },
+          body: JSON.stringify(b)
+        });
+      };
+      let res = await mmCall(!!mmLang);
       if (!res.ok) {
         const t = await res.text().catch(function () { return ""; });
         throw new Error("HTTP " + res.status + " " + String(t).slice(0, 140));
       }
-      const j = await res.json();
-      const br = j.base_resp || {};
+      let j = await res.json();
+      let br = j.base_resp || {};
+      /* 该模型不认 language_boost 时退回不带语言再合成一次 */
+      if (br && Number(br.status_code) !== 0 && mmLang) {
+        const m0 = String(br.status_msg || "");
+        if (/language|boost|param|unsupported|invalid/i.test(m0)) {
+          res = await mmCall(false);
+          if (res.ok) {
+            j = await res.json();
+            br = j.base_resp || {};
+          }
+        }
+      }
       if (br && br.status_code && Number(br.status_code) !== 0) throw new Error(br.status_msg || ("MiniMax 错误 " + br.status_code));
       const hex = (j.data && (j.data.audio || j.data.audio_hex)) || "";
       if (!hex) throw new Error("返回里没有音频");
@@ -34887,20 +35021,40 @@ function __mxgMain() {
       const el = cfg.el;
       if (!String(el.key || "").trim()) throw new Error("缺少 ElevenLabs API Key");
       const url = "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(vid) + "?output_format=mp3_44100_128";
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "xi-api-key": String(el.key).trim() },
-        body: JSON.stringify({
-          text: plain,
-          model_id: model,
-          voice_settings: { stability: Number(el.stability), similarity_boost: Number(el.similarity), style: 0, use_speaker_boost: true }
-        })
-      });
-      if (!res.ok) {
+      const elBody = {
+        text: plain,
+        model_id: model,
+        voice_settings: { stability: Number(el.stability), similarity_boost: Number(el.similarity), style: 0, use_speaker_boost: true }
+      };
+      if (elLang) elBody.language_code = elLang;
+      const elCall = async function (useLang) {
+        const b = Object.assign({}, elBody);
+        if (!useLang) delete b.language_code;
+        return fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "xi-api-key": String(el.key).trim() },
+          body: JSON.stringify(b)
+        });
+      };
+      let res = await elCall(!!elLang);
+      if (!res.ok && elLang) {
+        const t = await res.text().catch(function () { return ""; });
+        if (/language/i.test(t)) {
+          const r2 = await elCall(false);
+          if (r2.ok) { blob = await r2.blob(); }
+          else {
+            const t2 = await r2.text().catch(function () { return ""; });
+            throw new Error("HTTP " + r2.status + " " + String(t2).slice(0, 140));
+          }
+        } else {
+          throw new Error("HTTP " + res.status + " " + String(t).slice(0, 140));
+        }
+      } else if (!res.ok) {
         const t = await res.text().catch(function () { return ""; });
         throw new Error("HTTP " + res.status + " " + String(t).slice(0, 140));
+      } else {
+        blob = await res.blob();
       }
-      blob = await res.blob();
     }
     if (!blob || !blob.size) throw new Error("音频为空");
     mgVoiceCache.set(ck, blob);
@@ -34915,6 +35069,55 @@ function __mxgMain() {
     a.onended = function () { try { URL.revokeObjectURL(url); } catch (e) {} };
     await a.play();
     return a;
+  }
+  /* ===== 语音只合成一次：内存 + IndexedDB 双层缓存（按消息 id） ===== */
+  const mgvMsgBlob = new Map();
+  let mgvIdbP = null;
+  function mgvIdb() {
+    if (mgvIdbP) return mgvIdbP;
+    mgvIdbP = new Promise(function (resolve) {
+      try {
+        const req = indexedDB.open("mxg-voice-db", 1);
+        req.onupgradeneeded = function () { try { req.result.createObjectStore("audio"); } catch (e) {} };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+    return mgvIdbP;
+  }
+  async function mgvIdbGet(key) {
+    try {
+      const idb = await mgvIdb();
+      if (!idb) return null;
+      return await new Promise(function (resolve) {
+        try {
+          const tx = idb.transaction("audio", "readonly");
+          const rq = tx.objectStore("audio").get(key);
+          rq.onsuccess = function () { resolve(rq.result || null); };
+          rq.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    } catch (e) { return null; }
+  }
+  async function mgvIdbPut(key, blob) {
+    try {
+      if (!key || !blob || blob.size > 4 * 1024 * 1024) return;
+      const idb = await mgvIdb();
+      if (!idb) return;
+      const tx = idb.transaction("audio", "readwrite");
+      tx.objectStore("audio").put(blob, key);
+    } catch (e) {}
+  }
+  /* 有缓存就复用，没有才真的去合成一次 */
+  async function mgvEnsureAudio(mid, text, charId) {
+    if (mid && mgvMsgBlob.has(mid)) return mgvMsgBlob.get(mid);
+    if (mid) {
+      const b = await mgvIdbGet(mid);
+      if (b) { mgvMsgBlob.set(mid, b); return b; }
+    }
+    const blob = await mgVoiceTTS(text, charId);
+    if (mid) { mgvMsgBlob.set(mid, blob); mgvIdbPut(mid, blob); }
+    return blob;
   }
   function mgVoicePlain(content) {
     const v = mgVoiceCfg();
@@ -35022,7 +35225,17 @@ function __mxgMain() {
   function mgVoiceSyncUI() {
     const v = mgVoiceCfg();
     const st = document.getElementById("vo-head-state");
-    if (st) st.textContent = mgVoiceReady() ? "ON · " + (v.provider === "minimax" ? "MiniMax" : "ElevenLabs") : "OFF";
+    const __vOn = v.enabled !== false;
+    if (st) st.textContent = !__vOn ? "OFF" : (mgVoiceReady() ? "ON · " + (v.provider === "minimax" ? "MiniMax" : "ElevenLabs") : "ON · 待配置");
+    const __mst = document.getElementById("vo-master");
+    if (__mst) {
+      __mst.classList.toggle("off", !__vOn);
+      __mst.setAttribute("aria-pressed", __vOn ? "true" : "false");
+      const __mtg = document.getElementById("vo-master-tg");
+      if (__mtg) __mtg.classList.toggle("on", __vOn);
+    }
+    const __oh = document.getElementById("vo-offhint");
+    if (__oh) __oh.classList.toggle("show", !__vOn);
     ["minimax", "elevenlabs"].forEach(function (k) {
       const row = document.getElementById("vo-prov-" + k);
       if (!row) return;
@@ -35099,6 +35312,12 @@ function __mxgMain() {
     document.addEventListener("click", function (ev) {
       const t = ev.target;
       if (!t || !t.closest) return;
+
+      if (t.closest("#vo-master")) {
+        mgVoiceSaveField(function (v) { v.enabled = v.enabled === false ? true : false; });
+        try { if (window.showToast) window.showToast(mgVoiceCfg().enabled === false ? "语音已关闭" : "语音已启用"); } catch (eM) {}
+        return;
+      }
 
       const prov = t.closest(".vo-prov, .vo-prow");
       if (prov && prov.dataset.vprov) {
@@ -35528,10 +35747,11 @@ function __mxgMain() {
   window.__mgVoiceIdFor = mgVoiceIdFor;
   window.__mgVoiceCfg = mgVoiceCfg;
   window.__mgVoicePlain = mgVoicePlain;
-  /* 新消息自动朗读 */
+  /* 新消息自动朗读：只念「角色真的发了语音」的那条，普通文字不自动出声 */
   window.__mgVoiceMaybeRead = async function (chat) {
     try {
       const cfg = mgVoiceCfg();
+      if (cfg.enabled === false) return;
       if (!cfg.provider || !cfg.autoRead || !mgVoiceReady()) return;
       if (!chat || chat.id !== currentChatId || currentChatType !== "private") return;
       const h = chat.history || [];
@@ -35541,13 +35761,64 @@ function __mxgMain() {
         if (x && x.role === "assistant" && x.type !== "action" && x.type !== "system" && x.status !== "revoked") { m = x; break; }
       }
       if (!m || m.__mgSpoke) return;
+      /* 语音条以外不读 */
+      const vm = String(m.content || "").match(/\[[^\]]{0,20}?的语音：([\s\S]*?)\]/);
+      if (!vm) return;
       m.__mgSpoke = 1;
-      const txt = mgVoicePlain(m.content);
+      const txt = String(vm[1] || "").trim();
       if (!txt) return;
-      const blob = await mgVoiceTTS(txt, chat.id);
-      await mgVoicePlay(blob);
+      const blob = await mgvEnsureAudio(m.id, txt, chat.id);
+      const audio = await mgVoicePlay(blob);
+      try {
+        const w = document.querySelector('.message-wrapper[data-id="' + m.id + '"] .voice-bubble');
+        if (w) mgvMarkPlaying(w, audio);
+      } catch (eMark) {}
     } catch (e) {
       try { console.warn("[voice]", (e && e.message) || e); } catch (e2) {}
+    }
+  };
+  /* 语音条播放态：波形跳动，播完自动复位 */
+  function mgvMarkPlaying(el, audio) {
+    if (!el) return;
+    el.classList.add("mgv-playing");
+    const stop = function () { try { el.classList.remove("mgv-playing"); } catch (e) {} };
+    if (audio && audio.addEventListener) {
+      audio.addEventListener("ended", stop);
+      audio.addEventListener("pause", stop);
+    }
+    setTimeout(stop, 30000);
+  }
+  /* 点语音条：读这条语音的原文（走当前角色绑定的音色） */
+  window.__mgVoicePlayBubble = async function (el) {
+    try {
+      if (!el) return;
+      if (mgVoiceCfg().enabled === false) { mgVoiceToast("语音已关闭，去 05 VOICE 打开"); return; }
+      if (!mgVoiceReady()) { mgVoiceToast("还没配好语音 API"); return; }
+      let txt = "";
+      const wrap = el.closest ? el.closest(".message-wrapper") : null;
+      const mid = wrap && wrap.getAttribute("data-id");
+      if (mid && currentChatId) {
+        const bag = currentChatType === "group" ? (db.groups || []) : (db.characters || []);
+        const c = bag.find(function (x) { return String(x.id) === String(currentChatId); });
+        const msg = c && (c.history || []).find(function (x) { return String(x.id) === String(mid); });
+        const vm = String((msg && msg.content) || "").match(/\[[^\]]{0,20}?的语音：([\s\S]*?)\]/);
+        if (vm) txt = String(vm[1] || "").trim();
+      }
+      if (!txt) {
+        const tr = el.querySelector(".voice-transcript");
+        if (tr) txt = String(tr.textContent || "").trim();
+      }
+      if (!txt) { mgVoiceToast("这条语音没有可读的文字"); return; }
+      if (el.__mgvBusy) return;
+      el.__mgvBusy = 1;
+      el.classList.add("mgv-playing");
+      const blob = await mgvEnsureAudio(mid || "", txt, currentChatId);
+      const audio = await mgVoicePlay(blob);
+      mgvMarkPlaying(el, audio);
+      el.__mgvBusy = 0;
+    } catch (e) {
+      try { if (el) el.classList.remove("mgv-playing"); if (el) el.__mgvBusy = 0; } catch (e2) {}
+      mgVoiceToast("朗读失败：" + ((e && e.message) || e));
     }
   };
   /* 从消息正文里剥掉 404 自己的包装（[xx的语音：…]、[xx的消息：…] 等），只翻译真正说出口的内容 */
