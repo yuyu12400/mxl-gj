@@ -17991,7 +17991,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.58.7";
+  const APP_VERSION = "v6.58.8";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -28697,7 +28697,11 @@ function __mxgMain() {
         if (snMatch) {
           const surface = (snMatch[1] || "").trim();
           const deep = (snMatch[2] || "").trim();
-          if (surface || deep) sideNote = { surface, deep };
+          if (surface || deep) {
+            sideNote = { surface, deep };
+            /* 心声是外语就翻成简体中文再存（代码兜底提示词） */
+            if (mxgXinHasForeign(surface) || mxgXinHasForeign(deep)) mxgXinForceChinese(sideNote, chat);
+          }
         }
       }
       fullResponse = String(fullResponse).replace(/\s*【心声】[\s\S]*$/, "").trim();
@@ -34845,6 +34849,49 @@ function __mxgMain() {
       box.appendChild(chip);
     });
   }
+  /* ===== v6.58.8 · 心声必须简体中文（代码兜底，不只靠提示词）=====
+     提示词已经硬性要求心声写简体中文，但模型偶尔仍会用外语写。这里在落盘前判一次：
+     心声是外语就翻成简体中文再存回去，不弹错、不改正文；翻不动就保留原文。 */
+  function mxgXinHasForeign(str) {
+    const t = String(str || "");
+    if (!t) return false;
+    if (/[\u3040-\u30FF\uAC00-\uD7AF\u0400-\u04FF\u0E00-\u0E7F\u0600-\u06FF\u0590-\u05FF]/.test(t)) return true;
+    if (/[A-Za-z]/.test(t)) {
+      const words = (t.match(/[A-Za-z][A-Za-z'\u2019-]{2,}/g) || []);
+      if (words.length >= 2 || (t.match(/[A-Za-z]/g) || []).length >= 12) return true;
+    }
+    return false;
+  }
+  async function mxgXinForceChinese(sideNote, chat) {
+    try {
+      if (!sideNote || typeof sideNote !== "object") return;
+      const keys = ["surface", "deep"].filter(function (k) { return mxgXinHasForeign(sideNote[k]); });
+      if (!keys.length) return;
+      const payload = keys.map(function (k, i) { return "@@" + (i + 1) + "@@ " + String(sideNote[k] || ""); }).join("\n");
+      const sys = "你是中文译者。把下面每条心声译成自然、口语化的简体中文，保留原来的语气、情绪和说话习惯。硬性要求：①每条以 @@序号@@ 开头，逐条输出，格式固定为 @@序号@@ 译文；②不许合并、不许漏条，不许解释、加标题、编号列表或代码块；③只输出译文本身，不要保留任何外语。";
+      const out = await mxgAIOnce(sys, payload, 800);
+      if (!out) return;
+      const re = /@@\s*(\d+)\s*@@\s*([\s\S]*?)(?=@@\s*\d+\s*@@|$)/g;
+      let mm = null, changed = false;
+      while ((mm = re.exec(out)) !== null) {
+        const idx = parseInt(mm[1], 10);
+        const val = String(mm[2] || "").trim();
+        const key = keys[idx - 1];
+        if (!key || !val || !/[\u4e00-\u9fff]/.test(val) || mxgXinHasForeign(val)) continue;
+        sideNote[key] = val;
+        changed = true;
+      }
+      if (!changed) return;
+      try { await saveData(); } catch (e1) {}
+      try {
+        const sEl = document.getElementById("sn-surface"), dEl = document.getElementById("sn-deep");
+        if (sEl && mxgXinHasForeign(sEl.textContent)) sEl.textContent = sideNote.surface || sEl.textContent;
+        if (dEl && mxgXinHasForeign(dEl.textContent)) dEl.textContent = sideNote.deep || dEl.textContent;
+      } catch (e2) {}
+    } catch (e) {}
+  }
+  try { window.mxgXinHasForeign = mxgXinHasForeign; window.__mxgXinForceChinese = mxgXinForceChinese; } catch (eXW) {}
+
   /* ===== v6.51.0 · 角色国籍 / 输出语言 / 外语气泡自动翻译 ===== */
   const MXG_LANG_ALIAS = {
     "中文": "简体中文", "简体中文": "简体中文", "汉语": "简体中文", "普通话": "简体中文", "华语": "简体中文", "繁体中文": "繁体中文",
