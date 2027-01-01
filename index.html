@@ -8678,7 +8678,7 @@
         #home-screen .app-icon .icon-default { color: #2e3448 !important; filter: drop-shadow(0 1px 3px rgba(255,255,255,.7)); }
         #home-screen .app-icon .icon-img { box-shadow: 0 3px 10px rgba(30,45,90,.18); border-radius: 14px; }
         #home-screen .icon-edit-btn { background: rgba(255,255,255,.95); }
-        /* v6.58.4 · 去掉图标右上角换图按钮，别挡点图标 */
+        /* 去掉图标右上角换图按钮，别挡点图标 */
         #home-screen .icon-edit-btn,
         .hw2g .app-icon .icon-edit-btn,
         .hw-canvas .icon-edit-btn,
@@ -17991,7 +17991,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.58.4";
+  const APP_VERSION = "v6.58.5";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -21979,7 +21979,7 @@ function __mxgMain() {
         pickIconImage(avaEl.dataset.widgetAva, ensureIconImgEl(avaEl, 50));
         return;
       }
-      /* 桌面不再就地换图：图标上的换图按钮已移除，点图标就是打开 App（换图走 设置 → 03 外观 → ICONS） */
+      /* 桌面不再就地换图：点图标就是打开 App（换图走 设置 → 03 外观 → ICONS） */
     };
     homeScreen.addEventListener("click", window.__hwHomeH, true);
   }
@@ -27301,7 +27301,7 @@ function __mxgMain() {
 
     let prompt = "你正在一个名为“404”的线上聊天软件中扮演角色「" + rn + "」。请始终以角色本人身份与「" + mn + "」进行线上私聊。\n\n";
 
-    /* v6.58.2 · 输出语言提到最前，压过人设/历史里的中文 */
+    /* v6.58.5 · 输出语言：留空=中文，填了=该语言。规则提到最前，压过人设与历史里的中文 */
     try {
       const _olPreRaw = String(character.outputLang || "").trim();
       if (_olPreRaw && !mxgIsChineseLang(_olPreRaw)) {
@@ -27550,11 +27550,11 @@ function __mxgMain() {
     }
 
 
-    /* 输出语言：留空=中文，填了=对应语言。放在最末再压一次，避免长提示里被稀释 */
+    /* 末尾再压一次：长提示里中段规则容易被稀释 */
     try {
       const _olEndRaw = String(character.outputLang || "").trim();
       if (_olEndRaw && !mxgIsChineseLang(_olEndRaw)) {
-        prompt += "\n\n【最后确认·输出语言】这一轮的全部内容（对话、正文、语音）只用" + mxgLangLabel(_olEndRaw) + "书写，中文只允许出现在 [旁白：…] 和【译】里。开口前先确认一遍，用中文写对话就重来。";
+        prompt += "\n\n【最后确认·输出语言】这一轮的全部内容只用" + mxgLangLabel(_olEndRaw) + "书写，中文只允许出现在 [旁白：…] 和【译】里。开口前先确认一遍，用中文写对话就重来。";
       } else {
         prompt += "\n\n【最后确认·输出语言】这一轮用简体中文书写。";
       }
@@ -71129,14 +71129,11 @@ function wb2DeleteEntry() {
       </div>
       <div class="gt-body">
         <div class="gt-view active" id="gt-view-login" role="tabpanel">
-          <p class="gt-note">输入注册时的 QQ 号和密码；没有账号就先注册。</p>
+          <p class="gt-note">输入账户名和密码。</p>
           <form id="gt-login-form" novalidate>
             <div class="gt-field">
-              <label for="gt-account">QQ 号</label>
-              <div class="gt-control has-prefix">
-                <span class="gt-prefix">QQ</span>
-                <input id="gt-account" name="qq" type="text" inputmode="numeric" autocomplete="username" placeholder="输入 QQ 号">
-              </div>
+              <label for="gt-account">账户名</label>
+              <div class="gt-control"><input id="gt-account" name="account" type="text" autocomplete="username" placeholder="输入账户名"></div>
             </div>
             <div class="gt-field">
               <label for="gt-password">密码</label>
@@ -71153,7 +71150,7 @@ function wb2DeleteEntry() {
         </div>
 
         <div class="gt-view" id="gt-view-register" role="tabpanel">
-          <p class="gt-note">填写激活码和 QQ 号，设置密码。QQ 号就是账户名。</p>
+          <p class="gt-note">填写激活码、QQ 号，设置账户名和密码。</p>
           <form id="gt-register-form" novalidate>
             <div class="gt-field">
               <label for="gt-code">激活码 <em>一个激活码只能注册一个账号</em></label>
@@ -71165,11 +71162,17 @@ function wb2DeleteEntry() {
                 <input id="gt-code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="输入激活码">
               </div>
             </div>
-            <div class="gt-field">
-              <label for="gt-qq">绑定 QQ 号 <em>它就是你的账户名</em></label>
-              <div class="gt-control has-prefix">
-                <span class="gt-prefix">QQ</span>
-                <input id="gt-qq" name="qq" type="text" inputmode="numeric" autocomplete="username" placeholder="输入 QQ 号">
+            <div class="gt-grid2">
+              <div class="gt-field">
+                <label for="gt-qq">绑定 QQ 号</label>
+                <div class="gt-control has-prefix">
+                  <span class="gt-prefix">QQ</span>
+                  <input id="gt-qq" name="qq" type="text" inputmode="numeric" autocomplete="off" placeholder="输入 QQ 号">
+                </div>
+              </div>
+              <div class="gt-field">
+                <label for="gt-reg-account">账户名</label>
+                <div class="gt-control"><input id="gt-reg-account" name="account" type="text" autocomplete="username" placeholder="设置账户名"></div>
               </div>
             </div>
             <div class="gt-grid2">
@@ -71305,12 +71308,11 @@ function wb2DeleteEntry() {
     e.preventDefault();
     var acc = document.getElementById('gt-account').value.trim();
     var pw = document.getElementById('gt-password').value;
-    if (!acc || !pw) { toast('请先填写 QQ 号和密码'); return; }
-    if (!/^\d{5,12}$/.test(acc)) { toast('账户名就是 QQ 号，要 5 到 12 位数字'); return; }
+    if (!acc || !pw) { toast('请先填写账户名和密码'); return; }
     lgBtn.disabled = true;
     post({ action: 'login', username: acc, password: pw, deviceLabel: deviceLabel() }).then(function (d) {
       lgBtn.disabled = false;
-      if (!d || !d.ok) { toast(((d && d.error) || '登录失败') + ' · 没账号就先注册'); return; }
+      if (!d || !d.ok) { toast((d && d.error) || '登录失败'); return; }
       save(acc, d);
       pass();
     }, function (err) {
@@ -71324,15 +71326,16 @@ function wb2DeleteEntry() {
     e.preventDefault();
     var code = document.getElementById('gt-code').value.trim();
     var qq = document.getElementById('gt-qq').value.trim();
+    var acc = document.getElementById('gt-reg-account').value.trim();
     var pw = document.getElementById('gt-reg-password').value;
     var pw2 = document.getElementById('gt-reg-password2').value;
     if (!code || !qq || !pw) { toast('请把激活码、QQ 号和密码填完整'); return; }
     if (!/^\d{5,12}$/.test(qq)) { toast('QQ 号要 5 到 12 位数字'); return; }
     if (pw.length < 6) { toast('密码至少 6 位'); return; }
     if (pw !== pw2) { toast('两次输入的密码不一样'); return; }
-    var name = qq;
+    var name = acc || qq;
     rgBtn.disabled = true;
-    post({ action: 'register', code: code, qq: qq, password: pw, username: qq }).then(function (d) {
+    post({ action: 'register', code: code, qq: qq, password: pw, account: name, username: name }).then(function (d) {
       if (d && d.ok) {
         if ((d.token || d.sessionToken || (d.data && d.data.token))) { rgBtn.disabled = false; save(name, d); pass(); return; }
         /* 注册成功但没给 token：用同一密码直接登录一次 */
