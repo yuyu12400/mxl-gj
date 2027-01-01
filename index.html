@@ -17864,9 +17864,9 @@ function __mxgMain() {
 
       <div class="vo-sec">
         <div class="vo-h"><b>03 VOICES</b><em>存下来，随时挑</em></div>
-        <div class="vo-f"><div class="lb"><b>音色 ID</b><em>粘一个 voice_id，MiniMax 克隆音色形如 moss_audio_…</em></div><input class="vo-in" id="vo-default-voice" placeholder="比如 moss_audio_d848e594-..." spellcheck="false" autocomplete="off"></div>
-        <div class="vo-save"><button type="button" id="vo-id-bind">绑给当前角色</button><em id="vo-id-bind-note">填完点这个</em></div>
-        <p class="vo-note">没绑音色的角色不会发声（也不花 API）。想给谁用，就把它绑给谁。</p>
+        <div class="vo-f"><div class="lb"><b>音色 ID</b><em>从下面拉取到的，或手动粘一个 voice_id</em></div><input class="vo-in" id="vo-default-voice" placeholder="粘一个 voice_id" spellcheck="false" autocomplete="off"></div>
+        <div class="vo-save"><input id="vo-preset-name" placeholder="给这个声音起个名（不填就用 ID）" spellcheck="false"><button type="button" id="vo-preset-save">存为预设</button></div>
+        <p class="vo-note">先把 ID 存成预设，再到 04 里给角色挑一个。没绑音色的角色不发声，也不花 API。</p>
         <div class="vo-pullrow"><button type="button" id="vo-pull-open">⤓ 从账号拉取音色</button><em id="vo-pull-meta">先填 Key</em></div>
         <div class="vo-f"><div class="lb"><b>TUNE</b><em>语速 1.0 为常态</em></div>
           <div class="vo-sl" id="vo-mm-tune">
@@ -17874,7 +17874,6 @@ function __mxgMain() {
             <div class="row"><span>音调</span><input type="range" id="vo-mm-pitch" min="-12" max="12" step="1" value="0"><em id="vo-mm-pitch-v">0</em></div>
           </div>
         </div>
-        <div class="vo-save"><input id="vo-preset-name" placeholder="给这个声音起个名，比如 凛 · 低声线" spellcheck="false"><button type="button" id="vo-preset-save">存为预设</button></div>
         <p class="vo-note" id="vo-preset-note">名字空着就用 ID 当名字。同名会直接覆盖。</p>
         <div id="vo-preset-list"></div>
         <div id="vo-preset-bind" hidden>
@@ -35209,6 +35208,12 @@ function __mxgMain() {
   }
   /* 试听/诊断用：当前聊天角色绑的 → 预设里选中的 → 空 */
   function mgVoiceEffId() {
+    /* 试听优先听刚填进框里的那个 ID，填完就能验，不用先去绑 */
+    try {
+      const inp = document.getElementById("vo-default-voice");
+      const typed = String((inp && inp.value) || "").trim();
+      if (typed) return typed;
+    } catch (eEI) {}
     const own = mgVoiceIdFor(currentChatId);
     if (own) return own;
     try {
@@ -35502,7 +35507,7 @@ function __mxgMain() {
     host.innerHTML = list.map(function (p) {
       const n = mgVoiceBindCount(p.voiceId);
       const isDef = !!def && p.voiceId === def;
-      const tag = isDef ? '<span class="tag on">默认</span>' : (n > 0 ? '<span class="tag">已绑 ' + n + "</span>" : '<span class="tag">未绑</span>');
+      const tag = n > 0 ? '<span class="tag on">已绑 ' + n + "</span>" : '<span class="tag">未绑</span>';
       return '<div class="vo-prev" data-pid="' + escapeHtml(p.id) + '">' +
         '<span class="info"><b>' + escapeHtml(p.name) + "</b><em>" + escapeHtml(p.voiceId) + "</em></span>" +
         tag +
@@ -35537,7 +35542,7 @@ function __mxgMain() {
     host.innerHTML = list.map(function (c) {
       const own = String(v.charVoices[String(c.id)] || "");
       const nm = c.remarkName || c.name || "角色";
-      const sub = own ? (mgVoiceNameOf(own) || own) : "默认";
+      const sub = own ? (mgVoiceNameOf(own) || own) : "不发声";
       return '<button type="button" class="chip' + (String(mgVoicePick) === String(c.id) ? " on" : "") + '" data-bchar="' + escapeHtml(String(c.id)) + '">' + escapeHtml(nm) + "<em>" + escapeHtml(sub) + "</em></button>";
     }).join("");
     const cur = list.find(function (c) { return String(c.id) === String(mgVoicePick); });
@@ -35773,28 +35778,11 @@ function __mxgMain() {
         mgVoiceBindPid = "";
         return;
       }
-      if (t.id === "vo-id-bind") {
-        const inp = document.getElementById("vo-default-voice");
-        const note = document.getElementById("vo-id-bind-note");
-        const val = String((inp && inp.value) || "").trim();
-        if (!val) { mgVoiceToast("\u5148\u586B\u4E00\u4E2A\u97F3\u8272 ID"); if (note) note.textContent = "\u5148\u586B ID"; return; }
-        const bad = mgVoiceIdMismatch(val);
-        if (bad) { mgVoiceToast(bad); if (note) note.textContent = bad; return; }
-        const cid = String(mgVoicePick || currentChatId || "");
-        if (!cid) { mgVoiceToast("\u5148\u5728\u804A\u5929\u91CC\u6253\u5F00\u4E00\u4E2A\u89D2\u8272\uFF0C\u518D\u56DE\u6765\u7ED1"); if (note) note.textContent = "\u5148\u6253\u5F00\u4E00\u4E2A\u89D2\u8272"; return; }
-        mgVoiceSaveField(function (v) { v.charVoices[cid] = val; });
-        let nm = cid;
-        try { const c = (db.characters || []).find(function (x) { return String(x.id) === cid; }); if (c) nm = c.remarkName || c.realName || c.name || cid; } catch (eBN) {}
-        mgVoiceToast("\u5DF2\u7ED1\u7ED9 " + nm + " \u00B7 " + val);
-        if (note) note.textContent = "\u5DF2\u7ED1\u7ED9 " + nm;
-        mgVoiceSyncUI();
-        return;
-      }
       if (t.id === "vo-test-btn") {
         const stat = document.getElementById("vo-test-stat");
         const vid = mgVoiceEffId();
         if (!vid) {
-          if (stat) { stat.className = "vo-stat err"; stat.textContent = "\u2715 \u5148\u7ED9\u4E00\u4E2A\u89D2\u8272\u7ED1 voice_id\uFF0C\u624D\u80FD\u8BD5\u542C"; }
+          if (stat) { stat.className = "vo-stat err"; stat.textContent = "\u2715 \u4E0A\u9762\u5148\u586B\u4E00\u4E2A voice_id\uFF0C\u6216\u4ECE\u8D26\u53F7\u62C9\u4E00\u4E2A"; }
           return;
         }
         const mm = mgVoiceIdMismatch(vid);
