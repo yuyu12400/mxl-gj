@@ -17991,7 +17991,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.58.5";
+  const APP_VERSION = "v6.58.6";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -35103,6 +35103,22 @@ function __mxgMain() {
       Turkish: "tr", Dutch: "nl", Greek: "el", Chinese: "zh" };
     return m[e] || "";
   }
+  /* 按文本本身判 language_boost：日文原文传 Japanese、中文传 Chinese，绝不落到 auto */
+  function mgvGuessLangText(text) {
+    const s = String(text || "");
+    if (!s) return "";
+    if (/[\u3040-\u30FF]/.test(s)) return "Japanese";
+    if (/[\uAC00-\uD7AF]/.test(s)) return "Korean";
+    if (/[\u0400-\u04FF]/.test(s)) return "Russian";
+    if (/[\u0E00-\u0E7F]/.test(s)) return "Thai";
+    if (/[\u0600-\u06FF]/.test(s)) return "Arabic";
+    if (/[\u4E00-\u9FFF]/.test(s)) return "Chinese";
+    if (/[A-Za-z]/.test(s)) return "English";
+    return "";
+  }
+  const MG_LANG_TAG = { Japanese: "ja", Korean: "ko", English: "en", Chinese: "zh", "Chinese,Yue": "yue",
+    French: "fr", German: "de", Spanish: "es", Portuguese: "pt", Italian: "it", Russian: "ru",
+    Thai: "th", Vietnamese: "vi", Arabic: "ar", Turkish: "tr", Dutch: "nl", Greek: "el" };
   function mgvCharLang(cid) {
     try {
       const c = (db.characters || []).find(function (x) { return String(x.id) === String(cid); });
@@ -35118,8 +35134,11 @@ function __mxgMain() {
     if (!vid) throw new Error("缺少 voice_id");
     const model = cfg.provider === "minimax" ? (cfg.mm.model || "speech-2.8-turbo") : (cfg.el.model || "eleven_v4_turbo");
     const langRaw = String(langHint || (byVoice ? "" : mgvCharLang(charIdOrVid)) || "").trim();
-    const mmLang = mgvLangEnum(langRaw);
-    const elLang = mgvLangTag2(langRaw);
+    /* 按这条文本本身定语种：日语原文 → Japanese，中文 → Chinese；角色设了粤语时保留粤语。绝不传 auto */
+    const _setLang = mgvLangEnum(langRaw);
+    const _textLang = mgvGuessLangText(plain);
+    const mmLang = _setLang === "Chinese,Yue" ? "Chinese,Yue" : (_textLang || _setLang || "Chinese");
+    const elLang = MG_LANG_TAG[mmLang] || "";
     const ck = cfg.provider + "|" + model + "|" + vid + "|" + mmLang + "|" + plain;
     if (mgVoiceCache.has(ck)) return mgVoiceCache.get(ck);
     let blob = null;
