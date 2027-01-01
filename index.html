@@ -10567,20 +10567,20 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 /* ---- 第一页 · 大卡 · 对话版 ---- */
 .hw2-w1{position:absolute;left:22px;top:70px;width:386px;height:288px;border-radius:28px;background:#fff;
   overflow:hidden;box-shadow:0 15px 24px -20px rgba(36,36,40,.6)}
-.hw2-w1 .top{position:absolute;left:0;right:0;top:0;height:108px;overflow:hidden;
+.hw2-w1 .top{position:absolute;left:0;right:0;top:0;height:96px;overflow:hidden;
   -webkit-mask-image:linear-gradient(180deg,#000 26%,rgba(0,0,0,0) 100%);
           mask-image:linear-gradient(180deg,#000 26%,rgba(0,0,0,0) 100%)}
 .hw2-w1 .top .hw-ph{background:#EDEBED}
 .hw2-w1 .top .hw-cam{top:6px;right:6px;left:auto;transform:none;width:16px;height:16px}
-.hw2-w1 .ava{position:absolute;left:16px;top:84px;width:42px;height:42px;border-radius:50%;overflow:hidden;
+.hw2-w1 .ava{position:absolute;left:16px;top:76px;width:42px;height:42px;border-radius:50%;overflow:hidden;
   background:#E9E7EA;box-shadow:0 0 0 3px #fff,0 6px 12px -8px rgba(36,36,40,.4);z-index:3;
   display:flex;align-items:center;justify-content:center;font-size:13px;color:#8A8690;font-weight:500}
 .hw2-w1 .ava img{width:100%;height:100%;object-fit:cover}
-.hw2-w1 .tx{position:absolute;left:66px;top:88px;right:16px;text-align:left;white-space:nowrap;overflow:hidden;
+.hw2-w1 .tx{position:absolute;left:66px;top:80px;right:16px;text-align:left;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;font-size:13.5px;font-weight:600;letter-spacing:.3px;color:#3F3C43;z-index:4}
-.hw2-w1 .hw2-dt{position:absolute;left:66px;top:107px;font-size:9px;letter-spacing:.5px;color:#9A96A0;z-index:4}
-.hw2-w1 .hw2-bubs{position:absolute;left:14px;right:14px;top:130px;bottom:42px;overflow-y:auto;overflow-x:hidden;
-  display:flex;flex-direction:column;gap:6px;z-index:4;-webkit-overflow-scrolling:touch}
+.hw2-w1 .hw2-dt{position:absolute;left:66px;top:99px;font-size:9px;letter-spacing:.5px;color:#9A96A0;z-index:4}
+.hw2-w1 .hw2-bubs{position:absolute;left:14px;right:14px;top:142px;bottom:40px;overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;gap:5px;z-index:4;-webkit-overflow-scrolling:touch}
 .hw2-w1 .hw2-bubs::-webkit-scrollbar{width:0;height:0}
 .hw2-w1 .bub{max-width:78%;padding:6px 11px;font-size:11px;line-height:1.62;letter-spacing:.2px;
   color:#4A4750;word-break:break-word;white-space:normal}
@@ -10590,9 +10590,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .hw2-w1 .pl,.hw2-w1 .pl2{position:static;display:block;width:auto;height:auto;border:0;background:none;padding:0;margin:0;
   border-radius:0;font-size:inherit;letter-spacing:inherit;color:inherit;white-space:normal;text-align:left;line-height:inherit;
   backdrop-filter:none;-webkit-backdrop-filter:none}
-.hw2-w1 .hw2-chatbar{position:absolute;left:13px;right:13px;bottom:8px;height:32px;border-radius:999px;
+.hw2-w1 .hw2-chatbar{position:absolute;left:13px;right:13px;bottom:6px;height:30px;border-radius:999px;
   background:#F7F6F8;border:1px solid #EDEAF0;display:flex;align-items:center;gap:7px;padding:0 5px;z-index:5}
-.hw2-w1 .hw2-chatbar .rnd{width:24px;height:24px;flex:none;border-radius:50%;background:#fff;border:1px solid #E7E4EA;
+.hw2-w1 .hw2-chatbar .rnd{width:23px;height:23px;flex:none;border-radius:50%;background:#fff;border:1px solid #E7E4EA;
   display:flex;align-items:center;justify-content:center;color:#8A8690;font-size:12px;line-height:1;padding:0;cursor:pointer}
 .hw2-w1 .hw2-chatbar input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-family:var(--font-family);
   font-size:10.5px;color:#5B575F;letter-spacing:.2px;padding:0}
@@ -17306,7 +17306,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.50.0";
+  const APP_VERSION = "v6.50.1";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -20794,11 +20794,7 @@ function __mxgMain() {
       + '<div class="ava" data-photo-widget="hw2-ava">' + (getIcon('hw2-ava') ? '<img src="' + getIcon('hw2-ava') + '" alt="">' : hwTxt('hw2-avaname', '他')) + '</div>'
       + '<div class="tx" data-edit-key="hw2-tx">' + hwTxt('hw2-tx', '他今天回来得很晚') + '</div>'
       + '<div class="hw2-dt">' + hw2TodayLabel() + '</div>'
-      + '<div class="hw2-bubs">'
-      + '<div class="bub bub-l"><span class="pl" data-edit-key="hw2-pl">' + hwTxt('hw2-pl', '已经第 312 天') + '</span></div>'
-      + '<div class="bub bub-r"><span class="pl2" data-edit-key="hw2-tx2">' + hwTxt('hw2-tx2', '今天也想早点见到你') + '</span></div>'
-      + hw2ChatHTML()
-      + '</div>'
+      + '<div class="hw2-bubs">' + hw2BubHTML() + '</div>'
       + '<div class="hw2-chatbar">'
       + '<button type="button" class="rnd" id="hw2-plus" aria-label="更多">＋</button>'
       + '<input id="hw2-input" type="text" placeholder="说点什么…" enterkeyhint="send" autocomplete="off">'
@@ -20918,20 +20914,44 @@ function __mxgMain() {
     })();
     if (!window.__hw2ChatBound) {
       window.__hw2ChatBound = 1;
+      (function () {
+        var tmr = null, node = null, sx = 0, sy = 0;
+        var stop = function () { clearTimeout(tmr); node = null; };
+        document.addEventListener("pointerdown", function (e) {
+          if (!e.target || !e.target.closest) return;
+          var bub = e.target.closest("#home-screen .hw2-bubs .bub");
+          if (!bub) return;
+          node = bub; sx = e.clientX; sy = e.clientY;
+          clearTimeout(tmr);
+          tmr = setTimeout(function () {
+            if (!node) return;
+            window.__hw2Suppress = Date.now() + 900;
+            hw2AskDelete(node);
+            node = null;
+          }, 550);
+        }, true);
+        document.addEventListener("pointermove", function (e) {
+          if (!node) return;
+          if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) stop();
+        }, true);
+        document.addEventListener("pointerup", stop, true);
+        document.addEventListener("pointercancel", stop, true);
+        document.addEventListener("scroll", stop, true);
+        document.addEventListener("click", function (e) {
+          if (!window.__hw2Suppress || Date.now() > window.__hw2Suppress) return;
+          if (!e.target || !e.target.closest) return;
+          if (e.target.closest("#home-screen .hw2-bubs .bub")) {
+            e.preventDefault(); e.stopPropagation();
+          }
+        }, true);
+      })();
       window.hw2ChatSend = function (raw) {
         var t = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
         if (!t) return false;
         db.hw2Chats = Array.isArray(db.hw2Chats) ? db.hw2Chats : [];
         db.hw2Chats.push(t);
         try { saveData(); } catch (e) {}
-        var box = document.querySelector("#home-screen .hw2-bubs");
-        if (box) {
-          var d = document.createElement("div");
-          d.className = "bub bub-r hw2-mine";
-          d.textContent = t;
-          box.appendChild(d);
-          box.scrollTop = box.scrollHeight;
-        }
+        hw2RenderBubs();
         var inp = document.getElementById("hw2-input");
         if (inp) inp.value = "";
         try { showToast("已收进小卡"); } catch (e) {}
@@ -21333,16 +21353,86 @@ function __mxgMain() {
     var pad = function (n) { return (n < 10 ? "0" : "") + n; };
     return "今天 · " + pad(d.getMonth() + 1) + "月" + pad(d.getDate()) + "日";
   }
-  function hw2ChatHTML() {
-    var list = (window.db && Array.isArray(window.db.hw2Chats)) ? window.db.hw2Chats : [];
+  function hw2TxtVal(k, d) {
+    return escapeHtml((window.db && window.db.widgetTexts && window.db.widgetTexts[k]) || d);
+  }
+  function hw2BubHTML() {
+    var dbx = window.db || {};
+    var hid = Array.isArray(dbx.hw2BubHidden) ? dbx.hw2BubHidden : [];
     var out = "";
+    if (hid.indexOf("hw2-pl") < 0) {
+      out += '<div class="bub bub-l" data-bubkey="hw2-pl"><span class="pl" data-edit-key="hw2-pl">'
+        + hw2TxtVal("hw2-pl", "已经第 312 天") + "</span></div>";
+    }
+    if (hid.indexOf("hw2-tx2") < 0) {
+      out += '<div class="bub bub-r" data-bubkey="hw2-tx2"><span class="pl2" data-edit-key="hw2-tx2">'
+        + hw2TxtVal("hw2-tx2", "今天也想早点见到你") + "</span></div>";
+    }
+    var list = Array.isArray(dbx.hw2Chats) ? dbx.hw2Chats : [];
     for (var i = 0; i < list.length; i++) {
       var t = String(list[i] == null ? "" : list[i]).trim();
       if (!t) continue;
-      out += '<div class="bub bub-r hw2-mine">' + escapeHtml(t) + "</div>";
+      out += '<div class="bub bub-r hw2-mine" data-chat-i="' + i + '">' + escapeHtml(t) + "</div>";
     }
     return out;
   }
+  function hw2RenderBubs() {
+    var box = document.querySelector("#home-screen .hw2-bubs");
+    if (!box) return;
+    box.innerHTML = hw2BubHTML();
+    try { box.scrollTop = box.scrollHeight; } catch (e) {}
+  }
+  function hw2DropBub(node) {
+    var key = node.getAttribute("data-bubkey");
+    if (key) {
+      db.hw2BubHidden = Array.isArray(db.hw2BubHidden) ? db.hw2BubHidden : [];
+      if (db.hw2BubHidden.indexOf(key) < 0) db.hw2BubHidden.push(key);
+      try { saveData(); } catch (e) {}
+      hw2RenderBubs();
+      try { showToast("\u5DF2\u5220\u6389\u8FD9\u6761"); } catch (e) {}
+      return;
+    }
+    var list = Array.isArray(db.hw2Chats) ? db.hw2Chats : [];
+    var i = parseInt(node.getAttribute("data-chat-i"), 10);
+    if (isNaN(i)) {
+      var tt = String(node.innerText || "").trim();
+      for (var k = 0; k < list.length; k++) {
+        if (String(list[k] == null ? "" : list[k]).trim() === tt) { i = k; break; }
+      }
+    }
+    if (!isNaN(i) && i >= 0 && i < list.length) {
+      db.hw2Chats.splice(i, 1);
+      try { saveData(); } catch (e) {}
+      hw2RenderBubs();
+      try { showToast("\u5DF2\u5220\u6389\u8FD9\u6761"); } catch (e) {}
+    }
+  }
+  function hw2AskDelete(node) {
+    if (!node) return;
+    var txt = String(node.innerText || "").trim().slice(0, 120);
+    var ov = document.createElement("div");
+    ov.className = "modal-overlay visible";
+    ov.style.zIndex = "330";
+    ov.innerHTML = '<div class="modal-window" style="width:82%;max-width:320px;padding:20px;">'
+      + '<div style="font-size:15px;font-weight:700;color:#22252c;margin-bottom:8px;">\u5220\u6389\u8FD9\u6761\u6C14\u6CE1\uFF1F</div>'
+      + '<div style="font-size:12px;color:#9aa0a6;line-height:1.7;margin-bottom:14px;max-height:120px;overflow:auto;">' + escapeHtml(txt) + '</div>'
+      + '<div style="display:flex;gap:10px;">'
+      + '<button type="button" data-hw2x="0" style="flex:1;padding:11px;border:none;border-radius:12px;background:#f2f3f5;font-family:inherit;font-size:14px;font-weight:600;color:#3c3f44;cursor:pointer;">\u53D6\u6D88</button>'
+      + '<button type="button" data-hw2x="1" style="flex:1;padding:11px;border:none;border-radius:12px;background:#111;color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;">\u5220\u9664</button>'
+      + '</div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov) { ov.remove(); return; }
+      var b = e.target.closest("[data-hw2x]");
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      if (b.getAttribute("data-hw2x") === "1") hw2DropBub(node);
+      ov.remove();
+    }, true);
+  }
+  window.hw2DropBub = hw2DropBub;
+  window.hw2AskDelete = hw2AskDelete;
+  window.hw2RenderBubs = hw2RenderBubs;
   function showWidgetTextEditor(key, current) {
     const ov = document.createElement("div");
     ov.className = "modal-overlay visible";
