@@ -14292,8 +14292,10 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 <style id="mxg-trans-css">
 .mxg-trans{max-width:78%;margin:3px 0 0;font-size:calc(var(--app-fs,1) * 10.5px);line-height:1.62;color:#9b9ba2;letter-spacing:.02em;
   cursor:pointer;-webkit-user-select:none;user-select:none;word-break:break-word}
-.message-wrapper.received .mxg-trans{margin-left:44px;text-align:left}
-.message-wrapper.sent .mxg-trans{margin-right:44px;text-align:right}
+.message-wrapper.received .mxg-trans{margin-left:14px;text-align:left}
+.message-wrapper.sent .mxg-trans{margin-right:14px;text-align:right}
+.mxg-trans.mxg-trans-voice{max-width:64%}
+.mxg-trans.mxg-trans-card{max-width:70%}
 .mxg-trans.mxg-trans-off{opacity:.45}
 .mxg-trans.mxg-trans-off::after{content:" · 已收起";font-size:calc(var(--app-fs,1) * 9px);letter-spacing:.1em}
 </style>
@@ -15131,13 +15133,13 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 </div>
                 <div class="form-group"><label style="text-align:center;">角色头像（点击上方图片上传）</label></div>
                 <div class="form-group"><label for="archive-char-realname">角色名字</label><input type="text" id="archive-char-realname" placeholder="角色的真实姓名" required></div>
-                <div class="form-group"><label for="archive-char-remark">备注</label><input type="text" id="archive-char-remark" placeholder="你对Ta的称呼" required></div>
+                <div class="form-group"><label for="archive-char-remark">备注（选填）</label><input type="text" id="archive-char-remark" placeholder="你对Ta的称呼，留空就用角色名字"></div>
                 <div class="form-group"><label for="archive-char-persona">角色人设 <span style="float:right;font-size:12px;color:#6a6a73;cursor:pointer;" onclick="document.getElementById('archive-char-txt').click()">导入 TXT</span></label><textarea id="archive-char-persona" rows="6" placeholder="详细描述角色的性格、背景、说话风格等。" required></textarea><input type="file" id="archive-char-txt" accept=".txt,text/plain" style="display:none;" onchange="importTxtFile(this,'archive-char-persona','archive-char-realname')"></div>
                 <div class="form-group"><label for="archive-char-nationality">角色国籍</label><input type="text" id="archive-char-nationality" list="mxg-country-list" placeholder="可留空，例如 日本 / 韩国 / 法国"><p style="font-size:11px;color:#8b8b90;line-height:1.7;margin:6px 0 0;">写进角色设定，票务、行程这类需要国籍的地方会直接用它。</p></div>
                 <div class="form-group"><label for="archive-char-lang">角色输出语言</label><input type="text" id="archive-char-lang" list="mxg-lang-list" placeholder="留空 = 中文"><p style="font-size:11px;color:#8b8b90;line-height:1.7;margin:6px 0 0;">留空就按中文说话；填了别的语言，Ta 会用自己的语言回你。</p></div>
                 <div class="form-group"><label>挂载用户面具（可多选，挂到角色身上）</label><div id="archive-mask-select-list" class="select-box-list"></div></div>
                 <div class="form-group"><label>挂载世界书（可多本）</label><div id="archive-wb-select-list" class="select-box-list"></div></div>
-                <div class="form-group" style="border:1px solid #ececec;border-radius:12px;padding:12px;background:#fafafa;">
+                <div class="form-group">
                     <label for="archive-create-auto-relation" style="display:flex;align-items:center;justify-content:space-between;margin:0;gap:12px;">允许角色自主更改关系<input type="checkbox" id="archive-create-auto-relation" class="ios-sw" checked></label>
                     <p style="font-size:11px;color:#8b8b90;line-height:1.7;margin:7px 0 0;">关闭：只在记忆 APP 记录 Ta 对这段关系的真实想法，档案里的关系保持你设定的样子。开启：Ta 可以根据自己的认知，在档案里改变这段关系的名字。</p>
                 </div>
@@ -15164,13 +15166,13 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 </div>
                 <div class="form-group"><label style="text-align:center;">角色头像（点击上方图片上传）</label></div>
                 <div class="form-group"><label for="archive-edit-realname">角色名字</label><input type="text" id="archive-edit-realname" required></div>
-                <div class="form-group"><label for="archive-edit-remark">备注</label><input type="text" id="archive-edit-remark" required></div>
+                <div class="form-group"><label for="archive-edit-remark">备注（选填）</label><input type="text" id="archive-edit-remark" placeholder="留空就用角色名字"></div>
                 <div class="form-group"><label for="archive-edit-persona">角色人设 <span style="float:right;font-size:12px;color:#6a6a73;cursor:pointer;" onclick="document.getElementById('archive-edit-txt').click()">导入 TXT</span></label><textarea id="archive-edit-persona" rows="6" required></textarea><input type="file" id="archive-edit-txt" accept=".txt,text/plain" style="display:none;" onchange="importTxtFile(this,'archive-edit-persona','archive-edit-realname')"></div>
                 <div class="form-group"><label for="archive-edit-nationality">角色国籍</label><input type="text" id="archive-edit-nationality" list="mxg-country-list" placeholder="可留空，例如 日本 / 韩国 / 法国"></div>
                 <div class="form-group"><label for="archive-edit-lang">角色输出语言</label><input type="text" id="archive-edit-lang" list="mxg-lang-list" placeholder="留空 = 中文"><p style="font-size:11px;color:#8b8b90;line-height:1.7;margin:6px 0 0;">聊天设置里也能改这一项，改哪边都同步。</p></div>
                 <div class="form-group"><label>挂载用户面具（可多选）</label><div id="archive-edit-mask-select-list" class="select-box-list"></div></div>
                 <div class="form-group"><label>挂载世界书（可多本）</label><div id="archive-edit-wb-select-list" class="select-box-list"></div></div>
-                <div class="form-group" style="border:1px solid #ececec;border-radius:12px;padding:12px;background:#fafafa;">
+                <div class="form-group">
                     <label for="archive-edit-auto-relation" style="display:flex;align-items:center;justify-content:space-between;margin:0;gap:12px;">允许角色自主更改关系<input type="checkbox" id="archive-edit-auto-relation" class="ios-sw"></label>
                     <p style="font-size:11px;color:#8b8b90;line-height:1.7;margin:7px 0 0;">关闭：只在记忆 APP 记录 Ta 对这段关系的真实想法，档案里的关系保持你设定的样子。开启：Ta 可以根据自己的认知，在档案里改变这段关系的名字。</p>
                     <div id="archive-edit-rel-info" style="font-size:12px;color:#5f5f66;line-height:1.65;margin-top:9px;padding-top:9px;border-top:1px solid #ececec;"></div>
@@ -17334,7 +17336,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.51.0";
+  const APP_VERSION = "v6.52.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -24445,6 +24447,12 @@ function __mxgMain() {
       wrapper.appendChild(blkTip);
     }
     try { mxgAttachTrans(wrapper, message); } catch (eTr2) {}
+    try {
+      if (message && message.role === "assistant" && !message.trans) {
+        const _recent = (chat && chat.history) ? chat.history.slice(-3) : [];
+        if (_recent.indexOf(message) !== -1) setTimeout(function () { mxgMaybeTranslate(message, wrapper); }, 0);
+      }
+    } catch (eTr3) {}
     return wrapper;
   }
   function pinChatToBottomForce() {
@@ -24471,6 +24479,18 @@ function __mxgMain() {
     }, 90);
   }
   async function addMessageBubble(message) {
+    /* v6.52.0：外语自动翻译统一入口——无论这条消息走气泡、语音还是卡片分支，都在渲染后补一次译文 */
+    try {
+      if (message && message.role === "assistant" && !message.trans) {
+        setTimeout(function () {
+          try {
+            const __mid = message.id || "";
+            const __el = __mid ? (messageArea.querySelector('[data-msg-id="' + __mid + '"]') || messageArea.querySelector('[data-id="' + __mid + '"]')) : null;
+            mxgMaybeTranslate(message, __el);
+          } catch (eT0) {}
+        }, 60);
+      }
+    } catch (eT00) {}
     /* 消息横幅：只要当前不在这个聊天页面，就弹一条 */
     try {
       if (window.__mxgBanner && message && message.role === "assistant" && message.content && !message.loading && !message.revoked) {
@@ -32409,7 +32429,7 @@ function __mxgMain() {
     const realName = document.getElementById("archive-char-realname").value.trim();
     const remark = document.getElementById("archive-char-remark").value.trim();
     const persona = document.getElementById("archive-char-persona").value.trim();
-    if (!realName || !remark || !persona) {
+    if (!realName || !persona) {
       showToast("\u8BF7\u586B\u5199\u5B8C\u6574\u89D2\u8272\u4FE1\u606F");
       return;
     }
@@ -32421,7 +32441,7 @@ function __mxgMain() {
     const newChar = {
       id: "char_" + Date.now(),
       realName,
-      remarkName: remark,
+      remarkName: remark || realName,
       persona,
       nationality: (document.getElementById("archive-char-nationality") || {}).value ? document.getElementById("archive-char-nationality").value.trim() : "",
       outputLang: (document.getElementById("archive-char-lang") || {}).value ? document.getElementById("archive-char-lang").value.trim() : "",
@@ -32485,7 +32505,7 @@ function __mxgMain() {
     const c = db.characters.find((x) => x.id === id);
     if (!c) return;
     c.realName = document.getElementById("archive-edit-realname").value.trim();
-    c.remarkName = document.getElementById("archive-edit-remark").value.trim();
+    c.remarkName = document.getElementById("archive-edit-remark").value.trim() || c.realName || "";
     c.persona = document.getElementById("archive-edit-persona").value.trim();
     if (document.getElementById("archive-edit-nationality")) c.nationality = document.getElementById("archive-edit-nationality").value.trim();
     if (document.getElementById("archive-edit-lang")) c.outputLang = document.getElementById("archive-edit-lang").value.trim();
@@ -33217,6 +33237,18 @@ function __mxgMain() {
       clearTimeout(timer);
     }
   }
+  /* 从消息正文里剥掉 404 自己的包装（[xx的语音：…]、[xx的消息：…] 等），只翻译真正说出口的内容 */
+  function mxgTransClean(content) {
+    let t = String(content || "").trim();
+    const voice = t.match(/^\[[^\]]{0,20}?的语音：([\s\S]*)\]$/);
+    if (voice) return voice[1].trim();
+    const said = t.match(/^\[[^\]]{0,20}?的消息：([\s\S]*)\]$/);
+    if (said) return said[1].trim();
+    /* 说话正文里夹杂的 [旁白：…] 一并参与翻译，语气更完整；只去掉外层方括号标记残留 */
+    t = t.replace(/\[旁白：([\s\S]*?)\]/g, "$1");
+    t = t.replace(/^\[[^\]]{0,20}?：([\s\S]*)\]$/, "$1");
+    return t.trim();
+  }
   function mxgTransKey(msg) {
     if (!msg) return "";
     if (msg.id) return "id:" + msg.id;
@@ -33225,6 +33257,10 @@ function __mxgMain() {
   function mxgTransEl(msg) {
     const el = document.createElement("div");
     el.className = "mxg-trans";
+    try {
+      if (msg && /的语音：/.test(String(msg.content || ""))) el.classList.add("mxg-trans-voice");
+      if (msg && /的发来了一张图片：|发来的照片\/视频：|给你转账：|送来的礼物：|发来了定位：/.test(String(msg.content || ""))) el.classList.add("mxg-trans-card");
+    } catch (eMk) {}
     el.dataset.transFor = mxgTransKey(msg);
     el.textContent = String(msg.trans || "");
     el.title = "点一下收起 / 展开译文";
@@ -33253,7 +33289,7 @@ function __mxgMain() {
       if (!lang || mxgIsChineseLang(lang)) return;
       if (message.trans) { mxgAttachTrans(wrapper, message); return; }
       if (message.__transPending) return;
-      const txt = String(message.content).trim();
+      const txt = mxgTransClean(message.content);
       if (!txt) return;
       /* 纯中文（没有一个字母／假名／谚文／西里尔）就不必翻 */
       if (!/[A-Za-z\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F\u0590-\u05FF\u0600-\u06FF]/.test(txt)) return;
@@ -33268,7 +33304,7 @@ function __mxgMain() {
       let target = wrapper;
       if (!target || !target.isConnected) {
         const mid = message.id || "";
-        target = mid ? messageArea.querySelector('[data-msg-id="' + mid + '"]') : messageArea.querySelector('[data-wrapper-id="' + String(message.timestamp || message.ts || 0) + '"]');
+        target = mid ? (messageArea.querySelector('[data-msg-id="' + mid + '"]') || messageArea.querySelector('[data-id="' + mid + '"]')) : messageArea.querySelector('[data-ts="' + String(message.timestamp || message.ts || 0) + '"]');
       }
       mxgAttachTrans(target, message);
       try { pinChatToBottom(); } catch (e) {}
@@ -55818,11 +55854,22 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
 #archive-create-screen .content, #archive-edit-screen .content, #relationship-edit-screen .content {
   padding:0 16px 34px !important; background:#fff !important;
 }
-#archive-create-form .form-group, #archive-edit-form .form-group, #relationship-form .form-group {
+/* v6.52.0：档案表单去框——不再每项套一个描边圆角盒，只靠小标题 + 输入下划线 + 留白分段 */
+#archive-create-form .form-group, #archive-edit-form .form-group {
+  border:0 !important; border-radius:0 !important;
+  background:transparent !important; padding:17px 0 15px !important; margin:0 !important;
+}
+#archive-create-form .form-group:last-of-type, #archive-edit-form .form-group:last-of-type {
+  padding-top:18px !important;
+}
+#relationship-form .form-group {
   border:1px solid #111 !important; border-radius:16px !important;
   background:#fff !important; padding:12px 13px !important; margin:0 0 10px !important;
 }
-#archive-create-form .form-group label, #archive-edit-form .form-group label, #relationship-form .form-group label {
+#archive-create-form .form-group label, #archive-edit-form .form-group label {
+  font-size:9.5px !important; letter-spacing:.16em; color:#8d8d93 !important; font-weight:600;
+}
+#relationship-form .form-group label {
   font-size:9.5px !important; letter-spacing:.1em; color:#333 !important; font-weight:600;
 }
 #archive-create-form input[type="text"], #archive-edit-form input[type="text"], #relationship-form input[type="text"],
@@ -55831,10 +55878,10 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
   background:#fff !important; padding:7px 0 !important; font-size:12.5px; color:#111;
 }
 #archive-create-form textarea, #archive-edit-form textarea {
-  border:1px solid #111 !important; border-radius:12px !important; background:#f7f7f7 !important; padding:9px !important;
+  border:0 !important; border-radius:12px !important; background:#f6f6f6 !important; padding:12px !important;
 }
 #archive-create-form .avatar-preview, #archive-edit-form .avatar-preview {
-  width:96px !important; height:96px !important; border-radius:50% !important;
+  width:86px !important; height:86px !important; border-radius:50% !important;
   border:1px solid #111 !important; object-fit:cover;
 }
 #archive-create-form .btn-primary, #archive-edit-form .btn-primary, #relationship-form .btn-primary {
@@ -55848,7 +55895,7 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
   font-size:10px; letter-spacing:.12em;
 }
 #archive-create-form .select-box-list label, #archive-edit-form .select-box-list label {
-  background:#f7f7f7 !important; border:1px solid #e5e5e5; border-radius:10px;
+  background:#f6f6f6 !important; border:0; border-radius:10px;
 }
 
 /* 档案：关系列表 */
