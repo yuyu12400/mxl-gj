@@ -17487,7 +17487,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.53.5";
+  const APP_VERSION = "v6.53.6";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -28047,6 +28047,8 @@ function __mxgMain() {
     }
   }
   async function finalizeChatReply(fullResponse, chat, opts) {
+    /* v6.53.6：流式路径 skipBubbles=true 不经过 addMessageBubble，这里记下本轮新消息 id 供结尾补翻 */
+    const __trArr = lastPushedMsgIds, __trStart = lastPushedMsgIds.length;
     const skipBubbles = !!(opts && opts.skipBubbles);
     const _fType = (opts && opts.chatType) || currentChatType;
     const _isCur = currentChatId === chat.id && currentChatType === _fType;
@@ -28494,6 +28496,22 @@ function __mxgMain() {
     }
     try { const _db2 = document.getElementById("md-body"); if (_db2 && typeof muRenderDrawerBody === "function") muRenderDrawerBody(_db2, chat); } catch (e4) { }
     try { chat.lastChatAt = Date.now(); } catch (e5) { }
+    /* v6.53.6：本轮外语角色新消息统一补翻一次（流式回复此前完全不触发翻译） */
+    try {
+      if (_fType === "private" && chat && chat.autoTranslate) {
+        const __news = __trArr.slice(__trStart).filter(Boolean);
+        if (__news.length) {
+          setTimeout(function () {
+            try {
+              __news.forEach(function (mid) {
+                const om = (chat.history || []).find(function (x) { return x.id === mid; });
+                if (om && om.role === "assistant" && om.type !== "action" && !om.trans && !om.loading) mxgMaybeTranslate(om, null);
+              });
+            } catch (eTf) {}
+          }, 150);
+        }
+      }
+    } catch (eTf0) {}
   }
   function setupImageRecognition() {
     imageRecognitionBtn.addEventListener("click", () => {
@@ -34383,10 +34401,13 @@ function __mxgMain() {
       segs.forEach(function (seg) {
         const mm = seg.match(/^(?:\[|【)(?:旁白|动作)：([\s\S]*?)(?:\]|】)$/);
         if (mm) {
-          const sp = document.createElement("span");
-          sp.className = "mxg-trans-act";
-          sp.textContent = mm[1];
-          el.appendChild(sp);
+          /* 旁白本来就是中文就不必再显示一行，只有译文把它译成中文时才露出 */
+          if (!/[\u4e00-\u9fff]/.test(mm[1]) || /[A-Za-z\u3040-\u30FF\uAC00-\uD7AF\u0400-\u04FF]/.test(mm[1])) {
+            const sp = document.createElement("span");
+            sp.className = "mxg-trans-act";
+            sp.textContent = mm[1];
+            el.appendChild(sp);
+          }
         } else if (seg) {
           el.appendChild(document.createTextNode(seg));
         }
@@ -34440,6 +34461,9 @@ function __mxgMain() {
   async function mxgMaybeTranslate(message, wrapper) {
     try {
       if (!message || message.role !== "assistant") return;
+      /* 系统提示不翻；旁白(action)只在它是外语时才译，译完直接替换旁白文字，不挂第二行"译文" */
+      if (message.type === "system" || message.type === "meta") return;
+      const __isAct = message.type === "action";
       if (!message.content || message.revoked || message.loading) return;
       if (currentChatType !== "private") return;
       const chat = (db.characters || []).find(function (c) { return c.id === (message.chatId || message.characterId || currentChatId); });
@@ -34464,6 +34488,24 @@ function __mxgMain() {
       if (!out || !/[\u4e00-\u9fff]/.test(out)) {
         message.__transFailN = (Number(message.__transFailN) || 0) + 1;
         mxgTransFailAttach(target, message);
+        return;
+      }
+      if (__isAct) {
+        /* 旁白：把外语旁白就地换成中文，不出现括号/译文行 */
+        message.content = out;
+        message.parts = [{ type: "text", text: out }];
+        message.__transFailN = 0;
+        try { await saveData(); } catch (e) {}
+        try {
+          const sel = message.id ? (messageArea.querySelector('[data-id="' + message.id + '"] .action-tip') || messageArea.querySelector('[data-msg-id="' + message.id + '"] .action-tip')) : null;
+          if (sel) sel.textContent = out;
+          else {
+            const tips = messageArea ? messageArea.querySelectorAll(".action-tip") : [];
+            for (let ti = tips.length - 1; ti >= 0; ti--) {
+              if (tips[ti].textContent.trim() === String(txt).trim()) { tips[ti].textContent = out; break; }
+            }
+          }
+        } catch (eDA) {}
         return;
       }
       message.trans = out;
