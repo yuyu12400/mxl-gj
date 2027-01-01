@@ -17490,7 +17490,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.54.0";
+  const APP_VERSION = "v6.54.1";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -26879,6 +26879,9 @@ function __mxgMain() {
       const _olRaw = String(character.outputLang || "").trim();
       if (_olRaw && !mxgIsChineseLang(_olRaw)) {
         const _ol = mxgLangLabel(_olRaw);
+        if (character && character.autoTranslate) {
+          prompt += "翻译（硬性要求）：整条回复的最后，另起一行单独写「【译】」，紧接着把这一整条回复完整译成简体中文——原文和译文一一对应，不省略、不改写、不加解释。[旁白：…] 这类标记原样保留，标记里的内容本来就是中文，照抄即可。除了这一处【译】，正文任何位置都不允许出现译文或别处的中文。\n";
+        }
         prompt += "语言（硬性要求）：你的每一条回复都必须用" + _ol + "书写——对话与正文全部用" + _ol + "，不能出现中文句子。语气、口语感和网络用词都按" + _ol + "母语者的自然说法来，不要写成翻译腔。只允许三处用中文：①以 [旁白： 开头、以 ] 结尾的旁白——旁白是给我看的画面提示，不是你说出口的话，必须用简体中文写；②我在括号里明确要求你说中文；③引用中文原文（书名、歌名、聊天截图里的内容）。\n";
       } else {
         prompt += "语言：你的回复使用简体中文书写。\n";
@@ -27672,7 +27675,7 @@ function __mxgMain() {
     const _genType = currentChatType;
     const _isCur = () => currentChatId === chat.id && currentChatType === _genType;
     const reader = response.body.getReader(), decoder = new TextDecoder();
-    let fullResponse = "", accumulatedChunk = "";
+    let fullResponse = "", accumulatedChunk = "", streamInlineTrans = "";
     const msgArea = document.getElementById("message-area");
     const roomLive = !!(MS && MS.roomMode && MS.listenChar && currentChatType === "private" && currentChatId === MS.listenChar && MS.roomChat && MS.roomChat.msgs && MS.roomChat.msgs.length);
     // 房间模式下流式内容只进房间 UI（播放页气泡/聊天室），不写主聊天页
@@ -27816,7 +27819,14 @@ function __mxgMain() {
     const bumpAcc = (dc) => {
       if (dc) {
         fullResponse += dc;
-        acc = clean(fullResponse);
+        /* v6.54.1：模型把译文写在【译】之后，这里剥掉，正文气泡里不再出现译文段 */
+        try {
+          const __tf = mxgSplitTransMark(clean(fullResponse));
+          acc = __tf.main;
+          if (__tf.has) streamInlineTrans = __tf.trans;
+        } catch (eTF) {
+          acc = clean(fullResponse);
+        }
         flush();
         if (!isPrivateStream && area) {
           const st = area.querySelector(".streaming-text");
@@ -28052,6 +28062,15 @@ function __mxgMain() {
   async function finalizeChatReply(fullResponse, chat, opts) {
     /* v6.53.6：流式路径 skipBubbles=true 不经过 addMessageBubble，这里记下本轮新消息 id 供结尾补翻 */
     const __trArr = lastPushedMsgIds, __trStart = lastPushedMsgIds.length;
+    /* v6.54.1：同一次回复里顺手带的译文（【译】 之后）先切出来，正文不留 */
+    let __inlineTrans = "";
+    try {
+      const __spT = mxgSplitTransMark(String(fullResponse));
+      if (__spT.has) {
+        fullResponse = __spT.main;
+        __inlineTrans = String(__spT.trans || "").trim();
+      }
+    } catch (eIT0) {}
     const skipBubbles = !!(opts && opts.skipBubbles);
     const _fType = (opts && opts.chatType) || currentChatType;
     const _isCur = currentChatId === chat.id && currentChatType === _fType;
@@ -28475,6 +28494,18 @@ function __mxgMain() {
     } else {
       lastPushedMsgIds = [];
     }
+    if (__inlineTrans) {
+      try {
+        const __h = chat && chat.history ? chat.history : [];
+        for (let i = __h.length - 1; i >= 0; i--) {
+          const m = __h[i];
+          if (m && m.role === "assistant" && m.type !== "system" && m.type !== "action" && m.type !== "meta" && m.status !== "revoked") {
+            if (!m.trans) m.trans = __inlineTrans;
+            break;
+          }
+        }
+      } catch (eITa) {}
+    }
     saveData();
     renderChatList();
     if (currentChatType === "private" && currentChatId) {
@@ -28510,7 +28541,12 @@ function __mxgMain() {
           setTimeout(function () {
             try {
               const __msgs = __news.map(function (mid) { return (chat.history || []).find(function (x) { return x.id === mid; }); })
-                .filter(function (m) { return m && m.role === "assistant" && !m.trans && !m.loading && m.type !== "system" && m.type !== "meta"; });
+                .filter(function (m) {
+                  if (!m || m.role !== "assistant" || m.trans || m.loading || m.type === "system" || m.type === "meta") return false;
+                  /* v6.54.1：中文旁白不翻译，只有外语旁白才需要转中文 */
+                  if (m.type === "action") return /[A-Za-z\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF]/.test(String(m.content || ""));
+                  return true;
+                });
               if (__msgs.length) mxgTranslateBatch(__msgs);
             } catch (eTf) {}
           }, 320);
@@ -34375,6 +34411,33 @@ function __mxgMain() {
     } finally {
       clearTimeout(timer);
     }
+  }
+  /* v6.54.1：把模型在同一次回复里顺手写出的中文译文切出来。
+     约定标记：单独一行的「【译】」或「【译文】」，之后到结尾全部是译文。
+     流式时标记可能被 chunk 切断，末尾若只剩标记的前半截就暂时不渲染，避免把「【译」闪出来。 */
+  function mxgSplitTransMark(raw) {
+    const s = String(raw || "");
+    const re = /【(?:译|译文)】(?:[ \t]*\r?\n)?/;
+    const m = s.match(re);
+    if (m) {
+      return {
+        has: true,
+        main: s.slice(0, m.index).replace(/\s+$/, ""),
+        trans: s.slice(m.index + m[0].length).trim()
+      };
+    }
+    const marks = ["【译】", "【译文】"];
+    const tail = s.slice(-10);
+    const pi = tail.lastIndexOf("【");
+    if (pi >= 0) {
+      const frag = tail.slice(pi);
+      if (!/\n/.test(frag)) {
+        for (let i = 0; i < marks.length; i++) {
+          if (marks[i].indexOf(frag) === 0) return { has: false, main: s.slice(0, s.length - frag.length), trans: "", pending: true };
+        }
+      }
+    }
+    return { has: false, main: s, trans: "" };
   }
   /* 从消息正文里剥掉 404 自己的包装（[xx的语音：…]、[xx的消息：…] 等），只翻译真正说出口的内容 */
   function mxgTransClean(content) {
