@@ -9782,6 +9782,68 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .wb2-previewbox.empty{color:#888;font-style:italic}
 .wb2-tokenline{display:flex;justify-content:space-between;font:8px/1.4 "DejaVu Sans Mono",monospace;color:#777;letter-spacing:.05em;margin-top:6px}
 </style>
+
+    <style id="mxg-prox-css">
+    /* ===== 主动消息 / 设置（v6.53.0） ===== */
+    #chat-settings-screen .prx-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #ececec;font-size:12.5px;color:#0a0a0a;line-height:1.4;}
+    #chat-settings-screen .prx-lab{font-size:9px;letter-spacing:.2em;color:#8d8d93;margin:26px 0 8px;font-weight:500;}
+    #chat-settings-screen .prx-big{display:flex;align-items:baseline;gap:7px;}
+    #chat-settings-screen .prx-big input.prx-num{width:1.85em;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.15;border:0;border-bottom:1.5px solid #e4e4e8;border-radius:0;background:none;padding:0 0 2px;text-align:center;color:#0a0a0a;font-family:inherit;}
+    #chat-settings-screen .prx-big input.prx-num:focus{border-bottom-color:#0a0a0a;outline:none;}
+    #chat-settings-screen input.prx-num::-webkit-outer-spin-button,
+    #chat-settings-screen input.prx-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+    #chat-settings-screen .prx-u{font-size:13px;color:#6f6f76;}
+    #chat-settings-screen .prx-dash{color:#c2c2c8;font-size:15px;}
+    #chat-settings-screen .prx-hint{font-size:9.5px;color:#9b9ba2;line-height:1.7;letter-spacing:.03em;margin-top:9px;}
+    #chat-settings-screen .prx-scale{display:flex;gap:10px;}
+    #chat-settings-screen .prx-scale>div{flex:1;min-width:0;}
+    #chat-settings-screen .prx-k{display:flex;align-items:baseline;gap:2px;font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.02em;}
+    #chat-settings-screen .prx-k input.prx-num.sm{width:1.4em;font-size:22px;font-weight:700;border:0;border-bottom:1.5px solid #e4e4e8;border-radius:0;background:none;text-align:center;padding:0;color:#0a0a0a;font-family:inherit;}
+    #chat-settings-screen .prx-k input.prx-num.sm:focus{border-bottom-color:#0a0a0a;outline:none;}
+    #chat-settings-screen .prx-sub{font-size:10px;font-weight:400;color:#9b9ba2;letter-spacing:.02em;}
+    #chat-settings-screen .prx-cap{font-size:9px;letter-spacing:.16em;color:#8d8d93;margin-top:7px;}
+    #chat-settings-screen .prx-now{font-size:12px;font-weight:400;color:#0a0a0a;line-height:1.55;}
+    #chat-settings-screen .prx-note{font-size:9.5px;color:#9b9ba2;line-height:1.75;margin:18px 0 4px;letter-spacing:.02em;}
+    #chat-settings-screen .prx-notif{font-size:11px;color:#6f6f76;}
+    #chat-settings-screen .prx-warn{margin-top:12px;font-size:10px;line-height:1.7;color:#0a0a0a;background:#f4f4f6;padding:9px 11px;}
+    #chat-settings-screen .prx-dim{opacity:.4;}
+    /* 聊天列表未读角标 */
+    #mxg-open-export{margin-bottom:56px;}
+    .prx-dim{opacity:.45;}
+    .prx-tick{display:inline-flex;align-items:center;}
+    .prx-tick input{width:20px;height:20px;accent-color:#0a0a0a;margin:0;}
+    #chat-list-screen .cl-unread{min-width:17px;height:17px;padding:0 5px;background:#0a0a0a;color:#fff;font-size:calc(var(--app-fs,1)*9.5px);font-weight:600;display:inline-flex;align-items:center;justify-content:center;margin-left:6px;}
+    /* 聊天记录搜索 */
+    .srx-ov{position:fixed;inset:0;background:#fff;z-index:9999;display:flex;flex-direction:column;color:#0a0a0a;}
+    .srx-top{display:flex;align-items:center;justify-content:space-between;padding:16px 22px 0;}
+    .srx-back{background:none;border:0;font-size:22px;line-height:1;color:#0a0a0a;padding:0;font-family:inherit;}
+    .srx-kick{font-size:9px;letter-spacing:.22em;color:#0a0a0a;opacity:.5;}
+    .srx-h1{padding:10px 22px 0;font-size:30px;font-weight:700;letter-spacing:-.02em;}
+    .srx-inwrap{padding:18px 22px 10px;}
+    .srx-in{width:100%;border:0;border-bottom:1.5px solid #0a0a0a;background:none;padding:6px 0 8px;font-size:15px;color:#0a0a0a;font-family:inherit;}
+    .srx-in:focus{outline:none;}
+    .srx-in::placeholder{color:#b4b4ba;}
+    .srx-meta{padding:0 22px 8px;font-size:9.5px;letter-spacing:.16em;color:#8d8d93;}
+    .srx-list{flex:1;overflow:auto;padding:0 22px 40px;}
+    .srx-item{padding:12px 0;border-top:1px solid #ececec;cursor:pointer;}
+    .srx-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:5px;}
+    .srx-who{font-size:10px;letter-spacing:.1em;color:#0a0a0a;opacity:.5;}
+    .srx-time{font-size:9.5px;letter-spacing:.08em;color:#b4b4ba;}
+    .srx-tx{font-size:13.5px;line-height:1.55;word-break:break-word;}
+    .srx-tx b{font-weight:600;border-bottom:1.5px solid #0a0a0a;padding-bottom:1px;}
+    .srx-empty{padding:40px 0;text-align:center;font-size:11px;color:#b4b4ba;letter-spacing:.1em;}
+    /* 导出面板 */
+    .exb-mask{position:fixed;inset:0;background:rgba(10,10,10,.28);z-index:9998;}
+    .exb-sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;z-index:9999;border-top:1.5px solid #0a0a0a;padding:14px 22px calc(20px + env(safe-area-inset-bottom,0px));}
+    .exb-grip{width:38px;height:3px;background:#dcdce0;margin:0 auto 14px;}
+    .exb-kick{font-size:9px;letter-spacing:.22em;color:#0a0a0a;opacity:.55;}
+    .exb-h{font-size:23px;font-weight:700;margin:6px 0 4px;letter-spacing:-.01em;}
+    .exb-sub{font-size:10.5px;color:#8d8d93;letter-spacing:.04em;margin-bottom:12px;}
+    .exb-note{font-size:10.5px;color:#6f6f76;line-height:1.7;padding:10px 12px;background:#f6f6f6;margin-bottom:12px;}
+    .exb-sw{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid #ececec;font-size:12.5px;}
+    .exb-tag{font-size:9.5px;color:#b4b4ba;letter-spacing:.04em;margin:12px 0 0;word-break:break-all;}
+    .exb-btn{margin-top:12px;width:100%;background:#0a0a0a;color:#fff;border:0;padding:15px;font-size:12px;letter-spacing:.3em;font-family:inherit;}
+    </style>
 <style id="mxg-data-ui">
 /* v6.3.21 数据页改版：卡片化、留白更大、按钮统一 */
 .stg-view[data-stg-page="data"]{padding-bottom:32px;}
@@ -13997,6 +14059,27 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                         <input type="checkbox" id="setting-char-block" class="ios-sw" >
                     </div>
                 </div>
+
+                <div class="settings-section-head" style="margin-top:38px;"><span class="no">06</span><span class="ttl">主动 / PROACTIVE</span><span class="note">Ta 自己找你</span></div>
+                <div id="prx-box">
+                <div class="prx-sw"><span>允许 Ta 主动找我</span><input type="checkbox" id="setting-proactive-on" class="ios-sw"></div>
+                <div class="prx-sw"><span>我在用 App 的时候也会发</span><input type="checkbox" id="setting-proactive-active" class="ios-sw"></div>
+                <div class="prx-lab">间隔 / INTERVAL</div>
+                <div class="prx-big"><span class="prx-u">每</span><input type="number" inputmode="numeric" id="setting-proactive-min" class="prx-num" placeholder="20"><span class="prx-dash">—</span><input type="number" inputmode="numeric" id="setting-proactive-max" class="prx-num" placeholder="90"><span class="prx-u">分钟</span></div>
+                <div class="prx-hint">在这两个数里随机取一个。最久多久没动静，Ta 就会来找你；两个都留空就不主动。</div>
+                <div class="prx-lab">尺度 / SCALE</div>
+                <div class="prx-scale">
+                    <div><div class="prx-k"><input type="number" inputmode="numeric" id="setting-proactive-daily" class="prx-num sm" placeholder="12"><span class="prx-sub">条 / 天</span></div><div class="prx-cap">每天最多</div></div>
+                    <div><div class="prx-k"><input type="number" inputmode="numeric" id="setting-proactive-qa" class="prx-num sm" placeholder="0"><span class="prx-dash">–</span><input type="number" inputmode="numeric" id="setting-proactive-qb" class="prx-num sm" placeholder="8"><span class="prx-sub">点</span></div><div class="prx-cap">安静时段</div></div>
+                    <div><div class="prx-k"><span class="prx-now" id="setting-proactive-next">—</span></div><div class="prx-cap">下一次预计</div></div>
+                </div>
+                <div class="prx-note">内容由 Ta 的人设、世界书、记忆和最近的聊天现场生成。Ta 会感知时间过去了多久——隔得越久，开口的方式越不一样。</div>
+                <div class="prx-sw"><span>系统通知</span><span class="prx-notif" id="setting-notif-state">未开启 ›</span></div>
+                <div class="prx-warn" id="setting-proactive-warn" style="display:none;">要先打开上面的「时间感知」，Ta 才能知道过了多久、才谈得上主动开口。</div>
+                </div>
+                <div class="settings-section-head" style="margin-top:34px;"><span class="no">07</span><span class="ttl">数据 / DATA</span><span class="note">聊天记录</span></div>
+                <div class="prx-sw" id="mxg-open-search" style="cursor:pointer;"><span>搜索聊天记录</span><span class="prx-notif">在这个聊天里找一句话 ›</span></div>
+                <div class="prx-sw" id="mxg-open-export" style="cursor:pointer;"><span>导出这份聊天的备份</span><span class="prx-notif">.json · 可重新导入 ›</span></div>
                 </div>
                 <div class="cs-savewrap"><button type="button" class="btn btn-primary" id="chat-settings-save-btn">保存设置</button></div>
             </form>
@@ -16960,6 +17043,15 @@ function __mxgMain() {
       } else {
         data = parsed;
       }
+      if (parsed && parsed.__mxgChatBackup === 1) {
+        text = null;
+        parsed = null;
+        window.__stgBusy = false;
+        if (inputEl) inputEl.value = "";
+        if (typeof window.mxgImportChatBackup === "function") { await window.mxgImportChatBackup(file); }
+        else { showToast("这个版本还不支持聊天备份还原，请更新到最新版"); }
+        return;
+      }
       parsed = null;
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("备份文件里没有有效的应用数据");
       if (!Array.isArray(data.characters) && !Array.isArray(data.worldBooks) && !Array.isArray(data.groups) && !Array.isArray(data.masks)) throw new Error("备份文件不是麻辣香锅鸡的数据格式");
@@ -17340,7 +17432,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.52.2";
+  const APP_VERSION = "v6.53.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -22192,13 +22284,604 @@ function __mxgMain() {
       li.dataset.type = chat.type;
       const avatarClass = chat.type === "group" ? "group-avatar" : "";
       const itemName = chat.type === "private" ? (chat.remarkName || chat.realName || "\u672A\u547D\u540D") : (chat.name || "\u672A\u547D\u540D\u7FA4\u804A");
-      li.innerHTML = '\n                <img src="'.concat(chat.avatar || "", '" alt="').concat(itemName, '" class="chat-avatar ').concat(avatarClass, '">\n                <div class="item-details">\n                    <div class="cl-row-top"><div class="item-name">').concat(itemName, '</div><div class="cl-time">').concat(clFmtTime(clChatTime(chat)), '</div></div>\n                    <div class="item-preview">').concat(lastMessageText, "</div>\n                </div>");
+      const __mxgUn = Number(chat.unread) || 0;
+      const __mxgUnHtml = __mxgUn > 0 ? '<span class="cl-unread">' + (__mxgUn > 99 ? "99+" : __mxgUn) + "</span>" : "";
+      li.innerHTML = '\n                <img src="'.concat(chat.avatar || "", '" alt="').concat(itemName, '" class="chat-avatar ').concat(avatarClass, '">\n                <div class="item-details">\n                    <div class="cl-row-top"><div class="item-name">').concat(itemName, __mxgUnHtml, '</div><div class="cl-time">').concat(clFmtTime(clChatTime(chat)), '</div></div>\n                    <div class="item-preview">').concat(lastMessageText, "</div>\n                </div>");
       (chat.isPinned ? pinnedUl : normalUl).appendChild(li);
     });
     clBindUI();
     clUpdateCount();
   }
   window.renderChatList = renderChatList;
+  /* ================= 主动消息 / PROACTIVE · v6.53.0 ================= */
+  const PRX_DEF = { min: 20, max: 90, daily: 12, qa: 0, qb: 8 };
+  function prxId() { return "prx_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function prxToast(m) {
+    try { if (typeof showToast === "function") { showToast(m); return; } } catch (e1) {}
+    try { if (typeof window.showToast === "function") { window.showToast(m); return; } } catch (e2) {}
+  }
+  function prxSave() {
+    try { if (typeof saveData === "function") return Promise.resolve(saveData()); } catch (e1) {}
+    try { if (typeof window.saveData === "function") return Promise.resolve(window.saveData()); } catch (e2) {}
+    return Promise.resolve();
+  }
+  function prxList() {
+    try { if (typeof renderChatList === "function") { renderChatList(); return; } } catch (e1) {}
+    try { if (typeof window.renderChatList === "function") window.renderChatList(); } catch (e2) {}
+  }
+  function prxOpenRoom(id, type) {
+    try { if (typeof openChatRoom === "function") { openChatRoom(id, type); return true; } } catch (e1) {}
+    try { if (typeof window.openChatRoom === "function") { window.openChatRoom(id, type); return true; } } catch (e2) {}
+    return false;
+  }
+  function prxConfirm(msg, okText) {
+    try { if (typeof uiConfirm === "function") return uiConfirm(msg, okText || "确定", true); } catch (e1) {}
+    return Promise.resolve(window.confirm(msg));
+  }
+  function prxSysPrompt(c) {
+    try { if (typeof generatePrivateSystemPrompt === "function") return generatePrivateSystemPrompt(c) || ""; } catch (e1) {}
+    return "";
+  }
+  function prxAI(sys, user, mt) {
+    try { if (typeof mxgAIOnce === "function") return mxgAIOnce(sys, user, mt); } catch (e1) {}
+    return Promise.resolve("");
+  }
+  function prxDb() { try { return (typeof db !== "undefined" && db) ? db : window.db; } catch (e) { return window.db; } }
+  function prxCurId() { try { return (typeof currentChatId !== "undefined") ? currentChatId : ""; } catch (e) { return ""; } }
+  function prxCurType() { try { return (typeof currentChatType !== "undefined") ? currentChatType : "private"; } catch (e) { return "private"; } }
+
+  function prxInt(v, lo, hi, fb) {
+    const x = parseInt(String(v == null ? "" : v).trim(), 10);
+    return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fb;
+  }
+  function prxCfg(c) {
+    const rMin = String(c && c.proactiveMin != null ? c.proactiveMin : "").trim();
+    const rMax = String(c && c.proactiveMax != null ? c.proactiveMax : "").trim();
+    const daily = prxInt(c && c.proactiveDaily, 0, 99, PRX_DEF.daily);
+    const qa = prxInt(c && c.proactiveQuietA, 0, 23, PRX_DEF.qa);
+    const qb = prxInt(c && c.proactiveQuietB, 0, 24, PRX_DEF.qb);
+    const okMin = rMin !== "" && Number.isFinite(parseInt(rMin, 10));
+    const okMax = rMax !== "" && Number.isFinite(parseInt(rMax, 10));
+    if (!okMin && !okMax) return { on: false, min: 0, max: 0, daily: daily, qa: qa, qb: qb };
+    const min = okMin ? Math.min(1440, Math.max(1, parseInt(rMin, 10))) : Math.min(1440, Math.max(1, parseInt(rMax, 10)));
+    let max = okMax ? Math.min(1440, Math.max(1, parseInt(rMax, 10))) : min;
+    if (max < min) max = min;
+    return { on: true, min: min, max: max, daily: daily, qa: qa, qb: qb };
+  }
+  function prxQuiet(cfg, ts) {
+    const h = new Date(ts).getHours();
+    if (cfg.qa === cfg.qb) return false;
+    if (cfg.qb === 24) return h >= cfg.qa;
+    return cfg.qa < cfg.qb ? (h >= cfg.qa && h < cfg.qb) : (h >= cfg.qa || h < cfg.qb);
+  }
+  function prxDayKey(ts) {
+    const d = new Date(ts);
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function prxTodayUsed(c) {
+    const k = prxDayKey(Date.now());
+    if (!c || !c.prxDay || c.prxDay.k !== k) return 0;
+    return Number(c.prxDay.n) || 0;
+  }
+  function prxBumpDay(c, add) {
+    const k = prxDayKey(Date.now());
+    if (!c.prxDay || c.prxDay.k !== k) c.prxDay = { k: k, n: 0 };
+    c.prxDay.n = (Number(c.prxDay.n) || 0) + add;
+  }
+  function prxLastTs(c) {
+    const h = (c && c.history) || [];
+    for (let i = h.length - 1; i >= 0; i--) {
+      if (h[i] && h[i].timestamp) return Number(h[i].timestamp) || 0;
+    }
+    return 0;
+  }
+  function prxRoll(cfg) { return cfg.min + Math.floor(Math.random() * (cfg.max - cfg.min + 1)); }
+  function prxNextAtOf(c, cfg) {
+    if (c.prxNextAt && Number(c.prxNextAt) > 0) return Number(c.prxNextAt);
+    return (Number(c.prxLastAt) || prxLastTs(c) || Date.now()) + prxRoll(cfg) * 60000;
+  }
+  function prxNeed(c, now) {
+    const db0 = prxDb();
+    if (!c || !c.proactiveOn) return 0;
+    if (!db0 || !db0.realTimeSensing) return 0;
+    const cfg = prxCfg(c);
+    if (!cfg.on) return 0;
+    if (prxQuiet(cfg, now)) return 0;
+    if (cfg.daily > 0 && prxTodayUsed(c) >= cfg.daily) return 0;
+    const last = Math.max(Number(c.prxLastAt) || 0, prxLastTs(c) || 0);
+    const gap = now - last;
+    if (gap < cfg.min * 60000) return 0;
+    if (c.prxNextAt && now < Number(c.prxNextAt)) return 0;
+    return Math.max(1, Math.min(3, Math.floor(gap / (cfg.max * 60000)) + 1));
+  }
+  function prxFmtGap(ms) {
+    const m = Math.max(1, Math.round(ms / 60000));
+    if (m < 60) return m + " 分钟";
+    const h = Math.floor(m / 60), mm = m % 60;
+    if (h < 24) return h + " 小时" + (mm ? " " + mm + " 分钟" : "");
+    const d = Math.floor(h / 24), hh = h % 24;
+    return d + " 天" + (hh ? " " + hh + " 小时" : "");
+  }
+  function prxFmtFull(ts) {
+    const d = new Date(ts);
+    const W = ["日", "一", "二", "三", "四", "五", "六"];
+    return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " +
+      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") +
+      "（星期" + W[d.getDay()] + "）";
+  }
+  function prxFmtShort(ts) {
+    const d = new Date(ts);
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function prxStamps(c, count, now) {
+    const last = Math.max(Number(c.prxLastAt) || 0, prxLastTs(c) || 0) || (now - count * 40 * 60000);
+    const span = Math.max(60000, now - last);
+    const out = [];
+    for (let i = 1; i <= count; i++) out.push(Math.round(last + span * i / (count + 1)));
+    return out;
+  }
+  function prxCleanLine(text, c) {
+    let s = String(text == null ? "" : text).trim();
+    if (!s) return "";
+    s = s.replace(/^[-*·•\d]+[\.、\)]?\s*/, "");
+    const names = [(c && c.remarkName) || "", (c && c.realName) || ""].filter(Boolean);
+    for (const nm of names) {
+      const re = new RegExp("^" + String(nm).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*[:：]\\s*", "i");
+      s = s.replace(re, "");
+    }
+    s = s.replace(/^["'“”「」『』\s]+/, "").replace(/["'“”「」『』\s]+$/, "");
+    return s.trim();
+  }
+  function prxHistBrief(c, n) {
+    const h = (c.history || []).filter(function (m) { return m && m.content && !m.loading && !m.revoked; });
+    return h.slice(-(n || 8)).map(function (m) {
+      let t = String(m.content || "");
+      t = t.replace(/\[[^\[\]]{0,12}的语音：([\s\S]*?)\]/, "（语音：$1）");
+      t = t.replace(/\[[^\[\]]{0,12}的消息：([\s\S]*?)\]/, "$1");
+      t = t.replace(/\[[^\[\]]{0,12}(的转账|送来的礼物|发来的照片\/视频|的表情包)[：:][\s\S]*?\]/g, "（$1）");
+      t = t.replace(/\[[^\[\]]{0,12}发来了？[^\]]{0,8}图片[：:]?[\s\S]*?\]/g, "（发了一张图）");
+      return (m.role === "user" ? "对方：" : "我：") + t.slice(0, 120);
+    }).join("\n");
+  }
+  async function prxGen(c, count, atTs) {
+    const sys0 = prxSysPrompt(c);
+    const last = Math.max(Number(c.prxLastAt) || 0, prxLastTs(c) || 0);
+    const sys = (sys0 || "") + "\n\n【主动开口 / PROACTIVE】\n" +
+      "现在对方没有说话，是你自己想开口找他，不是在回答谁。\n" +
+      "你清楚地知道现在是几点、距离上次说话过去了多久。隔得越久，你越会自然地把这件事带出来——可以问他一句、说自己也刚想起、抱怨两句、随口讲你正在做什么，都行，但别开口就解释时间，别说“好久没聊了”这类套话。\n" +
+      "只写你说出口的话：不要写你的名字、不要把话包在引号里、不要加旁白解释。最多 3 条，每条一行，每行是一条独立的短消息，长度像真的在打字聊天。\n" +
+      "不要说“在吗”“忙吗”这种空话；内容要具体，能对上你的生活、你们之间发生过的事，或者现在这个时间点该有的状态（刚放学、在吃夜宵、准备睡了……）。";
+    const user = "当前时间：" + prxFmtFull(atTs) +
+      "\n距上次说话：" + (last ? prxFmtGap(atTs - last) : "很久了") +
+      "\n最近聊的是：\n" + (prxHistBrief(c, 8) || "（还没聊过）") +
+      "\n\n请直接给出你要主动发的 " + count + " 条话，一行一条，不要编号，不要多余说明。";
+    let raw = "";
+    try { raw = await prxAI(sys, user, 500); } catch (eA) { raw = ""; }
+    if (!raw) return [];
+    const lines = String(raw).split(/\n+/).map(function (x) { return prxCleanLine(x, c); }).filter(Boolean);
+    const out = [];
+    for (const ln of lines) {
+      if (out.length >= count) break;
+      if (ln.length > 220) continue;
+      if (out.indexOf(ln) >= 0) continue;
+      out.push(ln);
+    }
+    return out;
+  }
+  function prxNotify(c, text) {
+    try {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const title = (c && (c.remarkName || c.realName)) || "Ta";
+      const n = new Notification(title, { body: String(text || "").slice(0, 140), tag: "mxg-prox-" + ((c && c.id) || "") });
+      n.onclick = function () { try { window.focus(); } catch (eN) {} };
+    } catch (eNo) {}
+  }
+  async function prxDeliver(c, texts, stamps) {
+    const cfg = prxCfg(c);
+    const inRoom = (prxCurType() === "private" && prxCurId() === c.id);
+    for (let i = 0; i < texts.length; i++) {
+      const msg = { id: prxId(), role: "assistant", content: texts[i], timestamp: stamps[i] || Date.now(), proactive: true };
+      (c.history = c.history || []).push(msg);
+      if (inRoom) {
+        try { await addMessageBubble(msg); } catch (eB) {}
+      } else {
+        c.unread = (Number(c.unread) || 0) + 1;
+        if (i === 0) prxNotify(c, texts[0]);
+      }
+    }
+    c.prxLastAt = Date.now();
+    c.prxNextAt = Date.now() + prxRoll(cfg) * 60000;
+    prxBumpDay(c, texts.length);
+    await prxSave();
+    prxList();
+  }
+  let prxBusy = false;
+  async function prxTick() {
+    if (prxBusy) return "busy";
+    const db0 = prxDb();
+    if (!db0 || !Array.isArray(db0.characters)) return "nodb";
+    if (!db0.realTimeSensing) return "notime";
+    prxBusy = true;
+    try {
+      const now = Date.now();
+      for (const c of db0.characters) {
+        if (!c || c.type === "group") continue;
+        const n = prxNeed(c, now);
+        if (!n) continue;
+        const inRoom = (prxCurType() === "private" && prxCurId() === c.id);
+        if (inRoom && !c.proactiveWithActive) continue;
+        const stamps = prxStamps(c, n, now);
+        const texts = await prxGen(c, n, now);
+        if (!texts.length) { c.prxNextAt = now + 5 * 60000; return "empty:" + c.id; }
+        await prxDeliver(c, texts, stamps);
+        return "sent:" + c.id;
+      }
+      return "none";
+    } catch (eTick) { return "err:" + (eTick && eTick.message); } finally { prxBusy = false; }
+  }
+  function prxLoadInto(c) {
+    const val = function (id, v) { const e = document.getElementById(id); if (e) e.value = (v == null ? "" : v); };
+    const chk = function (id, v) { const e = document.getElementById(id); if (e) e.checked = !!v; };
+    if (!c) return;
+    chk("setting-proactive-on", c.proactiveOn);
+    chk("setting-proactive-active", c.proactiveWithActive);
+    val("setting-proactive-min", c.proactiveMin);
+    val("setting-proactive-max", c.proactiveMax);
+    val("setting-proactive-daily", c.proactiveDaily);
+    val("setting-proactive-qa", c.proactiveQuietA);
+    val("setting-proactive-qb", c.proactiveQuietB);
+    prxRefreshUi(c);
+  }
+  function prxRefreshUi(c) {
+    const db0 = prxDb();
+    const warn = document.getElementById("setting-proactive-warn");
+    if (warn) warn.style.display = (db0 && db0.realTimeSensing) ? "none" : "block";
+    const box = document.getElementById("prx-box");
+    if (box) box.classList.toggle("prx-dim", !(db0 && db0.realTimeSensing));
+    const nx = document.getElementById("setting-proactive-next");
+    if (nx) {
+      const cfg = prxCfg(c || {});
+      if (!c || !c.proactiveOn || !cfg.on) { nx.textContent = "—"; }
+      else {
+        const t = prxNextAtOf(c, cfg);
+        const d = new Date(t);
+        const same = prxDayKey(t) === prxDayKey(Date.now());
+        nx.textContent = (same ? "今天 " : (d.getMonth() + 1) + "/" + d.getDate() + " ") + prxFmtShort(t) + " 前后";
+      }
+    }
+    prxNotifState();
+  }
+  function prxNotifState() {
+    const el = document.getElementById("setting-notif-state");
+    if (!el) return;
+    if (!("Notification" in window)) { el.textContent = "这个浏览器不支持"; return; }
+    const p = Notification.permission;
+    el.textContent = p === "granted" ? "已允许" : (p === "denied" ? "被系统禁止了" : "未开启 ›");
+    el.style.color = p === "granted" ? "#6f6f76" : "#0a0a0a";
+    el.style.textDecoration = p === "granted" ? "none" : "underline";
+  }
+  function prxSaveFrom(c) {
+    if (!c) return;
+    const gv = function (id) { const e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; };
+    const gc = function (id) { const e = document.getElementById(id); return !!(e && e.checked); };
+    c.proactiveOn = gc("setting-proactive-on");
+    c.proactiveWithActive = gc("setting-proactive-active");
+    const mn = gv("setting-proactive-min"), mx = gv("setting-proactive-max");
+    if (mn === "") delete c.proactiveMin; else c.proactiveMin = prxInt(mn, 1, 1440, PRX_DEF.min);
+    if (mx === "") delete c.proactiveMax; else c.proactiveMax = prxInt(mx, 1, 1440, PRX_DEF.max);
+    const dl = gv("setting-proactive-daily");
+    if (dl === "") delete c.proactiveDaily; else c.proactiveDaily = prxInt(dl, 0, 99, PRX_DEF.daily);
+    const qa = gv("setting-proactive-qa"), qb = gv("setting-proactive-qb");
+    if (qa === "") delete c.proactiveQuietA; else c.proactiveQuietA = prxInt(qa, 0, 23, PRX_DEF.qa);
+    if (qb === "") delete c.proactiveQuietB; else c.proactiveQuietB = prxInt(qb, 0, 24, PRX_DEF.qb);
+    c.prxNextAt = 0;
+    prxRefreshUi(c);
+  }
+  window.prxLoadInto = prxLoadInto;
+  window.prxSaveFrom = prxSaveFrom;
+  window.prxTick = prxTick;
+  window.prxRefreshUi = prxRefreshUi;
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#setting-notif-state")) {
+      try {
+        if (!("Notification" in window)) { prxToast("这个浏览器不支持系统通知"); return; }
+        Notification.requestPermission().then(function () {
+          prxNotifState();
+          if (Notification.permission === "granted") prxToast("系统通知已开启");
+        });
+      } catch (eP) {}
+    }
+  }, true);
+  setTimeout(function () { try { prxTick(); } catch (e) {} }, 6000);
+  setInterval(function () { try { prxTick(); } catch (e) {} }, 30000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) setTimeout(function () { try { prxTick(); } catch (e) {} }, 1500);
+  });
+
+  /* ================= 聊天记录搜索 + 聊天备份 · v6.53.0 ================= */
+  function mxgEsc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function mxgP2(n) { return String(n).padStart(2, "0"); }
+  function mxgFmtDT(ts) {
+    const d = new Date(Number(ts) || Date.now());
+    return d.getFullYear() + "." + mxgP2(d.getMonth() + 1) + "." + mxgP2(d.getDate()) + " " + mxgP2(d.getHours()) + ":" + mxgP2(d.getMinutes());
+  }
+  function mxgFmtStamp(ts) {
+    const d = new Date(Number(ts) || Date.now());
+    return "" + d.getFullYear() + mxgP2(d.getMonth() + 1) + mxgP2(d.getDate()) + "_" + mxgP2(d.getHours()) + mxgP2(d.getMinutes()) + mxgP2(d.getSeconds());
+  }
+  function mxgCurChat() {
+    const db0 = prxDb();
+    const id = prxCurId();
+    const type = prxCurType();
+    if (!db0 || !id) return null;
+    if (type === "group" && Array.isArray(db0.groups)) { const g = db0.groups.find(function (x) { return x.id === id; }); if (g) return g; }
+    const arr = Array.isArray(db0.characters) ? db0.characters : [];
+    return arr.find(function (c) { return c.id === id; }) || null;
+  }
+  function mxgChatTitle(chat) { return (chat && (chat.remarkName || chat.realName || chat.name)) || "这份聊天"; }
+  function mxgMsgText(m) {
+    let t = String((m && m.content) || "");
+    t = t.replace(/\[[^\[\]]{0,12}(的语音)[：:]([\s\S]*?)\]/g, "$2");
+    t = t.replace(/\[[^\[\]]{0,12}的消息[：:]([\s\S]*?)\]/g, "$1");
+    t = t.replace(/\[[^\[\]]{0,12}(发来了？[^\]]{0,8}图片|发来的照片\/视频|的表情包|的转账)[：:]?[\s\S]*?\]/g, "（$1）");
+    return t;
+  }
+  function mxgHi(text, kw) {
+    const s = mxgEsc(text);
+    if (!kw) return s;
+    const k = mxgEsc(kw).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    try { return s.replace(new RegExp(k, "gi"), function (m0) { return "<b>" + m0 + "</b>"; }); } catch (e) { return s; }
+  }
+  function mxgRenderSearchRows(chat, kw) {
+    const box = document.getElementById("srx-list");
+    const meta = document.getElementById("srx-meta");
+    if (!box) return;
+    if (!kw) {
+      box.innerHTML = '<div class="srx-empty">输入关键词开始找</div>';
+      if (meta) meta.textContent = "共 " + ((chat.history || []).length) + " 条消息";
+      return;
+    }
+    const low = kw.toLowerCase();
+    const hits = [];
+    const h = chat.history || [];
+    for (const m of h) {
+      if (!m || m.deleted) continue;
+      const t = mxgMsgText(m);
+      if (!t) continue;
+      if (t.toLowerCase().indexOf(low) < 0) continue;
+      hits.push({ m: m, t: t });
+    }
+    if (meta) meta.textContent = hits.length ? ("找到 " + hits.length + " 条 · " + kw) : ("没找到 · " + kw);
+    if (!hits.length) { box.innerHTML = '<div class="srx-empty">这个聊天里没有这句话</div>'; return; }
+    box.innerHTML = hits.map(function (o) {
+      const who = o.m.role === "user" ? "我" : mxgChatTitle(chat);
+      let tx = o.t;
+      if (tx.length > 160) {
+        const idx = Math.max(0, tx.toLowerCase().indexOf(low));
+        const st = Math.max(0, idx - 60);
+        tx = (st > 0 ? "…" : "") + tx.slice(st, st + 160) + "…";
+      }
+      return '<div class="srx-item" data-mid="' + mxgEsc(o.m.id || "") + '"><div class="srx-head"><span class="srx-who">' +
+        mxgEsc(who) + '</span><span class="srx-time">' + mxgFmtDT(o.m.timestamp) + '</span></div><div class="srx-tx">' +
+        mxgHi(tx, kw) + "</div></div>";
+    }).join("");
+  }
+  function mxgOpenSearch() {
+    const chat = mxgCurChat();
+    if (!chat) { prxToast("先进一个聊天，再在聊天设置里搜索"); return; }
+    const old = document.getElementById("mxg-srx");
+    if (old) old.remove();
+    const ov = document.createElement("div");
+    ov.className = "srx-ov"; ov.id = "mxg-srx";
+    ov.innerHTML = '<div class="srx-top"><button class="srx-back" id="srx-back" type="button">←</button><span class="srx-kick">SEARCH</span></div>' +
+      '<div class="srx-h1">聊天记录</div>' +
+      '<div class="srx-inwrap"><input class="srx-in" id="srx-in" type="text" inputmode="search" placeholder="在这个聊天里找一句话" autocomplete="off" enterkeyhint="search"></div>' +
+      '<div class="srx-meta" id="srx-meta"></div>' +
+      '<div class="srx-list" id="srx-list"></div>';
+    document.body.appendChild(ov);
+    mxgRenderSearchRows(chat, "");
+    const inp = document.getElementById("srx-in");
+    const list = document.getElementById("srx-list");
+    document.getElementById("srx-back").onclick = function () { ov.remove(); };
+    let tmr = 0;
+    inp.addEventListener("input", function () {
+      clearTimeout(tmr);
+      const v = inp.value.trim();
+      tmr = setTimeout(function () { mxgRenderSearchRows(chat, v); if (list) list.scrollTop = 0; }, 120);
+    });
+    list.addEventListener("click", function (ev) {
+      const it = ev.target.closest ? ev.target.closest(".srx-item") : null;
+      if (!it) return;
+      const mid = it.getAttribute("data-mid") || "";
+      ov.remove();
+      mxgJumpToMsg(chat, mid);
+    });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 220);
+  }
+  function mxgJumpToMsg(chat, mid) {
+    const find = function () {
+      if (!mid) return null;
+      const a = document.querySelector('[data-msg-id="' + mid + '"]') || document.querySelector('[data-id="' + mid + '"]');
+      return a || null;
+    };
+    const hit = function (el) {
+      try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+      const prev = el.style.background;
+      el.style.transition = "background .35s";
+      el.style.background = "#fff3b0";
+      setTimeout(function () { el.style.background = prev || ""; }, 1500);
+    };
+    const here = (prxCurType() === "private" && prxCurId() === chat.id) && (document.querySelector(".screen.active") || {}).id === "chat-room-screen";
+    if (here) {
+      const el = find();
+      if (el) { hit(el); return; }
+      prxToast("这条在更早的位置，往上滑一点再看");
+      return;
+    }
+    const okOpen = prxOpenRoom(chat.id, chat.type === "group" ? "group" : "private");
+    if (!okOpen) {
+      const li = document.querySelector('#chat-list-normal li[data-id="' + chat.id + '"], #chat-list-pinned li[data-id="' + chat.id + '"]');
+      if (li) li.click();
+    }
+    setTimeout(function () {
+      const el = find();
+      if (el) hit(el); else prxToast("这条在更早的位置，往上滑一点再看");
+    }, 700);
+  }
+  function mxgBuildChatBackup(chat, opt) {
+    const o = opt || { voice: true, img: true };
+    let c2;
+    try { c2 = JSON.parse(JSON.stringify(chat)); } catch (e) { c2 = Object.assign({}, chat); }
+    c2.history = (c2.history || []).filter(function (m) { return m && !m.loading; }).map(function (m) {
+      if (!o.voice) { delete m.trans; }
+      if (!o.img) {
+        Object.keys(m).forEach(function (k) {
+          const v = m[k];
+          if (typeof v === "string" && v.slice(0, 11) === "data:image/") { m[k] = ""; }
+          if (Array.isArray(v)) { m[k] = v.map(function (x) { return (typeof x === "string" && x.slice(0, 11) === "data:image/") ? "" : x; }); }
+        });
+      }
+      return m;
+    });
+    const isGroup = chat.type === "group";
+    const payload = {
+      __mxgChatBackup: 1,
+      app: "麻辣香锅鸡",
+      version: (typeof APP_VERSION !== "undefined" ? APP_VERSION : ""),
+      exportedAt: new Date().toISOString(),
+      chatName: mxgChatTitle(chat),
+      data: isGroup ? { groups: [c2] } : { characters: [c2] }
+    };
+    return { payload: payload, fileName: "麻辣香锅鸡_聊天备份_" + String(mxgChatTitle(chat)).replace(/[\\\/:*?"<>|]/g, "") + "_" + mxgFmtStamp(Date.now()) + ".json" };
+  }
+  async function mxgShareJson(payload, fileName) {
+    let jsonString = JSON.stringify(payload);
+    const blob = new Blob([jsonString], { type: "application/json" });
+    jsonString = null;
+    try {
+      if (navigator.canShare && navigator.share) {
+        const f = new File([blob], fileName, { type: "application/json" });
+        if (navigator.canShare({ files: [f] })) {
+          await navigator.share({ files: [f], title: "麻辣香锅鸡聊天备份" });
+          prxToast("已交给系统保存（" + (typeof __mxgFmtSize === "function" ? __mxgFmtSize(blob.size) : Math.round(blob.size / 1024) + " KB") + "）");
+          return true;
+        }
+      }
+    } catch (eS) { if (eS && eS.name === "AbortError") return true; }
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      prxToast("备份已下载：" + fileName);
+      return true;
+    } catch (eD) { prxToast("导出失败，请换一个浏览器再试"); return false; }
+  }
+  function mxgCloseExport() {
+    const m = document.getElementById("mxg-exb-mask"); if (m) m.remove();
+    const s = document.getElementById("mxg-exb-sheet"); if (s) s.remove();
+  }
+  function mxgOpenExport() {
+    const chat = mxgCurChat();
+    if (!chat) { prxToast("先进一个聊天，再导出备份"); return; }
+    mxgCloseExport();
+    const name = mxgChatTitle(chat);
+    const sample = "麻辣香锅鸡_聊天备份_" + String(name).replace(/[\\\/:*?"<>|]/g, "") + "_" + mxgFmtStamp(Date.now()) + ".json";
+    const mask = document.createElement("div");
+    mask.className = "exb-mask"; mask.id = "mxg-exb-mask";
+    mask.onclick = mxgCloseExport;
+    const sheet = document.createElement("div");
+    sheet.className = "exb-sheet"; sheet.id = "mxg-exb-sheet";
+    sheet.innerHTML = '<div class="exb-grip"></div><div class="exb-kick">DATA / BACKUP</div>' +
+      '<div class="exb-h">导出这份聊天</div>' +
+      '<div class="exb-sub">只带走「' + mxgEsc(name) + '」这一段，格式和整库备份一样，可以直接导回来。</div>' +
+      '<div class="exb-note">人设、记忆、世界书、聊天设置都会一起带走；下面两个开关只决定体积大的部分要不要包含。</div>' +
+      '<div class="exb-sw"><span>语音的原文与译文</span><label class="prx-tick"><input type="checkbox" id="exb-o1" checked></label></div>' +
+      '<div class="exb-sw"><span>图片</span><label class="prx-tick"><input type="checkbox" id="exb-o2" checked></label></div>' +
+      '<div class="exb-tag" id="exb-fn">' + mxgEsc(sample) + "</div>" +
+      '<button class="exb-btn" id="exb-go" type="button">导出</button>' +
+      '<div class="exb-sw" id="exb-imp" style="border-top:0;justify-content:center;color:#6f6f76;font-size:11.5px;padding-top:14px;">从聊天备份还原 ›</div>' +
+      '<input type="file" id="exb-file" accept=".json,application/json" style="display:none">';
+    document.body.appendChild(mask);
+    document.body.appendChild(sheet);
+    document.getElementById("exb-go").onclick = async function () {
+      const o1 = document.getElementById("exb-o1").checked;
+      const o2 = document.getElementById("exb-o2").checked;
+      const btn = document.getElementById("exb-go");
+      btn.textContent = "正在导出…"; btn.disabled = true;
+      try {
+        const made = mxgBuildChatBackup(chat, { voice: o1, img: o2 });
+        const ok = await mxgShareJson(made.payload, made.fileName);
+        if (ok) mxgCloseExport();
+      } catch (e) { prxToast("导出失败：" + (e && e.message ? e.message : e)); }
+      btn.textContent = "导出"; btn.disabled = false;
+    };
+    const imp = document.getElementById("exb-imp");
+    const fi = document.getElementById("exb-file");
+    imp.onclick = function () { fi.click(); };
+    fi.onchange = async function () {
+      const f = fi.files && fi.files[0];
+      fi.value = "";
+      if (f) await mxgImportChatBackup(f);
+    };
+  }
+  async function mxgImportChatBackup(file) {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || parsed.__mxgChatBackup !== 1) { prxToast("这不是聊天备份文件（请用「导出这份聊天的备份」生成的那种）"); return; }
+      const arr = (parsed.data && (parsed.data.characters || parsed.data.groups)) || [];
+      const cIn = arr[0];
+      if (!cIn || !cIn.id) { prxToast("备份里没有聊天内容"); return; }
+      const db0 = prxDb();
+      const isGroup = !!(parsed.data && Array.isArray(parsed.data.groups) && parsed.data.groups.length);
+      const pool = isGroup ? db0.groups : db0.characters;
+      if (!Array.isArray(pool)) { prxToast("数据库还没加载完，请稍后再试"); return; }
+      const idx = pool.findIndex(function (x) { return x.id === cIn.id; });
+      if (idx >= 0) {
+        const ok = await prxConfirm("已经有一个同名的聊天了。用备份里的 " + ((cIn.history || []).length) + " 条消息覆盖它现在的聊天记录吗？", "覆盖");
+        if (!ok) return;
+        const keepId = pool[idx].id;
+        pool[idx] = Object.assign({}, pool[idx], cIn, { id: keepId });
+      } else {
+        pool.push(cIn);
+      }
+      await prxSave();
+      prxList();
+      prxToast("聊天备份已还原：" + ((cIn.history || []).length) + " 条消息");
+    } catch (e) { prxToast("读取失败：" + (e && e.message ? e.message : e)); }
+  }
+  window.mxgOpenSearch = mxgOpenSearch;
+  window.mxgOpenExport = mxgOpenExport;
+  window.mxgImportChatBackup = mxgImportChatBackup;
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#mxg-open-search")) { ev.preventDefault(); mxgOpenSearch(); }
+    else if (t.closest("#mxg-open-export")) { ev.preventDefault(); mxgOpenExport(); }
+  }, true);
+  /* ================= /主动消息 · 搜索 · 备份 ================= */
+
+  document.addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#setting-notif-state")) {
+      try {
+        if (!("Notification" in window)) { showToast("这个浏览器不支持系统通知"); return; }
+        Notification.requestPermission().then(function () { prxNotifState(); if (Notification.permission === "granted") showToast("系统通知已开启"); });
+      } catch (eP) {}
+    }
+  }, true);
+  setTimeout(function () { try { prxTick(); } catch (e) {} }, 6000);
+  setInterval(function () { try { prxTick(); } catch (e) {} }, 30000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) setTimeout(function () { try { prxTick(); } catch (e) {} }, 1500);
+  });
+  /* ================= /主动消息 ================= */
+
 
   /* ===== 联系人列表：当前档案里的全部角色 ===== */
   let ctUIReady = false;
@@ -23561,6 +24244,7 @@ function __mxgMain() {
   function openChatRoom(chatId, type) {
     const chat = type === "private" ? db.characters.find((c) => c.id === chatId) : db.groups.find((g) => g.id === chatId);
     if (!chat) return;
+    if (Number(chat.unread) > 0) { chat.unread = 0; try { saveData(); } catch (eUn) {} try { setTimeout(renderChatList, 30); } catch (eUn2) {} }
     if (type === "private") { try { applyMaskPersona(chat); } catch (e) {} }
     if (type === "group") { mxgGroupEnsureMask(chat); mxgGroupMeSwap(chat); }
     exitMultiSelectMode();
@@ -28385,6 +29069,7 @@ function __mxgMain() {
         showToast("自动总结断点已重置，下次从第 1 轮开始");
       };
       document.getElementById("setting-remember-online").checked = !!oc.rememberOnline;
+      try { if (typeof prxLoadInto === "function") prxLoadInto(e); } catch (ePrxL) {}
       const rts = document.getElementById("setting-real-time");
       if (rts) rts.checked = !!db.realTimeSensing;
       const ad = document.getElementById("setting-action-desc");
@@ -28501,6 +29186,7 @@ function __mxgMain() {
         if (Number.isFinite(sv) && sv >= 1) applySummaryCursor(e, sv - 1, resolveMaskForChat(e));
       }
       oc2.rememberOnline = document.getElementById("setting-remember-online").checked;
+      try { if (typeof prxSaveFrom === "function") prxSaveFrom(e); } catch (ePrxS) {}
       const rts2 = document.getElementById("setting-real-time");
       if (rts2) db.realTimeSensing = rts2.checked;
       const ad2 = document.getElementById("setting-action-desc");
