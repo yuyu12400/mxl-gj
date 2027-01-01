@@ -916,6 +916,13 @@
         .cm-char.on .cm-ico b:nth-child(3) { left: 6px; animation-delay: .3s; }
         @keyframes cmWave { 0%, 100% { height: 3px; } 50% { height: 8px; } }
         .cm-char.busy { opacity: .7; }
+        #mxg-call-resume { display: none; position: fixed; left: 10px; right: 10px; bottom: 78px; z-index: 2147483000; }
+        #mxg-call-resume .mcr-in { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 16px; background: rgba(22,24,28,0.92); backdrop-filter: blur(12px); box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+        #mxg-call-resume .mcr-dot { width: 7px; height: 7px; border-radius: 50%; background: #4dd07f; box-shadow: 0 0 0 3px rgba(77,208,127,0.22); flex: none; animation: mcrPulse 1.6s ease-in-out infinite; }
+        @keyframes mcrPulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+        #mxg-call-resume .mcr-t { font-size: 11.5px; color: rgba(255,255,255,0.88); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #mxg-call-resume .mcr-go { font-size: 11.5px; font-weight: 700; color: #101013; background: #fff; border-radius: 20px; padding: 5px 13px; flex: none; }
+        #mxg-call-resume .mcr-x { font-style: normal; font-size: 11px; color: rgba(255,255,255,0.5); flex: none; padding: 3px 4px; }
         .cm-sys { align-self: center; font-size: calc(var(--app-fs, 1) * 11px); color: rgba(255,255,255,0.6); font-style: italic; text-align: center; padding: 2px 12px; line-height: 1.5; }
         .call-summary { align-self: center; width: 92%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 12px; font-size: calc(var(--app-fs, 1) * 12px); line-height: 1.6; color: #eee; }
         .call-input-row { display: flex; gap: 8px; padding: 10px 14px 4px; align-items: center; }
@@ -18011,7 +18018,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.60.2";
+  const APP_VERSION = "v6.60.3";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -33188,16 +33195,90 @@ function __mxgMain() {
   function callSaveSession() {
     try {
       if (!activeCall || activeCall.ended) return;
-      localStorage.setItem(CALL_SESSION_KEY, JSON.stringify({ charId: activeCall.charId, type: activeCall.type, startTs: activeCall.startTs, history: activeCall.history }));
+      const _svStr = JSON.stringify({ charId: activeCall.charId, type: activeCall.type, startTs: activeCall.startTs, history: activeCall.history, ended: false, ts: Date.now() });
+      try { localStorage.setItem(CALL_SESSION_KEY, _svStr); }
+      catch (eLS) { try { mgvIdbPut("callsess", new Blob([_svStr], { type: "application/json" })); } catch (eIDB) {} }
     } catch (e) {}
   }
   function callClearSession() { try { localStorage.removeItem(CALL_SESSION_KEY); } catch (e) {} }
+  function callArchiveSession(extra) {
+    try {
+      const raw = localStorage.getItem(CALL_SESSION_KEY) || "";
+      if (!raw) return null;
+      const sv = JSON.parse(raw);
+      sv.ended = true; sv.endTs = Date.now();
+      if (extra) { sv.dur = extra.dur; }
+      localStorage.setItem("mxg_call_last", JSON.stringify(sv));
+      try { mgvIdbPut("calllast", new Blob([JSON.stringify(sv)], { type: "application/json" })); } catch (eLB) {}
+      localStorage.removeItem(CALL_SESSION_KEY);
+      return sv;
+    } catch (e) { return null; }
+  }
+  function callPendingSession() {
+    try {
+      const raw = localStorage.getItem(CALL_SESSION_KEY) || "";
+      if (!raw) return null;
+      const sv = JSON.parse(raw);
+      if (!sv || sv.ended === true) return null;
+      if (!sv.charId || !Array.isArray(sv.history) || !sv.history.length) return null;
+      return sv;
+    } catch (e) { return null; }
+  }
+  function callOnCallScreen() {
+    try { const e = document.getElementById("call-screen"); if (!e) return false; return getComputedStyle(e).display !== "none"; } catch (err) { return false; }
+  }
+  function callUpdateResumeBar() {
+    try {
+      let bar = document.getElementById("mxg-call-resume");
+      const sv = callPendingSession();
+      const show = !!sv && !callOnCallScreen();
+      if (!show) { if (bar) bar.style.display = "none"; return; }
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "mxg-call-resume";
+        bar.innerHTML = '<div class="mcr-in"><i class="mcr-dot"></i><span class="mcr-t" id="mcr-t"></span><b class="mcr-go" id="mcr-go">\u56DE\u53BB</b><em class="mcr-x" id="mcr-x">\u7ED3\u675F</em></div>';
+        document.body.appendChild(bar);
+        bar.querySelector("#mcr-go").addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          try {
+            if (activeCall && !activeCall.ended) {
+              switchScreen("call-screen");
+              renderCallMessages();
+              startCallTimer();
+              bar.style.display = "none";
+              return;
+            }
+          } catch (eRG) {}
+          callRestoreTried = false;
+          callRestoreSession();
+        });
+        bar.querySelector("#mcr-x").addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          callArchiveSession({ dur: 0 });
+          callUpdateResumeBar();
+          showToast("\u4E0A\u6B21\u901A\u8BDD\u5DF2\u7ED3\u675F");
+        });
+      }
+      let ch = null;
+      try { ch = (db.characters || []).find(function (c) { return String(c.id) === String(sv.charId); }); } catch (e) {}
+      const nm = ch ? (ch.remarkName || ch.realName || "\u89D2\u8272") : "\u89D2\u8272";
+      bar.querySelector("#mcr-t").textContent = "\u4E0E " + nm + " \u7684" + (sv.type === "video" ? "\u89C6\u9891\u901A\u8BDD" : "\u8BED\u97F3\u901A\u8BDD") + "\u8FD8\u6CA1\u7ED3\u675F";
+      bar.style.display = "block";
+    } catch (e) {}
+  }
   let callRestoreTried = false;
-  function callRestoreSession() {
+  async function callRestoreSession() {
     if (callRestoreTried || activeCall) return;
     callRestoreTried = true;
     let raw = "";
-    try { raw = localStorage.getItem(CALL_SESSION_KEY) || ""; } catch (e) { return; }
+    try { raw = localStorage.getItem(CALL_SESSION_KEY) || ""; } catch (e) {}
+    if (!raw) {
+      try {
+        const bl = await mgvIdbGet("callsess");
+        if (bl && bl.text) raw = await bl.text();
+        if (raw) { try { localStorage.setItem(CALL_SESSION_KEY, raw); } catch (eW) {} }
+      } catch (eIB) {}
+    }
     if (!raw) return;
     let sv = null;
     try { sv = JSON.parse(raw); } catch (e) { callClearSession(); return; }
@@ -33208,12 +33289,14 @@ function __mxgMain() {
     if (!Array.isArray(sv.history) || !sv.history.length) { callClearSession(); return; }
     try {
       openCall(sv.type || "voice", sv.charId, sv);
+      try { const _b = document.getElementById("mxg-call-resume"); if (_b) _b.style.display = "none"; } catch (eRB) {}
       mgVoiceToast("\u4E0A\u6B21\u901A\u8BDD\u8FD8\u5728\uFF0C\u8BB0\u5F55\u90FD\u6CA1\u4E22");
     } catch (e) { }
   }
   try {
     (function bootCallRestore() {
       let n = 0;
+      setInterval(function () { try { callUpdateResumeBar(); } catch (eB) {} }, 1200);
       const t = setInterval(function () {
         n++;
         let ready = false;
@@ -33701,8 +33784,10 @@ function __mxgMain() {
     stopCamera();
     hideCallMini();
     clearCallSys();
-    callClearSession();
     const dur = Math.max(1, Math.round((Date.now() - was.startTs) / 1e3));
+    try { callArchiveSession({ dur: dur }); } catch (eAR) {}
+    callClearSession();
+    try { callUpdateResumeBar(); } catch (eAB) {}
     const durText = fmtDur(dur);
     const kind = was.type === "video" ? "视频通话" : "语音通话";
     const st = document.getElementById("call-status");
