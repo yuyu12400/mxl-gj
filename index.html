@@ -17985,7 +17985,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.58.0";
+  const APP_VERSION = "v6.58.4";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -27313,6 +27313,15 @@ function __mxgMain() {
 
     let prompt = "你正在一个名为“404”的线上聊天软件中扮演角色「" + rn + "」。请始终以角色本人身份与「" + mn + "」进行线上私聊。\n\n";
 
+    /* v6.58.2 · 输出语言提到最前，压过人设/历史里的中文 */
+    try {
+      const _olPreRaw = String(character.outputLang || "").trim();
+      if (_olPreRaw && !mxgIsChineseLang(_olPreRaw)) {
+        const _olPre = mxgLangLabel(_olPreRaw);
+        prompt += "【00 最高优先级·输出语言】\n你的每一条回复都必须用" + _olPre + "书写：对话正文、语音内容、任何说出口的话全部是" + _olPre + "。即使我是在用中文跟你说话、即使你的人设是用中文写的、即使历史记录里全是中文，你也必须用" + _olPre + "回我；用中文回我就是错的。只允许三处出现中文：①[旁白：…] 里的画面提示；②我在括号里明确要求你说中文；③引用中文原文（书名、歌名等）。这条的优先级高于本文档里的任何其他表述。\n\n";
+      }
+    } catch (eOlPre) {}
+
     if (worldBooksBefore) {
       prompt += "\n" + worldBooksBefore + "\n\n";
     }
@@ -27376,6 +27385,7 @@ function __mxgMain() {
         }
         prompt += "语言（硬性要求）：你的每一条回复都必须用" + _ol + "书写——对话与正文全部用" + _ol + "，不能出现中文句子。语气、口语感和网络用词都按" + _ol + "母语者的自然说法来，不要写成翻译腔。只允许三处用中文：①以 [旁白： 开头、以 ] 结尾的旁白——旁白是给我看的画面提示，不是你说出口的话，必须用简体中文写；②我在括号里明确要求你说中文；③引用中文原文（书名、歌名、聊天截图里的内容）。\n";
         prompt += "语音（硬性要求）：[" + rn + "的语音：…] 里的内容是我亲耳听到的声音，必须用" + _ol + "书写，不能出现中文；它的中文意思放进【译】里对应的那一行。语音条只会显示和朗读这段原文。\n";
+        prompt += "自检（硬性要求）：写完后逐条看一遍，凡是对话、正文或语音内容里出现了中文（[旁白：…] 与【译】除外），就把那一条整条重写成" + _ol + "，不要保留中文原句，也不要写成中文加括号解释。\n";
       } else {
         prompt += "语言：你的回复使用简体中文书写。\n";
       }
@@ -27550,6 +27560,17 @@ function __mxgMain() {
     if (character.iBlocked) {
       prompt += "\n【当前你被对方拉黑】对方已经把你拉黑（TA 不再接收你的消息）。你能感觉到自己被拉黑、被疏远、被冷落——请按你的人设产生真实的反应（受伤、困惑、生气、嘴硬、赌气、装作无所谓、委屈、甚至挽留都行），想发消息就发（自言自语、对TA说话、赌气发泄、挽留都行），就像对着空气说话，不用期待回复。注意：你（角色视角）并不知道对方其实能看到你发的每一条消息——这是你不可见的元信息，绝对不要表现出来，也不要提起“你不是能看到吗”“你明明在线”这类话，始终保持真实的角色视角。";
     }
+
+
+    /* 输出语言：留空=中文，填了=对应语言。放在最末再压一次，避免长提示里被稀释 */
+    try {
+      const _olEndRaw = String(character.outputLang || "").trim();
+      if (_olEndRaw && !mxgIsChineseLang(_olEndRaw)) {
+        prompt += "\n\n【最后确认·输出语言】这一轮的全部内容（对话、正文、语音）只用" + mxgLangLabel(_olEndRaw) + "书写，中文只允许出现在 [旁白：…] 和【译】里。开口前先确认一遍，用中文写对话就重来。";
+      } else {
+        prompt += "\n\n【最后确认·输出语言】这一轮用简体中文书写。";
+      }
+    } catch (eOlEnd) {}
 
     return prompt;
   }
@@ -71120,11 +71141,14 @@ function wb2DeleteEntry() {
       </div>
       <div class="gt-body">
         <div class="gt-view active" id="gt-view-login" role="tabpanel">
-          <p class="gt-note">输入账户名和密码。</p>
+          <p class="gt-note">输入注册时的 QQ 号和密码；没有账号就先注册。</p>
           <form id="gt-login-form" novalidate>
             <div class="gt-field">
-              <label for="gt-account">账户名</label>
-              <div class="gt-control"><input id="gt-account" name="account" type="text" autocomplete="username" placeholder="输入账户名"></div>
+              <label for="gt-account">QQ 号</label>
+              <div class="gt-control has-prefix">
+                <span class="gt-prefix">QQ</span>
+                <input id="gt-account" name="qq" type="text" inputmode="numeric" autocomplete="username" placeholder="输入 QQ 号">
+              </div>
             </div>
             <div class="gt-field">
               <label for="gt-password">密码</label>
@@ -71141,7 +71165,7 @@ function wb2DeleteEntry() {
         </div>
 
         <div class="gt-view" id="gt-view-register" role="tabpanel">
-          <p class="gt-note">填写激活码、QQ 号，设置账户名和密码。</p>
+          <p class="gt-note">填写激活码和 QQ 号，设置密码。QQ 号就是账户名。</p>
           <form id="gt-register-form" novalidate>
             <div class="gt-field">
               <label for="gt-code">激活码 <em>一个激活码只能注册一个账号</em></label>
@@ -71153,17 +71177,11 @@ function wb2DeleteEntry() {
                 <input id="gt-code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="输入激活码">
               </div>
             </div>
-            <div class="gt-grid2">
-              <div class="gt-field">
-                <label for="gt-qq">绑定 QQ 号</label>
-                <div class="gt-control has-prefix">
-                  <span class="gt-prefix">QQ</span>
-                  <input id="gt-qq" name="qq" type="text" inputmode="numeric" autocomplete="off" placeholder="输入 QQ 号">
-                </div>
-              </div>
-              <div class="gt-field">
-                <label for="gt-reg-account">账户名</label>
-                <div class="gt-control"><input id="gt-reg-account" name="account" type="text" autocomplete="username" placeholder="设置账户名"></div>
+            <div class="gt-field">
+              <label for="gt-qq">绑定 QQ 号 <em>它就是你的账户名</em></label>
+              <div class="gt-control has-prefix">
+                <span class="gt-prefix">QQ</span>
+                <input id="gt-qq" name="qq" type="text" inputmode="numeric" autocomplete="username" placeholder="输入 QQ 号">
               </div>
             </div>
             <div class="gt-grid2">
@@ -71299,11 +71317,12 @@ function wb2DeleteEntry() {
     e.preventDefault();
     var acc = document.getElementById('gt-account').value.trim();
     var pw = document.getElementById('gt-password').value;
-    if (!acc || !pw) { toast('请先填写账户名和密码'); return; }
+    if (!acc || !pw) { toast('请先填写 QQ 号和密码'); return; }
+    if (!/^\d{5,12}$/.test(acc)) { toast('账户名就是 QQ 号，要 5 到 12 位数字'); return; }
     lgBtn.disabled = true;
     post({ action: 'login', username: acc, password: pw, deviceLabel: deviceLabel() }).then(function (d) {
       lgBtn.disabled = false;
-      if (!d || !d.ok) { toast((d && d.error) || '登录失败'); return; }
+      if (!d || !d.ok) { toast(((d && d.error) || '登录失败') + ' · 没账号就先注册'); return; }
       save(acc, d);
       pass();
     }, function (err) {
@@ -71317,16 +71336,15 @@ function wb2DeleteEntry() {
     e.preventDefault();
     var code = document.getElementById('gt-code').value.trim();
     var qq = document.getElementById('gt-qq').value.trim();
-    var acc = document.getElementById('gt-reg-account').value.trim();
     var pw = document.getElementById('gt-reg-password').value;
     var pw2 = document.getElementById('gt-reg-password2').value;
     if (!code || !qq || !pw) { toast('请把激活码、QQ 号和密码填完整'); return; }
     if (!/^\d{5,12}$/.test(qq)) { toast('QQ 号要 5 到 12 位数字'); return; }
     if (pw.length < 6) { toast('密码至少 6 位'); return; }
     if (pw !== pw2) { toast('两次输入的密码不一样'); return; }
-    var name = acc || qq;
+    var name = qq;
     rgBtn.disabled = true;
-    post({ action: 'register', code: code, qq: qq, password: pw, account: name, username: name }).then(function (d) {
+    post({ action: 'register', code: code, qq: qq, password: pw, username: qq }).then(function (d) {
       if (d && d.ok) {
         if ((d.token || d.sessionToken || (d.data && d.data.token))) { rgBtn.disabled = false; save(name, d); pass(); return; }
         /* 注册成功但没给 token：用同一密码直接登录一次 */
