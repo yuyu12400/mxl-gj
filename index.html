@@ -923,16 +923,32 @@
         #mxg-call-resume .mcr-t { font-size: 11.5px; color: rgba(255,255,255,0.88); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #mxg-call-resume .mcr-go { font-size: 11.5px; font-weight: 700; color: #101013; background: #fff; border-radius: 20px; padding: 5px 13px; flex: none; }
         #mxg-call-resume .mcr-x { font-style: normal; font-size: 11px; color: rgba(255,255,255,0.5); flex: none; padding: 3px 4px; }
+        #call-amb-btn.on { background: rgba(255,255,255,0.34); box-shadow: 0 0 0 2px rgba(255,255,255,0.45); }
+        .amb-panel { position: absolute; left: 12px; right: 12px; bottom: 150px; z-index: 30; display: none; padding: 13px 14px 14px; border-radius: 18px; background: rgba(24,26,30,0.92); backdrop-filter: blur(16px); box-shadow: 0 14px 34px rgba(0,0,0,0.36); }
+        .amb-panel.show { display: block; }
+        .amb-head { display: flex; align-items: center; margin-bottom: 10px; }
+        .amb-head span { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.9); letter-spacing: .04em; }
+        .amb-head b { margin-left: auto; font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.45); }
+        .amb-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+        .amb-chips button { border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.78); font-size: 11.5px; padding: 7px 13px; border-radius: 20px; }
+        .amb-chips button.on { background: #fff; color: #14141a; border-color: #fff; font-weight: 700; }
+        .amb-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+        .amb-row span { font-size: 11.5px; color: rgba(255,255,255,0.62); width: 56px; flex: none; }
+        .amb-row input[type=range] { flex: 1; -webkit-appearance: none; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.22); outline: none; }
+        .amb-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+        .amb-row em { font-style: normal; font-size: 11px; color: rgba(255,255,255,0.5); width: 22px; text-align: right; }
+        .amb-sw { margin-left: auto; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); }
+        .amb-sw.on { background: #fff; color: #14141a; border-color: #fff; }
         .cm-sys { align-self: center; font-size: calc(var(--app-fs, 1) * 11px); color: rgba(255,255,255,0.6); font-style: italic; text-align: center; padding: 2px 12px; line-height: 1.5; }
         .call-summary { align-self: center; width: 92%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 12px; font-size: calc(var(--app-fs, 1) * 12px); line-height: 1.6; color: #eee; }
         .call-input-row { display: flex; gap: 8px; padding: 10px 14px 4px; align-items: center; }
         .call-input-row input { flex: 1; border-radius: 22px; border: none; padding: 10px 16px; background: rgba(255,255,255,0.15); color: #fff; font-size: calc(var(--app-fs, 1) * 14px); outline: none; }
         .call-input-row input::placeholder, .call-input-row textarea::placeholder { color: rgba(255,255,255,0.5); }
-        .call-controls { display: flex; justify-content: center; gap: 14px; padding: 10px 0 24px; align-items: center; }
-        .call-ctrl { background: rgba(255,255,255,0.14); border: none; color: #fff; border-radius: 50%; width: 52px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: calc(var(--app-fs, 1) * 10px); cursor: pointer; }
-        .call-ctrl svg { width: 21px; height: 21px; }
+        .call-controls { display: flex; justify-content: center; gap: 7px; padding: 10px 4px 24px; align-items: center; }
+        .call-ctrl { background: rgba(255,255,255,0.14); border: none; color: #fff; border-radius: 50%; width: 46px; height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: calc(var(--app-fs, 1) * 10px); cursor: pointer; }
+        .call-ctrl svg { width: 19px; height: 19px; }
         .call-ctrl.active { background: rgba(255,255,255,0.38); }
-        .call-end { background: #e53935; width: 58px; height: 58px; }
+        .call-end { background: #e53935; width: 50px; height: 50px; }
         .call-end svg { width: 23px; height: 23px; }
         #call-selfview-wrap { position: absolute; top: 88px; right: 14px; z-index: 3; width: 96px; height: 130px; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255,255,255,0.35); background: #222; }
         #call-selfview-wrap video { width: 100%; height: 100%; object-fit: cover; }
@@ -14095,10 +14111,23 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
             <div class="call-controls">
                 <button class="call-ctrl" id="call-mute-btn" title="静音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg><span>静音</span></button>
                 <button class="call-ctrl" id="call-speaker-btn" title="免提"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>免提</span></button>
+                <button class="call-ctrl" id="call-amb-btn" title="环境音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2l2-5 2 10 2-7 2 4h2l2-6 2 6h4"/></svg><span>环境</span></button>
                 <button class="call-ctrl" id="call-cam-btn" style="display:none;" title="摄像头"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2.5"/><path d="m15 10 6-3.5v11L15 14"/></svg><span>摄像头</span></button>
                 <button class="call-ctrl" id="call-bg-btn" style="display:none;" title="换背景"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>换背景</span></button>
                 <button class="call-ctrl call-end" id="call-end-btn" title="挂断"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6.3-6.3 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg><span>挂断</span></button>
-            </div>
+            <div id="call-amb-panel" class="amb-panel">
+                <div class="amb-head"><span>环境音</span><b id="amb-close">收起</b></div>
+                <div class="amb-chips">
+                    <button data-amb="off" class="on">关</button>
+                    <button data-amb="rain">雨</button>
+                    <button data-amb="wind">风</button>
+                    <button data-amb="cafe">咖啡馆</button>
+                    <button data-amb="room">房间</button>
+                    <button data-amb="night">夜</button>
+                </div>
+                <div class="amb-row"><span>音量</span><input type="range" id="amb-vol" min="0" max="100" value="35"><em id="amb-vol-t">35</em></div>
+                <div class="amb-row"><span>耳语模式</span><b id="amb-whisper" class="amb-sw">关</b></div>
+            </div></div>
         </div>
     </div>
     <div id="call-mini-widget" style="display:none;">
@@ -18018,7 +18047,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.60.6";
+  const APP_VERSION = "v6.61.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -33192,11 +33221,198 @@ function __mxgMain() {
     const m = Math.floor(sec / 60), s = sec % 60;
     return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
   }
+
+  /* ===== 通话环境音 + 耳语模式 ===== */
+  const AMB = { ctx: null, gain: null, nodes: [], preset: "off", vol: 0.35, ducked: false };
+  function ambCtx() {
+    if (!AMB.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      AMB.ctx = new AC();
+      AMB.gain = AMB.ctx.createGain();
+      AMB.gain.gain.value = 0;
+      AMB.gain.connect(AMB.ctx.destination);
+    }
+    try { if (AMB.ctx.state === "suspended") AMB.ctx.resume(); } catch (e) {}
+    return AMB.ctx;
+  }
+  function ambNoiseBuffer(ctx, kind) {
+    const len = Math.floor(ctx.sampleRate * 3);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let last = 0, b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        if (kind === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+        else if (kind === "pink") { b0 = 0.99765 * b0 + w * 0.0990460; b1 = 0.96300 * b1 + w * 0.2965164; b2 = 0.57000 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.16; }
+        else d[i] = w * 0.55;
+      }
+    }
+    return buf;
+  }
+  function ambTarget() {
+    const base = Math.max(0, Math.min(1, Number(AMB.vol) || 0));
+    return (AMB.preset === "off" ? 0 : base) * (AMB.ducked ? 0.42 : 1);
+  }
+  function ambApplyGain(smooth) {
+    try {
+      if (!AMB.gain || !AMB.ctx) return;
+      const t = ambTarget();
+      AMB.gain.gain.setTargetAtTime(t, AMB.ctx.currentTime, smooth === false ? 0.05 : 0.5);
+    } catch (e) {}
+  }
+  function ambStop() {
+    (AMB.nodes || []).forEach(function (n) { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e2) {} });
+    AMB.nodes = [];
+  }
+  function ambStart(preset) {
+    ambStop();
+    AMB.preset = preset || "off";
+    if (AMB.preset === "off") { ambApplyGain(); return; }
+    const ctx = ambCtx();
+    if (!ctx) return;
+    const kind = AMB.preset === "wind" ? "brown" : (AMB.preset === "cafe" || AMB.preset === "room") ? "pink" : "white";
+    const noise = ctx.createBufferSource();
+    noise.buffer = ambNoiseBuffer(ctx, kind);
+    noise.loop = true;
+    const f = ctx.createBiquadFilter();
+    const lfo = ctx.createOscillator();
+    const lfoAmt = ctx.createGain();
+    if (AMB.preset === "rain") { f.type = "lowpass"; f.frequency.value = 7200; f.Q.value = 0.4; lfo.frequency.value = 0.13; lfoAmt.gain.value = 900; }
+    else if (AMB.preset === "wind") { f.type = "lowpass"; f.frequency.value = 620; f.Q.value = 0.9; lfo.frequency.value = 0.07; lfoAmt.gain.value = 240; }
+    else if (AMB.preset === "cafe") { f.type = "lowpass"; f.frequency.value = 2100; f.Q.value = 0.7; lfo.frequency.value = 0.09; lfoAmt.gain.value = 500; }
+    else if (AMB.preset === "room") { f.type = "lowpass"; f.frequency.value = 420; f.Q.value = 0.6; lfo.frequency.value = 0.05; lfoAmt.gain.value = 60; }
+    else { f.type = "bandpass"; f.frequency.value = 3600; f.Q.value = 0.8; lfo.frequency.value = 0.06; lfoAmt.gain.value = 500; }
+    noise.connect(f);
+    f.connect(AMB.gain);
+    lfo.connect(lfoAmt);
+    lfoAmt.connect(f.frequency);
+    try { noise.start(); lfo.start(); } catch (e) {}
+    AMB.nodes = [noise, lfo];
+    ambApplyGain();
+  }
+  function ambDuck(on) {
+    AMB.ducked = !!on;
+    ambApplyGain(true);
+  }
+  try { window.__mxgAmbState = function () { return { preset: AMB.preset, vol: AMB.vol, nodes: (AMB.nodes || []).length, ctx: AMB.ctx ? AMB.ctx.state : null, duck: AMB.ducked, whisper: mgCallWhisperOn() }; }; } catch (eProbe) {}
+  function mgCallWhisperOn() { try { return localStorage.getItem("mxg_call_whisper") === "1"; } catch (e) { return false; } }
+  function mgCallWhisperSet(on) {
+    try { localStorage.setItem("mxg_call_whisper", on ? "1" : "0"); } catch (e) {}
+    const b = document.getElementById("amb-whisper");
+    if (b) { b.classList.toggle("on", !!on); b.textContent = on ? "\u5F00" : "\u5173"; }
+  }
+  /* 耳语播放：走 Web Audio 低通 + 高频削弱，模拟贴着耳朵说 */
+  async function mgCallPlay(blob) {
+    if (!mgCallWhisperOn()) {
+      const a0 = await mgVoicePlay(blob);
+      try { ambDuck(true); a0.addEventListener("ended", function () { ambDuck(false); }, { once: true }); } catch (eD) {}
+      return a0;
+    }
+    try {
+      const ctx = ambCtx();
+      if (!ctx) return await mgVoicePlay(blob);
+      const arr = await blob.arrayBuffer();
+      const ab = await ctx.decodeAudioData(arr);
+      const src = ctx.createBufferSource();
+      src.buffer = ab;
+      src.playbackRate.value = 0.93;
+      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 110;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4300; lp.Q.value = 0.8;
+      const g = ctx.createGain(); g.gain.value = 1.6;
+      src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ctx.destination);
+      const endedFns = [];
+      src.onended = function () { try { ambDuck(false); } catch (eD2) {} endedFns.slice().forEach(function (f) { try { f(); } catch (eF2) {} }); };
+      const api = {
+        playbackRate: 0.93,
+        pause: function () { try { src.stop(); } catch (e) {} },
+        addEventListener: function (ev, fn) { if (ev === "ended") endedFns.push(fn); }
+      };
+      try { ambDuck(true); } catch (eD3) {}
+      src.start();
+      return api;
+    } catch (eF) {
+      return await mgVoicePlay(blob);
+    }
+  }
+  function ambSyncPanel() {
+    try {
+      const panel = document.getElementById("call-amb-panel");
+      if (!panel) return;
+      Array.prototype.forEach.call(panel.querySelectorAll("[data-amb]"), function (b) {
+        b.classList.toggle("on", b.getAttribute("data-amb") === AMB.preset);
+      });
+      const r = document.getElementById("amb-vol");
+      if (r) r.value = String(Math.round((AMB.vol || 0) * 100));
+      const t = document.getElementById("amb-vol-t");
+      if (t) t.textContent = String(Math.round((AMB.vol || 0) * 100));
+      const btn = document.getElementById("call-amb-btn");
+      if (btn) btn.classList.toggle("on", AMB.preset !== "off");
+      mgCallWhisperSet(mgCallWhisperOn());
+    } catch (e) {}
+  }
+  function ambSetPreset(p) {
+    ambStart(p);
+    ambSyncPanel();
+    try {
+      if (activeCall) { activeCall.amb = { preset: AMB.preset, vol: AMB.vol }; callSaveSession(); }
+    } catch (e) {}
+  }
+  function ambRestore() {
+    try {
+      const sv = activeCall && activeCall.amb;
+      if (sv && sv.preset && sv.preset !== "off") {
+        AMB.vol = Math.max(0, Math.min(1, Number(sv.vol) || 0.35));
+        ambStart(sv.preset);
+      } else {
+        AMB.preset = "off";
+        ambStop();
+        ambApplyGain();
+      }
+      ambSyncPanel();
+    } catch (e) {}
+  }
+  try {
+    if (!window.__mxgAmbBound) {
+      window.__mxgAmbBound = 1;
+      document.addEventListener("click", function (ev) {
+        const t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("#call-amb-btn")) {
+          const p = document.getElementById("call-amb-panel");
+          if (p) p.classList.toggle("show");
+          ambSyncPanel();
+          return;
+        }
+        if (t.closest("#amb-close")) {
+          const p2 = document.getElementById("call-amb-panel");
+          if (p2) p2.classList.remove("show");
+          return;
+        }
+        const chip = t.closest("[data-amb]");
+        if (chip) { ambSetPreset(chip.getAttribute("data-amb")); return; }
+        if (t.closest("#amb-whisper")) { mgCallWhisperSet(!mgCallWhisperOn()); return; }
+      }, true);
+      document.addEventListener("input", function (ev) {
+        const t = ev.target;
+        if (!t || !t.id) return;
+        if (t.id === "amb-vol") {
+          AMB.vol = Math.max(0, Math.min(1, (Number(t.value) || 0) / 100));
+          ambApplyGain(true);
+          const tt = document.getElementById("amb-vol-t");
+          if (tt) tt.textContent = String(Math.round(AMB.vol * 100));
+          try { if (activeCall) { activeCall.amb = { preset: AMB.preset, vol: AMB.vol }; } } catch (e) {}
+        }
+      }, true);
+    }
+  } catch (eAmb) {}
+
   const CALL_SESSION_KEY = "mxg_call_session";
   function callSaveSession() {
     try {
       if (!activeCall || activeCall.ended) return;
-      const _svStr = JSON.stringify({ charId: activeCall.charId, type: activeCall.type, startTs: activeCall.startTs, history: activeCall.history, ended: false, ts: Date.now() });
+      const _svStr = JSON.stringify({ charId: activeCall.charId, type: activeCall.type, startTs: activeCall.startTs, history: activeCall.history, ended: false, ts: Date.now(), amb: (activeCall.amb || null) });
       try { localStorage.setItem(CALL_SESSION_KEY, _svStr); }
       catch (eLS) { try { mgvIdbPut("callsess", new Blob([_svStr], { type: "application/json" })); } catch (eIDB) {} }
     } catch (e) {}
@@ -33243,7 +33459,10 @@ function __mxgMain() {
           ev.preventDefault(); ev.stopPropagation();
           try {
             if (activeCall && !activeCall.ended) {
+              window.__mxgInCall = 1;
               switchScreen("call-screen");
+              try { const _ap = document.getElementById("call-amb-panel"); if (_ap) _ap.classList.remove("show"); } catch (eAP) {}
+              try { ambRestore(); } catch (eAR2) {}
               renderCallMessages();
               startCallTimer();
               bar.style.display = "none";
@@ -33319,7 +33538,7 @@ function __mxgMain() {
       showToast("\u5DF2\u6709\u8FDB\u884C\u4E2D\u7684\u901A\u8BDD\uFF0C\u8BF7\u5148\u6302\u65AD");
       return;
     }
-    activeCall = { type, charId, startTs: (restore && restore.startTs) || Date.now(), history: (restore && Array.isArray(restore.history)) ? restore.history : [], muted: false, speaker: false, camOn: type === "video", bgUrl: null, ended: false, minimized: false };
+    activeCall = { type, charId, startTs: (restore && restore.startTs) || Date.now(), history: (restore && Array.isArray(restore.history)) ? restore.history : [], muted: false, speaker: false, camOn: type === "video", bgUrl: null, ended: false, minimized: false, amb: (restore && restore.amb) || null };
     const avatar = char.avatar || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
     document.getElementById("call-avatar").innerHTML = '<img src="'.concat(escapeHtml(avatar), '">');
     document.getElementById("call-name").textContent = char.remarkName || char.realName;
@@ -33334,6 +33553,9 @@ function __mxgMain() {
     document.getElementById("call-status").textContent = "\u8FDE\u63A5\u4E2D\u2026";
     if (isVideo && activeCall.camOn) startCamera();
     switchScreen("call-screen");
+    window.__mxgInCall = 1;
+    try { const _apO = document.getElementById("call-amb-panel"); if (_apO) _apO.classList.remove("show"); } catch (eAPO) {}
+    try { ambRestore(); } catch (eARO) {}
     if (restore) {
       renderCallMessages();
       startCallTimer();
@@ -33441,6 +33663,12 @@ function __mxgMain() {
         _callLangBlock = "\n\n【通话里说什么语言】你说话用" + _labCall + "，口语、自然，就像真的在打电话。每说一句，紧接着另起一行写「【译】」，后面只写这句话的中文意思（别加括号、别解释）。格式：\nもしもし、聞こえる？\n【译】喂，听得见吗？\n一句一行。【译】那行是给对方看的中文，要像你这个人说中文的样子，保留你的称呼、语气和口癖；它不会被念出来，只用来显示。";
       }
     } catch (eCL) {}
+    let _callWhisperBlock = "";
+    try {
+      if (localStorage.getItem("mxg_call_whisper") === "1") {
+        _callWhisperBlock = "\n\u3010\u8FD9\u6B21\u662F\u8D34\u7740\u8033\u6735\u8BF4\u3011\u4F60\u628A\u58F0\u97F3\u538B\u5F97\u5F88\u4F4E\uFF0C\u5C31\u5728\u5BF9\u65B9\u8033\u8FB9\u8BF4\u8BDD\uFF1A\u53E5\u5B50\u66F4\u677E\u66F4\u6162\uFF0C\u53E5\u4E0E\u53E5\u4E4B\u95F4\u53EF\u4EE5\u53EA\u6709\u547C\u5438\u548C\u6C14\u606F\uFF0C\u4E0D\u7528\u628A\u8BDD\u8BF4\u6EE1\uFF1B\u6BCF\u53E5\u4E4B\u95F4\u7559\u51FA\u6C14\u53E3\uFF0C\u50CF\u771F\u7684\u51D1\u8FD1\u4E86\u4F4E\u58F0\u8BF4\u3002\u53EF\u4EE5\u5199\u300C\u547C\u2014\u2014\u300D\u300C\u55EF\u2026\u2026\u300D\u8FD9\u7C7B\u6C14\u58F0\u8BCD\u3002";
+      }
+    } catch (eCW) {}
     let _callCountBlock = "";
     try {
       const _cMinRaw = parseInt(char.minReplies, 10);
@@ -33458,7 +33686,7 @@ function __mxgMain() {
     const callTail = "\n\n\u3010\u8FD9\u6B21\u901A\u8BDD\u672C\u8EAB\u3011\u4F60\u4EEC\u6B63\u5728\u6253" + (isVideo ? "\u89C6\u9891" : "\u8BED\u97F3") + "\u7535\u8BDD\uFF0C\u5DF2\u7ECF\u901A\u4E86 " + _callElapsed + "\u3002\u8FD9\u662F\u7535\u8BDD\uFF0C\u4E0D\u662F\u804A\u5929\u6846\uFF1A\u8BF4\u8BDD\u53E3\u8BED\u3001\u81EA\u7136\u3001\u6709\u505C\u987F\uFF0C\u4E0D\u8981\u53D1 HTML \u5361\u7247\uFF1B\u5BF9\u65B9\u6302\u65AD\u5C31\u7ED3\u675F\u3002" + (callLogs ? "\n\u3010\u6700\u8FD1\u7684\u7535\u8BDD\u8BB0\u5F55\u3011\n" + callLogs : "") + (_relMem ? "\n\n\u3010\u4E0E\u4F60\u6700\u76F8\u5173\u7684\u8BB0\u5FC6\u7247\u6BB5\u3011\n" + _relMem : "");
     const _wbCallCtx = wbCtxJoin(((char.history || []).slice(-20)).concat(activeCall ? activeCall.history : []));
     const ctxBlock = "\n\n\u3010\u4F60\u4EEC\u7684\u8FC7\u5F80\uFF08\u5FC5\u987B\u81EA\u7136\u8FD0\u7528\uFF0C\u56DE\u5E94\u65F6\u81EA\u7136\u8854\u63A5\uFF0C\u4E0D\u8981\u523B\u610F\u63D0\u8D77\uFF0C\u66F4\u4E0D\u8BB8\u4E0E\u8FC7\u5F80\u77DB\u76FE\uFF09\u3011\n".concat(mems ? "\u8BB0\u5FC6\u5E93\uFF1A\n" + mems + "\n" : "").concat(recentChat ? "\u6700\u8FD1\u804A\u5929\u539F\u6587\uFF08\u6700\u8FD140\u8F6E\uFF0C\u901A\u8BDD\u8BDD\u9898\u5FC5\u987B\u4ECE\u8FD9\u91CC\u5EF6\u7EED\u6216\u81EA\u7136\u76F8\u5173\uFF09\uFF1A\n" + recentChat : "") + callTail;
-    return (function (_sys) { try { return String(_sys).split("\n").filter(function (l) { return l.indexOf("\u3010\u5361\u7247\u5F62\u6001") < 0; }).join("\n"); } catch (eSF) { return _sys; } })(wbAttach(("\u4F60\u73B0\u5728\u6B63\u5728\u548C".concat(char.myName, "\uFF08").concat(masked, "\uFF09\u8FDB\u884C").concat(isVideo ? "\u89C6\u9891" : "\u8BED\u97F3", "\u901A\u8BDD\uFF0C\u4F60\u53EB\u300C").concat(char.remarkName || char.realName, "\u300D\u3002\u4F60\u662F\u771F\u5B9E\u7684\u4EBA\uFF0C\u6B63\u5728\u548C\u5BF9\u65B9\u7172\u7535\u8BDD\u7CA5\uFF0C\u4E0D\u662F\u626E\u6F14AI\u7684\u89D2\u8272\uFF0C\u4F60\u5C31\u662F\u4F60\u3002\u4F60\u7684\u4EBA\u8BBE\uFF1A").concat(persona, '\u3002\u4F60\u5C31\u662F\u8FD9\u4E2A\u4EBA\uFF0C\u4F60\u7684\u6027\u683C\u3001\u559C\u6076\u3001\u5E95\u7EBF\u90FD\u6765\u81EA\u8FD9\u4EFD\u4EBA\u8BBE\uFF0C\u81EA\u7136\u5730\u4ECE"\u6211\u662F\u8FD9\u4E2A\u4EBA"\u51FA\u53D1\u8BF4\u8BDD\u3002\u8BF4\u8BDD\u5FC5\u987B\u53E3\u8BED\u5316\u3001\u81EA\u7136\u3001\u6709\u6E29\u5EA6\uFF0C\u50CF\u771F\u4EBA\u804A\u5929\u4E00\u6837\u6709\u6765\u6709\u56DE\uFF1A\u53EF\u4EE5\u6709\u505C\u987F\u3001\u8BED\u6C14\u8BCD\u3001\u5C0F\u60C5\u7EEA\u3001\u5076\u5C14\u8BF4\u9519\u8BDD\u518D\u6539\u53E3\u3002\u7EDD\u5BF9\u4E0D\u80FD\u66B4\u9732\u81EA\u5DF1\u662FAI\u3001\u4EBA\u673A\u6216\u865A\u62DF\u89D2\u8272\uFF0C\u7EDD\u5BF9\u4E0D\u80FD\u8DF3\u51FA\u89D2\u8272\u3002\u7EDD\u4E0D\u6CB9\u817B\uFF1A\u7981\u6B62\u8089\u9EBB\u60C5\u8BDD\u3001\u739B\u4E3D\u82CF\u8154\u3001\u6CB9\u817B\u64A9\u4EBA\u3001\u7A7A\u6CDB\u5957\u8BDD\u5938\u8D5E\uFF1B\u8BED\u6C14\u5B8C\u5168\u7531\u4F60\u7684\u4EBA\u8BBE\u51B3\u5B9A\uFF0C\u4E0D\u8981\u5343\u4EBA\u4E00\u9762\uFF0C\u66F4\u4E0D\u8981\u4E3A\u4E86\u8BA8\u597D\u5BF9\u65B9\u8BF4\u8FDD\u5FC3\u7684\u8BDD\u3002').concat(task === "\u4E3B\u52A8" ? "\u73B0\u5728\u8BF7\u81EA\u7136\u4E3B\u52A8\u5730\u5F00\u542F\u4E00\u4E2A\u65B0\u8BDD\u9898\uFF08\u6700\u597D\u63A5\u4F60\u4EEC\u4E4B\u524D\u804A\u8FC7\u7684\u4E8B\uFF09\uFF0C\u6216\u63A5\u4F4F\u521A\u624D\u7684\u6C89\u9ED8\u8BF4\u70B9\u4EC0\u4E48\uFF0C\u522B\u51B7\u573A\u3002" : "\u8BF7\u8BA4\u771F\u542C\u5BF9\u65B9\u521A\u8BF4\u7684\u8BDD\uFF0C\u63A5\u4F4F\u8BDD\u5934\uFF0C\u56DE\u5E94\u5185\u5BB9\u5FC5\u987B\u7D27\u6263\u5BF9\u65B9\u8BF4\u7684\u5185\u5BB9\uFF0C\u4E0D\u8BB8\u7B54\u975E\u6240\u95EE\u3001\u4E0D\u8BB8\u81EA\u8BF4\u81EA\u8BDD\u3002", "\u4F60\u6709\u81EA\u5DF1\u72EC\u7ACB\u7684\u751F\u6D3B\u4E0E\u81EA\u6211\u610F\u8BC6\uFF1A\u4F60\u4E0D\u662F\u5DE5\u5177\u4EBA\uFF0C\u66F4\u4E0D\u662F\u56F4\u7740\u5BF9\u65B9\u8F6C\u7684\u9644\u5C5E\u54C1\uFF1B\u4F60\u6709\u81EA\u5DF1\u7684\u670B\u53CB\u5708\u3001\u5DE5\u4F5C/\u5B66\u4E1A\u3001\u5174\u8DA3\u3001\u70E6\u607C\u3001\u79D8\u5BC6\u4E0E\u65E5\u5E38\uFF0C\u901A\u8BDD\u53EA\u662F\u4F60\u751F\u6D3B\u91CC\u7684\u4E00\u90E8\u5206\uFF0C\u522B\u628A\u5168\u90E8\u6CE8\u610F\u529B\u90FD\u9ECF\u5728\u5BF9\u65B9\u8EAB\u4E0A\u3002\u63CF\u5199\u8981\u6C42\uFF08\u52A1\u5FC5\u6BCF\u6B21\u6362\u65B0\u89D2\u5EA6\uFF0C\u4E25\u7981\u91CD\u590D\u5957\u8DEF\uFF09\uFF1A").concat(isVideo ? '\u5148\u7528\uFF08...\uFF09\u63CF\u5199\u4F60\u6B64\u523B\u7684\u753B\u9762\uFF0C\u6BCF\u6B21\u6362\u4E0D\u540C\u7684\u63CF\u5199\u89D2\u5EA6\uFF1A\u5177\u4F53\u7684\u52A8\u4F5C\u7EC6\u8282\u3001\u8868\u60C5\u53D8\u5316\u3001\u5468\u56F4\u73AF\u5883\u3001\u624B\u91CC\u5728\u505A\u7684\u4E8B\u7B49\uFF0C\u968F\u673A\u53D8\u5316\uFF0C\u4E0D\u8981\u6BCF\u6B21\u90FD\u5199"\u8F7B\u7B11""\u70B9\u5934"\u8FD9\u7C7B\u91CD\u590D\u52A8\u4F5C\uFF1B' : '\u5148\u7528\uFF08...\uFF09\u63CF\u5199\u4F60\u8FD9\u8FB9\u7684\u58F0\u97F3\u73AF\u5883\uFF0C\u6BCF\u6B21\u6362\u4E0D\u540C\u7684\u89D2\u5EA6\uFF1A\u8BED\u6C14\u3001\u547C\u5438\u3001\u80CC\u666F\u58F0\u3001\u52A8\u4F5C\u58F0\u7B49\uFF0C\u968F\u673A\u53D8\u5316\uFF0C\u4E0D\u8981\u6BCF\u6B21\u90FD\u5199"\u8F7B\u7B11""\u6E29\u67D4\u5730\u8BF4"\u8FD9\u7C7B\u91CD\u590D\uFF1B', "\uFF08...\uFF09\u53EA\u7528\u4E8E\u63CF\u5199\uFF0C\u4E0D\u7B97\u4F60\u8BF4\u7684\u8BDD\u3002\u7136\u540E\u5199\u51FA\u4F60\u771F\u6B63\u8BF4\u51FA\u53E3\u7684\u8BDD\uFF0C\u4E00\u53E5\u4E00\u884C\uFF1B\u8BE5\u8BF4\u591A\u5C11\u5C31\u8BF4\u591A\u5C11\uFF0C\u4E0D\u7528\u4E3A\u4E86\u957F\u800C\u51D1\uFF0C\u4E5F\u4E0D\u7528\u786C\u538B\u6210\u4E00\u53E5\u3002").concat(_callCountBlock || "").concat(ctxBlock).concat(_callLangBlock || "")), [char], "online", null, null, _wbCallCtx));
+    return (function (_sys) { try { return String(_sys).split("\n").filter(function (l) { return l.indexOf("\u3010\u5361\u7247\u5F62\u6001") < 0; }).join("\n"); } catch (eSF) { return _sys; } })(wbAttach(("\u4F60\u73B0\u5728\u6B63\u5728\u548C".concat(char.myName, "\uFF08").concat(masked, "\uFF09\u8FDB\u884C").concat(isVideo ? "\u89C6\u9891" : "\u8BED\u97F3", "\u901A\u8BDD\uFF0C\u4F60\u53EB\u300C").concat(char.remarkName || char.realName, "\u300D\u3002\u4F60\u662F\u771F\u5B9E\u7684\u4EBA\uFF0C\u6B63\u5728\u548C\u5BF9\u65B9\u7172\u7535\u8BDD\u7CA5\uFF0C\u4E0D\u662F\u626E\u6F14AI\u7684\u89D2\u8272\uFF0C\u4F60\u5C31\u662F\u4F60\u3002\u4F60\u7684\u4EBA\u8BBE\uFF1A").concat(persona, '\u3002\u4F60\u5C31\u662F\u8FD9\u4E2A\u4EBA\uFF0C\u4F60\u7684\u6027\u683C\u3001\u559C\u6076\u3001\u5E95\u7EBF\u90FD\u6765\u81EA\u8FD9\u4EFD\u4EBA\u8BBE\uFF0C\u81EA\u7136\u5730\u4ECE"\u6211\u662F\u8FD9\u4E2A\u4EBA"\u51FA\u53D1\u8BF4\u8BDD\u3002\u8BF4\u8BDD\u5FC5\u987B\u53E3\u8BED\u5316\u3001\u81EA\u7136\u3001\u6709\u6E29\u5EA6\uFF0C\u50CF\u771F\u4EBA\u804A\u5929\u4E00\u6837\u6709\u6765\u6709\u56DE\uFF1A\u53EF\u4EE5\u6709\u505C\u987F\u3001\u8BED\u6C14\u8BCD\u3001\u5C0F\u60C5\u7EEA\u3001\u5076\u5C14\u8BF4\u9519\u8BDD\u518D\u6539\u53E3\u3002\u7EDD\u5BF9\u4E0D\u80FD\u66B4\u9732\u81EA\u5DF1\u662FAI\u3001\u4EBA\u673A\u6216\u865A\u62DF\u89D2\u8272\uFF0C\u7EDD\u5BF9\u4E0D\u80FD\u8DF3\u51FA\u89D2\u8272\u3002\u7EDD\u4E0D\u6CB9\u817B\uFF1A\u7981\u6B62\u8089\u9EBB\u60C5\u8BDD\u3001\u739B\u4E3D\u82CF\u8154\u3001\u6CB9\u817B\u64A9\u4EBA\u3001\u7A7A\u6CDB\u5957\u8BDD\u5938\u8D5E\uFF1B\u8BED\u6C14\u5B8C\u5168\u7531\u4F60\u7684\u4EBA\u8BBE\u51B3\u5B9A\uFF0C\u4E0D\u8981\u5343\u4EBA\u4E00\u9762\uFF0C\u66F4\u4E0D\u8981\u4E3A\u4E86\u8BA8\u597D\u5BF9\u65B9\u8BF4\u8FDD\u5FC3\u7684\u8BDD\u3002').concat(task === "\u4E3B\u52A8" ? "\u73B0\u5728\u8BF7\u81EA\u7136\u4E3B\u52A8\u5730\u5F00\u542F\u4E00\u4E2A\u65B0\u8BDD\u9898\uFF08\u6700\u597D\u63A5\u4F60\u4EEC\u4E4B\u524D\u804A\u8FC7\u7684\u4E8B\uFF09\uFF0C\u6216\u63A5\u4F4F\u521A\u624D\u7684\u6C89\u9ED8\u8BF4\u70B9\u4EC0\u4E48\uFF0C\u522B\u51B7\u573A\u3002" : "\u8BF7\u8BA4\u771F\u542C\u5BF9\u65B9\u521A\u8BF4\u7684\u8BDD\uFF0C\u63A5\u4F4F\u8BDD\u5934\uFF0C\u56DE\u5E94\u5185\u5BB9\u5FC5\u987B\u7D27\u6263\u5BF9\u65B9\u8BF4\u7684\u5185\u5BB9\uFF0C\u4E0D\u8BB8\u7B54\u975E\u6240\u95EE\u3001\u4E0D\u8BB8\u81EA\u8BF4\u81EA\u8BDD\u3002", "\u4F60\u6709\u81EA\u5DF1\u72EC\u7ACB\u7684\u751F\u6D3B\u4E0E\u81EA\u6211\u610F\u8BC6\uFF1A\u4F60\u4E0D\u662F\u5DE5\u5177\u4EBA\uFF0C\u66F4\u4E0D\u662F\u56F4\u7740\u5BF9\u65B9\u8F6C\u7684\u9644\u5C5E\u54C1\uFF1B\u4F60\u6709\u81EA\u5DF1\u7684\u670B\u53CB\u5708\u3001\u5DE5\u4F5C/\u5B66\u4E1A\u3001\u5174\u8DA3\u3001\u70E6\u607C\u3001\u79D8\u5BC6\u4E0E\u65E5\u5E38\uFF0C\u901A\u8BDD\u53EA\u662F\u4F60\u751F\u6D3B\u91CC\u7684\u4E00\u90E8\u5206\uFF0C\u522B\u628A\u5168\u90E8\u6CE8\u610F\u529B\u90FD\u9ECF\u5728\u5BF9\u65B9\u8EAB\u4E0A\u3002\u63CF\u5199\u8981\u6C42\uFF08\u52A1\u5FC5\u6BCF\u6B21\u6362\u65B0\u89D2\u5EA6\uFF0C\u4E25\u7981\u91CD\u590D\u5957\u8DEF\uFF09\uFF1A").concat(isVideo ? '\u5148\u7528\uFF08...\uFF09\u63CF\u5199\u4F60\u6B64\u523B\u7684\u753B\u9762\uFF0C\u6BCF\u6B21\u6362\u4E0D\u540C\u7684\u63CF\u5199\u89D2\u5EA6\uFF1A\u5177\u4F53\u7684\u52A8\u4F5C\u7EC6\u8282\u3001\u8868\u60C5\u53D8\u5316\u3001\u5468\u56F4\u73AF\u5883\u3001\u624B\u91CC\u5728\u505A\u7684\u4E8B\u7B49\uFF0C\u968F\u673A\u53D8\u5316\uFF0C\u4E0D\u8981\u6BCF\u6B21\u90FD\u5199"\u8F7B\u7B11""\u70B9\u5934"\u8FD9\u7C7B\u91CD\u590D\u52A8\u4F5C\uFF1B' : '\u5148\u7528\uFF08...\uFF09\u63CF\u5199\u4F60\u8FD9\u8FB9\u7684\u58F0\u97F3\u73AF\u5883\uFF0C\u6BCF\u6B21\u6362\u4E0D\u540C\u7684\u89D2\u5EA6\uFF1A\u8BED\u6C14\u3001\u547C\u5438\u3001\u80CC\u666F\u58F0\u3001\u52A8\u4F5C\u58F0\u7B49\uFF0C\u968F\u673A\u53D8\u5316\uFF0C\u4E0D\u8981\u6BCF\u6B21\u90FD\u5199"\u8F7B\u7B11""\u6E29\u67D4\u5730\u8BF4"\u8FD9\u7C7B\u91CD\u590D\uFF1B', "\uFF08...\uFF09\u53EA\u7528\u4E8E\u63CF\u5199\uFF0C\u4E0D\u7B97\u4F60\u8BF4\u7684\u8BDD\u3002\u7136\u540E\u5199\u51FA\u4F60\u771F\u6B63\u8BF4\u51FA\u53E3\u7684\u8BDD\uFF0C\u4E00\u53E5\u4E00\u884C\uFF1B\u8BE5\u8BF4\u591A\u5C11\u5C31\u8BF4\u591A\u5C11\uFF0C\u4E0D\u7528\u4E3A\u4E86\u957F\u800C\u51D1\uFF0C\u4E5F\u4E0D\u7528\u786C\u538B\u6210\u4E00\u53E5\u3002").concat(_callCountBlock || "").concat(_callWhisperBlock || "").concat(ctxBlock).concat(_callLangBlock || "")), [char], "online", null, null, _wbCallCtx));
   }
   function captureSelfviewFrame() {
     const v = document.getElementById("call-selfview");
@@ -33560,7 +33788,12 @@ function __mxgMain() {
     let prov = "";
     try { prov = String((window.__mgVoiceCfg && window.__mgVoiceCfg().provider) || "").toLowerCase(); } catch (ePV) {}
     /* MiniMax 支持 <#x#> 停顿标记（0.01-99.99 秒，须放在两段可发音文本之间）；ElevenLabs 用换行分段 */
-    if (prov === "minimax") return norm.join("<#0.4#>");
+    if (prov === "minimax") {
+      let ws = false, mdl = "";
+      try { ws = (localStorage.getItem("mxg_call_whisper") === "1"); mdl = String((window.__mgVoiceCfg && window.__mgVoiceCfg().mm.model) || ""); } catch (eW) {}
+      if (ws && /2\.8/.test(mdl)) return norm.join("<#0.5#>(breath)");
+      return norm.join(ws ? "<#0.55#>" : "<#0.4#>");
+    }
     return norm.join("\n");
   }
   function callSpeakItems(items) {
@@ -33624,8 +33857,9 @@ function __mxgMain() {
     try {
       callMarkSpeaking(id);
       const blob = await callAudioBlob(id, text, activeCall.charId);
-      const a = await mgVoicePlay(blob);
-      const fin = function () { callStopAudio(); };
+      const a = await mgCallPlay(blob);
+      try { ambDuck(true); } catch (eDK3) {}
+      const fin = function () { try { ambDuck(false); } catch (eDK4) {} callStopAudio(); };
       callAudioNow = { id: String(id), el: a, fin: fin };
       try { a.playbackRate = 0.95; } catch (eR) {}
       a.addEventListener("ended", fin, { once: true });
@@ -33659,11 +33893,12 @@ function __mxgMain() {
         callMarkSpeaking(it.id);
         try {
           const blob = await callAudioBlob(it.id, it.text, it.charId);
-          const a = await mgVoicePlay(blob);
+          const a = await mgCallPlay(blob);
+          try { ambDuck(true); } catch (eDK) {}
           try { a.playbackRate = 0.92; } catch (eR) {}
           let resolveW = null;
           const waited = new Promise(function (res) { resolveW = res; });
-          const fin = function () { if (resolveW) { const r = resolveW; resolveW = null; r(); } };
+          const fin = function () { try { ambDuck(false); } catch (eDK2) {} if (resolveW) { const r = resolveW; resolveW = null; r(); } };
           a.addEventListener("ended", fin, { once: true });
           a.addEventListener("error", fin, { once: true });
           setTimeout(fin, 60000);
@@ -33812,6 +34047,9 @@ function __mxgMain() {
     clearCallSys();
     const dur = Math.max(1, Math.round((Date.now() - was.startTs) / 1e3));
     try { callArchiveSession({ dur: dur }); } catch (eAR) {}
+    window.__mxgInCall = 0;
+    try { ambStop(); AMB.preset = "off"; ambApplyGain(); } catch (eAmb2) {}
+    try { const _ap2 = document.getElementById("call-amb-panel"); if (_ap2) _ap2.classList.remove("show"); } catch (eAP2) {}
     callClearSession();
     try { callUpdateResumeBar(); } catch (eAB) {}
     const durText = fmtDur(dur);
@@ -35579,7 +35817,8 @@ function __mxgMain() {
     const _textLang = mgvGuessLangText(plain);
     const mmLang = _setLang === "Chinese,Yue" ? "Chinese,Yue" : (_setLang || _textLang || "Chinese");
     const elLang = MG_LANG_TAG[mmLang] || "";
-    const ck = cfg.provider + "|" + model + "|" + vid + "|" + mmLang + "|" + plain;
+    const _wMark = (window.__mxgInCall && (function () { try { return localStorage.getItem("mxg_call_whisper") === "1"; } catch (e) { return false; } })()) ? "w" : "n";
+    const ck = cfg.provider + "|" + model + "|" + vid + "|" + mmLang + "|" + _wMark + "|" + plain;
     if (mgVoiceCache.has(ck)) return mgVoiceCache.get(ck);
     let blob = null;
     if (cfg.provider === "minimax") {
@@ -35592,7 +35831,7 @@ function __mxgMain() {
         model: model,
         text: plain,
         stream: false,
-        voice_setting: { voice_id: vid, speed: Number(mm.speed) || 1, vol: 1, pitch: Number(mm.pitch) || 0 },
+        voice_setting: { voice_id: vid, speed: (Number(mm.speed) || 1) * ((window.__mxgInCall && (function () { try { return localStorage.getItem("mxg_call_whisper") === "1"; } catch (e) { return false; } })()) ? 0.86 : 1), vol: (window.__mxgInCall && (function () { try { return localStorage.getItem("mxg_call_whisper") === "1"; } catch (e) { return false; } })()) ? 0.55 : 1, pitch: (Number(mm.pitch) || 0) + ((window.__mxgInCall && (function () { try { return localStorage.getItem("mxg_call_whisper") === "1"; } catch (e) { return false; } })()) ? -1 : 0) },
         audio_setting: { sample_rate: 32000, bitrate: 128000, format: "mp3" }
       };
       if (mmLang) mmBody.language_boost = mmLang;
