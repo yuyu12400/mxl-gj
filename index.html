@@ -18069,7 +18069,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.61.5";
+  const APP_VERSION = "v6.61.6";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -28688,6 +28688,13 @@ function __mxgMain() {
     const _musicRoomF = !!(MS && MS.roomMode && MS.listenChar && currentChatType === "private" && chat.id === MS.listenChar && MS.roomChat && MS.roomChat.msgs && MS.roomChat.msgs.length);
     const _mvRoomF = !!(typeof MV !== "undefined" && MV && MV.roomMode && MV.listenChar && currentChatType === "private" && chat.id === MV.listenChar && MV.roomChat && MV.roomChat.msgs && MV.roomChat.msgs.length);
     const _roomMode = _musicRoomF || _mvRoomF;
+    /* v6.61.6 · 输出语言硬兜底：提示词首尾各压过一遍，模型偶尔还是整段写中文。
+       落盘前在代码里再查一次，不合格就发一次小请求把「说出口的对话」改成目标语言，
+       旁白与【心声】照旧中文、结构与标记一字不动；纠正失败保留原文，不弹错、不阻塞。 */
+    try {
+      const _lgFixed = await mxgEnforceOutputLang(fullResponse, chat, _fType);
+      if (_lgFixed && _lgFixed !== fullResponse) fullResponse = _lgFixed;
+    } catch (eLG) {}
     if (currentChatType === "private" && chat.allowCharBlock) {
       const hadBlock = /\[BLOCK_USER\]/.test(fullResponse);
       const hadUnblock = /\[UNBLOCK_USER\]/.test(fullResponse);
@@ -35791,6 +35798,59 @@ function __mxgMain() {
     if (!raw) return true;
     return /^(中文|简体中文|繁体中文|汉语|普通话|华语|chinese|zh|zh-cn|zh-tw|zh-hans|zh-hant)$/.test(raw);
   }
+  /* ===== 输出语言：代码层兜底（提示词之外的第二道闸） ===== */
+  function mxgLangScriptOf(lang) {
+    const s = String(lang || "").toLowerCase();
+    if (/(日本|日文|日语|japanese|jp|ja)/.test(s)) return "kana";
+    if (/(韩国|韩文|韩语|朝鮮|korean|ko|kr)/.test(s)) return "hangul";
+    if (/(俄|russian|ru)/.test(s)) return "cyrillic";
+    if (/(阿拉伯|arabic|ar\b)/.test(s)) return "arabic";
+    if (/(泰|thai|th\b)/.test(s)) return "thai";
+    if (/(英|english|en\b|法|french|fr\b|德|german|de\b|西班牙|spanish|es\b|意|italian|it\b|葡|portuguese|pt\b|荷|dutch|拉丁|latin)/.test(s)) return "latin";
+    return "any";
+  }
+  /* 只取「说出口的对话」来判定：旁白与【心声】本来就该是中文，不能算进去 */
+  function mxgDialoguePart(text) {
+    let t = String(text || "");
+    t = t.replace(/【心声】[\s\S]*$/, "");
+    t = t.replace(/\[旁白[:：][\s\S]*?\]/g, "");
+    t = t.replace(/<[^>]+>/g, "");
+    return t.trim();
+  }
+  function mxgLangOkInDialogue(text, lang) {
+    const d = mxgDialoguePart(text);
+    if (!d) return true;
+    const script = mxgLangScriptOf(lang);
+    const zh = (d.match(/[\u4E00-\u9FFF]/g) || []).length;
+    const kana = (d.match(/[\u3040-\u30FF]/g) || []).length;
+    const hangul = (d.match(/[\uAC00-\uD7AF]/g) || []).length;
+    const cyr = (d.match(/[\u0400-\u04FF]/g) || []).length;
+    const arab = (d.match(/[\u0600-\u06FF]/g) || []).length;
+    const thai = (d.match(/[\u0E00-\u0E7F]/g) || []).length;
+    const lat = (d.match(/[A-Za-z][A-Za-z'’\-]{2,}/g) || []).length;
+    const hit = ({ kana: kana, hangul: hangul, cyrillic: cyr, arabic: arab, thai: thai, latin: lat, any: lat + kana + hangul + cyr })[script] || 0;
+    if (hit >= (script === "latin" ? 2 : 3)) return true;
+    /* 目标文字一个都没有、中文却成句 → 这一轮没按语言写，要纠 */
+    if (hit === 0 && zh >= 6) return false;
+    return true;
+  }
+  async function mxgEnforceOutputLang(raw, chat, chatType) {
+    const lang = String((chat && chat.outputLang) || "").trim();
+    if (!lang || mxgIsChineseLang(lang)) return raw;
+    if (!raw || mxgLangOkInDialogue(raw, lang)) return raw;
+    const lab = mxgLangLabel(lang);
+    const sys = "你是文字校订器，只做一件事：把下面这段角色回复里**说出口的对话**改成" + lab + "。硬规则：①标记与结构一字不动——[旁白：…] 保留并保持简体中文、【心声】及它下面那两行保留并保持简体中文、换行与一句一行的排布照旧；②只动对话正文：中文对白换成" + lab + "，意思、语气、称呼、口癖、句子长短全部保留，不增删、不解释、不加引号、不写任何前后说明；③直接输出改好的整段文本。";
+    let out = "";
+    try { out = await mxgAIOnce(sys, String(raw), 2000); } catch (e) {}
+    out = String(out || "").trim();
+    if (!out) return raw;
+    /* 改完还是中文、或长度塌了一半 → 当作没改，别把原文换成半截 */
+    if (!mxgLangOkInDialogue(out, lang)) return raw;
+    if (out.length < String(raw).length * 0.4) return raw;
+    return out;
+  }
+  window.mxgEnforceOutputLang = mxgEnforceOutputLang;
+  window.mxgLangOkInDialogue = mxgLangOkInDialogue;
   async function mxgAIOnce(sysText, userText, maxTok) {
     const st = db.apiSettings || {};
     const url = st.url, key = st.key, model = st.model, provider = st.provider;
