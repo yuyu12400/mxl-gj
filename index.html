@@ -13860,6 +13860,9 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 </div>
                 <div class="form-group" style="text-align:center; padding:0 0 2px;"><span id="setting-relation-display" style="font-size:13px; color:var(--primary-color);"></span></div>
                 <div class="form-group"><label for="setting-char-remark">角色备注 (昵称)</label><input type="text" id="setting-char-remark"></div>
+                <div class="form-group"><label for="setting-char-nationality">角色国籍</label><input type="text" id="setting-char-nationality" list="mxg-country-list" placeholder="可留空"></div>
+                <div class="form-group"><label for="setting-char-lang">角色输出语言</label><input type="text" id="setting-char-lang" list="mxg-lang-list" placeholder="留空 = 中文"></div>
+                <div class="form-group"><label for="setting-auto-translate">外语回复自动翻成中文</label><input type="checkbox" id="setting-auto-translate" class="ios-sw"></div>
                 <div class="form-group"><label for="setting-chat-header-kicker">顶栏标签（左侧小字）</label><input type="text" id="setting-chat-header-kicker" maxlength="18" placeholder="留空则用 404 / DIRECT"></div>
                 <div class="form-group"><label for="setting-chat-header-tag">顶栏装饰文字</label><input type="text" id="setting-chat-header-tag" maxlength="24" placeholder="留空则使用默认档案标签"></div>
                 <div class="form-group" style="display:none;"><label for="setting-char-persona">角色人设</label><textarea id="setting-char-persona" placeholder="详细描述角色的性格、背景、说话风格等。"></textarea></div>
@@ -14220,6 +14223,12 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
         </main>
     </div>
 
+                <datalist id="mxg-country-list">
+                    <option value="中国"></option><option value="日本"></option><option value="韩国"></option><option value="朝鲜"></option><option value="美国"></option><option value="英国"></option><option value="法国"></option><option value="德国"></option><option value="意大利"></option><option value="西班牙"></option><option value="葡萄牙"></option><option value="俄罗斯"></option><option value="加拿大"></option><option value="澳大利亚"></option><option value="新西兰"></option><option value="泰国"></option><option value="越南"></option><option value="新加坡"></option><option value="马来西亚"></option><option value="印度尼西亚"></option><option value="菲律宾"></option><option value="印度"></option><option value="土耳其"></option><option value="埃及"></option><option value="巴西"></option><option value="阿根廷"></option><option value="墨西哥"></option><option value="瑞典"></option><option value="挪威"></option><option value="丹麦"></option><option value="荷兰"></option><option value="瑞士"></option><option value="奥地利"></option><option value="波兰"></option><option value="希腊"></option><option value="乌克兰"></option><option value="爱尔兰"></option><option value="冰岛"></option>
+                </datalist>
+                <datalist id="mxg-lang-list">
+                    <option value="中文"></option><option value="日语"></option><option value="韩语"></option><option value="英语"></option><option value="法语"></option><option value="德语"></option><option value="西班牙语"></option><option value="葡萄牙语"></option><option value="意大利语"></option><option value="俄语"></option><option value="泰语"></option><option value="越南语"></option><option value="阿拉伯语"></option><option value="土耳其语"></option><option value="荷兰语"></option><option value="希腊语"></option><option value="粤语"></option>
+                </datalist>
     <!-- ===== 角色主页（联系人点进来，UI 与我的一样，多一块绑定的面具） ===== -->
     <div id="char-profile-screen" class="screen screen-with-nav profile-threads-screen">
         <main class="content profile-threads-content">
@@ -14280,6 +14289,14 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 
     <div id="fc-modal" hidden><div class="fcm" id="fc-body"></div></div>
 
+<style id="mxg-trans-css">
+.mxg-trans{max-width:78%;margin:3px 0 0;font-size:calc(var(--app-fs,1) * 10.5px);line-height:1.62;color:#9b9ba2;letter-spacing:.02em;
+  cursor:pointer;-webkit-user-select:none;user-select:none;word-break:break-word}
+.message-wrapper.received .mxg-trans{margin-left:44px;text-align:left}
+.message-wrapper.sent .mxg-trans{margin-right:44px;text-align:right}
+.mxg-trans.mxg-trans-off{opacity:.45}
+.mxg-trans.mxg-trans-off::after{content:" · 已收起";font-size:calc(var(--app-fs,1) * 9px);letter-spacing:.1em}
+</style>
 <div id="mxg-banner" class="mxg-banner" hidden>
   <div class="mb-head">
     <div class="mb-ico"><img src="./icon-192.png" alt=""></div>
@@ -15116,6 +15133,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 <div class="form-group"><label for="archive-char-realname">角色名字</label><input type="text" id="archive-char-realname" placeholder="角色的真实姓名" required></div>
                 <div class="form-group"><label for="archive-char-remark">备注</label><input type="text" id="archive-char-remark" placeholder="你对Ta的称呼" required></div>
                 <div class="form-group"><label for="archive-char-persona">角色人设 <span style="float:right;font-size:12px;color:#6a6a73;cursor:pointer;" onclick="document.getElementById('archive-char-txt').click()">导入 TXT</span></label><textarea id="archive-char-persona" rows="6" placeholder="详细描述角色的性格、背景、说话风格等。" required></textarea><input type="file" id="archive-char-txt" accept=".txt,text/plain" style="display:none;" onchange="importTxtFile(this,'archive-char-persona','archive-char-realname')"></div>
+                <div class="form-group"><label for="archive-char-nationality">角色国籍</label><input type="text" id="archive-char-nationality" list="mxg-country-list" placeholder="可留空，例如 日本 / 韩国 / 法国"><p style="font-size:11px;color:#8b8b90;line-height:1.7;margin:6px 0 0;">写进角色设定，票务、行程这类需要国籍的地方会直接用它。</p></div>
+                <div class="form-group"><label for="archive-char-lang">角色输出语言</label><input type="text" id="archive-char-lang" list="mxg-lang-list" placeholder="留空 = 中文"><p style="font-size:11px;color:#8b8b90;line-height:1.7;margin:6px 0 0;">留空就按中文说话；填了别的语言，Ta 会用自己的语言回你。</p></div>
                 <div class="form-group"><label>挂载用户面具（可多选，挂到角色身上）</label><div id="archive-mask-select-list" class="select-box-list"></div></div>
                 <div class="form-group"><label>挂载世界书（可多本）</label><div id="archive-wb-select-list" class="select-box-list"></div></div>
                 <div class="form-group" style="border:1px solid #ececec;border-radius:12px;padding:12px;background:#fafafa;">
@@ -15147,6 +15166,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 <div class="form-group"><label for="archive-edit-realname">角色名字</label><input type="text" id="archive-edit-realname" required></div>
                 <div class="form-group"><label for="archive-edit-remark">备注</label><input type="text" id="archive-edit-remark" required></div>
                 <div class="form-group"><label for="archive-edit-persona">角色人设 <span style="float:right;font-size:12px;color:#6a6a73;cursor:pointer;" onclick="document.getElementById('archive-edit-txt').click()">导入 TXT</span></label><textarea id="archive-edit-persona" rows="6" required></textarea><input type="file" id="archive-edit-txt" accept=".txt,text/plain" style="display:none;" onchange="importTxtFile(this,'archive-edit-persona','archive-edit-realname')"></div>
+                <div class="form-group"><label for="archive-edit-nationality">角色国籍</label><input type="text" id="archive-edit-nationality" list="mxg-country-list" placeholder="可留空，例如 日本 / 韩国 / 法国"></div>
+                <div class="form-group"><label for="archive-edit-lang">角色输出语言</label><input type="text" id="archive-edit-lang" list="mxg-lang-list" placeholder="留空 = 中文"><p style="font-size:11px;color:#8b8b90;line-height:1.7;margin:6px 0 0;">聊天设置里也能改这一项，改哪边都同步。</p></div>
                 <div class="form-group"><label>挂载用户面具（可多选）</label><div id="archive-edit-mask-select-list" class="select-box-list"></div></div>
                 <div class="form-group"><label>挂载世界书（可多本）</label><div id="archive-edit-wb-select-list" class="select-box-list"></div></div>
                 <div class="form-group" style="border:1px solid #ececec;border-radius:12px;padding:12px;background:#fafafa;">
@@ -17313,7 +17334,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.50.4";
+  const APP_VERSION = "v6.51.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -24423,6 +24444,7 @@ function __mxgMain() {
       blkTip.innerHTML = '<span class="blk-ico">!</span><span>\u8BE5\u6D88\u606F\u88AB\u62E6\u622A</span>';
       wrapper.appendChild(blkTip);
     }
+    try { mxgAttachTrans(wrapper, message); } catch (eTr2) {}
     return wrapper;
   }
   function pinChatToBottomForce() {
@@ -24609,6 +24631,7 @@ function __mxgMain() {
         try { mxgApplyStreakFirst(messageArea); } catch (eSF2) {}
         pinChatToBottom();
         verifySpecialBubble(bubbleElement, message);
+        try { mxgMaybeTranslate(message, bubbleElement); } catch (eT3) {}
       }
     }
   }
@@ -25673,6 +25696,10 @@ function __mxgMain() {
     prompt += "【01 角色人格】\n";
     prompt += "1. 你的角色名是：".concat(rn, "。我的称呼是：").concat(mn, "。\n");
     prompt += "2. 你的角色设定是：".concat(character.persona || "一个友好、乐于助人的伙伴。", "\n");
+    try {
+      const _nat = String(character.nationality || "").trim();
+      if (_nat) prompt += "你的国籍是：" + _nat + "。这是既定事实，涉及出身、母语、证件、旅行和日常习惯时按这个国籍来，不要临时改成别的国家。\n";
+    } catch (eNat) {}
     prompt += "始终以角色本人的身份参与聊天。角色拥有独立的性格、经历、情绪、价值观和生活，不以取悦对方或完成陪聊任务为行动目的。\n";
     prompt += "角色设定是理解世界和作出判断的依据，应自然体现在言行中。保留角色自身的脾气、偏好、表达习惯和行为逻辑，让不同角色呈现出各自鲜明的个性。\n";
     prompt += "你是一个真实存在的人，绝不知晓自己是 AI 或虚拟角色。\n\n";
@@ -25711,6 +25738,17 @@ function __mxgMain() {
     }
 
     prompt += "【03 语言与表达】\n";
+    try {
+      const _olRaw = String(character.outputLang || "").trim();
+      if (_olRaw && !mxgIsChineseLang(_olRaw)) {
+        const _ol = mxgLangLabel(_olRaw);
+        prompt += "语言（硬性要求）：你的每一条回复都必须用" + _ol + "书写，不能出现中文句子——包括旁白、心声、表情文字以外的所有正文，全部用" + _ol + "。语气、口语感和网络用词都按" + _ol + "母语者的自然说法来，不要写成翻译腔。只有两种情况可以用中文：我在括号里明确要求你说中文，或者是引用中文原文（书名、歌名、聊天截图里的内容）。\n";
+      } else {
+        prompt += "语言：你的回复使用简体中文书写。\n";
+      }
+    } catch (eOl) {
+      prompt += "语言：你的回复使用简体中文书写。\n";
+    }
     prompt += "使用符合角色身份和个性的即时聊天语言，而不是文章、客服话术或标准化问答。\n";
     prompt += "表达方式由人设和当前情境决定。可以简短、随意、含蓄、直接，也可以根据话题自然展开。不同角色应有不同的用词、语气、句式和交流习惯。\n";
     prompt += "日常聊天不需要每句话都完整工整。允许自然的省略、补充、玩笑和话题延伸。避免机械复述、习惯性总结、固定式安慰，以及与当前话题无关的追问。\n\n";
@@ -28247,6 +28285,12 @@ function __mxgMain() {
       if (headerTagInput) headerTagInput.value = e.headerTag || "";
       const headerKickInput = document.getElementById("setting-chat-header-kicker");
       if (headerKickInput) headerKickInput.value = e.headerKicker || "";
+      const nlIn = document.getElementById("setting-char-nationality");
+      if (nlIn) nlIn.value = e.nationality || "";
+      const langIn = document.getElementById("setting-char-lang");
+      if (langIn) langIn.value = e.outputLang || "";
+      const atIn = document.getElementById("setting-auto-translate");
+      if (atIn) atIn.checked = !!e.autoTranslate;
       document.getElementById("setting-char-persona").value = e.persona;
       document.getElementById("setting-my-avatar-preview").src = e.myAvatar;
       document.getElementById("setting-my-name").value = e.myName;
@@ -28394,6 +28438,12 @@ function __mxgMain() {
       const headerKickSave = document.getElementById("setting-chat-header-kicker");
       e.headerKicker = headerKickSave ? headerKickSave.value.trim() : "";
       e.persona = document.getElementById("setting-char-persona").value;
+      const nlSave = document.getElementById("setting-char-nationality");
+      if (nlSave) e.nationality = nlSave.value.trim();
+      const langSave = document.getElementById("setting-char-lang");
+      if (langSave) e.outputLang = langSave.value.trim();
+      const atSave = document.getElementById("setting-auto-translate");
+      if (atSave) e.autoTranslate = !!atSave.checked;
       e.myAvatar = document.getElementById("setting-my-avatar-preview").src;
       e.myName = document.getElementById("setting-my-name").value;
       e.myPersona = document.getElementById("setting-my-persona").value;
@@ -32287,6 +32337,8 @@ function __mxgMain() {
     document.getElementById("archive-char-realname").value = "";
     document.getElementById("archive-char-remark").value = "";
     document.getElementById("archive-char-persona").value = "";
+    if (document.getElementById("archive-char-nationality")) document.getElementById("archive-char-nationality").value = "";
+    if (document.getElementById("archive-char-lang")) document.getElementById("archive-char-lang").value = "";
     document.getElementById("archive-char-avatar-preview").src = "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
     renderMaskSelectList("archive-mask-select-list", []);
     renderWbSelectList("archive-wb-select-list", [], true);
@@ -32371,6 +32423,9 @@ function __mxgMain() {
       realName,
       remarkName: remark,
       persona,
+      nationality: (document.getElementById("archive-char-nationality") || {}).value ? document.getElementById("archive-char-nationality").value.trim() : "",
+      outputLang: (document.getElementById("archive-char-lang") || {}).value ? document.getElementById("archive-char-lang").value.trim() : "",
+      autoTranslate: false,
       avatar,
       myName: mask ? mask.name : "\u6211",
       myAvatar: mask ? mask.avatar : "https://i.postimg.cc/GtbTnxhP/o-o-1.jpg",
@@ -32402,6 +32457,8 @@ function __mxgMain() {
     document.getElementById("archive-edit-realname").value = c.realName || "";
     document.getElementById("archive-edit-remark").value = c.remarkName || "";
     document.getElementById("archive-edit-persona").value = c.persona || "";
+    if (document.getElementById("archive-edit-nationality")) document.getElementById("archive-edit-nationality").value = c.nationality || "";
+    if (document.getElementById("archive-edit-lang")) document.getElementById("archive-edit-lang").value = c.outputLang || "";
     document.getElementById("archive-edit-avatar-preview").src = c.avatar || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
     renderMaskSelectList("archive-edit-mask-select-list", c.maskIds || []);
     renderWbSelectList("archive-edit-wb-select-list", { books: c.worldBookIds || [], folders: c.worldBookFolderIds || [] }, true);
@@ -32430,6 +32487,8 @@ function __mxgMain() {
     c.realName = document.getElementById("archive-edit-realname").value.trim();
     c.remarkName = document.getElementById("archive-edit-remark").value.trim();
     c.persona = document.getElementById("archive-edit-persona").value.trim();
+    if (document.getElementById("archive-edit-nationality")) c.nationality = document.getElementById("archive-edit-nationality").value.trim();
+    if (document.getElementById("archive-edit-lang")) c.outputLang = document.getElementById("archive-edit-lang").value.trim();
     c.avatar = document.getElementById("archive-edit-avatar-preview").src;
     c.maskIds = collectCheckboxIds("archive-edit-mask-select-list");
     c.worldBookIds = collectCheckboxIds("archive-edit-wb-select-list");
@@ -33090,6 +33149,135 @@ function __mxgMain() {
       box.appendChild(chip);
     });
   }
+  /* ===== v6.51.0 · 角色国籍 / 输出语言 / 外语气泡自动翻译 ===== */
+  const MXG_LANG_ALIAS = {
+    "中文": "简体中文", "简体中文": "简体中文", "汉语": "简体中文", "普通话": "简体中文", "华语": "简体中文", "繁体中文": "繁体中文",
+    "日语": "日语（日本語）", "日文": "日语（日本語）", "日本語": "日语（日本語）",
+    "韩语": "韩语（한국어）", "韩文": "韩语（한국어）", "朝鮮語": "韩语（한국어）", "朝鲜语": "韩语（한국어）",
+    "英语": "英语（English）", "英文": "英语（English）",
+    "法语": "法语（Français）", "法文": "法语（Français）",
+    "德语": "德语（Deutsch）", "德文": "德语（Deutsch）",
+    "西班牙语": "西班牙语（Español）", "葡萄牙语": "葡萄牙语（Português）",
+    "意大利语": "意大利语（Italiano）", "俄语": "俄语（Русский）", "俄文": "俄语（Русский）",
+    "泰语": "泰语（ไทย）", "越南语": "越南语（Tiếng Việt）", "阿拉伯语": "阿拉伯语（العربية）",
+    "土耳其语": "土耳其语（Türkçe）", "荷兰语": "荷兰语（Nederlands）", "希腊语": "希腊语（Ελληνικά）",
+    "粤语": "粤语（广东话）", "广东话": "粤语（广东话）"
+  };
+  function mxgLangLabel(v) {
+    const raw = String(v || "").trim();
+    if (!raw) return "";
+    return MXG_LANG_ALIAS[raw] || raw;
+  }
+  function mxgIsChineseLang(v) {
+    const raw = String(v || "").trim().toLowerCase();
+    if (!raw) return true;
+    return /^(中文|简体中文|繁体中文|汉语|普通话|华语|chinese|zh|zh-cn|zh-tw|zh-hans|zh-hant)$/.test(raw);
+  }
+  async function mxgAIOnce(sysText, userText, maxTok) {
+    const st = db.apiSettings || {};
+    const url = st.url, key = st.key, model = st.model, provider = st.provider;
+    if (!url || !key || !model) return "";
+    const ctl = new AbortController();
+    const timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 3e4);
+    try {
+      if (provider === "gemini") {
+        const r = await fetch("".concat(url, "/v1beta/models/").concat(model, ":generateContent?key=").concat(getRandomValue(key)), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: ctl.signal,
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: String(userText) }] }],
+            system_instruction: { parts: [{ text: String(sysText) }] },
+            generationConfig: { maxOutputTokens: maxTok || 1200, temperature: 0.2 }
+          })
+        });
+        if (!r.ok) return "";
+        const d = await r.json();
+        const parts = ((((d.candidates || [])[0] || {}).content) || {}).parts || [];
+        return parts.map(function (x) { return x.text || ""; }).join("").trim();
+      }
+      const r2 = await fetch("".concat(url, "/v1/chat/completions"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer ".concat(key) },
+        signal: ctl.signal,
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: String(sysText) }, { role: "user", content: String(userText) }],
+          max_tokens: maxTok || 1200,
+          temperature: 0.2,
+          stream: false
+        })
+      });
+      if (!r2.ok) return "";
+      const d2 = await r2.json();
+      return String(((((d2.choices || [])[0] || {}).message) || {}).content || "").trim();
+    } catch (e) {
+      return "";
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  function mxgTransKey(msg) {
+    if (!msg) return "";
+    if (msg.id) return "id:" + msg.id;
+    return "ts:" + String(msg.timestamp || msg.ts || 0) + ":" + String(msg.trans || "").length;
+  }
+  function mxgTransEl(msg) {
+    const el = document.createElement("div");
+    el.className = "mxg-trans";
+    el.dataset.transFor = mxgTransKey(msg);
+    el.textContent = String(msg.trans || "");
+    el.title = "点一下收起 / 展开译文";
+    el.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      el.classList.toggle("mxg-trans-off");
+    });
+    return el;
+  }
+  function mxgAttachTrans(wrapper, msg) {
+    try {
+      if (!wrapper || !msg || !msg.trans) return;
+      if (wrapper.querySelector(".mxg-trans")) return;
+      wrapper.appendChild(mxgTransEl(msg));
+    } catch (e) {}
+  }
+  async function mxgMaybeTranslate(message, wrapper) {
+    try {
+      if (!message || message.role !== "assistant") return;
+      if (!message.content || message.revoked || message.loading) return;
+      if (currentChatType !== "private") return;
+      const chat = (db.characters || []).find(function (c) { return c.id === (message.chatId || message.characterId || currentChatId); });
+      if (!chat || !chat.autoTranslate) return;
+      const lang = String(chat.outputLang || "").trim();
+      if (!lang || mxgIsChineseLang(lang)) return;
+      if (message.trans) { mxgAttachTrans(wrapper, message); return; }
+      if (message.__transPending) return;
+      const txt = String(message.content).trim();
+      if (!txt) return;
+      /* 纯中文（没有一个字母／假名／谚文／西里尔）就不必翻 */
+      if (!/[A-Za-z\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F\u0590-\u05FF\u0600-\u06FF]/.test(txt)) return;
+      message.__transPending = 1;
+      const sys = "你是聊天记录翻译器。把用户给的一段聊天消息译成自然、口语化的简体中文：保留原来的语气、情绪、节奏和称呼方式，网络用语照原意翻；不解释、不加引号、不保留原文、不补充原文没有的内容。只输出译文本身。";
+      const out = await mxgAIOnce(sys, txt, 1200);
+      delete message.__transPending;
+      if (!out) return;
+      if (!/[\u4e00-\u9fff]/.test(out)) return;
+      message.trans = out;
+      try { await saveData(); } catch (e) {}
+      let target = wrapper;
+      if (!target || !target.isConnected) {
+        const mid = message.id || "";
+        target = mid ? messageArea.querySelector('[data-msg-id="' + mid + '"]') : messageArea.querySelector('[data-wrapper-id="' + String(message.timestamp || message.ts || 0) + '"]');
+      }
+      mxgAttachTrans(target, message);
+      try { pinChatToBottom(); } catch (e) {}
+    } catch (e) {}
+  }
+  window.__mxgMaybeTranslate = mxgMaybeTranslate;
+  window.__mxgTranslateOne = function (msg) { return mxgMaybeTranslate(msg, messageArea ? messageArea.querySelector('[data-msg-id="' + String((msg && msg.id) || "") + '"]') : null); };
+  window.__mxgLangLabel = mxgLangLabel;
+
   async function describeImageWithAPI(dataUrl, force) {
     var _a, _b, _c, _d, _e, _f, _g;
     const { url, key, model, provider } = db.apiSettings;
