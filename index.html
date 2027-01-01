@@ -9846,6 +9846,43 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
     .exb-tag{font-size:9.5px;color:#b4b4ba;letter-spacing:.04em;margin:12px 0 0;word-break:break-all;}
     .exb-btn{margin-top:12px;width:100%;background:#0a0a0a;color:#fff;border:0;padding:15px;font-size:12px;letter-spacing:.3em;font-family:inherit;}
     </style>
+<style id="mxg-bkx-css">
+#bkx-ov{position:fixed;inset:0;z-index:9998;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#0a0a0a;}
+#bkx-ov[hidden]{display:none;}
+.bkx-in{max-width:520px;margin:0 auto;padding:22px 22px 44px;}
+.bkx-top{display:flex;justify-content:space-between;align-items:center;}
+.bkx-kick{font-size:9px;letter-spacing:.3em;opacity:.38;}
+.bkx-all{font-size:10px;letter-spacing:.1em;border:1.2px solid #0a0a0a;border-radius:100px;padding:5px 12px;cursor:pointer;user-select:none;}
+.bkx-all:active{background:#0a0a0a;color:#fff;}
+.bkx-h1{font-size:36px;font-weight:700;letter-spacing:-.045em;margin:16px 0 0;line-height:1.05;}
+.bkx-lead{font-size:11px;color:#77777e;margin-top:11px;line-height:1.75;word-break:break-all;}
+.bkx-stat{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 9px;}
+.bkx-stat .cnt{font-size:13.5px;font-weight:700;letter-spacing:-.01em;}
+.bkx-stat .cnt i{font-style:normal;font-size:21px;}
+.bkx-stat .sz{font-size:10.5px;color:#8d8d93;letter-spacing:.05em;}
+.bkx-bar{height:2px;background:#EDEDEF;}
+.bkx-bar i{display:block;height:100%;width:0;background:#0a0a0a;transition:width .22s;}
+.bkx-rows{margin-top:2px;}
+.bkx-row{display:flex;align-items:flex-start;gap:13px;padding:15px 0 14px;border-bottom:1px solid #ECECEE;cursor:pointer;}
+.bkx-row.na{opacity:.42;cursor:default;}
+.bkx-row.na .bkx-bx{border-style:dashed;background:transparent!important;border-color:#D3D3D9;}
+.bkx-row.na .bkx-bx::after{display:none!important;}
+.bkx-row.na .bkx-no{color:#DCDCE2!important;font-weight:300!important;}
+.bkx-no{font-size:22px;font-weight:300;letter-spacing:-.05em;color:#CFCFD5;width:30px;flex:0 0 30px;line-height:1.05;}
+.bkx-row.on .bkx-no{color:#0a0a0a;font-weight:400;}
+.bkx-mid{flex:1;min-width:0;}
+.bkx-nm{font-size:16px;font-weight:700;letter-spacing:-.015em;display:flex;align-items:center;gap:7px;}
+.bkx-dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px;}
+.bkx-mt{font-size:9.5px;color:#8d8d93;line-height:1.75;margin-top:5px;letter-spacing:.02em;}
+.bkx-bx{width:20px;height:20px;border:1.4px solid #C9C9D0;flex:0 0 20px;margin-top:3px;position:relative;box-sizing:border-box;}
+.bkx-row.on .bkx-bx{background:#0a0a0a;border-color:#0a0a0a;}
+.bkx-row.on .bkx-bx::after{content:"";position:absolute;left:5.5px;top:0.5px;width:5.5px;height:11px;border:solid #fff;border-width:0 1.7px 1.7px 0;transform:rotate(42deg);}
+.bkx-tail{height:2px;background:#0a0a0a;}
+.bkx-foot{font-size:9.5px;color:#8d8d93;line-height:1.9;margin-top:16px;}
+.bkx-btn{margin-top:18px;width:100%;background:#0a0a0a;color:#fff;border:0;padding:18px;font-size:11.5px;letter-spacing:.3em;font-family:inherit;cursor:pointer;}
+.bkx-btn:disabled{opacity:.45;}
+.bkx-cancel{text-align:center;margin-top:16px;font-size:10px;letter-spacing:.16em;color:#A5A5AB;padding:8px;cursor:pointer;}
+</style>
 <style id="mxg-data-ui">
 /* v6.3.21 数据页改版：卡片化、留白更大、按钮统一 */
 .stg-view[data-stg-page="data"]{padding-bottom:32px;}
@@ -16995,16 +17032,6 @@ function __mxgMain() {
       return;
     }
     showToast("已选择：" + (file.name || "备份文件") + "（" + __mxgFmtSize(file.size) + "），正在读取…");
-    var ok = false;
-    try {
-      ok = await uiConfirm("此操作将覆盖当前所有聊天记录和设置。此操作不可撤销。确定要继续吗？", "继续", true);
-    } catch (confirmErr) {
-      console.error("导入确认框失败:", confirmErr);
-      showToast("确认框没有打开，请刷新页面后再试。");
-      if (inputEl) inputEl.value = "";
-      return;
-    }
-    if (!ok) { if (inputEl) inputEl.value = ""; return; }
     window.__stgBusy = true;
     try {
       __mxgTrace("import:start");
@@ -17055,6 +17082,21 @@ function __mxgMain() {
         else { showToast("这个版本还不支持聊天记录还原，请更新到最新版"); }
         return;
       }
+      if (parsed && parsed.format === "mxg-json-backup") {
+        var __bkData = data, __bkLocal = localData;
+        var __bkScope = Array.isArray(parsed.scope) ? parsed.scope.slice() : null;
+        var __bkVer = parsed.appVersion || "";
+        var __bkName = file.name || "备份文件";
+        parsed = null;
+        window.__stgBusy = false;
+        if (inputEl) inputEl.value = "";
+        if (typeof window.mxgBkxRestore === "function") {
+          window.mxgBkxRestore({ data: __bkData, local: __bkLocal, scope: __bkScope, appVersion: __bkVer, fileName: __bkName });
+        } else {
+          showToast("这个版本还不支持分块还原，请更新到最新版");
+        }
+        return;
+      }
       parsed = null;
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("备份文件里没有有效的应用数据");
       if (!Array.isArray(data.characters) && !Array.isArray(data.worldBooks) && !Array.isArray(data.groups) && !Array.isArray(data.masks)) throw new Error("备份文件不是麻辣香锅鸡的数据格式");
@@ -17066,6 +17108,14 @@ function __mxgMain() {
         if (typeof localData[key] === "string") data.__localKV[key] = localData[key];
       });
       __mxgTrace("import:parsed");
+      var okOver = false;
+      try {
+        okOver = await uiConfirm("这份文件会被整体写回，覆盖当前所有聊天记录和设置，不可撤销。确定要继续吗？", "继续", true);
+      } catch (confirmErr2) {
+        console.error("导入确认框失败:", confirmErr2);
+        throw new Error("确认框没有打开，请刷新页面后再试");
+      }
+      if (!okOver) { if (inputEl) inputEl.value = ""; return; }
       try { localStorage.setItem(MXG_IMPORT_FLAG, String(Date.now())); } catch (eFlag) {}
       /* 分片 + core 一次事务写入：要么整体生效，要么完全不动，旧数据不会写坏 */
       var okWrite = await __mxgSaveSharded(data, { force: true });
@@ -17088,7 +17138,7 @@ function __mxgMain() {
   /* 用事件委托兜底：设置页 DOM 被重绘或 Edge 不认 label/for 时，导出导入仍然能点。 */
   document.addEventListener("click", function (ev) {
     var expBtn = ev.target.closest && ev.target.closest("#stg-export-json");
-    if (expBtn) { ev.preventDefault(); exportBackupJSON(); return; }
+    if (expBtn) { ev.preventDefault(); if (typeof window.mxgBkxOpen === "function") { window.mxgBkxOpen("export"); } else { exportBackupJSON(); } return; }
     var dRel = ev.target.closest && ev.target.closest("#stg-diag-reload");
     if (dRel) { ev.preventDefault(); location.reload(); return; }
     var dClr = ev.target.closest && ev.target.closest("#stg-diag-clear");
@@ -17219,12 +17269,12 @@ function __mxgMain() {
       </div>
 
       <div class="dta-card">
-        <div class="dta-head"><b>BACKUP / 备份</b><em>单个 JSON 文件</em></div>
+        <div class="dta-head"><b>BACKUP / 备份</b><em>分块勾选 · 单个 JSON</em></div>
         <div class="dta-actions">
-          <button type="button" class="dta-btn" id="stg-export-json">导出备用档</button>
-          <button type="button" class="dta-btn ghost" id="stg-import-json">导入备用档</button>
+          <button type="button" class="dta-btn" id="stg-export-json">导出备份</button>
+          <button type="button" class="dta-btn ghost" id="stg-import-json">还原备份</button>
         </div>
-        <div class="dta-note" style="margin-top:12px;">导出的文件里含 API Key，别外传。导入会整体覆盖当前数据，不可撤销。</div>
+        <div class="dta-note" style="margin-top:12px;">导出可勾块，没勾的不进文件；还原按块写回，同名角色与同名世界书直接覆盖，没勾的不动。文件里含 API Key，别外传。</div>
       </div>
 
       <div class="dta-card">
@@ -17242,7 +17292,7 @@ function __mxgMain() {
         <div id="ntf-diag-out" style="margin-top:8px;font-size:11px;line-height:1.8;color:#555;white-space:pre-wrap;word-break:break-all;"></div>
       </div>
 
-      <div class="dta-note">导出内容：聊天、角色、面具、群聊、世界书、记忆、线下、论坛、情侣空间、钱包、手机、音乐、商城和全部设置。</div>
+      <div class="dta-note">备份分六块：聊天 · 线下 · 社交 · 生活 · 外观 · 系统与接口。想只搬某个角色的对话，用聊天页里的「导出这段聊天记录」。</div>
     </section>
 
     <section class="stg-view" data-stg-page="look">
@@ -17435,7 +17485,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.53.3";
+  const APP_VERSION = "v6.53.4";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -22915,6 +22965,319 @@ function __mxgMain() {
   window.mxgOpenSearch = mxgOpenSearch;
   window.mxgOpenExport = mxgOpenExport;
   window.mxgImportChatLog = mxgImportChatLog;
+  /* ================= 备份 · 分块导出 / 分块还原（v6.53.4） ================= */
+  var BKX_BLOCKS = [
+    { id: "chat", no: "01", name: "聊天系统", meta: "角色 · 聊天记录 · 群聊 · 世界书 · 记忆", color: "#E4A6AC",
+      keys: ["characters", "groups", "masks", "relationships", "profile", "activeMaskId", "worldBooks", "worldBookFolders", "worldBookSettings", "memories", "memMigrationLog", "memTaskLog", "memory", "memoryOSVersion", "groupChats", "hw2Chats"],
+      local: [] },
+    { id: "offline", no: "02", name: "线下系统", meta: "线下聊天 · 风格预设 · 稿件", color: "#9EBC9F",
+      keys: ["offlineChats", "offlineGlobal", "offlinePresets", "offlinePackPresets", "offlineOrbImages", "offlineCover", "offlinePackMigrated", "writings"],
+      local: [] },
+    { id: "social", no: "03", name: "社交系统", meta: "书城 · 论坛动态 · 情侣空间 · 钱包", color: "#A2B3D4",
+      keys: ["forum", "feeds", "feedSettings", "couple", "coupleByChar", "wallet", "xg"],
+      local: ["bs_shelf", "bs_settings", "bs_wallet", "tp_mail_v2", "cr_v1"] },
+    { id: "life", no: "04", name: "生活系统", meta: "生活记事 · 拼多多 · 音乐 · 手机", color: "#B5A6D3",
+      keys: ["food", "pdd", "music", "phoneData", "vinylTint"],
+      local: [] },
+    { id: "look", no: "05", name: "外观系统", meta: "壁纸 · 图标 · 字体 · 桌面布局 · 小组件", color: "#8CC2BE",
+      keys: ["wallpaper", "customIcons", "myStickers", "fontUrl", "fontScale", "desktopOrder", "desktopOrderVersion", "homeScreenMode", "ui404", "widgetTexts", "widgetImages", "widgetNote", "widgetWeather", "hw2Persp", "hw2BubHidden", "hwVolManual", "hwBatManual", "vf2"],
+      local: ["mxg_skin_lib", "mxg_bub_dens", "mxg_bub_mirror", "mxg_bub_mirror_s", "mxg_bub_pad", "mxg_bub_scale", "mxg_bub_scale_mig", "mxg_tv_theme"] },
+    { id: "system", no: "06", name: "系统与接口", meta: "API 与服务商 · 时间感知 · 其他开关", color: "#B9BEC6",
+      keys: ["apiSettings", "apiPresets", "timeSense", "realTimeSensing", "timeSenseOptInMigrated", "settings", "notifications", "__msgMaskMigrated", "storage", "version", "worlds", "lore", "lorebooks", "books", "artists"],
+      local: ["mxg_api", "mxg-seen-at", "mxl-db-ver"] }
+  ];
+  var bkxMode = "export";
+  var bkxPending = null;
+  var bkxSel = {};
+  var bkxBusy = false;
+  function bkxBlock(id) {
+    for (var i = 0; i < BKX_BLOCKS.length; i++) { if (BKX_BLOCKS[i].id === id) return BKX_BLOCKS[i]; }
+    return null;
+  }
+  function bkxFmt(n) {
+    try { if (typeof __mxgFmtSize === "function") return __mxgFmtSize(n); } catch (e) {}
+    if (!n) return "0 B";
+    var u = ["B", "KB", "MB", "GB"], i = 0, v = n;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return (i === 0 ? v : v.toFixed(v >= 100 ? 0 : 1)) + " " + u[i];
+  }
+  function bkxSizeOfSrc(b, mode) {
+    var n = 0, src = mode === "restore" ? ((bkxPending && bkxPending.data) || {}) : (typeof db !== "undefined" ? db : {});
+    try {
+      b.keys.forEach(function (k) {
+        var v = src[k];
+        if (v === undefined || v === null) return;
+        n += (typeof __mxgSizeOf === "function" ? __mxgSizeOf(v) : JSON.stringify(v).length);
+      });
+      var lsrc = mode === "restore" ? ((bkxPending && bkxPending.local) || {}) : null;
+      b.local.forEach(function (k) {
+        var s = lsrc ? lsrc[k] : (typeof __mxgLVGet === "function" ? __mxgLVGet(k) : null);
+        if (typeof s === "string") n += s.length;
+      });
+    } catch (e) {}
+    return n;
+  }
+  function bkxSrcHas(b, mode) {
+    var src = mode === "restore" ? ((bkxPending && bkxPending.data) || {}) : (typeof db !== "undefined" ? db : {});
+    for (var i = 0; i < b.keys.length; i++) {
+      if (src[b.keys[i]] !== undefined) return true;
+    }
+    var lsrc = mode === "restore" ? ((bkxPending && bkxPending.local) || {}) : null;
+    if (lsrc) { for (var j = 0; j < b.local.length; j++) { if (typeof lsrc[b.local[j]] === "string") return true; } }
+    return false;
+  }
+  function bkxPicked() {
+    var out = [];
+    BKX_BLOCKS.forEach(function (b) { if (bkxSel[b.id]) out.push(b.id); });
+    return out;
+  }
+  function bkxEnsureDom() {
+    if (document.getElementById("bkx-ov")) return;
+    var ov = document.createElement("div");
+    ov.id = "bkx-ov";
+    ov.hidden = true;
+    ov.innerHTML = '<div class="bkx-in">' +
+      '<div class="bkx-top"><span class="bkx-kick"></span><span class="bkx-all" data-bkx-all="1">全选</span></div>' +
+      '<div class="bkx-h1"></div>' +
+      '<div class="bkx-lead"></div>' +
+      '<div class="bkx-stat"><span class="cnt"></span><span class="sz"></span></div>' +
+      '<div class="bkx-bar"><i></i></div>' +
+      '<div class="bkx-rows"></div>' +
+      '<div class="bkx-tail"></div>' +
+      '<div class="bkx-foot"></div>' +
+      '<button type="button" class="bkx-btn"></button>' +
+      '<div class="bkx-cancel" data-bkx-cancel="1">取消</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    if (!window.__bkxBound) {
+      window.__bkxBound = true;
+      ov.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (t.closest("[data-bkx-all]")) { bkxToggleAll(); return; }
+        if (t.closest("[data-bkx-cancel]")) { bkxClose(); return; }
+        if (t.closest(".bkx-btn")) { if (bkxMode === "restore") bkxDoRestore(); else bkxDoExport(); return; }
+        var row = t.closest(".bkx-row");
+        if (row && row.getAttribute("data-bkx")) {
+          var id = row.getAttribute("data-bkx");
+          if (row.classList.contains("na")) return;
+          bkxSel[id] = !bkxSel[id];
+          bkxPaint();
+        }
+      });
+    }
+  }
+  function bkxOpen(mode, pending) {
+    bkxEnsureDom();
+    bkxMode = mode === "restore" ? "restore" : "export";
+    bkxPending = pending || null;
+    bkxSel = {};
+    BKX_BLOCKS.forEach(function (b) {
+      if (bkxMode === "export") bkxSel[b.id] = true;
+      else bkxSel[b.id] = bkxSrcHas(b, "restore");
+    });
+    document.getElementById("bkx-ov").hidden = false;
+    document.getElementById("bkx-ov").scrollTop = 0;
+    bkxPaint();
+  }
+  function bkxClose() {
+    var ov = document.getElementById("bkx-ov");
+    if (ov) ov.hidden = true;
+    bkxPending = null;
+  }
+  function bkxToggleAll() {
+    var avail = BKX_BLOCKS.filter(function (b) { return bkxMode === "export" || bkxSrcHas(b, "restore"); });
+    var allOn = avail.length > 0 && avail.every(function (b) { return !!bkxSel[b.id]; });
+    avail.forEach(function (b) { bkxSel[b.id] = !allOn; });
+    bkxPaint();
+  }
+  function bkxPaint() {
+    var ov = document.getElementById("bkx-ov");
+    if (!ov) return;
+    var picked = bkxPicked();
+    var isRestore = bkxMode === "restore";
+    ov.querySelector(".bkx-kick").textContent = isRestore ? "BACKUP / RESTORE" : "BACKUP / SELECT";
+    ov.querySelector(".bkx-h1").textContent = isRestore ? "还原备份" : "导出备份";
+    if (isRestore) {
+      var nm = (bkxPending && bkxPending.fileName) ? bkxPending.fileName : "备份文件";
+      var cnt = picked.length;
+      ov.querySelector(".bkx-lead").innerHTML = (nm ? nm + "<br>" : "") + "这份文件含 " + cnt + " 块";
+    } else {
+      ov.querySelector(".bkx-lead").textContent = "勾哪块带哪块，没勾的一个字节都不进文件。";
+    }
+    ov.querySelector(".bkx-all").textContent = (picked.length === BKX_BLOCKS.length) ? "全不选" : "全选";
+    ov.querySelector(".bkx-stat .cnt").innerHTML = (isRestore ? "文件里有 <i>" + picked.length + "</i> / 6 块" : "已选 <i>" + picked.length + "</i> / 6 块");
+    ov.querySelector(".bkx-bar i").style.width = (picked.length / BKX_BLOCKS.length * 100) + "%";
+    var rows = BKX_BLOCKS.map(function (b) {
+      var hasSrc = bkxMode === "export" ? true : bkxSrcHas(b, "restore");
+      if (!hasSrc) bkxSel[b.id] = false;
+      var on = !!bkxSel[b.id];
+      return '<div class="bkx-row' + (on ? " on" : "") + (hasSrc ? "" : " na") + '" data-bkx="' + b.id + '">' +
+        '<span class="bkx-no">' + b.no + '</span>' +
+        '<div class="bkx-mid"><div class="bkx-nm"><span class="bkx-dot" style="background:' + b.color + '"></span>' + b.name + '</div>' +
+        '<div class="bkx-mt">' + b.meta + (hasSrc ? "" : " · 文件里没有") + '</div></div>' +
+        '<span class="bkx-bx"></span></div>';
+    }).join("");
+    ov.querySelector(".bkx-rows").innerHTML = rows;
+    ov.querySelector(".bkx-foot").textContent = isRestore
+      ? "勾到的直接覆盖现在这份：同名角色、同名世界书算同一个，聊天记录整段替换；备份里没有的保留原样，没勾的一个字都不动。"
+      : "想只搬某个角色的对话，用聊天页里的「导出这段聊天记录」，不走这里。";
+    var btn = ov.querySelector(".bkx-btn");
+    btn.textContent = (isRestore ? "还原 " : "导出 ") + picked.length + " 块";
+    btn.disabled = picked.length === 0;
+    ov.querySelector(".bkx-stat .sz").textContent = "计算中…";
+    setTimeout(function () {
+      var total = 0;
+      picked.forEach(function (id) {
+        var b = bkxBlock(id);
+        if (b) total += bkxSizeOfSrc(b, bkxMode);
+      });
+      var szEl = ov.querySelector(".bkx-stat .sz");
+      if (szEl) szEl.textContent = picked.length ? bkxFmt(total) : "—";
+    }, 30);
+  }
+  async function bkxDoExport() {
+    var ids = bkxPicked();
+    if (!ids.length) { if (typeof showToast === "function") showToast("先勾一块再导出"); return; }
+    if (bkxBusy || window.__stgBusy) { if (typeof showToast === "function") showToast("上一次导入/导出还没结束，请等几秒"); return; }
+    bkxBusy = true; window.__stgBusy = true;
+    try {
+      if (typeof __mxgWaitReady === "function") { await __mxgWaitReady(8000); }
+      var payload = {
+        app: "麻辣香锅鸡", format: "mxg-json-backup", version: 4,
+        appVersion: (typeof APP_VERSION !== "undefined" ? APP_VERSION : ""),
+        exportedAt: new Date().toISOString(), scope: ids.slice(), data: {}, local: {}, counts: {}
+      };
+      var allOn = ids.length === BKX_BLOCKS.length;
+      ids.forEach(function (id) {
+        var b = bkxBlock(id);
+        if (!b) return;
+        b.keys.forEach(function (k) { if (db[k] !== undefined) payload.data[k] = db[k]; });
+        b.local.forEach(function (k) {
+          try { var v = __mxgLVGet(k); if (typeof v === "string") payload.local[k] = v; } catch (e) {}
+        });
+      });
+      if (allOn) {
+        Object.keys(db).forEach(function (k) { if (k !== "__localKV" && payload.data[k] === undefined) payload.data[k] = db[k]; });
+      }
+      payload.counts = {
+        characters: (payload.data.characters || []).length,
+        groups: (payload.data.groups || []).length,
+        messages: payload.data.characters ? (typeof __mxgCountMessages === "function" ? __mxgCountMessages() : 0) : 0,
+        worldBooks: (payload.data.worldBooks || []).length,
+        memories: (payload.data.memories || []).length
+      };
+      var json = JSON.stringify(payload);
+      payload = null;
+      var blob = new Blob([json], { type: "application/json" });
+      json = null;
+      var now = new Date();
+      var date = now.toISOString().slice(0, 10);
+      var time = now.toTimeString().slice(0, 8).replace(/:/g, "");
+      var fileName = "麻辣香锅鸡_备份_" + ids.length + "块_" + date + "_" + time + ".json";
+      try {
+        if (navigator.canShare && navigator.share) {
+          var shareFile = new File([blob], fileName, { type: "application/json" });
+          if (navigator.canShare({ files: [shareFile] })) {
+            await navigator.share({ files: [shareFile], title: "麻辣香锅鸡备份" });
+            bkxClose();
+            if (typeof showToast === "function") showToast("备份已交给系统保存（" + bkxFmt(blob.size) + "）");
+            return;
+          }
+        }
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === "AbortError") { if (typeof showToast === "function") showToast("已取消导出"); return; }
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+      bkxClose();
+      if (typeof showToast === "function") showToast("已导出 " + ids.length + " 块（" + bkxFmt(blob.size) + "）· 含 API Key，请勿外传");
+    } catch (e) {
+      console.error("分块导出失败:", e);
+      if (typeof showToast === "function") showToast("导出失败：" + (e.message || "未知错误"));
+    } finally {
+      bkxBusy = false; window.__stgBusy = false;
+    }
+  }
+  function bkxMergeValue(cur, next) {
+    if (!Array.isArray(next)) return next;
+    if (!Array.isArray(cur)) return next.slice();
+    var out = cur.slice();
+    next.forEach(function (item) {
+      if (!item || typeof item !== "object") { out.push(item); return; }
+      var id = (item.id !== undefined && item.id !== null) ? item.id : (item.name !== undefined && item.name !== null ? item.name : null);
+      if (id === null) { out.push(item); return; }
+      var hit = -1;
+      for (var i = 0; i < out.length; i++) {
+        var o = out[i];
+        if (!o || typeof o !== "object") continue;
+        var oid = (o.id !== undefined && o.id !== null) ? o.id : (o.name !== undefined && o.name !== null ? o.name : null);
+        if (oid !== null && oid === id) { hit = i; break; }
+      }
+      if (hit >= 0) out[hit] = item; else out.push(item);
+    });
+    return out;
+  }
+  async function bkxDoRestore() {
+    var ids = bkxPicked();
+    if (!ids.length) { if (typeof showToast === "function") showToast("先勾一块再还原"); return; }
+    if (!bkxPending) { if (typeof showToast === "function") showToast("备份文件已经不在了，请重新选一次"); bkxClose(); return; }
+    if (bkxBusy || window.__stgBusy) { if (typeof showToast === "function") showToast("上一次导入/导出还没结束，请等几秒"); return; }
+    var ok = false;
+    try {
+      ok = await uiConfirm("用备份里的这 " + ids.length + " 块覆盖现在这份？同名角色、同名世界书会整段换掉，没勾的不动。", "覆盖", true);
+    } catch (ce) {
+      if (typeof showToast === "function") showToast("确认框没有打开，请刷新页面后再试");
+      return;
+    }
+    if (!ok) return;
+    bkxBusy = true; window.__stgBusy = true;
+    var btn = document.querySelector("#bkx-ov .bkx-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "写入中…"; }
+    try {
+      var src = (bkxPending && bkxPending.data) || {};
+      var lsrc = (bkxPending && bkxPending.local) || {};
+      var written = 0;
+      ids.forEach(function (id) {
+        var b = bkxBlock(id);
+        if (!b) return;
+        b.keys.forEach(function (k) {
+          if (src[k] === undefined) return;
+          db[k] = bkxMergeValue(db[k], src[k]);
+          written++;
+        });
+        b.local.forEach(function (k) {
+          if (typeof lsrc[k] !== "string") return;
+          try { if (typeof __mxgLVSet === "function") __mxgLVSet(k, lsrc[k]); } catch (e) {}
+        });
+      });
+      var saved = false;
+      try {
+        if (typeof saveData === "function") { await saveData(); saved = true; }
+      } catch (eSave) { console.warn("saveData 失败，改整库写入:", eSave); }
+      if (!saved) {
+        try { saved = await __mxgSaveSharded(db, { force: true }); } catch (eShard) { console.error(eShard); }
+      }
+      if (!saved) throw new Error("写入本地存储失败（可能空间不足）");
+      bkxClose();
+      if (typeof showToast === "function") showToast("已还原 " + ids.length + " 块，应用即将刷新");
+      setTimeout(function () { window.location.reload(); }, 1100);
+    } catch (e) {
+      console.error("分块还原失败:", e);
+      if (typeof showToast === "function") showToast("还原失败：" + (e.message || "未知错误"));
+      if (btn) { btn.disabled = false; btn.textContent = "还原 " + ids.length + " 块"; }
+    } finally {
+      bkxBusy = false; window.__stgBusy = false;
+    }
+  }
+  window.mxgBkxOpen = bkxOpen;
+  window.mxgBkxRestore = function (bk) { bkxOpen("restore", bk); };
+  window.mxgBkxClose = bkxClose;
   window.mxgImportChatBackup = mxgImportChatBackup;
   document.addEventListener("click", function (ev) {
     const t = ev.target;
