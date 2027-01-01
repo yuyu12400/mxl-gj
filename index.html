@@ -897,7 +897,7 @@
         .call-messages { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 9px; scroll-behavior: smooth; }
         .cm-user { align-self: flex-end; background: rgba(255,255,255,0.95); color: #141416; border-radius: 14px 14px 4px 14px; padding: 8px 12px; max-width: 74%; font-size: calc(var(--app-fs, 1) * 14px); line-height: 1.5; word-break: break-word; }
         .cm-char { align-self: flex-start; background: rgba(255,255,255,0.16); color: #fff; border-radius: 4px 14px 14px 14px; padding: 9px 12px; max-width: 80%; font-size: calc(var(--app-fs, 1) * 14px); line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
-        .cm-trans { align-self: flex-start; max-width: 80%; padding: 0 3px; margin-top: -4px; font-size: calc(var(--app-fs, 1) * 12px); line-height: 1.55; color: rgba(255,255,255,0.56); word-break: break-word; }
+        .cm-trans { align-self: flex-start; max-width: 80%; padding: 0 4px 0 9px; margin-top: -2px; margin-left: 3px; border-left: 2px solid rgba(255,255,255,0.22); font-size: calc(var(--app-fs, 1) * 12px); line-height: 1.6; color: rgba(255,255,255,0.58); word-break: break-word; }
         .cm-char.speaking { background: rgba(255,255,255,0.27); box-shadow: 0 0 0 1px rgba(255,255,255,0.16); }
         .cm-char { transition: background .2s ease, box-shadow .2s ease; }
         .cm-sys { align-self: center; font-size: calc(var(--app-fs, 1) * 11px); color: rgba(255,255,255,0.6); font-style: italic; text-align: center; padding: 2px 12px; line-height: 1.5; }
@@ -17864,7 +17864,8 @@ function __mxgMain() {
 
       <div class="vo-sec">
         <div class="vo-h"><b>03 VOICES</b><em>存下来，随时挑</em></div>
-        <div class="vo-f"><div class="lb"><b>默认音色 ID</b><em>没绑角色的都用它</em></div><input class="vo-in" id="vo-default-voice" placeholder="比如 male-qn-qingse" spellcheck="false" autocomplete="off"></div>
+        <div class="vo-f" hidden><input class="vo-in" id="vo-default-voice" spellcheck="false" autocomplete="off"></div>
+        <p class="vo-note">没绑定音色的角色不会发声（也不会去花 API）。要给谁说，去「聊天设置 → 音色」里单独绑一个。</p>
         <div class="vo-pullrow"><button type="button" id="vo-pull-open">⤓ 从账号拉取音色</button><em id="vo-pull-meta">先填 Key</em></div>
         <div class="vo-f"><div class="lb"><b>TUNE</b><em>语速 1.0 为常态</em></div>
           <div class="vo-sl" id="vo-mm-tune">
@@ -33378,18 +33379,16 @@ function __mxgMain() {
     try { callSpeakItems(pushed); } catch (eSp) {}
   }
 
-  /* ===== v6.59.0 · 通话朗读：只读中文，一句一句慢慢念 ===== */
+  /* ===== v6.59.2 · 通话朗读：念角色原文（输出语言），译文只显示不出声 ===== */
   let callSpeechQ = [], callSpeechBusy = false;
   const CALL_GAP_MS = 420;
   function callSpeakItems(items) {
     (items || []).forEach(function (it) {
-      const zh = String(it.trans || "").trim();
       const raw = String(it.content || "").trim();
-      const isForeign = /[A-Za-z\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F]/.test(raw);
-      /* 有译文就只念中文；本来就是中文的台词直接念；外语又没译文的先不念，等补翻 */
-      const txt = zh || (isForeign ? "" : raw);
-      if (!txt) return;
-      callSpeechQ.push({ id: it.id, text: txt, charId: (activeCall || {}).charId });
+      if (!raw) return;
+      /* 只跳过纯标点/表情的碎片 */
+      if (!/[0-9A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(raw)) return;
+      callSpeechQ.push({ id: it.id, text: raw, charId: (activeCall || {}).charId });
     });
     callSpeechPump();
   }
@@ -33403,7 +33402,7 @@ function __mxgMain() {
         const it = callSpeechQ.shift();
         callMarkSpeaking(it.id);
         try {
-          const blob = await mgVoiceTTS(it.text, it.charId, false, "\u4E2D\u6587");
+          const blob = await mgVoiceTTS(it.text, it.charId, false, "");
           const a = await mgVoicePlay(blob);
           try { a.playbackRate = 0.92; } catch (eR) {}
           await new Promise(function (res) {
@@ -33564,6 +33563,7 @@ function __mxgMain() {
       return;
     }
     const endMsg = { id: "call_end_" + Date.now(), role: "system", type: "call_end", content: "\u901A\u8BDD\u5DF2\u7ED3\u675F \xB7 " + kind + " \xB7 \u65F6\u957F " + durText, createdAt: Date.now() };
+    if (!Array.isArray(chat.history)) chat.history = [];
     chat.history.push(stampMask(endMsg, chat));
     try { await saveData(); } catch (e) {}
     if (currentChatType === "private") {
@@ -35201,10 +35201,10 @@ function __mxgMain() {
     const hit = mgVoicePresets().find(function (p) { return p.voiceId === vid; });
     return hit ? hit.name : "";
   }
+  /* 只有角色自己绑了音色才返回 vid；没绑定就不发声，绝不回落到默认音色 */
   function mgVoiceIdFor(charId) {
     const v = mgVoiceCfg();
-    const own = String(v.charVoices[String(charId || "")] || "").trim();
-    return own || mgVoiceDefaultId();
+    return String(v.charVoices[String(charId || "")] || "").trim();
   }
   function mgVoiceBindCount(vid) {
     const v = mgVoiceCfg();
@@ -35280,13 +35280,13 @@ function __mxgMain() {
     if (!plain) throw new Error("没有可朗读的文字");
     if (!cfg.provider) throw new Error("还没选服务商");
     const vid = byVoice ? String(charIdOrVid || "").trim() : mgVoiceIdFor(charIdOrVid);
-    if (!vid) throw new Error("缺少 voice_id");
+    if (!vid) throw new Error(byVoice ? "缺少 voice_id" : "这个角色还没绑定音色");
     const model = cfg.provider === "minimax" ? (cfg.mm.model || "speech-2.8-turbo") : (cfg.el.model || "eleven_v4_turbo");
     const langRaw = String(langHint || (byVoice ? "" : mgvCharLang(charIdOrVid)) || "").trim();
     /* 按这条文本本身定语种：日语原文 → Japanese，中文 → Chinese；角色设了粤语时保留粤语。绝不传 auto */
     const _setLang = mgvLangEnum(langRaw);
     const _textLang = mgvGuessLangText(plain);
-    const mmLang = _setLang === "Chinese,Yue" ? "Chinese,Yue" : (_textLang || _setLang || "Chinese");
+    const mmLang = _setLang === "Chinese,Yue" ? "Chinese,Yue" : (_setLang || _textLang || "Chinese");
     const elLang = MG_LANG_TAG[mmLang] || "";
     const ck = cfg.provider + "|" + model + "|" + vid + "|" + mmLang + "|" + plain;
     if (mgVoiceCache.has(ck)) return mgVoiceCache.get(ck);
