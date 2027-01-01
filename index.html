@@ -8678,6 +8678,12 @@
         #home-screen .app-icon .icon-default { color: #2e3448 !important; filter: drop-shadow(0 1px 3px rgba(255,255,255,.7)); }
         #home-screen .app-icon .icon-img { box-shadow: 0 3px 10px rgba(30,45,90,.18); border-radius: 14px; }
         #home-screen .icon-edit-btn { background: rgba(255,255,255,.95); }
+        /* v6.58.4 · 去掉图标右上角换图按钮，别挡点图标 */
+        #home-screen .icon-edit-btn,
+        .hw2g .app-icon .icon-edit-btn,
+        .hw-canvas .icon-edit-btn,
+        #home-screen .dock .icon-edit-btn,
+        #home-screen .app-icon .icon-edit-btn { display: none !important; }
         /* dock 玻璃底 */
         #home-screen .dock {
             background: linear-gradient(160deg, rgba(255,255,255,.4), rgba(255,255,255,.14)) !important;
@@ -21973,25 +21979,7 @@ function __mxgMain() {
         pickIconImage(avaEl.dataset.widgetAva, ensureIconImgEl(avaEl, 50));
         return;
       }
-      const editBtn = e.target.closest(".icon-edit-btn");
-      if (editBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        const iconId = editBtn.dataset.iconId;
-        const icon = editBtn.closest(".app-icon");
-        const img3 = icon ? icon.querySelector("img.icon-img") : null;
-        openIconMenu(iconId, img3, icon);
-        return;
-      }
-      const img2 = e.target.closest("img.icon-img");
-      if (img2) {
-        e.preventDefault();
-        e.stopPropagation();
-        const icon = img2.closest(".app-icon");
-        if (icon && icon.dataset.target) {
-          pickIconImage(icon.dataset.target, img2);
-        }
-      }
+      /* 桌面不再就地换图：图标上的换图按钮已移除，点图标就是打开 App（换图走 设置 → 03 外观 → ICONS） */
     };
     homeScreen.addEventListener("click", window.__hwHomeH, true);
   }
