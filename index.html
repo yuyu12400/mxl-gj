@@ -11013,6 +11013,147 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 #zt-screen .zt-tabs button b{font-size:12.5px;}
 
 </style>
+<style id="mxg-gate-css">
+/* ===== 启动门禁（复用已确认的登录 / 注册设计稿） ===== */
+#mxg-gate{
+  --gt-bg:#F3EFFB;--gt-white:#FFFFFF;--gt-ink:#3F3A58;--gt-muted:#8C86A3;
+  --gt-field:#F5F4FA;--gt-lilac:#E4DCF5;--gt-lilac-soft:#F2EEFB;--gt-lilac-deep:#8B7DB8;
+  --gt-mint:#DDF1E9;--gt-sky:#DCEAF7;--gt-butter:#FBF0D4;
+  --gt-primary:#C6B8E8;--gt-primary-hover:#B8A8E0;
+  --gt-serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --gt-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  position:fixed;inset:0;z-index:2147483600;overflow:hidden;
+  background:var(--gt-bg);color:var(--gt-ink);-webkit-font-smoothing:antialiased;
+}
+html.mxg-gate-passed #mxg-gate{display:none!important;}
+#mxg-gate,#mxg-gate *{font-family:var(--gt-sans)!important;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+#mxg-gate .gt-brand strong,#mxg-gate .gt-card .gt-purpose{font-family:var(--gt-serif)!important;}
+
+#mxg-gate .gt-shape{position:absolute;border-radius:50%;pointer-events:none;}
+#mxg-gate .gt-shape.a{width:320px;height:320px;background:var(--gt-lilac);left:-130px;top:-130px;}
+#mxg-gate .gt-shape.b{width:260px;height:260px;background:var(--gt-mint);right:-110px;bottom:-100px;}
+#mxg-gate .gt-shape.c{width:86px;height:86px;background:var(--gt-butter);right:8%;top:10%;}
+#mxg-gate .gt-shape.d{width:44px;height:44px;background:var(--gt-sky);left:10%;bottom:13%;}
+#mxg-gate .gt-shape.e{width:18px;height:18px;background:var(--gt-lilac);right:12%;bottom:24%;opacity:.9;}
+
+#mxg-gate button{cursor:pointer;}
+#mxg-gate .gt-wrap{
+  position:relative;z-index:1;width:min(400px,100%);min-height:100dvh;margin:0 auto;
+  padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+#mxg-gate .gt-brand{flex:none;display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+#mxg-gate .gt-ava{width:44px;height:44px;border-radius:15px;background:#fff;box-shadow:0 6px 16px rgba(132,121,168,.16);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}
+#mxg-gate .gt-ava img{width:88%;height:88%;object-fit:contain;display:block;}
+#mxg-gate .gt-brand strong{font-size:22px;font-weight:700;letter-spacing:.06em;color:#403A5D;}
+
+#mxg-gate .gt-card{
+  width:100%;flex:none;background:#fff;border-radius:28px;padding:14px 18px 18px;
+  box-shadow:0 16px 42px rgba(132,121,168,.16);display:flex;flex-direction:column;min-height:398px;
+}
+#mxg-gate .gt-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#F1EFF8;border-radius:14px;padding:4px;}
+#mxg-gate .gt-tab{border:0;background:transparent;border-radius:10px;padding:10px 8px;font-size:13.5px;font-weight:600;
+  color:#948DAB;letter-spacing:.06em;transition:background .18s ease,color .18s ease,box-shadow .18s ease;}
+#mxg-gate .gt-tab[aria-selected="true"]{background:#fff;color:var(--gt-ink);box-shadow:0 3px 9px rgba(118,105,155,.12);}
+
+#mxg-gate .gt-body{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:14px;}
+#mxg-gate .gt-view{display:none;flex:1;min-height:0;flex-direction:column;}
+#mxg-gate .gt-view.active{display:flex;animation:gtFadeUp .2s ease;}
+@keyframes gtFadeUp{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+#mxg-gate .gt-note{margin:0 0 12px;font-size:11.5px;line-height:1.55;color:var(--gt-muted);}
+
+#mxg-gate .gt-field{margin-bottom:11px;}
+#mxg-gate .gt-field label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;
+  font-size:11.5px;font-weight:600;color:#5E587A;}
+#mxg-gate .gt-field label em{font-style:normal;font-weight:400;font-size:9.5px;color:#A19BB6;}
+#mxg-gate .gt-control{position:relative;display:flex;align-items:center;}
+#mxg-gate .gt-control input{width:100%;height:45px;border:1.5px solid transparent;border-radius:13px;background:var(--gt-field);
+  padding:0 13px;color:var(--gt-ink);font-size:14px;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease;}
+#mxg-gate .gt-control input::placeholder{color:#ACA6BE;}
+#mxg-gate .gt-control input:focus{background:#fff;border-color:#C9BCE8;box-shadow:0 0 0 3px #F2EEFB;outline:none;}
+#mxg-gate .gt-control.has-prefix input{padding-left:48px;}
+#mxg-gate .gt-control.has-toggle input{padding-right:42px;}
+#mxg-gate .gt-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);padding-right:7px;
+  border-right:1px solid #DED9EA;font-size:10px;font-weight:700;color:var(--gt-lilac-deep);pointer-events:none;}
+#mxg-gate .gt-pwtoggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;
+  border:0;background:transparent;border-radius:9px;color:#9992B0;display:grid;place-items:center;}
+#mxg-gate .gt-pwtoggle:hover{background:var(--gt-lilac-soft);color:var(--gt-lilac-deep);}
+#mxg-gate .gt-pwtoggle svg{width:17px;height:17px;}
+
+#mxg-gate .gt-ticket{display:flex;align-items:stretch;background:#FFFCF4;border-radius:14px;overflow:hidden;
+  border:1.5px solid #F0E3C2;transition:border-color .16s ease,box-shadow .16s ease;}
+#mxg-gate .gt-ticket:focus-within{border-color:#DCC68C;box-shadow:0 0 0 3px #FDF7E8;}
+#mxg-gate .gt-stub{flex:none;display:flex;align-items:center;gap:5px;padding:0 11px;border-right:1.5px dashed #DCC98F;
+  background:var(--gt-butter);font-size:10px;font-weight:600;color:#947E48;white-space:nowrap;}
+#mxg-gate .gt-stub svg{width:13px;height:13px;}
+#mxg-gate .gt-ticket input{flex:1;min-width:0;height:45px;border:0;background:#FFFCF4;padding:0 12px;font-size:13.5px;color:var(--gt-ink);}
+#mxg-gate .gt-ticket input::placeholder{color:#B6A77F;}
+#mxg-gate .gt-ticket input:focus{outline:none;background:#fff;}
+
+#mxg-gate .gt-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+#mxg-gate .gt-grid2 .gt-field{margin-bottom:11px;}
+#mxg-gate .gt-hint{margin:-2px 0 11px;font-size:10px;line-height:1.55;color:#948EA9;}
+#mxg-gate .gt-hint b{color:#7A71A0;font-weight:600;}
+
+#mxg-gate .gt-submit{flex:none;width:100%;height:47px;margin-top:2px;border:0;border-radius:15px;background:var(--gt-primary);
+  color:#3C335B;font-size:14.5px;font-weight:600;letter-spacing:.06em;transition:background .16s ease,transform .12s ease;}
+#mxg-gate .gt-submit:hover{background:var(--gt-primary-hover);}
+#mxg-gate .gt-submit:active{transform:translateY(1px);}
+#mxg-gate .gt-submit:disabled{opacity:.6;}
+#mxg-gate .gt-switch{margin:11px 0 0;text-align:center;font-size:11.5px;color:var(--gt-muted);}
+#mxg-gate .gt-link{border:0;background:transparent;padding:0;font-size:11.5px;font-weight:600;color:#786FA2;
+  text-decoration:underline;text-underline-offset:3px;}
+
+#mxg-gate .gt-tip{flex:none;margin-top:14px;max-width:360px;display:flex;align-items:flex-start;justify-content:center;
+  gap:8px;padding:0 6px;font-size:10.5px;line-height:1.65;color:#817B9B;text-align:left;}
+#mxg-gate .gt-dots{display:flex;flex:none;margin-top:3px;}
+#mxg-gate .gt-dots span{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--gt-bg);margin-left:-4px;}
+#mxg-gate .gt-dots span:first-child{margin-left:0;background:var(--gt-sky);}
+#mxg-gate .gt-dots span:nth-child(2){background:var(--gt-mint);}
+#mxg-gate .gt-dots span:nth-child(3){background:var(--gt-butter);}
+#mxg-gate .gt-tipt b{color:#615A80;font-weight:600;}
+
+#mxg-gate .gt-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:#4F4869;color:#fff;
+  padding:10px 15px;border-radius:12px;font-size:12px;box-shadow:0 10px 24px rgba(70,60,100,.18);opacity:0;
+  pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:30;max-width:calc(100vw - 36px);
+  text-align:center;white-space:normal;}
+#mxg-gate .gt-toast.show{opacity:1;transform:translate(-50%,0);}
+
+@media (max-height:700px){
+  #mxg-gate .gt-wrap{padding:10px 14px;}
+  #mxg-gate .gt-brand{margin-bottom:9px;}
+  #mxg-gate .gt-ava{width:38px;height:38px;border-radius:13px;}
+  #mxg-gate .gt-brand strong{font-size:19px;}
+  #mxg-gate .gt-card{padding:11px 15px 13px;border-radius:24px;min-height:374px;}
+  #mxg-gate .gt-body{padding-top:10px;}
+  #mxg-gate .gt-note{margin-bottom:8px;font-size:11px;}
+  #mxg-gate .gt-field{margin-bottom:8px;}
+  #mxg-gate .gt-control input,#mxg-gate .gt-ticket input{height:42px;}
+  #mxg-gate .gt-grid2 .gt-field{margin-bottom:8px;}
+  #mxg-gate .gt-submit{height:44px;}
+  #mxg-gate .gt-switch{margin-top:8px;}
+  #mxg-gate .gt-tip{margin-top:9px;font-size:10px;}
+}
+@media (max-height:600px){
+  #mxg-gate .gt-wrap{padding:8px 12px;}
+  #mxg-gate .gt-brand{margin-bottom:5px;gap:8px;}
+  #mxg-gate .gt-ava{width:32px;height:32px;border-radius:11px;}
+  #mxg-gate .gt-brand strong{font-size:17px;}
+  #mxg-gate .gt-card{padding:9px 13px 10px;min-height:0;border-radius:22px;}
+  #mxg-gate .gt-tab{padding:8px 6px;font-size:12.5px;}
+  #mxg-gate .gt-body{padding-top:8px;}
+  #mxg-gate .gt-note{margin-bottom:6px;font-size:10.5px;}
+  #mxg-gate .gt-field label{margin-bottom:4px;font-size:10.5px;}
+  #mxg-gate .gt-control input,#mxg-gate .gt-ticket input{height:39px;font-size:13px;}
+  #mxg-gate .gt-field{margin-bottom:6px;}
+  #mxg-gate .gt-grid2 .gt-field{margin-bottom:6px;}
+  #mxg-gate .gt-hint{margin-bottom:6px;font-size:9.5px;}
+  #mxg-gate .gt-submit{height:41px;font-size:13.5px;}
+  #mxg-gate .gt-switch{margin-top:6px;font-size:10.5px;}
+  #mxg-gate .gt-tip{margin-top:7px;font-size:9.5px;line-height:1.5;}
+}
+</style>
+<script>try{if(localStorage.getItem("mxg_user_token")||localStorage.getItem("mxg_user_ok"))document.documentElement.classList.add("mxg-gate-passed");}catch(e){}</script>
 </head>
 
 <body>
@@ -17844,7 +17985,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.57.2";
+  const APP_VERSION = "v6.58.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -70958,6 +71099,267 @@ function wb2DeleteEntry() {
     <div class="mgv-foot" id="mgv-foot"></div>
   </div>
 </div>
+
+
+<div id="mxg-gate" role="dialog" aria-modal="true" aria-label="登录或注册">
+  <div class="gt-shape a"></div>
+  <div class="gt-shape b"></div>
+  <div class="gt-shape c"></div>
+  <div class="gt-shape d"></div>
+  <div class="gt-shape e"></div>
+  <div class="gt-wrap">
+    <div class="gt-brand">
+      <div class="gt-ava"><img src="./assets/xiangguo.png" alt="麻辣香锅"></div>
+      <strong>麻辣香锅鸡</strong>
+    </div>
+
+    <main class="gt-card">
+      <div class="gt-tabs" role="tablist" aria-label="登录或注册">
+        <button class="gt-tab" id="gt-tab-login" role="tab" aria-selected="true" data-view="login" type="button">登录</button>
+        <button class="gt-tab" id="gt-tab-register" role="tab" aria-selected="false" data-view="register" type="button">注册</button>
+      </div>
+      <div class="gt-body">
+        <div class="gt-view active" id="gt-view-login" role="tabpanel">
+          <p class="gt-note">输入账户名和密码。</p>
+          <form id="gt-login-form" novalidate>
+            <div class="gt-field">
+              <label for="gt-account">账户名</label>
+              <div class="gt-control"><input id="gt-account" name="account" type="text" autocomplete="username" placeholder="输入账户名"></div>
+            </div>
+            <div class="gt-field">
+              <label for="gt-password">密码</label>
+              <div class="gt-control has-toggle">
+                <input id="gt-password" name="password" type="password" autocomplete="current-password" placeholder="输入密码">
+                <button class="gt-pwtoggle" type="button" aria-label="显示密码" data-target="gt-password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.8"></circle></svg>
+                </button>
+              </div>
+            </div>
+            <button class="gt-submit" type="submit">登录</button>
+          </form>
+          <p class="gt-switch">还没有账号？<button class="gt-link" type="button" data-goto="register">用激活码注册</button></p>
+        </div>
+
+        <div class="gt-view" id="gt-view-register" role="tabpanel">
+          <p class="gt-note">填写激活码、QQ 号，设置账户名和密码。</p>
+          <form id="gt-register-form" novalidate>
+            <div class="gt-field">
+              <label for="gt-code">激活码 <em>一个激活码只能注册一个账号</em></label>
+              <div class="gt-ticket">
+                <span class="gt-stub">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z"></path><path d="M14 6v12" stroke-dasharray="2 3"></path></svg>
+                  激活码
+                </span>
+                <input id="gt-code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="输入激活码">
+              </div>
+            </div>
+            <div class="gt-grid2">
+              <div class="gt-field">
+                <label for="gt-qq">绑定 QQ 号</label>
+                <div class="gt-control has-prefix">
+                  <span class="gt-prefix">QQ</span>
+                  <input id="gt-qq" name="qq" type="text" inputmode="numeric" autocomplete="off" placeholder="输入 QQ 号">
+                </div>
+              </div>
+              <div class="gt-field">
+                <label for="gt-reg-account">账户名</label>
+                <div class="gt-control"><input id="gt-reg-account" name="account" type="text" autocomplete="username" placeholder="设置账户名"></div>
+              </div>
+            </div>
+            <div class="gt-grid2">
+              <div class="gt-field">
+                <label for="gt-reg-password">密码</label>
+                <div class="gt-control has-toggle">
+                  <input id="gt-reg-password" name="password" type="password" autocomplete="new-password" placeholder="至少 6 位">
+                  <button class="gt-pwtoggle" type="button" aria-label="显示密码" data-target="gt-reg-password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.8"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="gt-field">
+                <label for="gt-reg-password2">确认密码</label>
+                <div class="gt-control has-toggle">
+                  <input id="gt-reg-password2" name="password2" type="password" autocomplete="new-password" placeholder="再输一次">
+                  <button class="gt-pwtoggle" type="button" aria-label="显示确认密码" data-target="gt-reg-password2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.8"></circle></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="gt-hint"><b>QQ 号与账号一一绑定：</b>一个 QQ 号只能绑定一个账号。</div>
+            <button class="gt-submit" type="submit">注册</button>
+          </form>
+          <p class="gt-switch">已经有账号？<button class="gt-link" type="button" data-goto="login">直接登录</button></p>
+        </div>
+      </div>
+    </main>
+
+    <div class="gt-tip">
+      <span class="gt-dots"><span></span><span></span><span></span></span>
+      <span class="gt-tipt" id="gt-tip-text"><b>提示：</b>一个账号最多同时登录 3 台设备或浏览器；第 4 台登录时，最早登录的那一台会自动退出。</span>
+    </div>
+  </div>
+  <div class="gt-toast" id="gt-toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  var API = 'https://xingguo-d8ggmkjfy0c2e86f3-1571442004.ap-shanghai.app.tcloudbase.com/api';
+  var TK = 'mxg_user_token', NM = 'mxg_user_name', OK = 'mxg_user_ok';
+  var gate = document.getElementById('mxg-gate');
+  if (!gate) return;
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById('gt-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  var TIPS = {
+    login: '<b>提示：</b>一个账号最多同时登录 3 台设备或浏览器；第 4 台登录时，最早登录的那一台会自动退出。',
+    register: '<b>提示：</b>首次注册需要激活码；一个激活码只能注册一个账号，一个 QQ 号只能绑定一个账号。'
+  };
+  function switchTab(name) {
+    var tabs = gate.querySelectorAll('.gt-tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-selected', tabs[i].getAttribute('data-view') === name ? 'true' : 'false');
+    var views = gate.querySelectorAll('.gt-view');
+    for (var j = 0; j < views.length; j++) views[j].classList.toggle('active', views[j].id === 'gt-view-' + name);
+    var tip = document.getElementById('gt-tip-text');
+    if (tip) tip.innerHTML = TIPS[name] || TIPS.login;
+  }
+  gate.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.gt-tab, [data-goto], .gt-pwtoggle') : null;
+    if (!t) return;
+    if (t.classList.contains('gt-tab')) { switchTab(t.getAttribute('data-view')); return; }
+    if (t.hasAttribute('data-goto')) {
+      var to = t.getAttribute('data-goto');
+      switchTab(to);
+      var first = gate.querySelector('#gt-view-' + to + ' input');
+      if (first) try { first.focus(); } catch (e1) {}
+      return;
+    }
+    var target = t.getAttribute('data-target');
+    if (target) {
+      var inp = document.getElementById(target);
+      if (!inp) return;
+      var showing = inp.type === 'text';
+      inp.type = showing ? 'password' : 'text';
+      t.setAttribute('aria-label', showing ? '显示密码' : '隐藏密码');
+    }
+  });
+
+  function post(body) {
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var d = null;
+        try { d = JSON.parse(txt); } catch (e) {}
+        if (!d) throw new Error('服务器返回异常');
+        return d;
+      });
+    });
+  }
+  function deviceLabel() {
+    var ua = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/.test(ua)) return 'iPhone · Safari';
+    if (/Android/.test(ua)) return 'Android · 浏览器';
+    if (/Mac/.test(ua)) return 'Mac · 浏览器';
+    if (/Windows/.test(ua)) return 'Windows · 浏览器';
+    return '未知设备';
+  }
+  function save(name, d) {
+    var token = (d && (d.token || d.sessionToken)) || (d && d.data && d.data.token) || '';
+    try {
+      if (token) localStorage.setItem(TK, token);
+      localStorage.setItem(NM, (d && (d.username || d.qq)) || name || '');
+      localStorage.setItem(OK, '1');
+    } catch (e) {}
+  }
+  function pass() {
+    document.documentElement.classList.add('mxg-gate-passed');
+    try {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    } catch (e) {}
+    if (gate && gate.parentNode) gate.setAttribute('aria-hidden', 'true');
+    try { if (window.__mxgAfterLogin) window.__mxgAfterLogin(); } catch (e) {}
+  }
+  window.__mxgGatePass = pass;
+
+  var lgBtn = gate.querySelector('#gt-login-form .gt-submit');
+  gate.querySelector('#gt-login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var acc = document.getElementById('gt-account').value.trim();
+    var pw = document.getElementById('gt-password').value;
+    if (!acc || !pw) { toast('请先填写账户名和密码'); return; }
+    lgBtn.disabled = true;
+    post({ action: 'login', username: acc, password: pw, deviceLabel: deviceLabel() }).then(function (d) {
+      lgBtn.disabled = false;
+      if (!d || !d.ok) { toast((d && d.error) || '登录失败'); return; }
+      save(acc, d);
+      pass();
+    }, function (err) {
+      lgBtn.disabled = false;
+      toast('连不上服务器：' + ((err && err.message) || err));
+    });
+  });
+
+  var rgBtn = gate.querySelector('#gt-register-form .gt-submit');
+  gate.querySelector('#gt-register-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = document.getElementById('gt-code').value.trim();
+    var qq = document.getElementById('gt-qq').value.trim();
+    var acc = document.getElementById('gt-reg-account').value.trim();
+    var pw = document.getElementById('gt-reg-password').value;
+    var pw2 = document.getElementById('gt-reg-password2').value;
+    if (!code || !qq || !pw) { toast('请把激活码、QQ 号和密码填完整'); return; }
+    if (!/^\d{5,12}$/.test(qq)) { toast('QQ 号要 5 到 12 位数字'); return; }
+    if (pw.length < 6) { toast('密码至少 6 位'); return; }
+    if (pw !== pw2) { toast('两次输入的密码不一样'); return; }
+    var name = acc || qq;
+    rgBtn.disabled = true;
+    post({ action: 'register', code: code, qq: qq, password: pw, account: name, username: name }).then(function (d) {
+      if (d && d.ok) {
+        if ((d.token || d.sessionToken || (d.data && d.data.token))) { rgBtn.disabled = false; save(name, d); pass(); return; }
+        /* 注册成功但没给 token：用同一密码直接登录一次 */
+        return post({ action: 'login', username: name, password: pw, deviceLabel: deviceLabel() }).then(function (r2) {
+          rgBtn.disabled = false;
+          if (r2 && r2.ok) { save(name, r2); pass(); return; }
+          toast('账号已注册，但自动登录没成功，请用账户名登录');
+        }, function () {
+          rgBtn.disabled = false;
+          toast('账号已注册，但自动登录没成功，请用账户名登录');
+        });
+      }
+      rgBtn.disabled = false;
+      toast((d && d.error) || '注册失败');
+    }, function (err) {
+      rgBtn.disabled = false;
+      toast('连不上服务器：' + ((err && err.message) || err));
+    });
+  });
+
+  if (location.hash === '#register') switchTab('register');
+
+  /* 已有登录记录就直接进桌面 */
+  var passed = false;
+  try { passed = !!(localStorage.getItem(TK) || localStorage.getItem(OK)); } catch (e) {}
+  if (passed) { pass(); return; }
+  try {
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+  } catch (e) {}
+})();
+</script>
+
 </body>
 
 </html>
