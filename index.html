@@ -1611,7 +1611,11 @@
             padding: 9px 13px;
             min-width: 96px; max-width: 200px;
             border-radius: 20px;
+            /* v6.52.2 播放／波形／秒数靠左紧凑排，不再被 space-between 摊到两端 */
+            justify-content: flex-start;
         }
+        #chat-room-screen .message-bubble.voice-bubble { justify-content: flex-start; }
+        #chat-room-screen .message-bubble.voice-bubble .duration { margin: 0; }
         .message-wrapper.sent .message-bubble.voice-bubble { border-bottom-right-radius: 6px; }
         .message-wrapper.received .message-bubble.voice-bubble { border-bottom-left-radius: 6px; }
         .message-bubble.voice-bubble .vw { display: flex; align-items: center; gap: 2px; margin: 0 7px; }
@@ -17336,7 +17340,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.52.1";
+  const APP_VERSION = "v6.52.2";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
