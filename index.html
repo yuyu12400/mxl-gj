@@ -17991,7 +17991,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.58.8";
+  const APP_VERSION = "v6.58.9";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -34868,7 +34868,7 @@ function __mxgMain() {
       const keys = ["surface", "deep"].filter(function (k) { return mxgXinHasForeign(sideNote[k]); });
       if (!keys.length) return;
       const payload = keys.map(function (k, i) { return "@@" + (i + 1) + "@@ " + String(sideNote[k] || ""); }).join("\n");
-      const sys = "你是中文译者。把下面每条心声译成自然、口语化的简体中文，保留原来的语气、情绪和说话习惯。硬性要求：①每条以 @@序号@@ 开头，逐条输出，格式固定为 @@序号@@ 译文；②不许合并、不许漏条，不许解释、加标题、编号列表或代码块；③只输出译文本身，不要保留任何外语。";
+      const sys = "你是中文译者。把下面每条心声译成自然、口语化的简体中文，保留原来的语气、情绪和说话习惯。" + mxgTransPersonaBrief(chat) + "硬性要求：①每条以 @@序号@@ 开头，逐条输出，格式固定为 @@序号@@ 译文；②不许合并、不许漏条，不许解释、加标题、编号列表或代码块；③只输出译文本身，不要保留任何外语。";
       const out = await mxgAIOnce(sys, payload, 800);
       if (!out) return;
       const re = /@@\s*(\d+)\s*@@\s*([\s\S]*?)(?=@@\s*\d+\s*@@|$)/g;
@@ -36098,6 +36098,20 @@ function __mxgMain() {
       wrapper.appendChild(b);
     } catch (e) {}
   }
+  /* v6.58.9 · 译文要像"这个人"说的话，不是客服腔：把角色语境喂给翻译器 */
+  function mxgTransPersonaBrief(char) {
+    try {
+      if (!char) return "";
+      const nm = char.remarkName || char.realName || char.name || "角色";
+      const me = char.myName || "对方";
+      const p = String(char.persona || "").replace(/\s+/g, " ").trim().slice(0, 260);
+      let s = "\n【是谁在说话】" + nm + "，TA 对「" + me + "」的称呼就是这个称呼。";
+      if (p) s += "人设：" + p;
+      s += "\n译文要像" + nm + "这个人在说中文：保留 TA 的称呼方式和称呼词、语气词、句子长短、说话粗细与教养程度、亲疏分寸、口癖；性格里的别扭、黏人、冷淡、毒舌、客气、笨拙都要在中文里读得出来。不要翻成中性、干净、没有脾气的书面语或客服腔，不要把小句子拉长、把硬话软化、把糙话磨光。原文多短译文就多短。";
+      return s;
+    } catch (e) { return ""; }
+  }
+
   async function mxgMaybeTranslate(message, wrapper) {
     try {
       if (!message || message.role !== "assistant") return;
@@ -36122,7 +36136,7 @@ function __mxgMain() {
         const mid = message.id || "";
         target = mid ? (messageArea.querySelector('[data-msg-id="' + mid + '"]') || messageArea.querySelector('[data-id="' + mid + '"]')) : messageArea.querySelector('[data-ts="' + String(message.timestamp || message.ts || 0) + '"]');
       }
-      const sys = "你是聊天记录翻译器。把用户给的一段聊天消息译成自然、口语化的简体中文：保留原来的语气、情绪、节奏和称呼方式，网络用语照原意翻。硬性要求：输入里的 [旁白：…] 标记必须原样保留在译文里同样的位置，标记内的文字译成中文；标记内如果本来就是中文，照抄不改。不解释、不加引号、不补充原文没有的内容。只输出译文本身。";
+      const sys = "你是聊天记录翻译器。把用户给的一段聊天消息译成自然、口语化的简体中文：保留原来的语气、情绪、节奏和称呼方式，网络用语照原意翻。硬性要求：输入里的 [旁白：…] 标记必须原样保留在译文里同样的位置，标记内的文字译成中文；标记内如果本来就是中文，照抄不改。不解释、不加引号、不补充原文没有的内容。只输出译文本身。" + mxgTransPersonaBrief(chat);
       const out = await mxgAIOnce(sys, txt, 1200);
       delete message.__transPending;
       if (!out || !/[\u4e00-\u9fff]/.test(out)) {
@@ -36170,7 +36184,8 @@ function __mxgMain() {
       if (texts.length === 1) { try { await mxgMaybeTranslate(texts[0], null); } catch (e1) {} return; }
       texts.forEach(function (m) { m.__transPending = 1; });
       const payload = texts.map(function (m, i) { return "@@" + (i + 1) + "@@ " + mxgTransClean(m.content); }).join("\n");
-      const sys = "你是聊天记录翻译器。下面是一段聊天里连着发的几条消息，每条以 @@序号@@ 开头。请把每一条都译成自然、口语化的简体中文。硬性要求：①一条原文对应一条译文，逐条输出，不许合并、不许漏条；②输出格式固定为 @@序号@@ 译文，序号与原文一致，一条一行，不要加解释、标题、编号列表或代码块；③保留原来的语气、情绪、称呼方式和网络用语；④原文里若有 [旁白：…] 标记，译文里同样位置保留该标记，标记内的文字译成中文（本来就是中文就照抄）。";
+      const __batchChat = (db.characters || []).find(function (c) { return c.id === (texts[0] && (texts[0].chatId || texts[0].characterId || currentChatId)); });
+      const sys = "你是聊天记录翻译器。下面是一段聊天里连着发的几条消息，每条以 @@序号@@ 开头。请把每一条都译成自然、口语化的简体中文。硬性要求：①一条原文对应一条译文，逐条输出，不许合并、不许漏条；②输出格式固定为 @@序号@@ 译文，序号与原文一致，一条一行，不要加解释、标题、编号列表或代码块；③保留原来的语气、情绪、称呼方式和网络用语；④原文里若有 [旁白：…] 标记，译文里同样位置保留该标记，标记内的文字译成中文（本来就是中文就照抄）。" + mxgTransPersonaBrief(__batchChat);
       const out = await mxgAIOnce(sys, payload, 1600);
       texts.forEach(function (m) { delete m.__transPending; });
       let filled = 0;
@@ -36233,6 +36248,7 @@ function __mxgMain() {
   }
   window.__mxgBackfillTrans = mxgBackfillTrans;
   window.__mxgMaybeTranslate = mxgMaybeTranslate;
+  window.__mxgTransPersonaBrief = mxgTransPersonaBrief;
   window.__mxgTranslateOne = function (msg) { return mxgMaybeTranslate(msg, messageArea ? messageArea.querySelector('[data-msg-id="' + String((msg && msg.id) || "") + '"]') : null); };
   window.__mxgLangLabel = mxgLangLabel;
 
