@@ -18069,7 +18069,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.61.2";
+  const APP_VERSION = "v6.61.3";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -27644,22 +27644,11 @@ function __mxgMain() {
     }
 
 
-    /* v6.61.2 · 把"我们真的通过电话"这件事交给模型
-       原来挂断只往聊天里塞一条 role:system 的卡片（content 还带 HTML），模型基本读不到，
-       于是角色永远不知道打过电话、谁挂的。这里显式注入最近的通话事实。 */
-    try {
-      const _callRows = (character.history || []).filter(function (m) { return m && m.type === "call_end"; }).slice(-3);
-      if (_callRows.length) {
-        let _ct = "\n【最近的通话·真实发生过】\n你和「" + mn + "」之间确实打过下面这些电话（这是你的真实经历，不是想象、不是听别人说的）：\n";
-        _callRows.forEach(function (m) {
-          const when = mxgCallClock(m.createdAt || m.timestamp || Date.now());
-          const plain = mxgCallPlainOf(m);
-          _ct += "- " + when + "　" + (plain || "通话内容没有留下记录") + "\n";
-        });
-        _ct += "通话和文字是两回事，但通话里说过的话一样算数：聊到这些内容、或对方提起「刚才打电话」的时候，你要按上面这些真实经历接话，语气按你自己的性格来；不要装作没打过，也不要编造通话里没发生的事（没记录的部分就说记不太清）。挂断这件事已经发生，电话是对方按掉的；你有意见、介意、松一口气都行，但要知道电话已经结束了。\n";
-        prompt += _ct;
-      }
-    } catch (eCallRows) {}
+    /* v6.61.3 · 通话不再在这里每轮灌一遍
+       以前挂断只往聊天里塞一条 role:"system" 的卡片（content 还带 HTML），模型读不到 → 加过一段常驻
+       「最近的通话」注入。但每轮都写会把角色的记忆搅乱，而且没有卡片时它也会凭空提通话。
+       现在只靠历史里那张卡片本身（发送时归一成 user、剥掉 HTML、补上"什么时候接通/聊了多久/挂了多久"），
+       卡片不在历史里就一个字都不提；超出上下文窗口的交由记忆库（已修好写入）承接。 */
 
     /* 末尾再压一次：长提示里中段规则容易被稀释 */
     try {
@@ -28070,7 +28059,7 @@ function __mxgMain() {
             }).filter((p) => p);
             if (!prefaceUsed) parts.unshift({ text: preface });
           } else {
-            parts = [{ text: preface + ((msg.role !== "assistant" && msg.role !== "user") ? mxgStripHtmlForAi(msg.content || "") : String(msg.content || "")) }];
+            parts = [{ text: preface + ((msg.role !== "assistant" && msg.role !== "user") ? ((typeof mxgMsgTextForAi === "function") ? mxgMsgTextForAi(msg, mxgStripHtmlForAi(msg.content || "")) : mxgStripHtmlForAi(msg.content || "")) : String(msg.content || "")) }];
           }
           return { role, parts };
         }).filter((c) => c.parts && c.parts.length);
@@ -28149,7 +28138,8 @@ function __mxgMain() {
           const _apiRole = msg.role === "assistant" ? "assistant" : "user";
           let _apiContent = content;
           if (msg.role !== "assistant" && msg.role !== "user") {
-            _apiContent = typeof content === "string" ? mxgStripHtmlForAi(content) : (content && content[0] && String(content[0].text || "") ? mxgStripHtmlForAi(String(content[0].text || "")) : String(msg.content || ""));
+            const _raw = typeof content === "string" ? content : (content && content[0] && String(content[0].text || "") ? String(content[0].text || "") : String(msg.content || ""));
+            _apiContent = (typeof mxgMsgTextForAi === "function") ? mxgMsgTextForAi(msg, mxgStripHtmlForAi(_raw)) : mxgStripHtmlForAi(_raw);
           }
           messages.push({ role: _apiRole, content: _apiContent });
         });
@@ -31849,6 +31839,87 @@ function __mxgMain() {
     const p = function (n) { return String(n).padStart(2, "0"); };
     return d.getFullYear() + "/" + p(d.getMonth() + 1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
+  /* 「多久以前」：模型不看钟表，只给绝对时间它就会把这通电话当成刚挂的，所以必须给相对距离 */
+  function mxgAgo(ts) {
+    const t = Number(ts) || 0;
+    if (!t) return "";
+    const d = Math.max(0, Date.now() - t);
+    const min = Math.floor(d / 60000);
+    if (min < 2) return "刚刚";
+    if (min < 60) return min + " 分钟前";
+    const h = Math.floor(min / 60), mm = min % 60;
+    if (h < 24) return h + " 小时" + (mm ? " " + mm + " 分钟" : "") + "前";
+    const day = Math.floor(h / 24);
+    if (day === 1) return "昨天这个时间前后";
+    return day + " 天前";
+  }
+  window.mxgAgo = mxgAgo;
+  /* 用户关掉「时间感知」时，就别把真实钟点摊给模型——只给「多久以前」，既不误判成刚刚，也不破坏关闭的意图 */
+  function mxgClockVisible() {
+    try { return !(typeof db !== "undefined" && db && db.realTimeSensing === false); } catch (e) { return true; }
+  }
+  /* 一次通话的真实起止：优先读归档（db.callLogs），没有归档的老卡片退化成 createdAt 当挂断时刻、时长从文字里抠 */
+  function mxgCallTimes(m) {
+    let rec = null;
+    try {
+      const all = (db && db.callLogs) || {};
+      const rid = m && m.callRecId;
+      if (rid) {
+        Object.keys(all).forEach(function (k) {
+          if (rec) return;
+          const hit = (all[k] || []).find(function (r) { return r && r.id === rid; });
+          if (hit) rec = hit;
+        });
+      }
+    } catch (e) {}
+    const durSec = (rec && rec.dur) ? Number(rec.dur) : (function () {
+      const t = /时长\s*(\d{1,3}):(\d{2})/.exec(String((m && (m.callPlain || m.content)) || ""));
+      return t ? (+t[1]) * 60 + (+t[2]) : 0;
+    })();
+    const endTs = (rec && rec.endTs) || (m && (m.createdAt || m.timestamp)) || 0;
+    const startTs = (rec && rec.startTs) || (endTs ? endTs - durSec * 1000 : 0);
+    return { startTs: startTs, endTs: endTs, durSec: durSec };
+  }
+  /* 这一通电话该怎么说清楚：跟谁、聊了多久、谁挂的、内容是什么
+     开时间感知 → 再补上具体时间点和「多久以前」；没开 → 一个字的时间都不提 */
+  function mxgCallWhenText(m) {
+    const t = mxgCallTimes(m);
+    const durTxt = t.durSec ? (function () {
+      const s = Math.max(1, Math.round(t.durSec));
+      const mm = Math.floor(s / 60), ss = s % 60;
+      return String(mm).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+    })() : "";
+    if (!mxgClockVisible()) {
+      /* 关掉时间感知：只交代「打过、聊了多久、已经挂断」，不给任何钟点或「多久前」 */
+      return durTxt ? "通话 " + durTxt + "，已经结束" : "已经结束";
+    }
+    const agoEnd = mxgAgo(t.endTs);
+    /* mxgAgo 给的是「20 分钟前」，挂在「挂了…」后面要把尾巴的「前」去掉，不然读成「挂了20分钟前」 */
+    const spanEnd = String(agoEnd || "").replace(/前$/, "");
+    let s = t.startTs ? mxgCallClock(t.startTs) + " 接通" : "";
+    if (durTxt) s += (s ? "，" : "") + "通话 " + durTxt;
+    if (t.endTs) s += (s ? "，" : "") + mxgCallClock(t.endTs) + " 挂断";
+    if (agoEnd) s += (s ? "，" : "") + "到现在已经挂了 " + spanEnd;
+    return s || "时间不详";
+  }
+  window.mxgCallTimes = mxgCallTimes;
+  window.mxgCallWhenText = mxgCallWhenText;
+  /* 发给模型时，一条消息该长什么样：
+     通话结束卡片不能被当成"正在通话/刚要挂"——要说清已经挂断了；时间只在开了时间感知时给 */
+  function mxgMsgTextForAi(msg, fallback) {
+    if (msg && msg.type === "call_end") {
+      /* 时间与时长由 mxgCallWhenText 统一说，卡片正文开头那截「通话已结束 · 语音通话 · 时长 00:02」就别重复了 */
+      let plain = mxgCallPlainOf(msg) || "一次通话";
+      plain = String(plain).replace(/^通话已结束[^。]{0,30}?时长\s*\d{1,3}:\d{2}\s*·?\s*/, "").replace(/（我）/g, "").trim() || "一次通话";
+      const tail = mxgClockVisible()
+        ? "（这通电话已经挂断了，不是正在进行的那通，别把它的内容当成此刻正在发生的事；除非我现在又说要打电话，否则别当成要开新的通话）"
+        : "（这通电话已经挂断了，不是正在进行的那通；你手上没有钟表，别去算多久以前、也别报具体日期钟点，只把它当成「确实打过、聊过这些」的往事）";
+      return "[通话记录·已经结束] " + mxgCallWhenText(msg) + "：" + plain + tail;
+    }
+    return fallback != null ? fallback : mxgStripHtmlForAi(msg && msg.content || "");
+  }
+  window.mxgMsgTextForAi = mxgMsgTextForAi;
+  window.mxgClockVisible = mxgClockVisible;
   window.mxgStripHtmlForAi = mxgStripHtmlForAi;
   window.mxgCallPlainOf = mxgCallPlainOf;
   function memMaskKey(mem) {
@@ -33728,7 +33799,12 @@ function __mxgMain() {
     let _relMem = "";
     try { _relMem = MemoryOS.context(char.id, (activeCall ? activeCall.history.map(function (m) { return String(m.content || ""); }).join(" ") : ""), "call", 1600) || ""; } catch (e) {}
     const _callElapsed = activeCall && !activeCall.ended ? fmtDur(Math.round((Date.now() - activeCall.startTs) / 1e3)) : "00:00";
-    const callLogs = (char.history || []).filter(function (m) { return m.type === "call_end"; }).slice(-3).map(function (m) { return mxgCallPlainOf(m); }).filter(Boolean).join("\n");
+    const callLogs = (char.history || []).filter(function (m) { return m.type === "call_end"; }).slice(-3).map(function (m) {
+      const ts = m.createdAt || m.timestamp || 0;
+      const ago = mxgAgo(ts);
+      const p = mxgCallPlainOf(m);
+      return p ? ((ts ? mxgCallClock(ts) + (ago ? "（" + ago + "）" : "") + "　" : "") + p) : "";
+    }).filter(Boolean).join("\n");
     let _callLangBlock = "";
     try {
       const _olCall = String(char.outputLang || "").trim();
@@ -34156,7 +34232,7 @@ function __mxgMain() {
       /* v6.61.2 · 挂断后的三件事一起做：可读文本 / 记忆 / 原声归档 */
       const _maskId = resolveMaskForChat(was.charId) || "";
       const _startClock = mxgCallClock(was.startTs);
-      const _plainLine = "通话已结束 · " + kind + " · 时长 " + durText + " · " + _startClock + " 开始，通话由对方（我）主动拨出，最后也是对方按掉挂断的"
+      const _plainLine = "通话已结束 · " + kind + " · 时长 " + durText + " · 通话由对方（我）主动拨出，最后也是对方按掉挂断的"
         + (summaryText ? "。通话要点：" + summaryText : "");
       const em = chat.history.find((x) => x.id === endMsg.id);
       if (em) {
@@ -34168,7 +34244,9 @@ function __mxgMain() {
           + (summaryText ? '<span class="call-summary-toggle" data-toggle="' + em.id + '">\u25B8 \u901A\u8BDD\u603B\u7ED3\uFF08\u70B9\u51FB\u5C55\u5F00\uFF09</span></div><div class="call-summary-body" id="call-sum-' + em.id + '" style="display:none; margin-top:6px; padding:8px 10px; background:#f6f6f8; border-radius:8px; font-size:12px; line-height:1.6; white-space:pre-wrap; word-break:break-word;">' + escapeHtml(summaryText) + "</div>" : "</div>");
       }
       /* 记忆：写成一句"真的发生过通话"的事件，类型走 core（在 MemoryOS 的注入白名单里），必须带 mask */
-      try { pushMemory(was.charId, "call", "（" + kind + "\xB7" + _startClock + "\xB7" + durText + "\uFF09" + "我主动给TA打了" + kind + "\uFF0C聊完由我挂断了电话\u3002" + (summaryText ? "通话内容：" + summaryText : ""), "fact", _maskId); } catch (e) {}
+      /* 记忆是长期存档，但也得守时间感知的开关：关着就只记「打过、多久、谁挂的、内容」，不把钟点写进记忆 */
+      const _memWhen = mxgClockVisible() ? (kind + "\xB7" + _startClock + "\xB7" + durText) : (kind + "\xB7" + durText);
+      try { pushMemory(was.charId, "call", "（" + _memWhen + "\uFF09" + "我主动给TA打了" + kind + "\uFF0C聊完由我挂断了电话\u3002" + (summaryText ? "通话内容：" + summaryText : ""), "fact", _maskId); } catch (e) {}
       /* 归档：挂断后随时可以回看原始记录、重听原声（音频本体在 IDB 的 callv:<seg>） */
       try {
         if (!db.callLogs || typeof db.callLogs !== "object") db.callLogs = {};
