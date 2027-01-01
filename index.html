@@ -900,6 +900,11 @@
         .cm-trans { align-self: flex-start; max-width: 80%; padding: 0 4px 0 9px; margin-top: -2px; margin-left: 3px; border-left: 2px solid rgba(255,255,255,0.22); font-size: calc(var(--app-fs, 1) * 12px); line-height: 1.6; color: rgba(255,255,255,0.58); word-break: break-word; }
         .cm-char.speaking { background: rgba(255,255,255,0.27); box-shadow: 0 0 0 1px rgba(255,255,255,0.16); }
         .cm-char { transition: background .2s ease, box-shadow .2s ease; }
+        .cm-row { display: flex; align-items: flex-end; gap: 7px; align-self: flex-start; max-width: 88%; }
+        .cm-row .cm-char { max-width: 100%; }
+        .cm-play { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12); color: #fff; font-size: 9px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; margin-bottom: 2px; }
+        .cm-play.on { background: #fff; color: #101013; border-color: #fff; }
+        .cm-play.busy { opacity: .55; }
         .cm-sys { align-self: center; font-size: calc(var(--app-fs, 1) * 11px); color: rgba(255,255,255,0.6); font-style: italic; text-align: center; padding: 2px 12px; line-height: 1.5; }
         .call-summary { align-self: center; width: 92%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 12px; font-size: calc(var(--app-fs, 1) * 12px); line-height: 1.6; color: #eee; }
         .call-input-row { display: flex; gap: 8px; padding: 10px 14px 4px; align-items: center; }
@@ -33155,7 +33160,8 @@ function __mxgMain() {
     reply: function (r) { try { pushCallReply(r); return true; } catch (e) { return String(e && e.message); } },
     state: function () { return activeCall ? { ended: !!activeCall.ended, muted: !!activeCall.muted, n: (activeCall.history || []).length, hist: activeCall.history } : null; },
     mute: function (b) { if (activeCall) activeCall.muted = !!b; },
-    enter: function (charId) { try { currentChatType = "private"; currentChatId = charId; return true; } catch (e) { return false; } }
+    enter: function (charId) { try { currentChatType = "private"; currentChatId = charId; return true; } catch (e) { return false; } },
+    addChar: function (id) { try { if (!(db.characters || []).some(function (c) { return String(c.id) === String(id); })) { db.characters.push({ id: id, realName: "\u6D4B\u8BD5", remarkName: "\u6D4B\u8BD5", persona: "", outputLang: "\u65E5\u8BED", history: [] }); } return true; } catch (e) { return String(e && e.message); } }
   }; } catch (eCT) {}
   let activeCall = null;
   let callTimerInt = null;
@@ -33212,7 +33218,7 @@ function __mxgMain() {
         const sound = m.sound ? '<div class="cm-sys">'.concat(escapeHtml(m.sound), "</div>") : "";
         if (m.content && m.content.trim()) {
           const _cid = m.id || ("ci" + String(activeCall ? activeCall.history.indexOf(m) : 0));
-          box.innerHTML += "".concat(sound, '<div class="cm-char" data-cmid="').concat(escapeHtml(_cid), '">').concat(escapeHtml(m.content), "</div>");
+          box.innerHTML += "".concat(sound, '<div class="cm-row"><div class="cm-char" data-cmid="').concat(escapeHtml(_cid), '">').concat(escapeHtml(m.content), '</div><button type="button" class="cm-play" data-cplay="').concat(escapeHtml(_cid), '" title="重播">▶</button></div>');
           if (m.trans && String(m.trans).trim()) {
             box.innerHTML += '<div class="cm-trans">'.concat(escapeHtml(String(m.trans).trim()), "</div>");
           }
@@ -33392,6 +33398,71 @@ function __mxgMain() {
     });
     callSpeechPump();
   }
+  /* ===== v6.60.0 · 通话原声：每句合成一次就存进本地，随时点 ▶ 重听，不重复花 API ===== */
+  let callAudioNow = null;
+  function callAudioKey(id) { return "callv:" + String(id || ""); }
+  async function callAudioBlob(id, text, charId) {
+    const key = callAudioKey(id);
+    try { const b = await mgvIdbGet(key); if (b && b.size) return b; } catch (eG) {}
+    const blob = await mgVoiceTTS(text, charId, false, "");
+    try { if (id) mgvIdbPut(key, blob); } catch (eP) {}
+    return blob;
+  }
+  function callMarkPlaying(id, on) {
+    try {
+      const box = document.getElementById("call-messages");
+      if (!box) return;
+      Array.prototype.forEach.call(box.querySelectorAll('.cm-play.on'), function (x) { x.classList.remove("on"); x.textContent = "\u25B6"; });
+      if (!on) return;
+      const b = box.querySelector('.cm-play[data-cplay="' + String(id) + '"]');
+      if (b) { b.classList.add("on"); b.textContent = "\u25A0"; }
+    } catch (e) {}
+  }
+  function callStopAudio() {
+    if (!callAudioNow) return;
+    const cur = callAudioNow;
+    callAudioNow = null;
+    try { cur.el.pause(); } catch (eP) {}
+    try { if (cur.fin) cur.fin(); } catch (eF) {}
+    callMarkPlaying(cur.id, false);
+  }
+  async function callPlayItem(id) {
+    if (!activeCall || !id) return;
+    if (callAudioNow && String(callAudioNow.id) === String(id)) { callStopAudio(); return; }
+    const it = (activeCall.history || []).find(function (m) { return String(m.id) === String(id); });
+    if (!it) return;
+    callStopAudio();
+    callSpeechQ = [];
+    const btn = (function () { try { return document.querySelector('.cm-play[data-cplay="' + String(id) + '"]'); } catch (e) { return null; } })();
+    if (btn) btn.classList.add("busy");
+    try {
+      callMarkSpeaking(id);
+      const blob = await callAudioBlob(id, String(it.content || "").trim(), activeCall.charId);
+      const a = await mgVoicePlay(blob);
+      let resolveW = null;
+      const fin = function () { if (resolveW) { const r = resolveW; resolveW = null; r(); } callStopAudio(); };
+      callAudioNow = { id: String(id), el: a, fin: fin };
+      try { a.playbackRate = 0.95; } catch (eR) {}
+      a.addEventListener("ended", fin, { once: true });
+      a.addEventListener("error", fin, { once: true });
+      callMarkPlaying(id, true);
+      callMarkSpeaking(null);
+    } catch (e) {
+      callMarkSpeaking(null);
+      mgVoiceToast("\u64AD\u653E\u5931\u8D25\uFF1A" + ((e && e.message) || ""));
+    } finally { if (btn) btn.classList.remove("busy"); }
+  }
+  try {
+    if (!window.__mxgCallPlayBound) {
+      window.__mxgCallPlayBound = 1;
+      document.addEventListener("click", function (ev) {
+        const b = ev.target && ev.target.closest ? ev.target.closest("[data-cplay]") : null;
+        if (!b) return;
+        ev.preventDefault();
+        callPlayItem(b.getAttribute("data-cplay"));
+      }, true);
+    }
+  } catch (eCB) {}
   async function callSpeechPump() {
     if (callSpeechBusy) return;
     callSpeechBusy = true;
@@ -33402,16 +33473,20 @@ function __mxgMain() {
         const it = callSpeechQ.shift();
         callMarkSpeaking(it.id);
         try {
-          const blob = await mgVoiceTTS(it.text, it.charId, false, "");
+          const blob = await callAudioBlob(it.id, it.text, it.charId);
           const a = await mgVoicePlay(blob);
           try { a.playbackRate = 0.92; } catch (eR) {}
-          await new Promise(function (res) {
-            let done = false;
-            const fin = function () { if (done) return; done = true; res(); };
-            a.addEventListener("ended", fin, { once: true });
-            a.addEventListener("error", fin, { once: true });
-            setTimeout(fin, 60000);
-          });
+          let resolveW = null;
+          const waited = new Promise(function (res) { resolveW = res; });
+          const fin = function () { if (resolveW) { const r = resolveW; resolveW = null; r(); } };
+          a.addEventListener("ended", fin, { once: true });
+          a.addEventListener("error", fin, { once: true });
+          setTimeout(fin, 60000);
+          callAudioNow = { id: String(it.id), el: a, fin: fin };
+          callMarkPlaying(it.id, true);
+          await waited;
+          callAudioNow = null;
+          callMarkPlaying(it.id, false);
         } catch (eS) {}
         callMarkSpeaking(null);
         await new Promise(function (r) { setTimeout(r, CALL_GAP_MS); });
@@ -33430,6 +33505,7 @@ function __mxgMain() {
   }
   try { window.__mxgCallDebug = { speak: callSpeakItems, stopSpeak: callStopSpeech, mark: callMarkSpeaking }; } catch (eCD) {}
   function callStopSpeech() {
+    try { callStopAudio(); } catch (eSA) {}
     callSpeechQ = [];
     try { if (mgVoiceAudio) mgVoiceAudio.pause(); } catch (e) {}
     callMarkSpeaking(null);
@@ -35542,7 +35618,7 @@ function __mxgMain() {
     host.innerHTML = list.map(function (c) {
       const own = String(v.charVoices[String(c.id)] || "");
       const nm = c.remarkName || c.name || "角色";
-      const sub = own ? (mgVoiceNameOf(own) || own) : "不发声";
+      const sub = own ? (mgVoiceNameOf(own) || "已绑") : "不发声";
       return '<button type="button" class="chip' + (String(mgVoicePick) === String(c.id) ? " on" : "") + '" data-bchar="' + escapeHtml(String(c.id)) + '">' + escapeHtml(nm) + "<em>" + escapeHtml(sub) + "</em></button>";
     }).join("");
     const cur = list.find(function (c) { return String(c.id) === String(mgVoicePick); });
@@ -35551,7 +35627,7 @@ function __mxgMain() {
     pick.hidden = false;
     const own = String(v.charVoices[String(cur.id)] || "");
     const ttl = document.getElementById("vo-pick-ttl");
-    if (ttl) ttl.innerHTML = "给 <b>" + escapeHtml(cur.remarkName || cur.name || "角色") + "</b> 用哪个声音 · 现在用「" + escapeHtml(own ? (mgVoiceNameOf(own) || own) : "不发声") + "」";
+    if (ttl) ttl.innerHTML = "给 <b>" + escapeHtml(cur.remarkName || cur.name || "角色") + "</b> 用哪个声音 · 现在用「" + escapeHtml(own ? (mgVoiceNameOf(own) || "已绑") : "不发声") + "」";
     const chips = document.getElementById("vo-pick-chips");
     if (chips) {
       const def = mgVoiceDefaultId();
@@ -35630,7 +35706,14 @@ function __mxgMain() {
     const vid = mgVoiceDefaultId();
     if (!vid) { mgVoiceToast("先在上面填一个音色 ID"); return; }
     const inp = document.getElementById("vo-preset-name");
-    const name = String((inp && inp.value) || "").trim() || vid;
+    let name = String((inp && inp.value) || "").trim();
+    if (!name) {
+      /* 不要用 ID 当名字 */
+      let n = (v.presets || []).filter(function (p) { return p.provider === v.provider; }).length + 1;
+      name = "\u58F0\u97F3 " + n;
+      const taken = (v.presets || []).map(function (p) { return p.name; });
+      while (taken.indexOf(name) >= 0) { n++; name = "\u58F0\u97F3 " + n; }
+    }
     const hit = v.presets.find(function (p) { return p.provider === v.provider && p.voiceId === vid; });
     if (hit) hit.name = name;
     else v.presets.push({ id: "vp" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), provider: v.provider, name: name, voiceId: vid });
@@ -35919,7 +36002,7 @@ function __mxgMain() {
     const cur = document.getElementById("cs-vo-cur");
     if (cur) {
       cur.innerHTML = own
-        ? "现在用：<b>" + escapeHtml(mgVoiceNameOf(own) || own) + "</b> · " + escapeHtml(own)
+        ? "现在用：<b>" + escapeHtml(mgVoiceNameOf(own) || "已绑") + "</b>"
         : "现在用：<b>不发声</b>（这个角色没绑音色）";
     }
     const host = document.getElementById("cs-vo-chips");
