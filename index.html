@@ -10836,8 +10836,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 
 
 <style id="cs-tabs-style">
-#chat-settings-screen .cs-tabs{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 24px 12px;margin:0 -24px 2px;background:#fff;border-bottom:1px solid #ececee}
-#chat-settings-screen .cs-tab{height:34px;border:1px solid #0a0a0a;border-radius:999px;background:#fff;color:#0a0a0a;font-family:inherit;font-size:11.5px;font-weight:600;letter-spacing:.06em;cursor:pointer;padding:0}
+#chat-settings-screen .cs-tabs{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:12px 20px 12px;margin:0 -20px 2px;background:#fff;border-bottom:1px solid #ececee}
+#chat-settings-screen .cs-tab{height:32px;border:1px solid #0a0a0a;border-radius:999px;background:#fff;color:#0a0a0a;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:0;cursor:pointer;padding:0}
 #chat-settings-screen .cs-tab.is-on{background:#0a0a0a;color:#fff}
 #chat-settings-screen .cs-panel{display:none}
 #chat-settings-screen .cs-panel.is-on{display:block}
@@ -14120,18 +14120,34 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 <div class="prx-sw" id="mxg-open-search" style="cursor:pointer;"><span>搜索聊天记录</span><span class="prx-notif">在这个聊天里找一句话 ›</span></div>
                 <div class="prx-sw" id="mxg-open-export" style="cursor:pointer;"><span>导出这段聊天记录</span><span class="prx-notif">只含聊天内容 ›</span></div>
                 </div>
-                <div class="cs-panel" data-cspanel="voice">
-                    <div class="settings-section-head"><span class="no">05</span><span class="ttl">语音 / VOICE</span><span class="note">朗读 · 角色音色</span></div>
-                    <p class="vo-note" id="cs-vo-state">语音服务未配置，先到「设置 → 05 语音」填 Key。</p>
-                    <div class="settings-section-head" style="margin-top:14px;"><span class="no">·</span><span class="ttl">CHAR / 角色音色</span><span class="note">点角色后填 voice_id</span></div>
-                    <div class="vo-chips" id="cs-vo-chips"></div>
-                    <div class="vo-bindrow" id="cs-vo-bindrow" hidden>
-                        <input type="text" class="vo-in" id="cs-vo-in" placeholder="这个角色的 voice_id" autocomplete="off">
-                        <button type="button" class="vo-bind" id="cs-vo-save">绑定</button>
-                        <button type="button" class="vo-clear" id="cs-vo-clear">清除</button>
+                <div class="cs-panel csv" data-cspanel="voice">
+                    <div class="cs-top">
+                      <span class="cs-ava"><img id="cs-vo-ava" src="" alt=""></span>
+                      <span class="cs-nm"><b id="cs-vo-name">角色</b><em>这个角色用哪个声音</em></span>
+                      <span class="cs-state" id="cs-vo-state">OFF</span>
                     </div>
-                    <div class="vo-sw"><span>新消息自动朗读</span><i class="tg" id="cs-vo-autoread"></i></div>
-                    <button type="button" class="vo-mini-btn" id="cs-vo-open" style="margin-top:12px;">打开语音设置</button>
+                    <div class="cs-sec">
+                      <div class="cs-h"><b>VOICE</b><em>点一个就换，随时可改</em></div>
+                      <div class="cs-cur" id="cs-vo-cur">现在用：默认音色</div>
+                      <div class="cs-picks" id="cs-vo-chips"></div>
+                      <div class="cs-bindrow" id="cs-vo-bindrow" hidden>
+                        <input id="cs-vo-in" placeholder="手填 voice_id，留空回默认" spellcheck="false" autocomplete="off">
+                        <button type="button" class="solid" id="cs-vo-save">绑定</button>
+                        <button type="button" id="cs-vo-clear">清除</button>
+                      </div>
+                    </div>
+                    <div class="cs-sec">
+                      <div class="cs-h"><b>TEST</b><em>用这个声音念一句</em></div>
+                      <div class="cs-try"><input id="cs-vo-test-text" value="今天下雨了，你带伞了吗？" spellcheck="false"><button type="button" class="play" id="cs-vo-test">▶</button></div>
+                      <p class="cs-stat" id="cs-vo-stat">尚未测试</p>
+                    </div>
+                    <div class="cs-sec">
+                      <div class="cs-h"><b>PLAYBACK</b><em>新消息到了就念</em></div>
+                      <div class="cs-sw"><span>新消息自动朗读</span><i class="tg" id="cs-vo-autoread"></i></div>
+                      <div class="cs-sw"><span>旁白不读</span><i class="tg" id="cs-vo-skipnar"></i></div>
+                    </div>
+                    <button type="button" class="cs-link" id="cs-vo-open">去设置里加新声音 / 填 Key</button>
+                    <p class="cs-note">预设声音在「设置 → 05 语音」里存，这里只挑这个角色用哪一个。</p>
                 </div>
                 <div class="cs-savewrap"><button type="button" class="btn btn-primary" id="chat-settings-save-btn">保存设置</button></div>
             
@@ -14471,6 +14487,135 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
   letter-spacing:.06em;padding:8px 10px;border-radius:2px;cursor:pointer;flex:none;}
 .vo-mini-btn.ghost{border-color:#d8d8de;color:#9a9aa1;}
 </style>
+<style id="mxg-voice-css2">
+/* ===== 05 语音 · A 编号版（预设音色） ===== */
+.voA{--ink:#0b0b0c;}
+.voA .vo-hero{display:flex;align-items:center;gap:12px;margin:10px 0 4px;}
+.voA .vo-hero .pill{border:1px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:9.5px;letter-spacing:.22em;flex:none;}
+.voA .vo-hero .sl{font-style:italic;font-size:22px;letter-spacing:-.01em;}
+.voA .vo-sec{border-top:1px solid var(--ink);padding:15px 0 17px;}
+.voA .vo-sec:first-of-type{border-top:none;}
+.voA .vo-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px;}
+.voA .vo-h b{font-size:12px;letter-spacing:.18em;font-weight:600;}
+.voA .vo-h em{font-style:normal;font-size:10px;color:#8a8a92;letter-spacing:.03em;}
+.voA .vo-prow{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;background:none;
+  border:1px solid rgba(11,11,12,.22);border-radius:0;padding:11px 13px;margin-bottom:8px;font-family:inherit;
+  color:inherit;text-align:left;cursor:pointer;}
+.voA .vo-prow .l{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.voA .vo-prow .l b{font-size:17px;font-weight:500;letter-spacing:-.01em;}
+.voA .vo-prow .l em{font-style:normal;font-size:10px;color:#8a8a92;letter-spacing:.03em;}
+.voA .vo-prow .r{font-size:8.5px;letter-spacing:.2em;color:#b6b6be;flex:none;}
+.voA .vo-prow.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.voA .vo-prow.on .l em{color:rgba(255,255,255,.62);}
+.voA .vo-prow.on .r{color:rgba(255,255,255,.85);}
+.voA .vo-f{margin-top:13px;}
+.voA .vo-f:first-child{margin-top:0;}
+.voA .vo-f .lb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.voA .vo-f .lb b{font-size:10px;letter-spacing:.14em;font-weight:500;}
+.voA .vo-f .lb em{font-style:normal;font-size:9.5px;color:#9a9aa2;}
+.voA input.vo-in{width:100%;border:none;border-bottom:1px solid var(--ink);background:none;font-family:inherit;
+  font-size:15.5px;padding:7px 0 6px;color:var(--ink);}
+.voA input.vo-in::placeholder{color:#bfbfc7;}
+.voA input.vo-in:focus{outline:none;border-bottom-width:2px;}
+.voA .vo-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;}
+.voA .vo-chips .chip{border:1px solid var(--ink);border-radius:999px;background:none;color:var(--ink);
+  font-family:inherit;font-size:11px;letter-spacing:.02em;padding:6px 12px;cursor:pointer;line-height:1.5;}
+.voA .vo-chips .chip em{display:block;font-style:normal;font-size:8.5px;color:#9a9aa2;margin-top:1px;letter-spacing:.01em;}
+.voA .vo-chips .chip.on{background:var(--ink);color:#fff;}
+.voA .vo-chips .chip.on em{color:rgba(255,255,255,.6);}
+.voA .vo-chips .chip.ghost{border-style:dashed;color:#6f6f78;}
+.voA .vo-sl .row{display:grid;grid-template-columns:auto 1fr 46px;align-items:center;gap:12px;padding:9px 0;}
+.voA .vo-sl .row span{font-size:11.5px;letter-spacing:.08em;}
+.voA .vo-sl .row em{font-style:normal;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;}
+.voA .vo-sl input[type=range]{-webkit-appearance:none;appearance:none;height:2px;background:rgba(11,11,12,.28);}
+.voA .vo-sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ink);border:none;}
+.voA .vo-note{font-size:10.5px;color:#9a9aa2;line-height:1.6;margin:9px 0 0;letter-spacing:.01em;}
+.voA .vo-prev{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px dashed rgba(11,11,12,.2);}
+.voA .vo-prev:last-child{border-bottom:none;}
+.voA .vo-prev .info{flex:1;min-width:0;}
+.voA .vo-prev .info b{display:block;font-size:14px;font-weight:500;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.voA .vo-prev .info em{display:block;font-style:normal;font-size:9.5px;color:#9a9aa2;margin-top:2px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.voA .vo-prev .tag{flex:none;font-size:8px;letter-spacing:.14em;border:1px solid rgba(11,11,12,.3);border-radius:999px;padding:3px 7px;color:#6f6f78;}
+.voA .vo-prev .tag.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.voA .vo-prev .ic{flex:none;height:26px;min-width:26px;border-radius:999px;border:1px solid var(--ink);background:none;color:var(--ink);font-family:inherit;font-size:10px;letter-spacing:.03em;padding:0 9px;cursor:pointer;display:inline-grid;place-items:center;}
+.voA .vo-prev .ic.solid{background:var(--ink);color:#fff;}
+.voA .vo-prev .ic.ghost{border-color:rgba(11,11,12,.22);color:#8a8a92;}
+.voA .vo-save{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px;}
+.voA .vo-save input{border:none;border-bottom:1px solid var(--ink);background:none;font-family:inherit;font-size:14px;padding:7px 0;color:var(--ink);}
+.voA .vo-save input::placeholder{color:#bfbfc7;}
+.voA .vo-save button{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;font-family:inherit;font-size:11px;padding:8px 14px;cursor:pointer;letter-spacing:.04em;}
+.voA .vo-pick{margin-top:12px;border-top:1px dashed rgba(11,11,12,.2);padding-top:12px;}
+.voA .vo-pick .ttl{font-size:11px;letter-spacing:.04em;margin-bottom:8px;color:#5d5d66;}
+.voA .vo-pick .ttl b{font-weight:500;color:#0b0b0c;}
+.voA .vo-test{display:flex;align-items:center;gap:12px;margin-top:6px;}
+.voA .vo-test input{flex:1;min-width:0;border:none;border-bottom:1px solid var(--ink);background:none;font-family:inherit;font-size:15.5px;padding:8px 0 7px;color:var(--ink);}
+.voA .vo-test .play{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;border:none;font-size:15px;cursor:pointer;display:grid;place-items:center;}
+.voA .vo-stat{font-size:10.5px;color:#9a9aa2;margin:10px 0 0;letter-spacing:.03em;}
+.voA .vo-stat.ok{color:#1f7a49;}
+.voA .vo-stat.err{color:#b4231f;}
+.voA .vo-sw{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px dashed rgba(11,11,12,.18);}
+.voA .vo-sw:last-child{border-bottom:none;}
+.voA .vo-sw span{font-size:13px;letter-spacing:.02em;}
+.voA .vo-sw .tg{width:44px;height:24px;border-radius:999px;border:1px solid rgba(11,11,12,.3);background:none;position:relative;flex:none;transition:.18s;}
+.voA .vo-sw .tg:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#c9c9d1;transition:.18s;}
+.voA .vo-sw .tg.on{background:var(--ink);border-color:var(--ink);}
+.voA .vo-sw .tg.on:after{left:22px;background:#fff;}
+.voA .vo-bindrow{display:flex;gap:8px;align-items:center;margin-top:12px;}
+.voA .vo-bindrow[hidden]{display:none!important;}
+.voA #vo-preset-bind[hidden]{display:none!important;}
+.voA .vo-bindbox{border:1px solid #0a0a0a;border-radius:2px;padding:13px 13px 11px;margin:4px 0 16px;background:#fff}
+.voA .vo-bindhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px}
+.voA #vo-bind-ttl{font-size:12.5px;font-weight:700;letter-spacing:.01em;color:#0a0a0a}
+.voA #vo-bind-ttl b{font-weight:700}
+.voA #vo-bind-ttl em{font-style:normal;font-weight:400;font-size:11px;color:#8a8a90;margin-left:5px;letter-spacing:.04em}
+.voA #vo-bind-close{border:0;background:none;font-family:inherit;font-size:11px;color:#8a8a90;cursor:pointer;padding:0 0 1px;border-bottom:1px solid #cfcfd4;letter-spacing:.04em}
+.voA .vo-bindrow input{flex:1;min-width:0;border:none;border-bottom:1px solid var(--ink);background:none;font-family:inherit;font-size:14px;padding:7px 0;color:var(--ink);}
+.voA .vo-bindrow button{flex:none;border:1px solid var(--ink);background:none;border-radius:999px;font-family:inherit;font-size:11px;padding:7px 14px;cursor:pointer;color:var(--ink);}
+.voA .vo-bindrow button.solid{background:var(--ink);color:#fff;}
+
+/* ===== 聊天设置 · 语音（当前角色） ===== */
+.csv{--ink:#0b0b0c;}
+.csv .cs-top{display:flex;align-items:center;gap:13px;padding:4px 0 16px;}
+.csv .cs-ava{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;background:#eee;border:1px solid rgba(11,11,12,.16);}
+.csv .cs-ava img{width:100%;height:100%;object-fit:cover;display:block;}
+.csv .cs-nm{flex:1;min-width:0;}
+.csv .cs-nm b{display:block;font-size:19px;font-weight:500;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.csv .cs-nm em{display:block;font-style:normal;font-size:10px;color:#8a8a92;margin-top:3px;}
+.csv .cs-state{font-size:10px;color:#8a8a92;letter-spacing:.04em;flex:none;}
+.csv .cs-sec{border-top:1px solid var(--ink);padding:14px 0 16px;}
+.csv .cs-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.csv .cs-h b{font-size:11.5px;letter-spacing:.18em;font-weight:600;}
+.csv .cs-h em{font-style:normal;font-size:9.5px;color:#8a8a92;}
+.csv .cs-cur{font-size:11px;color:#5d5d66;margin-bottom:10px;letter-spacing:.01em;}
+.csv .cs-cur b{font-weight:500;color:#0b0b0c;}
+.csv .cs-picks{display:flex;flex-wrap:wrap;gap:7px;}
+.csv .cs-picks .chip{border:1px solid var(--ink);border-radius:999px;background:none;color:var(--ink);font-family:inherit;font-size:11.5px;padding:8px 13px;cursor:pointer;text-align:left;line-height:1.4;}
+.csv .cs-picks .chip em{display:block;font-style:normal;font-size:8.5px;color:#9a9aa2;margin-top:2px;}
+.csv .cs-picks .chip.on{background:var(--ink);color:#fff;}
+.csv .cs-picks .chip.on em{color:rgba(255,255,255,.6);}
+.csv .cs-picks .chip.ghost{border-style:dashed;color:#6f6f78;}
+.csv .cs-try{display:flex;align-items:center;gap:12px;}
+.csv .cs-try input{flex:1;min-width:0;border:none;border-bottom:1px solid var(--ink);background:none;font-family:inherit;font-size:15px;padding:8px 0 7px;color:var(--ink);}
+.csv .cs-try .play{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;border:none;display:grid;place-items:center;font-size:14px;cursor:pointer;}
+.csv .cs-stat{font-size:10px;color:#9a9aa2;margin:9px 0 0;}
+.csv .cs-stat.ok{color:#1f7a49;}
+.csv .cs-stat.err{color:#b4231f;}
+.csv .cs-sw{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px dashed rgba(11,11,12,.18);}
+.csv .cs-sw:last-child{border-bottom:none;}
+.csv .cs-sw span{font-size:13px;}
+.csv .cs-sw .tg{width:44px;height:24px;border-radius:999px;border:1px solid rgba(11,11,12,.3);background:none;position:relative;flex:none;}
+.csv .cs-sw .tg:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#c9c9d1;}
+.csv .cs-sw .tg.on{background:var(--ink);border-color:var(--ink);}
+.csv .cs-sw .tg.on:after{left:22px;background:#fff;}
+.csv .cs-link{width:100%;margin-top:14px;background:none;border:1px solid rgba(11,11,12,.25);border-radius:999px;font-family:inherit;font-size:11.5px;letter-spacing:.08em;padding:11px 0;color:#3d3d45;cursor:pointer;}
+.csv .cs-note{font-size:10px;color:#9a9aa2;line-height:1.65;margin:10px 0 0;}
+.csv .cs-bindrow{display:flex;gap:8px;margin-top:10px;}
+.csv .cs-bindrow[hidden]{display:none!important;}
+.csv .cs-bindrow input{flex:1;min-width:0;border:none;border-bottom:1px solid var(--ink);background:none;font-family:inherit;font-size:14px;padding:7px 0;color:var(--ink);}
+.csv .cs-bindrow button{flex:none;border:1px solid var(--ink);background:none;border-radius:999px;font-family:inherit;font-size:11px;padding:7px 13px;cursor:pointer;color:var(--ink);}
+.csv .cs-bindrow button.solid{background:var(--ink);color:#fff;}
+</style>
+
 <style id="mxg-trans-css">
 .mxg-trans-act{display:block;font-style:italic;color:#adadb5;margin-bottom:2px;}
 .mxg-trans-retry{display:block;margin:4px 0 0 14px;background:none;border:0;padding:2px 0;font-size:calc(var(--app-fs,1) * 10px);color:#9b9ba2;text-decoration:underline;font-family:inherit;}
@@ -17462,93 +17607,87 @@ function __mxgMain() {
       </div>
     </section>
 
-    <section class="stg-view" data-stg-page="voice">
+    <section class="stg-view voA" data-stg-page="voice">
       <div class="stg-vhead">
         <button type="button" class="stg-inback" data-stg-back>&#8249;</button>
         <div class="vt"><span>05 / VOICE</span><b>语音</b></div>
         <em class="ve" id="vo-head-state">OFF</em>
       </div>
+      <div class="vo-hero"><span class="pill">TEXT&nbsp;TO&nbsp;SPEECH</span><span class="sl">save a voice, keep it.</span></div>
 
-      <div class="stg-block">
-        <div class="stg-label"><b>PROVIDER / 服务商</b><em>&#20108;&#36873;&#19968;&#65292;&#21478;&#19968;&#23478;&#30041;&#31354;</em></div>
-        <div class="vo-prov" id="vo-prov-minimax" data-vprov="minimax">
-          <span class="vo-box" id="vo-box-minimax">&#9633;</span>
-          <div class="vo-pi"><b>MiniMax</b><em>speech-2.8 &#183; &#20013;&#25991;&#33258;&#28982; &#183; &#38899;&#33394;&#21487;&#20811;&#38534;</em></div>
+      <div class="vo-sec">
+        <div class="vo-h"><b>01 PROVIDER</b><em>二选一，另一家留空</em></div>
+        <button type="button" class="vo-prow" id="vo-prov-minimax" data-vprov="minimax"><span class="l"><b>MiniMax</b><em>speech-2.8 · 中文自然 · 音色可克隆</em></span><span class="r">SELECT</span></button>
+        <button type="button" class="vo-prow" id="vo-prov-elevenlabs" data-vprov="elevenlabs"><span class="l"><b>ElevenLabs</b><em>v4 / v3 · 多语种更稳</em></span><span class="r">SELECT</span></button>
+      </div>
+
+      <div class="vo-sec" id="vo-mm-box" hidden>
+        <div class="vo-h"><b>02 ACCESS</b><em>MiniMax 开放平台</em></div>
+        <div class="vo-f"><div class="lb"><b>API KEY</b><em>接口密钥</em></div><input class="vo-in" id="vo-mm-key" placeholder="sk-..." spellcheck="false" autocomplete="off"></div>
+        <div class="vo-f"><div class="lb"><b>GROUP ID</b><em>旧接口才需要，可留空</em></div><input class="vo-in" id="vo-mm-group" placeholder="留空也可以" spellcheck="false" autocomplete="off"></div>
+        <div class="vo-f"><div class="lb"><b>REGION</b><em>与 Key 同区</em></div>
+          <div class="vo-chips" id="vo-mm-region"><button type="button" class="chip" data-v="cn">国内 · api.minimaxi.com</button><button type="button" class="chip" data-v="overseas">海外 · api.minimax.io</button></div>
         </div>
-        <div class="vo-prov" id="vo-prov-elevenlabs" data-vprov="elevenlabs">
-          <span class="vo-box" id="vo-box-elevenlabs">&#9633;</span>
-          <div class="vo-pi"><b>ElevenLabs</b><em>v4 / v3 &#183; &#22810;&#35821;&#31181;&#26356;&#31283;</em></div>
+        <div class="vo-f"><div class="lb"><b>MODEL</b><em>2 元 / 万字符</em></div>
+          <div class="vo-chips" id="vo-mm-model"><button type="button" class="chip" data-v="speech-2.8-turbo">2.8 turbo</button><button type="button" class="chip" data-v="speech-2.8-hd">2.8 hd</button><button type="button" class="chip" data-v="speech-2.6-turbo">2.6 turbo</button><button type="button" class="chip" data-v="speech-02-turbo">02 turbo</button></div>
         </div>
       </div>
 
-      <div class="stg-block" id="vo-mm-box" hidden>
-        <div class="stg-label"><b>KEY / API Key</b><em>&#24320;&#25918;&#24179;&#21488; &#8594; &#25509;&#21475;&#23494;&#38053;</em></div>
-        <input class="vo-in" id="vo-mm-key" placeholder="sk-..." spellcheck="false" autocomplete="off">
-        <div class="stg-label vo-sub"><b>GROUP / Group ID</b><em>&#36873;&#22635;</em></div>
-        <input class="vo-in" id="vo-mm-group" placeholder="&#26087;&#25509;&#21475;&#25165;&#38656;&#35201;&#65292;&#30041;&#31354;&#20063;&#34892;" spellcheck="false" autocomplete="off">
-        <div class="stg-label vo-sub"><b>REGION / &#21306;&#22495;</b><em>&#19982; Key &#21516;&#21306;</em></div>
-        <div class="vo-chips" id="vo-mm-region">
-          <button type="button" class="chip" data-v="cn">&#22269;&#20869; api.minimaxi.com</button>
-          <button type="button" class="chip" data-v="overseas">&#28023;&#22806; api.minimax.io</button>
+      <div class="vo-sec" id="vo-el-box" hidden>
+        <div class="vo-h"><b>02 ACCESS</b><em>ElevenLabs</em></div>
+        <div class="vo-f"><div class="lb"><b>XI-API-KEY</b><em>官网 Profile 里复制</em></div><input class="vo-in" id="vo-el-key" placeholder="sk_..." spellcheck="false" autocomplete="off"></div>
+        <div class="vo-f"><div class="lb"><b>MODEL</b><em>$0.04–0.08 / 千字符</em></div>
+          <div class="vo-chips" id="vo-el-model"><button type="button" class="chip" data-v="eleven_v4_turbo">v4 turbo</button><button type="button" class="chip" data-v="eleven_v3">v3</button><button type="button" class="chip" data-v="eleven_multilingual_v2">multilingual v2</button><button type="button" class="chip" data-v="eleven_flash_v2_5">flash v2.5</button></div>
         </div>
-        <div class="stg-label vo-sub"><b>MODEL / &#27169;&#22411;</b><em>2 &#20803; / &#19975;&#23383;&#31526;</em></div>
-        <div class="vo-chips" id="vo-mm-model">
-          <button type="button" class="chip" data-v="speech-2.8-turbo">2.8 turbo</button>
-          <button type="button" class="chip" data-v="speech-2.8-hd">2.8 hd</button>
-          <button type="button" class="chip" data-v="speech-2.6-turbo">2.6 turbo</button>
-          <button type="button" class="chip" data-v="speech-02-turbo">02 turbo</button>
-        </div>
-        <div class="stg-label vo-sub"><b>VOICE / &#40664;&#35748;&#38899;&#33394; ID</b><em>&#23448;&#32593;&#38899;&#33394;&#39029;&#22797;&#21046;</em></div>
-        <input class="vo-in" id="vo-mm-voice" placeholder="male-qn-qingse" spellcheck="false" autocomplete="off">
-        <p class="vo-note">&#22312; MiniMax &#24320;&#25918;&#24179;&#21488;&#12300;&#38899;&#33394;&#31649;&#29702;&#12301;&#37324;&#20811;&#38534;&#25110;&#25361;&#19968;&#20010;&#65292;&#25226; voice_id &#31896;&#21040;&#36825;&#37324;&#12290;</p>
-        <div class="stg-label vo-sub"><b>TUNE / &#35821;&#27668;</b><em>1.0 &#20026;&#24120;&#24577;</em></div>
-        <div class="vo-sliders">
-          <div class="row"><span>&#35821;&#36895;</span><input type="range" id="vo-mm-speed" min="0.5" max="2" step="0.1" value="1"><em id="vo-mm-speed-v">1.0</em></div>
-          <div class="row"><span>&#38899;&#35843;</span><input type="range" id="vo-mm-pitch" min="-12" max="12" step="1" value="0"><em id="vo-mm-pitch-v">0</em></div>
+        <div class="vo-f"><div class="lb"><b>TUNE</b><em>越高越平</em></div>
+          <div class="vo-sl">
+            <div class="row"><span>稳定</span><input type="range" id="vo-el-stab" min="0" max="1" step="0.05" value="0.5"><em id="vo-el-stab-v">0.50</em></div>
+            <div class="row"><span>相似</span><input type="range" id="vo-el-sim" min="0" max="1" step="0.05" value="0.75"><em id="vo-el-sim-v">0.75</em></div>
+          </div>
         </div>
       </div>
 
-      <div class="stg-block" id="vo-el-box" hidden>
-        <div class="stg-label"><b>KEY / API Key</b><em>xi-api-key</em></div>
-        <input class="vo-in" id="vo-el-key" placeholder="sk_..." spellcheck="false" autocomplete="off">
-        <div class="stg-label vo-sub"><b>MODEL / &#27169;&#22411;</b><em>$0.04&#8211;0.08 / &#21315;&#23383;&#31526;</em></div>
-        <div class="vo-chips" id="vo-el-model">
-          <button type="button" class="chip" data-v="eleven_v4_turbo">v4 turbo</button>
-          <button type="button" class="chip" data-v="eleven_v3">v3</button>
-          <button type="button" class="chip" data-v="eleven_multilingual_v2">multilingual v2</button>
-          <button type="button" class="chip" data-v="eleven_flash_v2_5">flash v2.5</button>
+      <div class="vo-sec">
+        <div class="vo-h"><b>03 VOICES</b><em>存下来，随时挑</em></div>
+        <div class="vo-f"><div class="lb"><b>默认音色 ID</b><em>没绑角色的都用它</em></div><input class="vo-in" id="vo-default-voice" placeholder="比如 male-qn-qingse" spellcheck="false" autocomplete="off"></div>
+        <div class="vo-f"><div class="lb"><b>TUNE</b><em>语速 1.0 为常态</em></div>
+          <div class="vo-sl" id="vo-mm-tune">
+            <div class="row"><span>语速</span><input type="range" id="vo-mm-speed" min="0.5" max="2" step="0.1" value="1"><em id="vo-mm-speed-v">1.0</em></div>
+            <div class="row"><span>音调</span><input type="range" id="vo-mm-pitch" min="-12" max="12" step="1" value="0"><em id="vo-mm-pitch-v">0</em></div>
+          </div>
         </div>
-        <div class="stg-label vo-sub"><b>VOICE / &#40664;&#35748;&#38899;&#33394; ID</b><em>Voices &#39029;&#22797;&#21046;</em></div>
-        <input class="vo-in" id="vo-el-voice" placeholder="21m00Tcm4TlvDq8ikWAM" spellcheck="false" autocomplete="off">
-        <p class="vo-note">voice_id &#26159;&#19968;&#20018;&#23383;&#27597;&#25968;&#23383;&#65292;&#22312; Voices &#37324;&#28857;&#24320;&#20219;&#24847;&#38899;&#33394;&#23601;&#33021;&#22797;&#21046;&#12290;</p>
-        <div class="stg-label vo-sub"><b>TUNE / &#31283;&#23450;&#24615;</b><em>&#36234;&#39640;&#36234;&#24179;</em></div>
-        <div class="vo-sliders">
-          <div class="row"><span>&#31283;&#23450;</span><input type="range" id="vo-el-stab" min="0" max="1" step="0.05" value="0.5"><em id="vo-el-stab-v">0.50</em></div>
-          <div class="row"><span>&#30456;&#20284;</span><input type="range" id="vo-el-sim" min="0" max="1" step="0.05" value="0.75"><em id="vo-el-sim-v">0.75</em></div>
+        <div class="vo-save"><input id="vo-preset-name" placeholder="给这个声音起个名，比如 凛 · 低声线" spellcheck="false"><button type="button" id="vo-preset-save">存为预设</button></div>
+        <p class="vo-note" id="vo-preset-note">名字空着就用 ID 当名字。同名会直接覆盖。</p>
+        <div id="vo-preset-list"></div>
+        <div id="vo-preset-bind" hidden>
+          <div class="vo-bindbox">
+            <div class="vo-bindhead"><span id="vo-bind-ttl">把这个声音绑给</span><button type="button" id="vo-bind-close">收起</button></div>
+            <div class="vo-chips" id="vo-preset-bind-chips"></div>
+          </div>
         </div>
+        <div class="vo-test"><input id="vo-test-text" value="今天下雨了，你带伞了吗？" spellcheck="false"><button type="button" class="play" id="vo-test-btn">▶</button></div>
+        <p class="vo-stat" id="vo-test-stat">尚未测试</p>
       </div>
 
-      <div class="stg-block">
-        <div class="stg-label"><b>TEST / &#35797;&#21548;</b><em>&#36208;&#19968;&#27425;&#30495;&#23454;&#35831;&#27714;</em></div>
-        <div class="vo-test"><input class="vo-in" id="vo-test-text" value="&#20170;&#22825;&#19979;&#38632;&#20102;&#65292;&#20320;&#24102;&#20202;&#20102;&#21527;&#65311;"><button type="button" class="vo-play" id="vo-test-btn">&#9654;</button></div>
-        <p class="vo-stat" id="vo-test-stat">&#23578;&#26410;&#27979;&#35797;</p>
-      </div>
-
-      <div class="stg-block">
-        <div class="stg-label"><b>CHAR / &#35282;&#33394;&#38899;&#33394;</b><em>&#19981;&#32465;&#23601;&#29992;&#40664;&#35748;</em></div>
+      <div class="vo-sec">
+        <div class="vo-h"><b>04 BIND</b><em>给每个角色挑一个</em></div>
         <div class="vo-chips" id="vo-char-chips"></div>
-        <div class="vo-bindrow" id="vo-bindrow" hidden>
-          <input class="vo-in" id="vo-bind-in" placeholder="&#36825;&#20010;&#35282;&#33394;&#30340; voice_id" spellcheck="false" autocomplete="off">
-          <button type="button" class="vo-mini-btn" id="vo-bind-save">&#32465;&#23450;</button>
-          <button type="button" class="vo-mini-btn ghost" id="vo-bind-clear">&#28165;&#38500;</button>
+        <div class="vo-pick" id="vo-char-pick" hidden>
+          <div class="ttl" id="vo-pick-ttl"></div>
+          <div class="vo-chips" id="vo-pick-chips"></div>
+          <div class="vo-bindrow" id="vo-bindrow" hidden>
+            <input class="vo-in" id="vo-bind-in" placeholder="手填这个角色的 voice_id" spellcheck="false" autocomplete="off">
+            <button type="button" id="vo-bind-save">绑定</button>
+            <button type="button" id="vo-bind-clear">清除</button>
+          </div>
         </div>
-        <p class="vo-note" id="vo-bind-note">&#28857;&#19978;&#38754;&#30340;&#35282;&#33394;&#65292;&#32473;&#23427;单独&#25351;定&#19968;&#20010; voice_id&#12290;</p>
+        <p class="vo-note" id="vo-bind-note">点角色 → 挑一个预设，或者手填 ID。没绑的用默认音色。</p>
       </div>
 
-      <div class="stg-block">
-        <div class="stg-label"><b>PLAYBACK / &#25773;&#25918;</b><em>&#20165;&#24403;&#21069;&#32842;&#22825;</em></div>
-        <div class="vo-sw"><span>&#26032;&#28040;&#24687;&#33258;&#21160;&#26391;&#35835;</span><i class="tg" id="vo-autoread"></i></div>
-        <div class="vo-sw"><span>&#26049;&#30333;&#19981;&#35835;</span><i class="tg" id="vo-skipnar"></i></div>
+      <div class="vo-sec">
+        <div class="vo-h"><b>05 PLAYBACK</b><em>新消息到了就念</em></div>
+        <div class="vo-sw"><span>新消息自动朗读</span><i class="tg" id="vo-autoread"></i></div>
+        <div class="vo-sw"><span>旁白不读</span><i class="tg" id="vo-skipnar"></i></div>
       </div>
     </section>
   </div>
@@ -17640,7 +17779,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.55.0";
+  const APP_VERSION = "v6.56.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -34591,18 +34730,40 @@ function __mxgMain() {
     return { has: false, main: s, trans: "" };
   }
 
-  /* ===== 语音（TTS）：MiniMax / ElevenLabs 官方接口 ===== */
+  /* ===== 语音（TTS）：MiniMax / ElevenLabs · 预设音色 ===== */
   const mgVoiceCache = new Map();
-  let mgVoiceAudio = null;
-  let mgVoiceBusy = false;
+  let mgVoiceAudio = null, mgVoiceBusy = false;
+  let mgVoicePick = "", mgVoiceBindPid = "";
 
+  function mgVoiceToast(msg) { try { if (window.showToast) window.showToast(msg); } catch (e) {} }
   function mgVoiceCfg() {
     if (!db.voiceSettings || typeof db.voiceSettings !== "object") db.voiceSettings = {};
     const v = db.voiceSettings;
-    v.mm = v.mm && typeof v.mm === "object" ? v.mm : { key: "", groupId: "", region: "cn", model: "speech-2.8-turbo", voiceId: "", speed: 1, pitch: 0 };
-    v.el = v.el && typeof v.el === "object" ? v.el : { key: "", model: "eleven_v4_turbo", voiceId: "", stability: 0.5, similarity: 0.75 };
-    v.charVoices = v.charVoices && typeof v.charVoices === "object" ? v.charVoices : {};
+    v.mm = v.mm && typeof v.mm === "object" ? v.mm : {};
+    v.el = v.el && typeof v.el === "object" ? v.el : {};
+    if (typeof v.mm.key !== "string") v.mm.key = "";
+    if (typeof v.mm.groupId !== "string") v.mm.groupId = "";
+    if (v.mm.region !== "overseas") v.mm.region = "cn";
+    if (!v.mm.model) v.mm.model = "speech-2.8-turbo";
+    if (typeof v.mm.voiceId !== "string") v.mm.voiceId = "";
+    if (typeof v.mm.speed !== "number") v.mm.speed = 1;
+    if (typeof v.mm.pitch !== "number") v.mm.pitch = 0;
+    if (typeof v.el.key !== "string") v.el.key = "";
+    if (!v.el.model) v.el.model = "eleven_v4_turbo";
+    if (typeof v.el.voiceId !== "string") v.el.voiceId = "";
+    if (typeof v.el.stability !== "number") v.el.stability = 0.5;
+    if (typeof v.el.similarity !== "number") v.el.similarity = 0.75;
     if (v.provider !== "minimax" && v.provider !== "elevenlabs") v.provider = "";
+    if (!v.charVoices || typeof v.charVoices !== "object") v.charVoices = {};
+    if (!Array.isArray(v.presets)) v.presets = [];
+    v.presets = v.presets.filter(function (x) { return x && x.voiceId; }).map(function (x) {
+      return {
+        id: String(x.id || ("vp" + Math.random().toString(36).slice(2, 8))),
+        name: String(x.name || x.voiceId),
+        voiceId: String(x.voiceId),
+        provider: x.provider === "elevenlabs" ? "elevenlabs" : "minimax"
+      };
+    });
     if (typeof v.autoRead !== "boolean") v.autoRead = true;
     if (typeof v.skipNarration !== "boolean") v.skipNarration = true;
     return v;
@@ -34613,11 +34774,37 @@ function __mxgMain() {
     if (v.provider === "elevenlabs") return !!String(v.el.key || "").trim();
     return false;
   }
+  function mgVoiceDefaultId() {
+    const v = mgVoiceCfg();
+    return v.provider === "elevenlabs" ? String(v.el.voiceId || "").trim() : String(v.mm.voiceId || "").trim();
+  }
+  function mgVoiceSetDefault(id) {
+    const v = mgVoiceCfg();
+    if (v.provider === "elevenlabs") v.el.voiceId = String(id || "");
+    else v.mm.voiceId = String(id || "");
+  }
+  function mgVoicePresets() {
+    const v = mgVoiceCfg();
+    return v.presets.filter(function (p) { return p.provider === v.provider; });
+  }
+  function mgVoicePresetBy(pid) {
+    const v = mgVoiceCfg();
+    return v.presets.find(function (p) { return p.id === pid; }) || null;
+  }
+  function mgVoiceNameOf(vid) {
+    const hit = mgVoicePresets().find(function (p) { return p.voiceId === vid; });
+    return hit ? hit.name : "";
+  }
   function mgVoiceIdFor(charId) {
     const v = mgVoiceCfg();
-    const own = v.charVoices[String(charId || "")];
-    if (own && String(own).trim()) return String(own).trim();
-    return v.provider === "minimax" ? String(v.mm.voiceId || "").trim() : String(v.el.voiceId || "").trim();
+    const own = String(v.charVoices[String(charId || "")] || "").trim();
+    return own || mgVoiceDefaultId();
+  }
+  function mgVoiceBindCount(vid) {
+    const v = mgVoiceCfg();
+    let n = 0;
+    Object.keys(v.charVoices || {}).forEach(function (k) { if (v.charVoices[k] === vid) n++; });
+    return n;
   }
   function mgHexToBytes(hex) {
     const h = String(hex || "").replace(/[^0-9a-fA-F]/g, "");
@@ -34626,12 +34813,12 @@ function __mxgMain() {
     for (let i = 0; i < n; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
     return out;
   }
-  async function mgVoiceTTS(text, charId) {
+  async function mgVoiceTTS(text, charIdOrVid, byVoice) {
     const cfg = mgVoiceCfg();
     const plain = String(text || "").trim();
     if (!plain) throw new Error("没有可朗读的文字");
     if (!cfg.provider) throw new Error("还没选服务商");
-    const vid = mgVoiceIdFor(charId);
+    const vid = byVoice ? String(charIdOrVid || "").trim() : mgVoiceIdFor(charIdOrVid);
     if (!vid) throw new Error("缺少 voice_id");
     const model = cfg.provider === "minimax" ? (cfg.mm.model || "speech-2.8-turbo") : (cfg.el.model || "eleven_v4_turbo");
     const ck = cfg.provider + "|" + model + "|" + vid + "|" + plain;
@@ -34659,7 +34846,7 @@ function __mxgMain() {
         throw new Error("HTTP " + res.status + " " + String(t).slice(0, 140));
       }
       const j = await res.json();
-      const br = j.base_resp || j.base_resp_2 || {};
+      const br = j.base_resp || {};
       if (br && br.status_code && Number(br.status_code) !== 0) throw new Error(br.status_msg || ("MiniMax 错误 " + br.status_code));
       const hex = (j.data && (j.data.audio || j.data.audio_hex)) || "";
       if (!hex) throw new Error("返回里没有音频");
@@ -34706,16 +34893,99 @@ function __mxgMain() {
     t = t.replace(/\[[^\]]*?\]/g, " ").replace(/【[^】]*?】/g, " ").replace(/<[^>]*>/g, " ");
     return t.replace(/\s+/g, " ").trim();
   }
-  /* 设置页 UI */
-  function mgVoiceRenderChars(host, activeId) {
-    const v = mgVoiceCfg();
+  function mgVoiceSay(vid, labelEl) {
+    if (mgVoiceBusy) return;
+    mgVoiceBusy = true;
+    const txtEl = document.getElementById("vo-test-text");
+    const txt = String((txtEl && txtEl.value) || "今天下雨了，你带伞了吗？").trim();
+    if (labelEl) { labelEl.className = "vo-stat"; labelEl.textContent = "合成中…"; }
+    const t0 = Date.now();
+    mgVoiceTTS(txt, vid, true)
+      .then(function (blob) { return mgVoicePlay(blob).then(function () { return blob; }); })
+      .then(function (blob) {
+        if (labelEl) { labelEl.className = "vo-stat ok"; labelEl.textContent = "● 已连通 · " + (Date.now() - t0) + "ms · " + Math.round(blob.size / 1024) + " KB"; }
+      })
+      .catch(function (e) {
+        if (labelEl) { labelEl.className = "vo-stat err"; labelEl.textContent = "✕ " + ((e && e.message) || "失败"); }
+      })
+      .then(function () { mgVoiceBusy = false; });
+  }
+  function mgVoiceAvatarOf(obj) {
+    const c = obj || {};
+    return c.avatar || c.avatarUrl || (window.db && db.myAvatar) || "";
+  }
+  function mgVoiceCharList() { return Array.isArray(db.characters) ? db.characters : []; }
+  function mgVoiceRenderPresetList() {
+    const host = document.getElementById("vo-preset-list");
     if (!host) return;
-    const list = Array.isArray(db.characters) ? db.characters : [];
-    host.innerHTML = list.map(function (c) {
-      const has = !!(v.charVoices[String(c.id)] && String(v.charVoices[String(c.id)]).trim());
-      const on = String(activeId || "") === String(c.id) ? " on" : "";
-      return '<button type="button" class="chip' + on + '" data-vchar="' + escapeHtml(String(c.id)) + '">' + escapeHtml(c.remarkName || c.realName || c.name || "角色") + (has ? " ·" : "") + "</button>";
+    const v = mgVoiceCfg();
+    const list = mgVoicePresets();
+    if (!v.provider) { host.innerHTML = '<p class="vo-note">先在上面选一家服务商，再填个音色 ID。</p>'; return; }
+    if (!list.length) { host.innerHTML = '<p class="vo-note">还没有预设。把默认音色 ID 填好，起个名，点「存为预设」。</p>'; return; }
+    const def = mgVoiceDefaultId();
+    host.innerHTML = list.map(function (p) {
+      const n = mgVoiceBindCount(p.voiceId);
+      const isDef = !!def && p.voiceId === def;
+      const tag = isDef ? '<span class="tag on">默认</span>' : (n > 0 ? '<span class="tag">已绑 ' + n + "</span>" : '<span class="tag">未绑</span>');
+      return '<div class="vo-prev" data-pid="' + escapeHtml(p.id) + '">' +
+        '<span class="info"><b>' + escapeHtml(p.name) + "</b><em>" + escapeHtml(p.voiceId) + "</em></span>" +
+        tag +
+        '<button type="button" class="ic" data-act="try">&#9654;</button>' +
+        '<button type="button" class="ic" data-act="bind">绑给角色</button>' +
+        '<button type="button" class="ic ghost" data-act="del">&times;</button>' +
+        "</div>";
     }).join("");
+  }
+  function mgVoiceRenderBindChips() {
+    const host = document.getElementById("vo-preset-bind-chips");
+    const row = document.getElementById("vo-preset-bind");
+    if (!host || !row) return;
+    const p = mgVoicePresetBy(mgVoiceBindPid);
+    if (!p) { row.hidden = true; host.innerHTML = ""; return; }
+    row.hidden = false;
+    const ttl = document.getElementById("vo-bind-ttl");
+    if (ttl) ttl.innerHTML = "把 <b>" + escapeHtml(p.name) + "</b> 绑给<em>" + escapeHtml(p.voiceId) + "</em>";
+    const v = mgVoiceCfg();
+    host.innerHTML = mgVoiceCharList().map(function (c) {
+      const cur = v.charVoices[String(c.id)] === p.voiceId;
+      return '<button type="button" class="chip' + (cur ? " on" : "") + '" data-bchar="' + escapeHtml(String(c.id)) + '">' + escapeHtml(c.remarkName || c.name || "角色") + "</button>";
+    }).join("") || '<p class="vo-note">还没有角色。</p>';
+  }
+  function mgVoiceRenderChars() {
+    const host = document.getElementById("vo-char-chips");
+    const pick = document.getElementById("vo-char-pick");
+    if (!host) return;
+    const v = mgVoiceCfg();
+    const list = mgVoiceCharList();
+    if (!list.length) { host.innerHTML = '<p class="vo-note">还没有角色。</p>'; if (pick) pick.hidden = true; return; }
+    host.innerHTML = list.map(function (c) {
+      const own = String(v.charVoices[String(c.id)] || "");
+      const nm = c.remarkName || c.name || "角色";
+      const sub = own ? (mgVoiceNameOf(own) || own) : "默认";
+      return '<button type="button" class="chip' + (String(mgVoicePick) === String(c.id) ? " on" : "") + '" data-bchar="' + escapeHtml(String(c.id)) + '">' + escapeHtml(nm) + "<em>" + escapeHtml(sub) + "</em></button>";
+    }).join("");
+    const cur = list.find(function (c) { return String(c.id) === String(mgVoicePick); });
+    if (!cur) { if (pick) pick.hidden = true; return; }
+    if (!pick) return;
+    pick.hidden = false;
+    const own = String(v.charVoices[String(cur.id)] || "");
+    const ttl = document.getElementById("vo-pick-ttl");
+    if (ttl) ttl.innerHTML = "给 <b>" + escapeHtml(cur.remarkName || cur.name || "角色") + "</b> 用哪个声音 · 现在用「" + escapeHtml(own ? (mgVoiceNameOf(own) || own) : "默认音色") + "」";
+    const chips = document.getElementById("vo-pick-chips");
+    if (chips) {
+      const def = mgVoiceDefaultId();
+      let html = '<button type="button" class="chip' + (!own ? " on" : "") + '" data-pvid="default">默认<em>' + escapeHtml(def || "没填") + "</em></button>";
+      html += mgVoicePresets().map(function (p) {
+        return '<button type="button" class="chip' + (own === p.voiceId ? " on" : "") + '" data-pvid="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + "<em>" + escapeHtml(p.voiceId) + "</em></button>";
+      }).join("");
+      html += '<button type="button" class="chip ghost" data-pvid="manual">+ 手填 ID</button>';
+      chips.innerHTML = html;
+    }
+    const brow = document.getElementById("vo-bindrow");
+    if (brow && brow.hidden === false) {
+      const bi = document.getElementById("vo-bind-in");
+      if (bi && document.activeElement !== bi) bi.value = own;
+    }
   }
   function mgVoiceSyncUI() {
     const v = mgVoiceCfg();
@@ -34723,17 +34993,21 @@ function __mxgMain() {
     if (st) st.textContent = mgVoiceReady() ? "ON · " + (v.provider === "minimax" ? "MiniMax" : "ElevenLabs") : "OFF";
     ["minimax", "elevenlabs"].forEach(function (k) {
       const row = document.getElementById("vo-prov-" + k);
-      const box = document.getElementById("vo-box-" + k);
-      if (row) row.classList.toggle("on", v.provider === k);
-      if (box) box.innerHTML = v.provider === k ? "&#9632;" : "&#9633;";
+      if (!row) return;
+      const on = v.provider === k;
+      row.classList.toggle("on", on);
+      const r = row.querySelector(".r");
+      if (r) r.textContent = on ? "SELECTED" : "SELECT";
     });
     const mmBox = document.getElementById("vo-mm-box"), elBox = document.getElementById("vo-el-box");
     if (mmBox) mmBox.hidden = v.provider !== "minimax";
     if (elBox) elBox.hidden = v.provider !== "elevenlabs";
+    const tune = document.getElementById("vo-mm-tune");
+    if (tune) tune.hidden = v.provider !== "minimax";
     const set = function (id, val) { const el = document.getElementById(id); if (el && el.value !== String(val)) el.value = val; };
     set("vo-mm-key", v.mm.key || ""); set("vo-mm-group", v.mm.groupId || "");
-    set("vo-mm-voice", v.mm.voiceId || "");
-    set("vo-el-key", v.el.key || ""); set("vo-el-voice", v.el.voiceId || "");
+    set("vo-el-key", v.el.key || "");
+    set("vo-default-voice", mgVoiceDefaultId());
     [["vo-mm-speed", v.mm.speed, "vo-mm-speed-v", 1], ["vo-mm-pitch", v.mm.pitch, "vo-mm-pitch-v", 0],
      ["vo-el-stab", v.el.stability, "vo-el-stab-v", 2], ["vo-el-sim", v.el.similarity, "vo-el-sim-v", 2]].forEach(function (row) {
       const inp = document.getElementById(row[0]), lab = document.getElementById(row[2]);
@@ -34750,22 +35024,56 @@ function __mxgMain() {
     const ar = document.getElementById("vo-autoread"), sn = document.getElementById("vo-skipnar");
     if (ar) ar.classList.toggle("on", !!v.autoRead);
     if (sn) sn.classList.toggle("on", !!v.skipNarration);
-    mgVoiceRenderChars(document.getElementById("vo-char-chips"), window.__mgVoiceBindId || "");
+    mgVoiceRenderPresetList();
+    mgVoiceRenderBindChips();
+    mgVoiceRenderChars();
+    try { mgVoiceSyncChatPanel(); } catch (e) {}
   }
   function mgVoiceSaveField(fn) {
     try { const v = mgVoiceCfg(); fn(v); saveData(); } catch (e) {}
     mgVoiceSyncUI();
-    try { if (document.querySelector('.cs-panel[data-cspanel="voice"].is-on')) mgVoiceSyncChatPanel(); } catch (e) {}
+  }
+  function mgVoiceSavePreset() {
+    const v = mgVoiceCfg();
+    if (!v.provider) { mgVoiceToast("先选一家服务商"); return; }
+    const vid = mgVoiceDefaultId();
+    if (!vid) { mgVoiceToast("先填默认音色 ID"); return; }
+    const inp = document.getElementById("vo-preset-name");
+    const name = String((inp && inp.value) || "").trim() || vid;
+    const hit = v.presets.find(function (p) { return p.provider === v.provider && p.voiceId === vid; });
+    if (hit) hit.name = name;
+    else v.presets.push({ id: "vp" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), provider: v.provider, name: name, voiceId: vid });
+    try { saveData(); } catch (e) {}
+    if (inp) inp.value = "";
+    mgVoiceSyncUI();
+    mgVoiceToast(hit ? "已更新预设名字" : "已存为预设");
+  }
+  function mgVoiceTogglePlayback(id) {
+    mgVoiceSaveField(function (v) { if (id === "vo-autoread" || id === "cs-vo-autoread") v.autoRead = !v.autoRead; else v.skipNarration = !v.skipNarration; });
+  }
+  function mgVoiceOpenSettings() {
+    try {
+      const scr = document.getElementById("chat-settings-screen");
+      if (scr) { scr.classList.remove("active"); scr.style.display = "none"; }
+      if (window.switchScreen) window.switchScreen("api-settings-screen");
+      setTimeout(function () {
+        const btn = document.querySelector('#api-settings-screen [data-stg-go="voice"]');
+        if (btn) btn.click();
+      }, 120);
+    } catch (e) {}
   }
   function mgVoiceBindInit() {
-    const root = document;
-    root.addEventListener("click", function (ev) {
-      const prov = ev.target.closest && ev.target.closest(".vo-prov");
+    document.addEventListener("click", function (ev) {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+
+      const prov = t.closest(".vo-prov, .vo-prow");
       if (prov && prov.dataset.vprov) {
-        mgVoiceSaveField(function (v) { v.provider = v.provider === prov.dataset.vprov ? "" : prov.dataset.vprov; });
+        const k = prov.dataset.vprov;
+        mgVoiceSaveField(function (v) { v.provider = v.provider === k ? "" : k; });
         return;
       }
-      const chip = ev.target.closest && ev.target.closest("#vo-mm-region .chip, #vo-mm-model .chip, #vo-el-model .chip");
+      const chip = t.closest("#vo-mm-region .chip, #vo-mm-model .chip, #vo-el-model .chip");
       if (chip) {
         const host = chip.parentNode;
         mgVoiceSaveField(function (v) {
@@ -34775,102 +35083,130 @@ function __mxgMain() {
         });
         return;
       }
-      const tg = ev.target.closest && ev.target.closest("#vo-autoread, #vo-skipnar");
-      if (tg) {
-        mgVoiceSaveField(function (v) { if (tg.id === "vo-autoread") v.autoRead = !v.autoRead; else v.skipNarration = !v.skipNarration; });
+      const tg = t.closest("#vo-autoread, #vo-skipnar, #cs-vo-autoread, #cs-vo-skipnar");
+      if (tg) { mgVoiceTogglePlayback(tg.id); return; }
+
+      if (t.id === "vo-preset-save") { mgVoiceSavePreset(); return; }
+
+      const act = t.closest("[data-act]");
+      if (act) {
+        const row = act.closest(".vo-prev");
+        const pid = row && row.dataset.pid;
+        const p = mgVoicePresetBy(pid);
+        if (!p) return;
+        if (act.dataset.act === "try") {
+          mgVoiceSay(p.voiceId, document.getElementById("vo-test-stat"));
+        } else if (act.dataset.act === "bind") {
+          mgVoiceBindPid = pid;
+          mgVoiceRenderBindChips();
+          const rowEl = document.getElementById("vo-preset-bind");
+          if (rowEl) { rowEl.hidden = false; try { rowEl.scrollIntoView({ block: "nearest" }); } catch (e) {} }
+        } else if (act.dataset.act === "del") {
+          mgVoiceSaveField(function (v) { v.presets = v.presets.filter(function (x) { return x.id !== pid; }); });
+          mgVoiceBindPid = "";
+          mgVoiceRenderBindChips();
+        }
         return;
       }
-      const vchar = ev.target.closest && ev.target.closest("#vo-char-chips .chip, #cs-vo-chips .chip");
-      if (vchar && vchar.dataset.vchar) {
-        window.__mgVoiceBindId = String(vchar.dataset.vchar);
-        const v = mgVoiceCfg();
-        const row = document.getElementById("vo-bindrow"), inp = document.getElementById("vo-bind-in");
-        if (row) row.hidden = false;
-        if (inp) inp.value = String(v.charVoices[window.__mgVoiceBindId] || "");
-        const c2r = document.getElementById("cs-vo-bindrow"), c2i = document.getElementById("cs-vo-in");
-        if (c2r) c2r.hidden = false;
-        if (c2i) c2i.value = String(v.charVoices[window.__mgVoiceBindId] || "");
-        mgVoiceRenderChars(document.getElementById("vo-char-chips"), window.__mgVoiceBindId);
-        mgVoiceRenderChars(document.getElementById("cs-vo-chips"), window.__mgVoiceBindId);
+      const bchar = t.closest("#vo-preset-bind-chips .chip[data-bchar]");
+      if (bchar) {
+        const p = mgVoicePresetBy(mgVoiceBindPid);
+        if (!p) return;
+        const cid = bchar.dataset.bchar;
+        mgVoiceSaveField(function (v) { v.charVoices[String(cid)] = p.voiceId; });
+        const c = mgVoiceCharList().find(function (x) { return String(x.id) === String(cid); });
+        mgVoiceToast("已绑给 " + ((c && (c.remarkName || c.name)) || "角色"));
         return;
       }
-      if (ev.target.id === "vo-bind-save") {
-        const inp = document.getElementById("vo-bind-in");
-        const val = String((inp && inp.value) || "").trim();
+      const pickChar = t.closest("#vo-char-chips .chip[data-bchar]");
+      if (pickChar) {
+        mgVoicePick = String(pickChar.dataset.bchar);
+        mgVoiceRenderChars();
+        return;
+      }
+      const pvid = t.closest("#vo-pick-chips .chip[data-pvid]");
+      if (pvid) {
+        const key = pvid.dataset.pvid;
+        if (!mgVoicePick) return;
+        const brow = document.getElementById("vo-bindrow");
+        if (key === "manual") {
+          if (brow) { brow.hidden = false; const bi = document.getElementById("vo-bind-in"); if (bi) { bi.value = ""; try { bi.focus(); } catch (e) {} } }
+          return;
+        }
+        if (brow) brow.hidden = true;
+        if (key === "default") {
+          mgVoiceSaveField(function (v) { delete v.charVoices[String(mgVoicePick)]; });
+        } else {
+          const p = mgVoicePresetBy(key);
+          if (p) mgVoiceSaveField(function (v) { v.charVoices[String(mgVoicePick)] = p.voiceId; });
+        }
+        return;
+      }
+      if (t.id === "vo-bind-save" || t.id === "vo-bind-clear") {
+        if (!mgVoicePick) return;
+        const bi = document.getElementById("vo-bind-in");
+        const val = t.id === "vo-bind-save" ? String((bi && bi.value) || "").trim() : "";
         mgVoiceSaveField(function (v) {
-          if (!window.__mgVoiceBindId) return;
-          if (val) v.charVoices[window.__mgVoiceBindId] = val;
-          else delete v.charVoices[window.__mgVoiceBindId];
+          if (val) v.charVoices[String(mgVoicePick)] = val;
+          else delete v.charVoices[String(mgVoicePick)];
         });
-        const note = document.getElementById("vo-bind-note");
-        if (note) note.textContent = val ? "已绑定到当前角色。" : "已清除，回到默认音色。";
+        const brow = document.getElementById("vo-bindrow");
+        if (brow) brow.hidden = true;
         return;
       }
-      if (ev.target.id === "vo-bind-clear") {
-        mgVoiceSaveField(function (v) { if (window.__mgVoiceBindId) delete v.charVoices[window.__mgVoiceBindId]; });
-        const inp = document.getElementById("vo-bind-in"); if (inp) inp.value = "";
-        mgVoiceRenderChars(document.getElementById("vo-char-chips"), window.__mgVoiceBindId);
-        mgVoiceRenderChars(document.getElementById("cs-vo-chips"), window.__mgVoiceBindId);
+      if (t.id === "vo-bind-close") {
+        const r0 = document.getElementById("vo-preset-bind");
+        if (r0) r0.hidden = true;
+        mgVoiceBindPid = "";
         return;
       }
-      if (ev.target.id === "vo-test-btn") {
-        const inp = document.getElementById("vo-test-text");
-        const stat = document.getElementById("vo-test-stat");
-        const txt = String((inp && inp.value) || "").trim();
-        if (mgVoiceBusy) return;
-        mgVoiceBusy = true;
-        if (stat) { stat.className = "vo-stat"; stat.textContent = "合成中…"; }
-        const t0 = Date.now();
-        mgVoiceTTS(txt, window.__mgVoiceBindId || currentChatId || "")
-          .then(function (blob) { return mgVoicePlay(blob).then(function () { return blob; }); })
-          .then(function (blob) {
-            if (stat) { stat.className = "vo-stat ok"; stat.textContent = "● 已连通 · " + (Date.now() - t0) + "ms · " + Math.round(blob.size / 1024) + " KB"; }
-          })
-          .catch(function (e) {
-            if (stat) { stat.className = "vo-stat err"; stat.textContent = "✕ " + ((e && e.message) || "失败"); }
-          })
-          .then(function () { mgVoiceBusy = false; });
+      if (t.id === "vo-test-btn") {
+        mgVoiceSay(mgVoiceDefaultId(), document.getElementById("vo-test-stat"));
         return;
       }
-      const cstab = ev.target.closest && ev.target.closest('#chat-settings-tabs .cs-tab[data-cstab="voice"]');
-      if (cstab) { setTimeout(mgVoiceSyncChatPanel, 30); return; }
-      if (ev.target.id === "cs-vo-autoread") {
-        mgVoiceSaveField(function (v) { v.autoRead = !v.autoRead; });
-        mgVoiceSyncChatPanel();
+      if (t.id === "cs-vo-test") {
+        mgVoiceSay(mgVoiceIdFor(currentChatId), document.getElementById("cs-vo-stat"));
         return;
       }
-      if (ev.target.id === "cs-vo-save") {
-        const inp2 = document.getElementById("cs-vo-in");
-        const val2 = String((inp2 && inp2.value) || "").trim();
+
+      const cpid = t.closest("#cs-vo-chips .chip[data-cpid]");
+      if (cpid) {
+        const key = cpid.dataset.cpid;
+        const cid = currentChatId;
+        const brow = document.getElementById("cs-vo-bindrow");
+        if (key === "manual") {
+          if (brow) {
+            brow.hidden = false;
+            const ci = document.getElementById("cs-vo-in");
+            if (ci) { ci.value = ""; try { ci.focus(); } catch (e) {} }
+          }
+          return;
+        }
+        if (brow) brow.hidden = true;
+        if (key === "default") {
+          if (cid) mgVoiceSaveField(function (v) { delete v.charVoices[String(cid)]; });
+        } else {
+          const p = mgVoicePresetBy(key);
+          if (cid && p) mgVoiceSaveField(function (v) { v.charVoices[String(cid)] = p.voiceId; });
+        }
+        return;
+      }
+      if (t.id === "cs-vo-save" || t.id === "cs-vo-clear") {
+        const ci = document.getElementById("cs-vo-in");
+        const val = t.id === "cs-vo-save" ? String((ci && ci.value) || "").trim() : "";
+        if (!currentChatId) return;
         mgVoiceSaveField(function (v) {
-          if (!window.__mgVoiceBindId) return;
-          if (val2) v.charVoices[window.__mgVoiceBindId] = val2;
-          else delete v.charVoices[window.__mgVoiceBindId];
+          if (val) v.charVoices[String(currentChatId)] = val;
+          else delete v.charVoices[String(currentChatId)];
         });
-        mgVoiceSyncChatPanel();
+        const brow = document.getElementById("cs-vo-bindrow");
+        if (brow) brow.hidden = true;
         return;
       }
-      if (ev.target.id === "cs-vo-clear") {
-        mgVoiceSaveField(function (v) { if (window.__mgVoiceBindId) delete v.charVoices[window.__mgVoiceBindId]; });
-        const i2 = document.getElementById("cs-vo-in"); if (i2) i2.value = "";
-        const i1 = document.getElementById("vo-bind-in"); if (i1) i1.value = "";
-        mgVoiceSyncChatPanel();
-        return;
-      }
-      if (ev.target.id === "cs-vo-open") {
-        try {
-          const scr = document.getElementById("chat-settings-screen");
-          if (scr) { scr.classList.remove("active"); scr.style.display = "none"; }
-          if (window.switchScreen) window.switchScreen("api-settings-screen");
-          setTimeout(function () {
-            const btn = document.querySelector('#api-settings-screen [data-stg-go="voice"]');
-            if (btn) btn.click();
-          }, 120);
-        } catch (e) {}
-        return;
-      }
+      if (t.id === "cs-vo-open") { mgVoiceOpenSettings(); return; }
     }, true);
-    ["vo-mm-key", "vo-mm-group", "vo-mm-voice", "vo-el-key", "vo-el-voice"].forEach(function (id) {
+
+    ["vo-mm-key", "vo-mm-group", "vo-el-key", "vo-default-voice"].forEach(function (id) {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener("change", function () {
@@ -34878,9 +35214,8 @@ function __mxgMain() {
         mgVoiceSaveField(function (v) {
           if (id === "vo-mm-key") v.mm.key = val;
           else if (id === "vo-mm-group") v.mm.groupId = val;
-          else if (id === "vo-mm-voice") v.mm.voiceId = val;
           else if (id === "vo-el-key") v.el.key = val;
-          else v.el.voiceId = val;
+          else mgVoiceSetDefault(val);
         });
       });
     });
@@ -34894,22 +35229,61 @@ function __mxgMain() {
         mgVoiceSaveField(function (v) { v[row[1]][row[2]] = Number(inp.value); });
       });
     });
+    // 聊天设置「语音」页签：面板显示时把当前角色的音色同步进去
+    try {
+      const csHost = document.querySelector(".cs-panel[data-cspanel='voice']");
+      if (csHost) {
+        const csFire = function () {
+          if (csHost.classList.contains("is-on")) { try { mgVoiceSyncChatPanel(); } catch (e) {} }
+        };
+        new MutationObserver(csFire).observe(csHost, { attributes: true, attributeFilter: ["class"] });
+        csFire();
+      }
+      document.addEventListener("click", function (ev) {
+        const b = ev.target && ev.target.closest ? ev.target.closest("#chat-settings-tabs .cs-tab") : null;
+        if (b && b.getAttribute("data-cstab") === "voice") {
+          setTimeout(function () { try { mgVoiceSyncChatPanel(); } catch (e) {} }, 30);
+        }
+      }, true);
+    } catch (eCs) {}
     mgVoiceSyncUI();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mgVoiceBindInit);
   else setTimeout(mgVoiceBindInit, 0);
   function mgVoiceSyncChatPanel() {
     const v = mgVoiceCfg();
+    if (!document.querySelector(".cs-panel[data-cspanel='voice']")) return;
+    let c = null;
+    try { c = (Array.isArray(db.characters) ? db.characters : []).find(function (x) { return String(x.id) === String(currentChatId); }); } catch (e) {}
+    const nm = document.getElementById("cs-vo-name");
+    if (nm) nm.textContent = (c && (c.remarkName || c.name)) || "角色";
+    const av = document.getElementById("cs-vo-ava");
+    if (av) {
+      const src = mgVoiceAvatarOf(c);
+      if (src) av.src = src;
+    }
     const st = document.getElementById("cs-vo-state");
-    if (st) {
-      if (!v.provider) st.textContent = "还没选服务商，先到「设置 → 05 语音」选一家并填 Key。";
-      else if (!mgVoiceReady()) st.textContent = (v.provider === "minimax" ? "MiniMax" : "ElevenLabs") + " 已选，但 Key 还没填，先到「设置 → 05 语音」。";
-      else st.textContent = (v.provider === "minimax" ? "MiniMax" : "ElevenLabs") + " 已接通 · " + Object.keys(v.charVoices || {}).length + " 个角色绑了自己的音色 · 自动朗读" + (v.autoRead ? "开" : "关");
+    if (st) st.textContent = v.provider ? (mgVoiceReady() ? (v.provider === "minimax" ? "MiniMax · ON" : "ElevenLabs · ON") : "未填 Key") : "OFF";
+    const own = String((v.charVoices[String(currentChatId)] || "")).trim();
+    const cur = document.getElementById("cs-vo-cur");
+    if (cur) {
+      cur.innerHTML = own
+        ? "现在用：<b>" + escapeHtml(mgVoiceNameOf(own) || own) + "</b> · " + escapeHtml(own)
+        : "现在用：<b>默认音色</b>" + (mgVoiceDefaultId() ? " · " + escapeHtml(mgVoiceDefaultId()) : "");
     }
     const host = document.getElementById("cs-vo-chips");
-    if (host) { host.innerHTML = ""; mgVoiceRenderChars(host, window.__mgVoiceBindId || currentChatId || ""); }
-    const ar = document.getElementById("cs-vo-autoread");
+    if (host) {
+      const def = mgVoiceDefaultId();
+      let html = '<button type="button" class="chip' + (!own ? " on" : "") + '" data-cpid="default">默认音色<em>' + escapeHtml(def || "没填") + "</em></button>";
+      html += mgVoicePresets().map(function (p) {
+        return '<button type="button" class="chip' + (own === p.voiceId ? " on" : "") + '" data-cpid="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + "<em>" + escapeHtml(p.voiceId) + "</em></button>";
+      }).join("");
+      html += '<button type="button" class="chip ghost" data-cpid="manual">+ 手填 ID</button>';
+      host.innerHTML = html;
+    }
+    const ar = document.getElementById("cs-vo-autoread"), sn = document.getElementById("cs-vo-skipnar");
     if (ar) ar.classList.toggle("on", !!v.autoRead);
+    if (sn) sn.classList.toggle("on", !!v.skipNarration);
   }
   window.__mgVoiceSyncChatPanel = mgVoiceSyncChatPanel;
   window.__mgVoiceSyncUI = mgVoiceSyncUI;
