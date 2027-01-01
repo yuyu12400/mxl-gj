@@ -10587,6 +10587,11 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .hw2-w1 .bub-l{align-self:flex-start;background:#F1F0F3;border-radius:15px 15px 15px 5px}
 .hw2-w1 .bub-r{align-self:flex-end;background:rgba(255,255,255,.92);border:1px solid rgba(60,60,70,.12);
   border-radius:15px 15px 5px 15px;box-shadow:0 4px 10px -9px rgba(36,36,40,.6)}
+.hw2-w1 .hw2-bubs.hw2-fp .bub-l{align-self:flex-end;background:rgba(255,255,255,.92);border:1px solid rgba(60,60,70,.12);
+  border-radius:15px 15px 5px 15px;box-shadow:0 4px 10px -9px rgba(36,36,40,.6)}
+.hw2-w1 .hw2-bubs.hw2-fp .bub-r{align-self:flex-start;background:#F1F0F3;border:0;box-shadow:none;
+  border-radius:15px 15px 15px 5px}
+.hw2-w1 .hw2-pv{margin-left:4px;font-size:9px;opacity:.45;letter-spacing:0}
 .hw2-w1 .pl,.hw2-w1 .pl2{position:static;display:block;width:auto;height:auto;border:0;background:none;padding:0;margin:0;
   border-radius:0;font-size:inherit;letter-spacing:inherit;color:inherit;white-space:normal;text-align:left;line-height:inherit;
   backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -17306,7 +17311,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.50.1";
+  const APP_VERSION = "v6.50.2";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -20793,8 +20798,8 @@ function __mxgMain() {
       + '<div class="top" data-photo-widget="hw2-top">' + hwPh('hw2-top') + hwCam('hw2-top') + '</div>'
       + '<div class="ava" data-photo-widget="hw2-ava">' + (getIcon('hw2-ava') ? '<img src="' + getIcon('hw2-ava') + '" alt="">' : hwTxt('hw2-avaname', '他')) + '</div>'
       + '<div class="tx" data-edit-key="hw2-tx">' + hwTxt('hw2-tx', '他今天回来得很晚') + '</div>'
-      + '<div class="hw2-dt">' + hw2TodayLabel() + '</div>'
-      + '<div class="hw2-bubs">' + hw2BubHTML() + '</div>'
+      + '<div class="hw2-dt">' + hw2TodayLabel() + '<span class="hw2-pv">⇄</span></div>'
+      + '<div class="hw2-bubs' + hw2PerspCls() + '">' + hw2BubHTML() + '</div>'
       + '<div class="hw2-chatbar">'
       + '<button type="button" class="rnd" id="hw2-plus" aria-label="更多">＋</button>'
       + '<input id="hw2-input" type="text" placeholder="说点什么…" enterkeyhint="send" autocomplete="off">'
@@ -20969,6 +20974,20 @@ function __mxgMain() {
           e.preventDefault(); e.stopPropagation();
           var i2 = document.getElementById("hw2-input");
           if (i2) i2.focus();
+        }
+      }, true);
+      window.hw2TogglePersp = function () {
+        db.hw2Persp = (db.hw2Persp === "him") ? "me" : "him";
+        try { saveData(); } catch (e) {}
+        var box = document.querySelector("#home-screen .hw2-bubs");
+        if (box) box.classList.toggle("hw2-fp", db.hw2Persp === "him");
+        try { showToast(db.hw2Persp === "him" ? "\u5DF2\u5207\u5230\u5BF9\u65B9\u89C6\u89D2" : "\u5DF2\u5207\u56DE\u6211\u7684\u89C6\u89D2"); } catch (e) {}
+      };
+      document.addEventListener("click", function (e) {
+        if (!e.target || !e.target.closest) return;
+        if (e.target.closest("#home-screen .hw2-w1 .hw2-dt")) {
+          e.preventDefault(); e.stopPropagation();
+          window.hw2TogglePersp();
         }
       }, true);
       document.addEventListener("keydown", function (e) {
@@ -21375,6 +21394,9 @@ function __mxgMain() {
       out += '<div class="bub bub-r hw2-mine" data-chat-i="' + i + '">' + escapeHtml(t) + "</div>";
     }
     return out;
+  }
+  function hw2PerspCls() {
+    return (window.db && window.db.hw2Persp === "him") ? " hw2-fp" : "";
   }
   function hw2RenderBubs() {
     var box = document.querySelector("#home-screen .hw2-bubs");
