@@ -14418,12 +14418,15 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 <style id="mxg-trans-css">
 .mxg-trans-act{display:block;font-style:italic;color:#adadb5;margin-bottom:2px;}
 .mxg-trans-retry{display:block;margin:4px 0 0 14px;background:none;border:0;padding:2px 0;font-size:calc(var(--app-fs,1) * 10px);color:#9b9ba2;text-decoration:underline;font-family:inherit;}
-.mxg-trans{max-width:78%;margin:3px 0 0;font-size:calc(var(--app-fs,1) * 10.5px);line-height:1.62;color:#9b9ba2;letter-spacing:.02em;
-  cursor:pointer;-webkit-user-select:none;user-select:none;word-break:break-word}
-.message-wrapper.received .mxg-trans{margin-left:14px;text-align:left}
-.message-wrapper.sent .mxg-trans{margin-right:14px;text-align:right}
-.mxg-trans.mxg-trans-voice{max-width:64%}
-.mxg-trans.mxg-trans-card{max-width:70%}
+.mxg-trans{display:block;width:-moz-fit-content;width:fit-content;max-width:none;margin:7px 0 0;padding-left:9px;
+  border-left:3px solid currentColor;font-size:calc(var(--app-fs,1) * 12.5px);line-height:1.45;letter-spacing:.01em;
+  color:#48484f;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;word-break:break-word;
+  text-shadow:0 1px 3px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.75)}
+.message-wrapper.received .mxg-trans{margin-left:14px}
+.message-wrapper.sent .mxg-trans{margin-left:auto;margin-right:14px;padding-left:0;padding-right:9px;
+  border-left:0;border-right:3px solid currentColor;text-align:right}
+.mxg-trans.mxg-trans-voice{max-width:84%}
+.mxg-trans.mxg-trans-card{max-width:80%}
 .mxg-trans.mxg-trans-off{opacity:.45}
 .mxg-trans.mxg-trans-off::after{content:" · 已收起";font-size:calc(var(--app-fs,1) * 9px);letter-spacing:.1em}
 </style>
@@ -17487,7 +17490,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.53.9";
+  const APP_VERSION = "v6.54.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
