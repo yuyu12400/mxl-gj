@@ -9784,7 +9784,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 </style>
 
     <style id="mxg-prox-css">
-    /* ===== 主动消息 / 设置（v6.53.0） ===== */
+    /* ===== 主动消息 / 设置（v6.53.1） ===== */
     #chat-settings-screen .prx-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #ececec;font-size:12.5px;color:#0a0a0a;line-height:1.4;}
     #chat-settings-screen .prx-lab{font-size:9px;letter-spacing:.2em;color:#8d8d93;margin:26px 0 8px;font-weight:500;}
     #chat-settings-screen .prx-big{display:flex;align-items:baseline;gap:7px;}
@@ -9808,6 +9808,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
     #chat-settings-screen .prx-warn{margin-top:12px;font-size:10px;line-height:1.7;color:#0a0a0a;background:#f4f4f6;padding:9px 11px;}
     #chat-settings-screen .prx-dim{opacity:.4;}
     /* 聊天列表未读角标 */
+    .prx-tip{margin:10px 0 2px;font-size:10.5px;line-height:1.7;color:#6f6f76;letter-spacing:.02em;}
+    .prx-tip.is-off{color:#8d8d93;}
     #mxg-open-export{margin-bottom:56px;}
     .prx-dim{opacity:.45;}
     .prx-tick{display:inline-flex;align-items:center;}
@@ -14075,7 +14077,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 </div>
                 <div class="prx-note">内容由 Ta 的人设、世界书、记忆和最近的聊天现场生成。Ta 会感知时间过去了多久——隔得越久，开口的方式越不一样。</div>
                 <div class="prx-sw"><span>系统通知</span><span class="prx-notif" id="setting-notif-state">未开启 ›</span></div>
-                <div class="prx-warn" id="setting-proactive-warn" style="display:none;">要先打开上面的「时间感知」，Ta 才能知道过了多久、才谈得上主动开口。</div>
+                <div class="prx-tip" id="setting-proactive-warn">时间感知关着：Ta 只会提你多久没回，不会报钟点。</div>
                 </div>
                 <div class="settings-section-head" style="margin-top:34px;"><span class="no">07</span><span class="ttl">数据 / DATA</span><span class="note">聊天记录</span></div>
                 <div class="prx-sw" id="mxg-open-search" style="cursor:pointer;"><span>搜索聊天记录</span><span class="prx-notif">在这个聊天里找一句话 ›</span></div>
@@ -17432,7 +17434,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.53.0";
+  const APP_VERSION = "v6.53.1";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -22293,7 +22295,7 @@ function __mxgMain() {
     clUpdateCount();
   }
   window.renderChatList = renderChatList;
-  /* ================= 主动消息 / PROACTIVE · v6.53.0 ================= */
+  /* ================= 主动消息 / PROACTIVE · v6.53.1 ================= */
   const PRX_DEF = { min: 20, max: 90, daily: 12, qa: 0, qb: 8 };
   function prxId() { return "prx_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function prxToast(m) {
@@ -22383,7 +22385,7 @@ function __mxgMain() {
   function prxNeed(c, now) {
     const db0 = prxDb();
     if (!c || !c.proactiveOn) return 0;
-    if (!db0 || !db0.realTimeSensing) return 0;
+    if (!db0) return 0;
     const cfg = prxCfg(c);
     if (!cfg.on) return 0;
     if (prxQuiet(cfg, now)) return 0;
@@ -22443,16 +22445,34 @@ function __mxgMain() {
       return (m.role === "user" ? "对方：" : "我：") + t.slice(0, 120);
     }).join("\n");
   }
+  function prxFmtGapRough(ms) {
+    const m = Math.max(1, Math.round(ms / 60000));
+    if (m < 10) return "也就几分钟";
+    if (m < 40) return "半个多小时";
+    if (m < 80) return "一个多小时";
+    if (m < 150) return "两个多小时";
+    if (m < 300) return "小半天";
+    if (m < 720) return "大半天";
+    if (m < 1500) return "一天多";
+    return "好几天";
+  }
   async function prxGen(c, count, atTs) {
+    const dbs = prxDb();
+    const timeOn = !!(dbs && dbs.realTimeSensing);
     const sys0 = prxSysPrompt(c);
     const last = Math.max(Number(c.prxLastAt) || 0, prxLastTs(c) || 0);
+    const tail = "只写你说出口的话：不要写你的名字、不要把话包在引号里、不要加旁白解释。最多 3 条，每条一行，每行是一条独立的短消息，长度像真的在打字聊天。\n" +
+      "不要说“在吗”“忙吗”这种空话；内容要具体，能对上你的生活、你们之间发生过的事。";
     const sys = (sys0 || "") + "\n\n【主动开口 / PROACTIVE】\n" +
       "现在对方没有说话，是你自己想开口找他，不是在回答谁。\n" +
-      "你清楚地知道现在是几点、距离上次说话过去了多久。隔得越久，你越会自然地把这件事带出来——可以问他一句、说自己也刚想起、抱怨两句、随口讲你正在做什么，都行，但别开口就解释时间，别说“好久没聊了”这类套话。\n" +
-      "只写你说出口的话：不要写你的名字、不要把话包在引号里、不要加旁白解释。最多 3 条，每条一行，每行是一条独立的短消息，长度像真的在打字聊天。\n" +
-      "不要说“在吗”“忙吗”这种空话；内容要具体，能对上你的生活、你们之间发生过的事，或者现在这个时间点该有的状态（刚放学、在吃夜宵、准备睡了……）。";
-    const user = "当前时间：" + prxFmtFull(atTs) +
-      "\n距上次说话：" + (last ? prxFmtGap(atTs - last) : "很久了") +
+      (timeOn
+        ? "你清楚地知道现在是几点、距离上次说话过去了多久。隔得越久，你越会自然地把这件事带出来——可以问他一句、说自己也刚想起、抱怨两句、随口讲你正在做什么，都行，但别开口就解释时间，别说“好久没聊了”这类套话。\n" +
+          "你现在这个钟点该有的状态要自然带出来（刚放学、在吃夜宵、准备睡了……）。\n"
+        : "你并不知道现在几点，也说不出今天几号、星期几。你唯一的感觉是“他好像有一阵子没回我了”。可以就着这个说（比如问他干嘛去了、说自己等了一会儿），但绝对不要报出钟点（几点、上午、下午、晚上几点）、不要报日期或星期、不要编造具体时间。\n") +
+      tail;
+    const user = (timeOn
+      ? "当前时间：" + prxFmtFull(atTs) + "\n距上次说话：" + (last ? prxFmtGap(atTs - last) : "很久了")
+      : "（时间感知关着：不要给任何具体钟点或日期，下面这条只是模糊的时长）\n感觉上次说话是：" + (last ? prxFmtGapRough(atTs - last) : "很久")) +
       "\n最近聊的是：\n" + (prxHistBrief(c, 8) || "（还没聊过）") +
       "\n\n请直接给出你要主动发的 " + count + " 条话，一行一条，不要编号，不要多余说明。";
     let raw = "";
@@ -22500,7 +22520,6 @@ function __mxgMain() {
     if (prxBusy) return "busy";
     const db0 = prxDb();
     if (!db0 || !Array.isArray(db0.characters)) return "nodb";
-    if (!db0.realTimeSensing) return "notime";
     prxBusy = true;
     try {
       const now = Date.now();
@@ -22534,10 +22553,16 @@ function __mxgMain() {
   }
   function prxRefreshUi(c) {
     const db0 = prxDb();
+    const on = !!(db0 && db0.realTimeSensing);
     const warn = document.getElementById("setting-proactive-warn");
-    if (warn) warn.style.display = (db0 && db0.realTimeSensing) ? "none" : "block";
+    if (warn) {
+      warn.textContent = on
+        ? "时间感知开着：Ta 会知道现在几点，说出来的是具体时间。"
+        : "时间感知关着：Ta 只会提你多久没回，不会报钟点。";
+      warn.classList.toggle("is-off", !on);
+    }
     const box = document.getElementById("prx-box");
-    if (box) box.classList.toggle("prx-dim", !(db0 && db0.realTimeSensing));
+    if (box) box.classList.remove("prx-dim");
     const nx = document.getElementById("setting-proactive-next");
     if (nx) {
       const cfg = prxCfg(c || {});
@@ -22600,7 +22625,7 @@ function __mxgMain() {
     if (!document.hidden) setTimeout(function () { try { prxTick(); } catch (e) {} }, 1500);
   });
 
-  /* ================= 聊天记录搜索 + 聊天备份 · v6.53.0 ================= */
+  /* ================= 聊天记录搜索 + 聊天备份 · v6.53.1 ================= */
   function mxgEsc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function mxgP2(n) { return String(n).padStart(2, "0"); }
   function mxgFmtDT(ts) {
