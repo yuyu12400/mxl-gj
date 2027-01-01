@@ -17487,7 +17487,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.53.7";
+  const APP_VERSION = "v6.53.8";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -28474,18 +28474,21 @@ function __mxgMain() {
     }
     saveData();
     renderChatList();
-    if (currentChatType === "private" && currentChatId && !skipBubbles) {
+    if (currentChatType === "private" && currentChatId) {
+      /* v6.53.8：流式气泡是临时占位（data-stream-temp，没有 data-id），流式结束必须换成正式消息，
+         否则译文、重试、点击交互都挂不上去——这才是"只有最后一条有译文"的根因 */
       setTimeout(() => {
         try {
           const ma = document.getElementById("message-area");
+          const temps = ma ? ma.querySelectorAll('[data-stream-temp="1"]') : [];
           const lastOn = ma ? ma.querySelector(".message-wrapper:last-child") : null;
           const lastInData = chat.history.filter((m) => m.role === "assistant" && m.type !== "system" && m.type !== "action").slice(-1)[0];
-          if (lastInData && (!lastOn || !lastOn.getAttribute("data-id") || lastOn.getAttribute("data-id") !== lastInData.id)) {
+          if (temps.length || (lastInData && (!lastOn || !lastOn.getAttribute("data-id") || lastOn.getAttribute("data-id") !== lastInData.id))) {
             renderMessages(false, true);
           }
         } catch (e) {
         }
-      }, 1200);
+      }, skipBubbles ? 200 : 1200);
     }
     try { if (typeof muParseListenIntent === "function") muParseListenIntent(fullResponse); } catch (e) { }
     try { if (typeof muRenderChatList === "function") muRenderChatList(); } catch (e2) { }
@@ -28508,7 +28511,7 @@ function __mxgMain() {
                 if (om && om.role === "assistant" && om.type !== "action" && !om.trans && !om.loading) mxgMaybeTranslate(om, null);
               });
             } catch (eTf) {}
-          }, 150);
+          }, 320);
         }
       }
     } catch (eTf0) {}
