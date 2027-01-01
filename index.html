@@ -10564,31 +10564,43 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
   background:rgba(255,255,255,.95);box-shadow:0 2px 5px rgba(20,20,24,.18);display:none}
 .hw2g .app-icon .icon-edit-btn svg{width:7px;height:7px}
 
-/* ---- 第一页 · 大卡 ---- */
-.hw2-w1{position:absolute;left:22px;top:70px;width:386px;height:280px;border-radius:28px;background:#fff;
+/* ---- 第一页 · 大卡 · 对话版 ---- */
+.hw2-w1{position:absolute;left:22px;top:70px;width:386px;height:288px;border-radius:28px;background:#fff;
   overflow:hidden;box-shadow:0 15px 24px -20px rgba(36,36,40,.6)}
-.hw2-w1 .top{position:absolute;left:0;right:0;top:0;height:150px;overflow:hidden;
-  -webkit-mask-image:linear-gradient(180deg,#000 22%,rgba(0,0,0,0) 100%);
-          mask-image:linear-gradient(180deg,#000 22%,rgba(0,0,0,0) 100%)}
+.hw2-w1 .top{position:absolute;left:0;right:0;top:0;height:108px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 26%,rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(180deg,#000 26%,rgba(0,0,0,0) 100%)}
 .hw2-w1 .top .hw-ph{background:#EDEBED}
 .hw2-w1 .top .hw-cam{top:6px;right:6px;left:auto;transform:none;width:16px;height:16px}
-.hw2-w1 .ava{position:absolute;left:22px;top:96px;width:58px;height:58px;border-radius:50%;overflow:hidden;
-  background:#E9E7EA;box-shadow:0 0 0 3px #fff;z-index:3;display:flex;align-items:center;justify-content:center;
-  font-size:14px;color:#8A8690;font-weight:500}
+.hw2-w1 .ava{position:absolute;left:16px;top:84px;width:42px;height:42px;border-radius:50%;overflow:hidden;
+  background:#E9E7EA;box-shadow:0 0 0 3px #fff,0 6px 12px -8px rgba(36,36,40,.4);z-index:3;
+  display:flex;align-items:center;justify-content:center;font-size:13px;color:#8A8690;font-weight:500}
 .hw2-w1 .ava img{width:100%;height:100%;object-fit:cover}
-.hw2-w1 .tx{position:absolute;left:51px;top:163px;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:10px;letter-spacing:.3px;color:#6E6A72;z-index:4}
-.hw2-w1 .pl{position:absolute;left:100px;top:190px;width:204px;height:30px;border-radius:999px;
-  background:rgba(236,234,239,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;
-  font-size:11.5px;letter-spacing:1.8px;color:#3F3C43;z-index:4}
-.hw2-w1 .pl2{position:absolute;left:30px;top:232px;width:326px;height:34px;border-radius:999px;
-  background:rgba(233,231,236,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,.62);display:flex;align-items:center;justify-content:center;
-  font-size:11px;letter-spacing:1.2px;color:#57545C;z-index:4}
+.hw2-w1 .tx{position:absolute;left:66px;top:88px;right:16px;text-align:left;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:13.5px;font-weight:600;letter-spacing:.3px;color:#3F3C43;z-index:4}
+.hw2-w1 .hw2-dt{position:absolute;left:66px;top:107px;font-size:9px;letter-spacing:.5px;color:#9A96A0;z-index:4}
+.hw2-w1 .hw2-bubs{position:absolute;left:14px;right:14px;top:130px;bottom:42px;overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;gap:6px;z-index:4;-webkit-overflow-scrolling:touch}
+.hw2-w1 .hw2-bubs::-webkit-scrollbar{width:0;height:0}
+.hw2-w1 .bub{max-width:78%;padding:6px 11px;font-size:11px;line-height:1.62;letter-spacing:.2px;
+  color:#4A4750;word-break:break-word;white-space:normal}
+.hw2-w1 .bub-l{align-self:flex-start;background:#F1F0F3;border-radius:15px 15px 15px 5px}
+.hw2-w1 .bub-r{align-self:flex-end;background:rgba(255,255,255,.92);border:1px solid rgba(60,60,70,.12);
+  border-radius:15px 15px 5px 15px;box-shadow:0 4px 10px -9px rgba(36,36,40,.6)}
+.hw2-w1 .pl,.hw2-w1 .pl2{position:static;display:block;width:auto;height:auto;border:0;background:none;padding:0;margin:0;
+  border-radius:0;font-size:inherit;letter-spacing:inherit;color:inherit;white-space:normal;text-align:left;line-height:inherit;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.hw2-w1 .hw2-chatbar{position:absolute;left:13px;right:13px;bottom:8px;height:32px;border-radius:999px;
+  background:#F7F6F8;border:1px solid #EDEAF0;display:flex;align-items:center;gap:7px;padding:0 5px;z-index:5}
+.hw2-w1 .hw2-chatbar .rnd{width:24px;height:24px;flex:none;border-radius:50%;background:#fff;border:1px solid #E7E4EA;
+  display:flex;align-items:center;justify-content:center;color:#8A8690;font-size:12px;line-height:1;padding:0;cursor:pointer}
+.hw2-w1 .hw2-chatbar input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-family:var(--font-family);
+  font-size:10.5px;color:#5B575F;letter-spacing:.2px;padding:0}
+.hw2-w1 .hw2-chatbar input::placeholder{color:#A9A5AE}
 .hw2-w1 .ds{position:absolute;stroke:#54505A;fill:none;z-index:2}
-.hw2-w1 .ds1{right:20px;top:42px;width:11px;height:11px;opacity:.42}
-.hw2-w1 .ds2{right:46px;top:68px;width:8px;height:8px;opacity:.34}
-.hw2-w1 .ds3{right:60px;top:46px;width:5px;height:5px;opacity:.3}
+.hw2-w1 .ds1{right:20px;top:40px;width:11px;height:11px;opacity:.42}
+.hw2-w1 .ds2{right:46px;top:66px;width:8px;height:8px;opacity:.34}
+.hw2-w1 .ds3{right:60px;top:44px;width:5px;height:5px;opacity:.3}
 
 /* ---- 第一页 · 1:1 方图（178，与图标组同宽） ---- */
 .hw2-w2{position:absolute;left:22px;top:364px;width:178px;height:178px;border-radius:24px;overflow:hidden;
@@ -17294,7 +17306,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.49.0";
+  const APP_VERSION = "v6.50.0";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -20781,8 +20793,17 @@ function __mxgMain() {
       + '<div class="top" data-photo-widget="hw2-top">' + hwPh('hw2-top') + hwCam('hw2-top') + '</div>'
       + '<div class="ava" data-photo-widget="hw2-ava">' + (getIcon('hw2-ava') ? '<img src="' + getIcon('hw2-ava') + '" alt="">' : hwTxt('hw2-avaname', '他')) + '</div>'
       + '<div class="tx" data-edit-key="hw2-tx">' + hwTxt('hw2-tx', '他今天回来得很晚') + '</div>'
-      + '<div class="pl" data-edit-key="hw2-pl">' + hwTxt('hw2-pl', '已经第 312 天') + '</div>'
-      + '<div class="pl2" data-edit-key="hw2-tx2">' + hwTxt('hw2-tx2', '今天也想早点见到你') + '</div>'
+      + '<div class="hw2-dt">' + hw2TodayLabel() + '</div>'
+      + '<div class="hw2-bubs">'
+      + '<div class="bub bub-l"><span class="pl" data-edit-key="hw2-pl">' + hwTxt('hw2-pl', '已经第 312 天') + '</span></div>'
+      + '<div class="bub bub-r"><span class="pl2" data-edit-key="hw2-tx2">' + hwTxt('hw2-tx2', '今天也想早点见到你') + '</span></div>'
+      + hw2ChatHTML()
+      + '</div>'
+      + '<div class="hw2-chatbar">'
+      + '<button type="button" class="rnd" id="hw2-plus" aria-label="更多">＋</button>'
+      + '<input id="hw2-input" type="text" placeholder="说点什么…" enterkeyhint="send" autocomplete="off">'
+      + '<button type="button" class="rnd" id="hw2-send" aria-label="发送">↑</button>'
+      + '</div>'
       + '<svg class="ds ds1" viewBox="0 0 24 24" stroke-width="1.2"><path d="M12 3l2.2 6.1L21 12l-6.8 2.9L12 21l-2.2-6.1L3 12l6.8-2.9z"/></svg>'
       + '<svg class="ds ds2" viewBox="0 0 24 24" stroke-width="1.3"><path d="M12 6v12M6 12h12"/></svg>'
       + '<svg class="ds ds3" viewBox="0 0 24 24" stroke-width="1.6"><circle cx="12" cy="12" r="7"/></svg>'
@@ -20891,6 +20912,52 @@ function __mxgMain() {
 
     homeScreen.innerHTML = homeScreenHTML;
     try { applyVersionLabels(); } catch (e) {}
+    (function () {
+      var bb = document.querySelector("#home-screen .hw2-bubs");
+      if (bb) { try { bb.scrollTop = bb.scrollHeight; } catch (e) {} }
+    })();
+    if (!window.__hw2ChatBound) {
+      window.__hw2ChatBound = 1;
+      window.hw2ChatSend = function (raw) {
+        var t = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+        if (!t) return false;
+        db.hw2Chats = Array.isArray(db.hw2Chats) ? db.hw2Chats : [];
+        db.hw2Chats.push(t);
+        try { saveData(); } catch (e) {}
+        var box = document.querySelector("#home-screen .hw2-bubs");
+        if (box) {
+          var d = document.createElement("div");
+          d.className = "bub bub-r hw2-mine";
+          d.textContent = t;
+          box.appendChild(d);
+          box.scrollTop = box.scrollHeight;
+        }
+        var inp = document.getElementById("hw2-input");
+        if (inp) inp.value = "";
+        try { showToast("已收进小卡"); } catch (e) {}
+        return true;
+      };
+      document.addEventListener("click", function (e) {
+        if (!e.target || !e.target.closest) return;
+        if (e.target.closest("#hw2-send")) {
+          e.preventDefault(); e.stopPropagation();
+          var i = document.getElementById("hw2-input");
+          window.hw2ChatSend(i ? i.value : "");
+          return;
+        }
+        if (e.target.closest("#hw2-plus")) {
+          e.preventDefault(); e.stopPropagation();
+          var i2 = document.getElementById("hw2-input");
+          if (i2) i2.focus();
+        }
+      }, true);
+      document.addEventListener("keydown", function (e) {
+        if (e.target && e.target.id === "hw2-input" && e.key === "Enter") {
+          e.preventDefault(); e.stopPropagation();
+          window.hw2ChatSend(e.target.value);
+        }
+      }, true);
+    }
 
 
     window.hwUploadSong = function () {
@@ -21260,6 +21327,21 @@ function __mxgMain() {
     });
     ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
     inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") ov.querySelector("#bte-save").click(); });
+  }
+  function hw2TodayLabel() {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return "今天 · " + pad(d.getMonth() + 1) + "月" + pad(d.getDate()) + "日";
+  }
+  function hw2ChatHTML() {
+    var list = (window.db && Array.isArray(window.db.hw2Chats)) ? window.db.hw2Chats : [];
+    var out = "";
+    for (var i = 0; i < list.length; i++) {
+      var t = String(list[i] == null ? "" : list[i]).trim();
+      if (!t) continue;
+      out += '<div class="bub bub-r hw2-mine">' + escapeHtml(t) + "</div>";
+    }
+    return out;
   }
   function showWidgetTextEditor(key, current) {
     const ov = document.createElement("div");
