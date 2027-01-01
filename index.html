@@ -14142,8 +14142,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                       <p class="cs-stat" id="cs-vo-stat">尚未测试</p>
                     </div>
                     <div class="cs-sec">
-                      <div class="cs-h"><b>PLAYBACK</b><em>新消息到了就念</em></div>
-                      <div class="cs-sw"><span>新语音自动播放</span><i class="tg" id="cs-vo-autoread"></i></div>
+                      <div class="cs-h"><b>PLAYBACK</b><em>点语音条才出声</em></div>
                       <div class="cs-sw"><span>旁白不读</span><i class="tg" id="cs-vo-skipnar"></i></div>
                     </div>
                     <button type="button" class="cs-link" id="cs-vo-open">去设置里加新声音 / 填 Key</button>
@@ -14669,6 +14668,11 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
 .csv .cs-bindrow input{flex:1;min-width:0;border:none;border-bottom:1px solid var(--ink);background:none;font-family:inherit;font-size:14px;padding:7px 0;color:var(--ink);}
 .csv .cs-bindrow button{flex:none;border:1px solid var(--ink);background:none;border-radius:999px;font-family:inherit;font-size:11px;padding:7px 13px;cursor:pointer;color:var(--ink);}
 .csv .cs-bindrow button.solid{background:var(--ink);color:#fff;}
+
+/* ===== 设置页整体字号收一档（用户：整体再小一点） ===== */
+#api-settings-screen .stg-views{zoom:.93;}
+#api-settings-screen .stg-hero-t{font-size:25px;}
+#api-settings-screen .stg-hero-sub{font-size:8px;}
 </style>
 
 <style id="mxg-trans-css">
@@ -17747,8 +17751,7 @@ function __mxgMain() {
       </div>
 
       <div class="vo-sec">
-        <div class="vo-h"><b>05 PLAYBACK</b><em>角色发语音才念 · 点语音条可重听</em></div>
-        <div class="vo-sw"><span>新语音自动播放</span><i class="tg" id="vo-autoread"></i></div>
+        <div class="vo-h"><b>05 PLAYBACK</b><em>点语音条才出声 · 听几遍都不重复请求</em></div>
         <div class="vo-sw"><span>旁白不读</span><i class="tg" id="vo-skipnar"></i></div>
       </div>
     </section>
@@ -17841,7 +17844,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.57.1";
+  const APP_VERSION = "v6.57.2";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -28898,7 +28901,6 @@ function __mxgMain() {
         }
       }
     } catch (eTf0) {}
-    try { if (window.__mgVoiceMaybeRead) setTimeout(function () { window.__mgVoiceMaybeRead(chat); }, 700); } catch (eVRD) {}
   }
   function setupImageRecognition() {
     imageRecognitionBtn.addEventListener("click", () => {
@@ -34869,7 +34871,6 @@ function __mxgMain() {
         provider: x.provider === "elevenlabs" ? "elevenlabs" : "minimax"
       };
     });
-    if (typeof v.autoRead !== "boolean") v.autoRead = true;
     if (typeof v.skipNarration !== "boolean") v.skipNarration = true;
     return v;
   }
@@ -35266,8 +35267,7 @@ function __mxgMain() {
     chipSel("vo-mm-region", v.mm.region || "cn");
     chipSel("vo-mm-model", v.mm.model || "speech-2.8-turbo");
     chipSel("vo-el-model", v.el.model || "eleven_v4_turbo");
-    const ar = document.getElementById("vo-autoread"), sn = document.getElementById("vo-skipnar");
-    if (ar) ar.classList.toggle("on", !!v.autoRead);
+    const sn = document.getElementById("vo-skipnar");
     if (sn) sn.classList.toggle("on", !!v.skipNarration);
     mgVoiceRenderPresetList();
     mgVoiceRenderBindChips();
@@ -35295,7 +35295,7 @@ function __mxgMain() {
     mgVoiceToast(hit ? "已更新预设名字" : "已存为预设");
   }
   function mgVoiceTogglePlayback(id) {
-    mgVoiceSaveField(function (v) { if (id === "vo-autoread" || id === "cs-vo-autoread") v.autoRead = !v.autoRead; else v.skipNarration = !v.skipNarration; });
+    mgVoiceSaveField(function (v) { v.skipNarration = !v.skipNarration; });
   }
   function mgVoiceOpenSettings() {
     try {
@@ -35335,7 +35335,7 @@ function __mxgMain() {
         });
         return;
       }
-      const tg = t.closest("#vo-autoread, #vo-skipnar, #cs-vo-autoread, #cs-vo-skipnar");
+      const tg = t.closest("#vo-skipnar, #cs-vo-skipnar");
       if (tg) { mgVoiceTogglePlayback(tg.id); return; }
 
       if (t.id === "vo-preset-save") { mgVoiceSavePreset(); return; }
@@ -35541,8 +35541,7 @@ function __mxgMain() {
       html += '<button type="button" class="chip ghost" data-cpid="manual">+ 手填 ID</button>';
       host.innerHTML = html;
     }
-    const ar = document.getElementById("cs-vo-autoread"), sn = document.getElementById("cs-vo-skipnar");
-    if (ar) ar.classList.toggle("on", !!v.autoRead);
+    const sn = document.getElementById("cs-vo-skipnar");
     if (sn) sn.classList.toggle("on", !!v.skipNarration);
   }
   /* ===== 从账号拉取音色：MiniMax get_voice / ElevenLabs voices ===== */
@@ -35747,36 +35746,8 @@ function __mxgMain() {
   window.__mgVoiceIdFor = mgVoiceIdFor;
   window.__mgVoiceCfg = mgVoiceCfg;
   window.__mgVoicePlain = mgVoicePlain;
-  /* 新消息自动朗读：只念「角色真的发了语音」的那条，普通文字不自动出声 */
-  window.__mgVoiceMaybeRead = async function (chat) {
-    try {
-      const cfg = mgVoiceCfg();
-      if (cfg.enabled === false) return;
-      if (!cfg.provider || !cfg.autoRead || !mgVoiceReady()) return;
-      if (!chat || chat.id !== currentChatId || currentChatType !== "private") return;
-      const h = chat.history || [];
-      let m = null;
-      for (let i = h.length - 1; i >= 0; i--) {
-        const x = h[i];
-        if (x && x.role === "assistant" && x.type !== "action" && x.type !== "system" && x.status !== "revoked") { m = x; break; }
-      }
-      if (!m || m.__mgSpoke) return;
-      /* 语音条以外不读 */
-      const vm = String(m.content || "").match(/\[[^\]]{0,20}?的语音：([\s\S]*?)\]/);
-      if (!vm) return;
-      m.__mgSpoke = 1;
-      const txt = String(vm[1] || "").trim();
-      if (!txt) return;
-      const blob = await mgvEnsureAudio(m.id, txt, chat.id);
-      const audio = await mgVoicePlay(blob);
-      try {
-        const w = document.querySelector('.message-wrapper[data-id="' + m.id + '"] .voice-bubble');
-        if (w) mgvMarkPlaying(w, audio);
-      } catch (eMark) {}
-    } catch (e) {
-      try { console.warn("[voice]", (e && e.message) || e); } catch (e2) {}
-    }
-  };
+  /* 自动播放已取消：语音只在用户点语音条时才出声（点几次都读缓存，不重复请求） */
+  window.__mgVoiceMaybeRead = function () { return; };
   /* 语音条播放态：波形跳动，播完自动复位 */
   function mgvMarkPlaying(el, audio) {
     if (!el) return;
