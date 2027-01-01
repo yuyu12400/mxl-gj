@@ -943,6 +943,20 @@
         .call-input-row input { flex: 1; border-radius: 22px; border: none; padding: 10px 16px; background: rgba(255,255,255,0.15); color: #fff; font-size: calc(var(--app-fs, 1) * 14px); outline: none; }
         .call-input-row input::placeholder, .call-input-row textarea::placeholder { color: rgba(255,255,255,0.5); }
         .call-controls { display: flex; justify-content: center; gap: 7px; padding: 10px 4px 24px; align-items: center; }
+        /* ===== 通话回顾页（v6.61.2） ===== */
+        #call-log-screen { background: radial-gradient(120% 70% at 50% 0%, #2b2b31 0%, #17171b 58%, #101013 100%); }
+        .clog-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px; background: rgba(16,16,19,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.06); }
+        .clog-back { width: 34px; height: 34px; flex: 0 0 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 19px; line-height: 1; padding: 0 0 2px; cursor: pointer; font-family: inherit; }
+        .clog-meta { min-width: 0; }
+        .clog-t { color: #fff; font-size: calc(var(--app-fs, 1) * 13.5px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .clog-s { color: rgba(255,255,255,.48); font-size: calc(var(--app-fs, 1) * 10.5px); margin-top: 3px; }
+        .clog-list { flex: 1; overflow-y: auto; padding: 14px 14px 40px; display: flex; flex-direction: column; gap: 9px; }
+        .clog-empty { color: rgba(255,255,255,.45); font-size: 12px; text-align: center; padding: 46px 0; }
+        .clog-sum { align-self: stretch; margin-top: 8px; padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.78); font-size: calc(var(--app-fs, 1) * 11.5px); line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+        .clog-sum b { display: block; margin-bottom: 5px; color: rgba(255,255,255,.92); font-size: calc(var(--app-fs, 1) * 10.5px); letter-spacing: .04em; }
+        .call-replay-btn { display: inline-block; margin-left: 4px; padding: 2px 9px; border-radius: 999px; background: rgba(120,180,255,.16); color: #2f6fd0; font-size: calc(var(--app-fs, 1) * 11.5px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .call-replay-btn:active { background: rgba(120,180,255,.3); }
+        #call-log-screen .cm-char { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .call-ctrl { background: rgba(255,255,255,0.14); border: none; color: #fff; border-radius: 50%; width: 46px; height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: calc(var(--app-fs, 1) * 10px); cursor: pointer; }
         .call-ctrl svg { width: 19px; height: 19px; }
         .call-ctrl.active { background: rgba(255,255,255,0.38); }
@@ -14089,6 +14103,17 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         </div>
     </div>
     <!-- Private Chat Settings (独立页面) -->
+    <!-- ===== 通话回顾（挂断后回看原记录 / 重听原声） ===== -->
+    <div id="call-log-screen" class="screen">
+        <div class="clog-top">
+            <button id="clog-back" class="clog-back" aria-label="返回">‹</button>
+            <div class="clog-meta">
+                <div class="clog-t" id="clog-title">通话记录</div>
+                <div class="clog-s" id="clog-sub"></div>
+            </div>
+        </div>
+        <div class="clog-list" id="clog-list"></div>
+    </div>
     <!-- ===== 语音/视频通话 ===== -->
     <div id="call-screen" class="screen">
         <div class="call-bg" id="call-bg"></div>
@@ -18044,7 +18069,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.61.1";
+  const APP_VERSION = "v6.61.2";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -21155,6 +21180,20 @@ function __mxgMain() {
     setupTimeSenseToggles();
     setupArchiveSystem();
     setupCallSystem();
+    /* v6.61.2 · 一次性清理：旧版本 pushMemory 被旅行模块同名函数覆盖，写进记忆库的全是
+       "call"/"online"/"forum"/"couple" 这种一个词，角色当然读不到任何事。这里清掉，重记新的。 */
+    try {
+      if (!localStorage.getItem("mxg_mem_purged_6112")) {
+        const _junk = /^(call|voice|video|online|offline|group|forum|dynamic|comment|couple|travel|summary|manual|diary|phone)$/i;
+        let _n = 0;
+        (db.memories || []).forEach(function (m) {
+          const _t = String((m && (m.content || m.summary || m.title)) || "").trim();
+          if (m && (_junk.test(_t) || (_t.length <= 8 && m.source === "travel"))) { m.status = "archived"; m.purged_6112 = 1; _n++; }
+        });
+        if (_n) { try { saveData(); } catch (eS) {} }
+        localStorage.setItem("mxg_mem_purged_6112", "1");
+      }
+    } catch (ePurge) {}
     setupDynamicSystem();
     setupOfflineAppSystem();
     setupWritingsSystem();
@@ -27605,6 +27644,23 @@ function __mxgMain() {
     }
 
 
+    /* v6.61.2 · 把"我们真的通过电话"这件事交给模型
+       原来挂断只往聊天里塞一条 role:system 的卡片（content 还带 HTML），模型基本读不到，
+       于是角色永远不知道打过电话、谁挂的。这里显式注入最近的通话事实。 */
+    try {
+      const _callRows = (character.history || []).filter(function (m) { return m && m.type === "call_end"; }).slice(-3);
+      if (_callRows.length) {
+        let _ct = "\n【最近的通话·真实发生过】\n你和「" + mn + "」之间确实打过下面这些电话（这是你的真实经历，不是想象、不是听别人说的）：\n";
+        _callRows.forEach(function (m) {
+          const when = mxgCallClock(m.createdAt || m.timestamp || Date.now());
+          const plain = mxgCallPlainOf(m);
+          _ct += "- " + when + "　" + (plain || "通话内容没有留下记录") + "\n";
+        });
+        _ct += "通话和文字是两回事，但通话里说过的话一样算数：聊到这些内容、或对方提起「刚才打电话」的时候，你要按上面这些真实经历接话，语气按你自己的性格来；不要装作没打过，也不要编造通话里没发生的事（没记录的部分就说记不太清）。挂断这件事已经发生，电话是对方按掉的；你有意见、介意、松一口气都行，但要知道电话已经结束了。\n";
+        prompt += _ct;
+      }
+    } catch (eCallRows) {}
+
     /* 末尾再压一次：长提示里中段规则容易被稀释 */
     try {
       const _olEndRaw = String(character.outputLang || "").trim();
@@ -28014,7 +28070,7 @@ function __mxgMain() {
             }).filter((p) => p);
             if (!prefaceUsed) parts.unshift({ text: preface });
           } else {
-            parts = [{ text: preface + String(msg.content || "") }];
+            parts = [{ text: preface + ((msg.role !== "assistant" && msg.role !== "user") ? mxgStripHtmlForAi(msg.content || "") : String(msg.content || "")) }];
           }
           return { role, parts };
         }).filter((c) => c.parts && c.parts.length);
@@ -28088,7 +28144,14 @@ function __mxgMain() {
           } else {
             content = preface + String(msg.content || "");
           }
-          messages.push({ role: msg.role, content });
+          /* v6.61.2 · 中间 role:system 的卡片（通话已结束等）很多中转会直接丢掉甚至报错，
+             归一成 user 并把 HTML 剥成纯文本，模型才真的读得到"我们刚通过电话" */
+          const _apiRole = msg.role === "assistant" ? "assistant" : "user";
+          let _apiContent = content;
+          if (msg.role !== "assistant" && msg.role !== "user") {
+            _apiContent = typeof content === "string" ? mxgStripHtmlForAi(content) : (content && content[0] && String(content[0].text || "") ? mxgStripHtmlForAi(String(content[0].text || "")) : String(msg.content || ""));
+          }
+          messages.push({ role: _apiRole, content: _apiContent });
         });
         // 电影房：把当前视频帧作为图片一起发给 AI（像视频电话一样看到画面）
         if (_mvRoom) {
@@ -31763,6 +31826,31 @@ function __mxgMain() {
     });
   }
   window.chatHistoryView = chatHistoryView;
+  /* ===== 通话记录可读文本 =====
+     1) 系统卡片（通话已结束）的 content 里塞了 HTML 折叠块，直接丢给模型会变成一堆 class= 噪声；
+     2) 所以统一走 strip + 结构化成一句人能读懂的话，上下文注入和记忆写入都用这一句。 */
+  function mxgStripHtmlForAi(s) {
+    return String(s == null ? "" : s)
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<\/(div|p|li)>/gi, " ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/▸ 通话总结（点击展开）/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function mxgCallPlainOf(msg) {
+    if (!msg) return "";
+    if (msg.callPlain) return String(msg.callPlain);
+    const raw = mxgStripHtmlForAi(msg.content || "");
+    return raw.replace(/通话总结（点击展开）/g, "").replace(/\s+/g, " ").trim();
+  }
+  function mxgCallClock(ts) {
+    const d = new Date(Number(ts) || Date.now());
+    const p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "/" + p(d.getMonth() + 1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  window.mxgStripHtmlForAi = mxgStripHtmlForAi;
+  window.mxgCallPlainOf = mxgCallPlainOf;
   function memMaskKey(mem) {
     if (mem && typeof mem.maskId === "string") return mem.maskId;
     const cid = mem && (mem.charId || mem.chatId);
@@ -33640,7 +33728,7 @@ function __mxgMain() {
     let _relMem = "";
     try { _relMem = MemoryOS.context(char.id, (activeCall ? activeCall.history.map(function (m) { return String(m.content || ""); }).join(" ") : ""), "call", 1600) || ""; } catch (e) {}
     const _callElapsed = activeCall && !activeCall.ended ? fmtDur(Math.round((Date.now() - activeCall.startTs) / 1e3)) : "00:00";
-    const callLogs = (char.history || []).filter(function (m) { return m.type === "call_end"; }).slice(-3).map(function (m) { return String(m.content || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(); }).join("\n");
+    const callLogs = (char.history || []).filter(function (m) { return m.type === "call_end"; }).slice(-3).map(function (m) { return mxgCallPlainOf(m); }).filter(Boolean).join("\n");
     let _callLangBlock = "";
     try {
       const _olCall = String(char.outputLang || "").trim();
@@ -34038,7 +34126,7 @@ function __mxgMain() {
       switchScreen("home-screen");
       return;
     }
-    const endMsg = { id: "call_end_" + Date.now(), role: "system", type: "call_end", content: "\u901A\u8BDD\u5DF2\u7ED3\u675F \xB7 " + kind + " \xB7 \u65F6\u957F " + durText, createdAt: Date.now() };
+    const endMsg = { id: "call_end_" + Date.now(), role: "system", type: "call_end", content: "\u901A\u8BDD\u5DF2\u7ED3\u675F \xB7 " + kind + " \xB7 \u65F6\u957F " + durText, createdAt: Date.now(), callRecId: "cl_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), callPlain: "\u901A\u8BDD\u5DF2\u7ED3\u675F \xB7 " + kind + " \xB7 \u65F6\u957F " + durText + "\uFF0C\u7531\u5BF9\u65B9\uFF08\u6211\uFF09\u6309\u6389\u6302\u65AD", callSummary: "" };
     if (!Array.isArray(chat.history)) chat.history = [];
     chat.history.push(stampMask(endMsg, chat));
     try { await saveData(); } catch (e) {}
@@ -34065,18 +34153,138 @@ function __mxgMain() {
         }
       }
       if (!summaryText) summaryText = callLocalSummary(was, durText);
-      if (summaryText) {
-        try { pushMemory(was.charId, "call", "\uFF08" + kind + "\u603B\u7ED3\xB7" + durText + "\uFF09" + summaryText, "fact", resolveMaskForChat(was.charId) || ""); } catch (e) {}
-        try { await saveData(); } catch (e) {}
-        const em = chat.history.find((x) => x.id === endMsg.id);
-        if (em) {
-          em.content = "\u901A\u8BDD\u5DF2\u7ED3\u675F \xB7 " + kind + " \xB7 \u65F6\u957F " + durText + '\u3000<span class="call-summary-toggle" data-toggle="' + em.id + '">\u25B8 \u901A\u8BDD\u603B\u7ED3\uFF08\u70B9\u51FB\u5C55\u5F00\uFF09</span><div class="call-summary-body" id="call-sum-' + em.id + '" style="display:none; margin-top:6px; padding:8px 10px; background:#f6f6f8; border-radius:8px; font-size:12px; line-height:1.6; white-space:pre-wrap; word-break:break-word;">' + escapeHtml(summaryText) + "</div>";
-        }
-        try { await saveData(); } catch (e) {}
-        if (currentChatType === "private" && currentChatId === was.charId) renderMessages(false, true);
+      /* v6.61.2 · 挂断后的三件事一起做：可读文本 / 记忆 / 原声归档 */
+      const _maskId = resolveMaskForChat(was.charId) || "";
+      const _startClock = mxgCallClock(was.startTs);
+      const _plainLine = "通话已结束 · " + kind + " · 时长 " + durText + " · " + _startClock + " 开始，通话由对方（我）主动拨出，最后也是对方按掉挂断的"
+        + (summaryText ? "。通话要点：" + summaryText : "");
+      const em = chat.history.find((x) => x.id === endMsg.id);
+      if (em) {
+        em.callPlain = _plainLine;
+        em.callSummary = summaryText || "";
+        em.callRecId = endMsg.callRecId || "";
+        em.content = "\u901A\u8BDD\u5DF2\u7ED3\u675F \xB7 " + kind + " \xB7 \u65F6\u957F " + durText
+          + '<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="call-replay-btn" data-rec="' + em.callRecId + '">\u21BA \u56DE\u987E\u539F\u58F0</span>'
+          + (summaryText ? '<span class="call-summary-toggle" data-toggle="' + em.id + '">\u25B8 \u901A\u8BDD\u603B\u7ED3\uFF08\u70B9\u51FB\u5C55\u5F00\uFF09</span></div><div class="call-summary-body" id="call-sum-' + em.id + '" style="display:none; margin-top:6px; padding:8px 10px; background:#f6f6f8; border-radius:8px; font-size:12px; line-height:1.6; white-space:pre-wrap; word-break:break-word;">' + escapeHtml(summaryText) + "</div>" : "</div>");
       }
+      /* 记忆：写成一句"真的发生过通话"的事件，类型走 core（在 MemoryOS 的注入白名单里），必须带 mask */
+      try { pushMemory(was.charId, "call", "（" + kind + "\xB7" + _startClock + "\xB7" + durText + "\uFF09" + "我主动给TA打了" + kind + "\uFF0C聊完由我挂断了电话\u3002" + (summaryText ? "通话内容：" + summaryText : ""), "fact", _maskId); } catch (e) {}
+      /* 归档：挂断后随时可以回看原始记录、重听原声（音频本体在 IDB 的 callv:<seg>） */
+      try {
+        if (!db.callLogs || typeof db.callLogs !== "object") db.callLogs = {};
+        const _cidKey = String(was.charId);
+        const _recId = endMsg.callRecId || ("cl_" + endMsg.id);
+        const _rec = {
+          id: _recId,
+          type: was.type || "voice",
+          startTs: was.startTs || Date.now(),
+          endTs: Date.now(),
+          dur: dur,
+          summary: summaryText || "",
+          maskId: _maskId,
+          history: (was.history || []).filter(function (m) { return m && (String(m.content || "").trim() || m.sound); }).map(function (m) {
+            return { id: m.id || "", role: m.role === "user" ? "user" : "assistant", content: String(m.content || ""), trans: String(m.trans || ""), sound: String(m.sound || ""), seg: String(m.seg || m.id || "") };
+          })
+        };
+        db.callLogs[_cidKey] = [_rec].concat((db.callLogs[_cidKey] || []).filter(function (r) { return r && r.id !== _recId; })).slice(0, 30);
+        if (em) em.callRecId = _recId;
+      } catch (eLog) { console.warn("[通话归档] 失败", eLog); }
+      try { await saveData(); } catch (e) {}
+      if (currentChatType === "private" && currentChatId === was.charId) renderMessages(false, true);
     })();
   }
+  /* ===== 通话回顾：挂断后随时回看原始记录 + 重听原声（v6.61.2） ===== */
+  let clogRec = null, clogAudio = null, clogEl = null;
+  function callLogStop() {
+    if (clogAudio) { try { clogAudio.pause(); } catch (eP) {} clogAudio = null; }
+    if (clogEl) { try { clogEl.classList.remove("on"); } catch (eC) {} clogEl = null; }
+  }
+  function callLogFind(recId) {
+    const all = (db.callLogs && typeof db.callLogs === "object") ? db.callLogs : {};
+    let rec = null, cid = "";
+    Object.keys(all).forEach(function (k) {
+      (all[k] || []).forEach(function (r) { if (r && !rec && r.id === recId) { rec = r; cid = k; } });
+    });
+    return rec ? { rec: rec, charId: cid } : null;
+  }
+  function callLogOpen(recId) {
+    const hit = callLogFind(recId);
+    if (!hit) { mgVoiceToast("这条通话记录没存下来（可能是旧版本的通话）"); return; }
+    clogRec = hit.rec;
+    clogRec.charId = hit.charId;
+    const c = (db.characters || []).find(function (x) { return String(x.id) === String(hit.charId); });
+    const titleEl = document.getElementById("clog-title");
+    const subEl = document.getElementById("clog-sub");
+    const box = document.getElementById("clog-list");
+    if (!titleEl || !box) return;
+    titleEl.textContent = (c ? (c.remarkName || c.realName) : "角色") + " · " + (clogRec.type === "video" ? "视频通话" : "语音通话");
+    if (subEl) subEl.textContent = mxgCallClock(clogRec.startTs) + " · 时长 " + fmtDur(clogRec.dur || 0);
+    box.innerHTML = "";
+    const hist = Array.isArray(clogRec.history) ? clogRec.history : [];
+    if (!hist.length) {
+      box.innerHTML = '<div class="clog-empty">这次通话没留下台词</div>';
+    } else {
+      hist.forEach(function (m) {
+        if (m.role === "user") {
+          box.insertAdjacentHTML("beforeend", '<div class="cm-user">' + escapeHtml(m.content || "") + "</div>");
+          return;
+        }
+        if (m.sound) box.insertAdjacentHTML("beforeend", '<div class="cm-sys">' + escapeHtml(m.sound) + "</div>");
+        const txt = String(m.content || "").trim();
+        if (!txt) return;
+        box.insertAdjacentHTML("beforeend", '<div class="cm-row"><div class="cm-char" data-clseg="' + escapeHtml(m.id || m.seg || "") + '" title="点气泡重听这段原声">' + escapeHtml(txt) + '<i class="cm-ico"><b></b><b></b><b></b></i></div></div>');
+        if (m.trans && String(m.trans).trim()) box.insertAdjacentHTML("beforeend", '<div class="cm-trans">' + escapeHtml(String(m.trans).trim()) + "</div>");
+      });
+    }
+    if (clogRec.summary) {
+      box.insertAdjacentHTML("beforeend", '<div class="clog-sum"><b>通话总结</b><div>' + escapeHtml(clogRec.summary) + "</div></div>");
+    }
+    box.scrollTop = 0;
+    /* 这屏原本嵌在聊天容器里，会被 body 直子的 chat-room-screen（fixed z40）盖住，打开时提到 body 顶层 */
+    const _scr = document.getElementById("call-log-screen");
+    if (_scr && _scr.parentElement !== document.body) { try { document.body.appendChild(_scr); } catch (eMv) {} }
+    switchScreen("call-log-screen");
+  }
+  function callLogSegText(seg) {
+    const hist = (clogRec && clogRec.history) || [];
+    const key = String(seg || "");
+    const lines = hist.filter(function (m) { return m && m.role !== "user" && (String(m.id || "") === key || String(m.seg || "") === key); })
+      .map(function (m) { return String(m.content || "").trim(); }).filter(Boolean);
+    if (!lines.length) return "";
+    return (typeof mgVoiceJoinLines === "function") ? mgVoiceJoinLines(lines) : lines.join("\n");
+  }
+  async function callLogPlay(seg, el) {
+    if (!clogRec || !seg) return;
+    if (clogEl === el && clogAudio) { callLogStop(); return; }
+    callLogStop();
+    let blob = null;
+    try { blob = await mgvIdbGet(callAudioKey(seg)); } catch (eG) {}
+    if (!blob || !blob.size) {
+      /* 没缓存过（通话时静音跳过 / 早于本次更新）→ 按当时那段文字现场合成一次，写回缓存 */
+      const text = callLogSegText(seg);
+      if (!text) { mgVoiceToast("这段没有留下文字"); return; }
+      try {
+        blob = await mgVoiceTTS(text, clogRec.charId, false, "");
+        if (blob && blob.size) { try { mgvIdbPut(callAudioKey(seg), blob); } catch (eP) {} }
+      } catch (eT) { mgVoiceToast("原声没能补回来：" + ((eT && eT.message) || "这个角色可能还没绑定音色")); return; }
+    }
+    if (!blob || !blob.size) { mgVoiceToast("这段没存下原声"); return; }
+    try {
+      const a = await mgVoicePlay(blob);
+      clogAudio = a; clogEl = el;
+      try { el.classList.add("on"); } catch (eA) {}
+      const fin = function () { if (clogEl === el) { clogEl = null; clogAudio = null; } try { el.classList.remove("on"); } catch (eR) {} };
+      a.addEventListener("ended", fin, { once: true });
+      a.addEventListener("error", fin, { once: true });
+    } catch (eP) { mgVoiceToast("播放失败：" + ((eP && eP.message) || "")); }
+  }
+  function callLogCount(charId) {
+    const all = (db.callLogs && typeof db.callLogs === "object") ? db.callLogs : {};
+    return (all[String(charId)] || []).length;
+  }
+  window.callLogOpen = callLogOpen;
+  window.callLogPlay = callLogPlay;
+
   function minimizeCall() {
     if (!activeCall || activeCall.ended) return;
     activeCall.minimized = true;
@@ -34117,6 +34325,27 @@ function __mxgMain() {
           body.style.display = open ? "none" : "block";
           tg.innerHTML = open ? "\u25B8 \u901A\u8BDD\u603B\u7ED3\uFF08\u70B9\u51FB\u5C55\u5F00\uFF09" : "\u25BE \u901A\u8BDD\u603B\u7ED3\uFF08\u70B9\u51FB\u6536\u8D77\uFF09";
         }
+        return;
+      }
+      /* \u56DE\u987E\u539F\u58F0\uFF1A\u804A\u5929\u91CC\u90A3\u6761\u201C\u901A\u8BDD\u5DF2\u7ED3\u675F\u201D\u5361\u7247\u4E0A\u7684\u6309\u94AE */
+      const rb = e.target.closest(".call-replay-btn");
+      if (rb) {
+        e.preventDefault();
+        const rid = rb.dataset.rec;
+        if (rid) callLogOpen(rid);
+        return;
+      }
+      /* \u56DE\u987E\u9875\uFF1A\u70B9\u6C14\u6CE1\u91CD\u542C\u5F53\u5E74\u90A3\u6BB5\u539F\u58F0 */
+      const segEl = e.target.closest("[data-clseg]");
+      if (segEl) {
+        e.preventDefault();
+        callLogPlay(segEl.dataset.clseg, segEl);
+        return;
+      }
+      if (e.target.closest("#clog-back")) {
+        e.preventDefault();
+        callLogStop();
+        switchScreen("chat-room-screen");
       }
     });
     (_e = document.getElementById("call-input")) == null ? void 0 : _e.addEventListener("keydown", (e) => {
@@ -69869,7 +70098,7 @@ function wb2DeleteEntry() {
   }
 
   // 旅行记忆按角色写回 db.memories，并触发主存档
-  function pushMemory(charIds, text, meta){
+  function pushTravelMemory(charIds, text, meta){
     var d = getDB(); if(!d || !Array.isArray(d.memories)) return {ok:false, reason:'NO_DB'};
     if(!Array.isArray(charIds)) charIds = [charIds];
     var now = Date.now(), n = 0;
@@ -70050,7 +70279,7 @@ function wb2DeleteEntry() {
     return out;
   }
   window.__mxgTravelHost = { open:open, close:close, getChars:getChars, callAI:callAI, genImage:genImage, genImages:genImages, getUi:getUi,
-    pushMemory:pushMemory, getMemories:getMemories, apiCfg:apiCfg, toast:toast, getMe:getMe,
+    pushMemory:pushTravelMemory, getMemories:getMemories, apiCfg:apiCfg, toast:toast, getMe:getMe,
     getUi:function(){
       var out={ fontScale:1, lang:'zh' };
       try { var d=getDB(); if(d && d.fontScale) out.fontScale = +d.fontScale || 1; } catch(e){}
