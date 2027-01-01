@@ -897,6 +897,9 @@
         .call-messages { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 9px; scroll-behavior: smooth; }
         .cm-user { align-self: flex-end; background: rgba(255,255,255,0.95); color: #141416; border-radius: 14px 14px 4px 14px; padding: 8px 12px; max-width: 74%; font-size: calc(var(--app-fs, 1) * 14px); line-height: 1.5; word-break: break-word; }
         .cm-char { align-self: flex-start; background: rgba(255,255,255,0.16); color: #fff; border-radius: 4px 14px 14px 14px; padding: 9px 12px; max-width: 80%; font-size: calc(var(--app-fs, 1) * 14px); line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+        .cm-trans { align-self: flex-start; max-width: 80%; padding: 0 3px; margin-top: -4px; font-size: calc(var(--app-fs, 1) * 12px); line-height: 1.55; color: rgba(255,255,255,0.56); word-break: break-word; }
+        .cm-char.speaking { background: rgba(255,255,255,0.27); box-shadow: 0 0 0 1px rgba(255,255,255,0.16); }
+        .cm-char { transition: background .2s ease, box-shadow .2s ease; }
         .cm-sys { align-self: center; font-size: calc(var(--app-fs, 1) * 11px); color: rgba(255,255,255,0.6); font-style: italic; text-align: center; padding: 2px 12px; line-height: 1.5; }
         .call-summary { align-self: center; width: 92%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 12px; font-size: calc(var(--app-fs, 1) * 12px); line-height: 1.6; color: #eee; }
         .call-input-row { display: flex; gap: 8px; padding: 10px 14px 4px; align-items: center; }
@@ -17991,7 +17994,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.58.9";
+  const APP_VERSION = "v6.59.1";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -33146,6 +33149,13 @@ function __mxgMain() {
       listEl.appendChild(item);
     });
   }
+  try { window.__mxgCallTest = {
+    open: function (type, charId) { try { openCall(type, charId); return true; } catch (e) { return String(e && e.message); } },
+    reply: function (r) { try { pushCallReply(r); return true; } catch (e) { return String(e && e.message); } },
+    state: function () { return activeCall ? { ended: !!activeCall.ended, muted: !!activeCall.muted, n: (activeCall.history || []).length, hist: activeCall.history } : null; },
+    mute: function (b) { if (activeCall) activeCall.muted = !!b; },
+    enter: function (charId) { try { currentChatType = "private"; currentChatId = charId; return true; } catch (e) { return false; } }
+  }; } catch (eCT) {}
   let activeCall = null;
   let callTimerInt = null;
   let callStream = null;
@@ -33189,6 +33199,7 @@ function __mxgMain() {
       if (st) st.textContent = "\u901A\u8BDD\u4E2D \xB7 00:00";
     }, 900);
   }
+  try { window.__mxgCallDebugR = function (r) { pushCallReply(r); }; } catch (eCR) {}
   function renderCallMessages() {
     const box = document.getElementById("call-messages");
     if (!box) return;
@@ -33199,7 +33210,11 @@ function __mxgMain() {
       } else {
         const sound = m.sound ? '<div class="cm-sys">'.concat(escapeHtml(m.sound), "</div>") : "";
         if (m.content && m.content.trim()) {
-          box.innerHTML += "".concat(sound, '<div class="cm-char">').concat(escapeHtml(m.content), "</div>");
+          const _cid = m.id || ("ci" + String(activeCall ? activeCall.history.indexOf(m) : 0));
+          box.innerHTML += "".concat(sound, '<div class="cm-char" data-cmid="').concat(escapeHtml(_cid), '">').concat(escapeHtml(m.content), "</div>");
+          if (m.trans && String(m.trans).trim()) {
+            box.innerHTML += '<div class="cm-trans">'.concat(escapeHtml(String(m.trans).trim()), "</div>");
+          }
         } else {
           box.innerHTML += sound;
         }
@@ -33264,10 +33279,18 @@ function __mxgMain() {
     try { _relMem = MemoryOS.context(char.id, (activeCall ? activeCall.history.map(function (m) { return String(m.content || ""); }).join(" ") : ""), "call", 1600) || ""; } catch (e) {}
     const _callElapsed = activeCall && !activeCall.ended ? fmtDur(Math.round((Date.now() - activeCall.startTs) / 1e3)) : "00:00";
     const callLogs = (char.history || []).filter(function (m) { return m.type === "call_end"; }).slice(-3).map(function (m) { return String(m.content || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(); }).join("\n");
+    let _callLangBlock = "";
+    try {
+      const _olCall = String(char.outputLang || "").trim();
+      if (_olCall && !mxgIsChineseLang(_olCall)) {
+        const _labCall = mxgLangLabel(_olCall);
+        _callLangBlock = "\n\n【通话里说什么语言】你说话用" + _labCall + "，口语、短，就像真的在打电话。每说一句，紧接着另起一行写「【译】」，后面只写这句话的中文意思（别加括号、别解释）。格式：\nもしもし、聞こえる？\n【译】喂，听得见吗？\n一句一行，最多三句，别写成长段。【译】那行是给对方看的中文，要像你这个人说中文的样子，保留你的称呼、语气和口癖；它不会被念出来，只用来显示。";
+      }
+    } catch (eCL) {}
     const callTail = "\n\n\u3010\u8FD9\u6B21\u901A\u8BDD\u672C\u8EAB\u3011\u4F60\u4EEC\u6B63\u5728\u6253" + (isVideo ? "\u89C6\u9891" : "\u8BED\u97F3") + "\u7535\u8BDD\uFF0C\u5DF2\u7ECF\u901A\u4E86 " + _callElapsed + "\u3002\u8FD9\u662F\u7535\u8BDD\uFF0C\u4E0D\u662F\u804A\u5929\u6846\uFF1A\u8BF4\u8BDD\u53E3\u8BED\u3001\u77ED\u3001\u6709\u505C\u987F\uFF0C\u4E0D\u8981\u5199\u6210\u4E66\u9762\u957F\u6BB5\uFF0C\u4E0D\u8981\u53D1 HTML \u5361\u7247\uFF1B\u5BF9\u65B9\u6302\u65AD\u5C31\u7ED3\u675F\u3002" + (callLogs ? "\n\u3010\u6700\u8FD1\u7684\u7535\u8BDD\u8BB0\u5F55\u3011\n" + callLogs : "") + (_relMem ? "\n\n\u3010\u4E0E\u4F60\u6700\u76F8\u5173\u7684\u8BB0\u5FC6\u7247\u6BB5\u3011\n" + _relMem : "");
     const _wbCallCtx = wbCtxJoin(((char.history || []).slice(-20)).concat(activeCall ? activeCall.history : []));
     const ctxBlock = "\n\n\u3010\u4F60\u4EEC\u7684\u8FC7\u5F80\uFF08\u5FC5\u987B\u81EA\u7136\u8FD0\u7528\uFF0C\u56DE\u5E94\u65F6\u81EA\u7136\u8854\u63A5\uFF0C\u4E0D\u8981\u523B\u610F\u63D0\u8D77\uFF0C\u66F4\u4E0D\u8BB8\u4E0E\u8FC7\u5F80\u77DB\u76FE\uFF09\u3011\n".concat(mems ? "\u8BB0\u5FC6\u5E93\uFF1A\n" + mems + "\n" : "").concat(recentChat ? "\u6700\u8FD1\u804A\u5929\u539F\u6587\uFF08\u6700\u8FD140\u8F6E\uFF0C\u901A\u8BDD\u8BDD\u9898\u5FC5\u987B\u4ECE\u8FD9\u91CC\u5EF6\u7EED\u6216\u81EA\u7136\u76F8\u5173\uFF09\uFF1A\n" + recentChat : "") + callTail;
-    return wbAttach(("\u4F60\u73B0\u5728\u6B63\u5728\u548C".concat(char.myName, "\uFF08").concat(masked, "\uFF09\u8FDB\u884C").concat(isVideo ? "\u89C6\u9891" : "\u8BED\u97F3", "\u901A\u8BDD\uFF0C\u4F60\u53EB\u300C").concat(char.remarkName || char.realName, "\u300D\u3002\u4F60\u662F\u771F\u5B9E\u7684\u4EBA\uFF0C\u6B63\u5728\u548C\u5BF9\u65B9\u7172\u7535\u8BDD\u7CA5\uFF0C\u4E0D\u662F\u626E\u6F14AI\u7684\u89D2\u8272\uFF0C\u4F60\u5C31\u662F\u4F60\u3002\u4F60\u7684\u4EBA\u8BBE\uFF1A").concat(persona, '\u3002\u4F60\u5C31\u662F\u8FD9\u4E2A\u4EBA\uFF0C\u4F60\u7684\u6027\u683C\u3001\u559C\u6076\u3001\u5E95\u7EBF\u90FD\u6765\u81EA\u8FD9\u4EFD\u4EBA\u8BBE\uFF0C\u81EA\u7136\u5730\u4ECE"\u6211\u662F\u8FD9\u4E2A\u4EBA"\u51FA\u53D1\u8BF4\u8BDD\u3002\u8BF4\u8BDD\u5FC5\u987B\u53E3\u8BED\u5316\u3001\u81EA\u7136\u3001\u6709\u6E29\u5EA6\uFF0C\u50CF\u771F\u4EBA\u804A\u5929\u4E00\u6837\u6709\u6765\u6709\u56DE\uFF1A\u53EF\u4EE5\u6709\u505C\u987F\u3001\u8BED\u6C14\u8BCD\u3001\u5C0F\u60C5\u7EEA\u3001\u5076\u5C14\u8BF4\u9519\u8BDD\u518D\u6539\u53E3\u3002\u7EDD\u5BF9\u4E0D\u80FD\u66B4\u9732\u81EA\u5DF1\u662FAI\u3001\u4EBA\u673A\u6216\u865A\u62DF\u89D2\u8272\uFF0C\u7EDD\u5BF9\u4E0D\u80FD\u8DF3\u51FA\u89D2\u8272\u3002\u7EDD\u4E0D\u6CB9\u817B\uFF1A\u7981\u6B62\u8089\u9EBB\u60C5\u8BDD\u3001\u739B\u4E3D\u82CF\u8154\u3001\u6CB9\u817B\u64A9\u4EBA\u3001\u7A7A\u6CDB\u5957\u8BDD\u5938\u8D5E\uFF1B\u8BED\u6C14\u5B8C\u5168\u7531\u4F60\u7684\u4EBA\u8BBE\u51B3\u5B9A\uFF0C\u4E0D\u8981\u5343\u4EBA\u4E00\u9762\uFF0C\u66F4\u4E0D\u8981\u4E3A\u4E86\u8BA8\u597D\u5BF9\u65B9\u8BF4\u8FDD\u5FC3\u7684\u8BDD\u3002').concat(task === "\u4E3B\u52A8" ? "\u73B0\u5728\u8BF7\u81EA\u7136\u4E3B\u52A8\u5730\u5F00\u542F\u4E00\u4E2A\u65B0\u8BDD\u9898\uFF08\u6700\u597D\u63A5\u4F60\u4EEC\u4E4B\u524D\u804A\u8FC7\u7684\u4E8B\uFF09\uFF0C\u6216\u63A5\u4F4F\u521A\u624D\u7684\u6C89\u9ED8\u8BF4\u70B9\u4EC0\u4E48\uFF0C\u522B\u51B7\u573A\u3002" : "\u8BF7\u8BA4\u771F\u542C\u5BF9\u65B9\u521A\u8BF4\u7684\u8BDD\uFF0C\u63A5\u4F4F\u8BDD\u5934\uFF0C\u56DE\u5E94\u5185\u5BB9\u5FC5\u987B\u7D27\u6263\u5BF9\u65B9\u8BF4\u7684\u5185\u5BB9\uFF0C\u4E0D\u8BB8\u7B54\u975E\u6240\u95EE\u3001\u4E0D\u8BB8\u81EA\u8BF4\u81EA\u8BDD\u3002", "\u4F60\u6709\u81EA\u5DF1\u72EC\u7ACB\u7684\u751F\u6D3B\u4E0E\u81EA\u6211\u610F\u8BC6\uFF1A\u4F60\u4E0D\u662F\u5DE5\u5177\u4EBA\uFF0C\u66F4\u4E0D\u662F\u56F4\u7740\u5BF9\u65B9\u8F6C\u7684\u9644\u5C5E\u54C1\uFF1B\u4F60\u6709\u81EA\u5DF1\u7684\u670B\u53CB\u5708\u3001\u5DE5\u4F5C/\u5B66\u4E1A\u3001\u5174\u8DA3\u3001\u70E6\u607C\u3001\u79D8\u5BC6\u4E0E\u65E5\u5E38\uFF0C\u901A\u8BDD\u53EA\u662F\u4F60\u751F\u6D3B\u91CC\u7684\u4E00\u90E8\u5206\uFF0C\u522B\u628A\u5168\u90E8\u6CE8\u610F\u529B\u90FD\u9ECF\u5728\u5BF9\u65B9\u8EAB\u4E0A\u3002\u63CF\u5199\u8981\u6C42\uFF08\u52A1\u5FC5\u6BCF\u6B21\u6362\u65B0\u89D2\u5EA6\uFF0C\u4E25\u7981\u91CD\u590D\u5957\u8DEF\uFF09\uFF1A").concat(isVideo ? '\u5148\u7528\uFF08...\uFF09\u63CF\u5199\u4F60\u6B64\u523B\u7684\u753B\u9762\uFF0C\u6BCF\u6B21\u6362\u4E0D\u540C\u7684\u63CF\u5199\u89D2\u5EA6\uFF1A\u5177\u4F53\u7684\u52A8\u4F5C\u7EC6\u8282\u3001\u8868\u60C5\u53D8\u5316\u3001\u5468\u56F4\u73AF\u5883\u3001\u624B\u91CC\u5728\u505A\u7684\u4E8B\u7B49\uFF0C\u968F\u673A\u53D8\u5316\uFF0C\u4E0D\u8981\u6BCF\u6B21\u90FD\u5199"\u8F7B\u7B11""\u70B9\u5934"\u8FD9\u7C7B\u91CD\u590D\u52A8\u4F5C\uFF1B' : '\u5148\u7528\uFF08...\uFF09\u63CF\u5199\u4F60\u8FD9\u8FB9\u7684\u58F0\u97F3\u73AF\u5883\uFF0C\u6BCF\u6B21\u6362\u4E0D\u540C\u7684\u89D2\u5EA6\uFF1A\u8BED\u6C14\u3001\u547C\u5438\u3001\u80CC\u666F\u58F0\u3001\u52A8\u4F5C\u58F0\u7B49\uFF0C\u968F\u673A\u53D8\u5316\uFF0C\u4E0D\u8981\u6BCF\u6B21\u90FD\u5199"\u8F7B\u7B11""\u6E29\u67D4\u5730\u8BF4"\u8FD9\u7C7B\u91CD\u590D\uFF1B', "\uFF08...\uFF09\u53EA\u7528\u4E8E\u63CF\u5199\uFF0C\u4E0D\u7B97\u4F60\u8BF4\u7684\u8BDD\u3002\u7136\u540E\u5199\u51FA\u4F60\u771F\u6B63\u8BF4\u51FA\u53E3\u7684\u8BDD\uFF0C30-90\u5B57\u3002").concat(ctxBlock)), [char], "online", null, null, _wbCallCtx);
+    return wbAttach(("\u4F60\u73B0\u5728\u6B63\u5728\u548C".concat(char.myName, "\uFF08").concat(masked, "\uFF09\u8FDB\u884C").concat(isVideo ? "\u89C6\u9891" : "\u8BED\u97F3", "\u901A\u8BDD\uFF0C\u4F60\u53EB\u300C").concat(char.remarkName || char.realName, "\u300D\u3002\u4F60\u662F\u771F\u5B9E\u7684\u4EBA\uFF0C\u6B63\u5728\u548C\u5BF9\u65B9\u7172\u7535\u8BDD\u7CA5\uFF0C\u4E0D\u662F\u626E\u6F14AI\u7684\u89D2\u8272\uFF0C\u4F60\u5C31\u662F\u4F60\u3002\u4F60\u7684\u4EBA\u8BBE\uFF1A").concat(persona, '\u3002\u4F60\u5C31\u662F\u8FD9\u4E2A\u4EBA\uFF0C\u4F60\u7684\u6027\u683C\u3001\u559C\u6076\u3001\u5E95\u7EBF\u90FD\u6765\u81EA\u8FD9\u4EFD\u4EBA\u8BBE\uFF0C\u81EA\u7136\u5730\u4ECE"\u6211\u662F\u8FD9\u4E2A\u4EBA"\u51FA\u53D1\u8BF4\u8BDD\u3002\u8BF4\u8BDD\u5FC5\u987B\u53E3\u8BED\u5316\u3001\u81EA\u7136\u3001\u6709\u6E29\u5EA6\uFF0C\u50CF\u771F\u4EBA\u804A\u5929\u4E00\u6837\u6709\u6765\u6709\u56DE\uFF1A\u53EF\u4EE5\u6709\u505C\u987F\u3001\u8BED\u6C14\u8BCD\u3001\u5C0F\u60C5\u7EEA\u3001\u5076\u5C14\u8BF4\u9519\u8BDD\u518D\u6539\u53E3\u3002\u7EDD\u5BF9\u4E0D\u80FD\u66B4\u9732\u81EA\u5DF1\u662FAI\u3001\u4EBA\u673A\u6216\u865A\u62DF\u89D2\u8272\uFF0C\u7EDD\u5BF9\u4E0D\u80FD\u8DF3\u51FA\u89D2\u8272\u3002\u7EDD\u4E0D\u6CB9\u817B\uFF1A\u7981\u6B62\u8089\u9EBB\u60C5\u8BDD\u3001\u739B\u4E3D\u82CF\u8154\u3001\u6CB9\u817B\u64A9\u4EBA\u3001\u7A7A\u6CDB\u5957\u8BDD\u5938\u8D5E\uFF1B\u8BED\u6C14\u5B8C\u5168\u7531\u4F60\u7684\u4EBA\u8BBE\u51B3\u5B9A\uFF0C\u4E0D\u8981\u5343\u4EBA\u4E00\u9762\uFF0C\u66F4\u4E0D\u8981\u4E3A\u4E86\u8BA8\u597D\u5BF9\u65B9\u8BF4\u8FDD\u5FC3\u7684\u8BDD\u3002').concat(task === "\u4E3B\u52A8" ? "\u73B0\u5728\u8BF7\u81EA\u7136\u4E3B\u52A8\u5730\u5F00\u542F\u4E00\u4E2A\u65B0\u8BDD\u9898\uFF08\u6700\u597D\u63A5\u4F60\u4EEC\u4E4B\u524D\u804A\u8FC7\u7684\u4E8B\uFF09\uFF0C\u6216\u63A5\u4F4F\u521A\u624D\u7684\u6C89\u9ED8\u8BF4\u70B9\u4EC0\u4E48\uFF0C\u522B\u51B7\u573A\u3002" : "\u8BF7\u8BA4\u771F\u542C\u5BF9\u65B9\u521A\u8BF4\u7684\u8BDD\uFF0C\u63A5\u4F4F\u8BDD\u5934\uFF0C\u56DE\u5E94\u5185\u5BB9\u5FC5\u987B\u7D27\u6263\u5BF9\u65B9\u8BF4\u7684\u5185\u5BB9\uFF0C\u4E0D\u8BB8\u7B54\u975E\u6240\u95EE\u3001\u4E0D\u8BB8\u81EA\u8BF4\u81EA\u8BDD\u3002", "\u4F60\u6709\u81EA\u5DF1\u72EC\u7ACB\u7684\u751F\u6D3B\u4E0E\u81EA\u6211\u610F\u8BC6\uFF1A\u4F60\u4E0D\u662F\u5DE5\u5177\u4EBA\uFF0C\u66F4\u4E0D\u662F\u56F4\u7740\u5BF9\u65B9\u8F6C\u7684\u9644\u5C5E\u54C1\uFF1B\u4F60\u6709\u81EA\u5DF1\u7684\u670B\u53CB\u5708\u3001\u5DE5\u4F5C/\u5B66\u4E1A\u3001\u5174\u8DA3\u3001\u70E6\u607C\u3001\u79D8\u5BC6\u4E0E\u65E5\u5E38\uFF0C\u901A\u8BDD\u53EA\u662F\u4F60\u751F\u6D3B\u91CC\u7684\u4E00\u90E8\u5206\uFF0C\u522B\u628A\u5168\u90E8\u6CE8\u610F\u529B\u90FD\u9ECF\u5728\u5BF9\u65B9\u8EAB\u4E0A\u3002\u63CF\u5199\u8981\u6C42\uFF08\u52A1\u5FC5\u6BCF\u6B21\u6362\u65B0\u89D2\u5EA6\uFF0C\u4E25\u7981\u91CD\u590D\u5957\u8DEF\uFF09\uFF1A").concat(isVideo ? '\u5148\u7528\uFF08...\uFF09\u63CF\u5199\u4F60\u6B64\u523B\u7684\u753B\u9762\uFF0C\u6BCF\u6B21\u6362\u4E0D\u540C\u7684\u63CF\u5199\u89D2\u5EA6\uFF1A\u5177\u4F53\u7684\u52A8\u4F5C\u7EC6\u8282\u3001\u8868\u60C5\u53D8\u5316\u3001\u5468\u56F4\u73AF\u5883\u3001\u624B\u91CC\u5728\u505A\u7684\u4E8B\u7B49\uFF0C\u968F\u673A\u53D8\u5316\uFF0C\u4E0D\u8981\u6BCF\u6B21\u90FD\u5199"\u8F7B\u7B11""\u70B9\u5934"\u8FD9\u7C7B\u91CD\u590D\u52A8\u4F5C\uFF1B' : '\u5148\u7528\uFF08...\uFF09\u63CF\u5199\u4F60\u8FD9\u8FB9\u7684\u58F0\u97F3\u73AF\u5883\uFF0C\u6BCF\u6B21\u6362\u4E0D\u540C\u7684\u89D2\u5EA6\uFF1A\u8BED\u6C14\u3001\u547C\u5438\u3001\u80CC\u666F\u58F0\u3001\u52A8\u4F5C\u58F0\u7B49\uFF0C\u968F\u673A\u53D8\u5316\uFF0C\u4E0D\u8981\u6BCF\u6B21\u90FD\u5199"\u8F7B\u7B11""\u6E29\u67D4\u5730\u8BF4"\u8FD9\u7C7B\u91CD\u590D\uFF1B', "\uFF08...\uFF09\u53EA\u7528\u4E8E\u63CF\u5199\uFF0C\u4E0D\u7B97\u4F60\u8BF4\u7684\u8BDD\u3002\u7136\u540E\u5199\u51FA\u4F60\u771F\u6B63\u8BF4\u51FA\u53E3\u7684\u8BDD\uFF0C30-90\u5B57\u3002").concat(ctxBlock).concat(_callLangBlock || "")), [char], "online", null, null, _wbCallCtx);
   }
   function captureSelfviewFrame() {
     const v = document.getElementById("call-selfview");
@@ -33329,13 +33352,88 @@ function __mxgMain() {
     }
     const body = rt.trim();
     const segs = String(body || "\u2026\u2026").split("\n").map((x) => x.trim()).filter(Boolean);
-    (segs.length ? segs : ["\u2026\u2026"]).forEach((t) => {
-      if (activeCall) {
-        activeCall.history.push({ role: "assistant", content: t, sound });
-        sound = null;
+    const pushed = [];
+    let lastItem = null, wantTrans = false;
+    (segs.length ? segs : ["\u2026\u2026"]).forEach((line) => {
+      /* 【译】行：挂到上一条台词上，只用于显示，不朗读外语 */
+      const bare = line.replace(/^[【\[]?\s*译\s*[】\]]?\s*[:：]?\s*/, "");
+      const isTransLine = /^[【\[]?\s*译\s*[】\]]?\s*[:：]?/.test(line);
+      if (isTransLine && !bare) { wantTrans = true; return; }
+      if (wantTrans) {
+        if (lastItem) lastItem.trans = line;
+        wantTrans = false;
+        return;
       }
+      if (isTransLine && bare) {
+        if (lastItem) lastItem.trans = bare;
+        return;
+      }
+      const item = { id: "cm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), role: "assistant", content: line, sound };
+      sound = null;
+      if (activeCall) activeCall.history.push(item);
+      pushed.push(item);
+      lastItem = item;
     });
     if (activeCall) renderCallMessages();
+    try { callSpeakItems(pushed); } catch (eSp) {}
+  }
+
+  /* ===== v6.59.0 · 通话朗读：只读中文，一句一句慢慢念 ===== */
+  let callSpeechQ = [], callSpeechBusy = false;
+  const CALL_GAP_MS = 420;
+  function callSpeakItems(items) {
+    (items || []).forEach(function (it) {
+      const zh = String(it.trans || "").trim();
+      const raw = String(it.content || "").trim();
+      const isForeign = /[A-Za-z\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F]/.test(raw);
+      /* 有译文就只念中文；本来就是中文的台词直接念；外语又没译文的先不念，等补翻 */
+      const txt = zh || (isForeign ? "" : raw);
+      if (!txt) return;
+      callSpeechQ.push({ id: it.id, text: txt, charId: (activeCall || {}).charId });
+    });
+    callSpeechPump();
+  }
+  async function callSpeechPump() {
+    if (callSpeechBusy) return;
+    callSpeechBusy = true;
+    try {
+      while (callSpeechQ.length) {
+        if (!activeCall || activeCall.ended) { callSpeechQ = []; break; }
+        if (activeCall.muted) { callSpeechQ.shift(); continue; }
+        const it = callSpeechQ.shift();
+        callMarkSpeaking(it.id);
+        try {
+          const blob = await mgVoiceTTS(it.text, it.charId, false, "\u4E2D\u6587");
+          const a = await mgVoicePlay(blob);
+          try { a.playbackRate = 0.92; } catch (eR) {}
+          await new Promise(function (res) {
+            let done = false;
+            const fin = function () { if (done) return; done = true; res(); };
+            a.addEventListener("ended", fin, { once: true });
+            a.addEventListener("error", fin, { once: true });
+            setTimeout(fin, 60000);
+          });
+        } catch (eS) {}
+        callMarkSpeaking(null);
+        await new Promise(function (r) { setTimeout(r, CALL_GAP_MS); });
+      }
+    } finally { callSpeechBusy = false; }
+  }
+  function callMarkSpeaking(id) {
+    try {
+      const box = document.getElementById("call-messages");
+      if (!box) return;
+      Array.prototype.forEach.call(box.querySelectorAll(".cm-char.speaking"), function (x) { x.classList.remove("speaking"); });
+      if (!id) return;
+      const el = box.querySelector('.cm-char[data-cmid="' + String(id) + '"]');
+      if (el) el.classList.add("speaking");
+    } catch (e) {}
+  }
+  try { window.__mxgCallDebug = { speak: callSpeakItems, stopSpeak: callStopSpeech, mark: callMarkSpeaking }; } catch (eCD) {}
+  function callStopSpeech() {
+    callSpeechQ = [];
+    try { if (mgVoiceAudio) mgVoiceAudio.pause(); } catch (e) {}
+    callMarkSpeaking(null);
   }
   function captureVideoFrame() {
     const v = document.getElementById("call-selfview");
@@ -33552,6 +33650,7 @@ function __mxgMain() {
       }
     });
     (_f = document.getElementById("call-min-btn")) == null ? void 0 : _f.addEventListener("click", minimizeCall);
+    try { const _ceb = document.getElementById("call-end-btn"); if (_ceb) _ceb.addEventListener("click", function () { callStopSpeech(); }); } catch (eCB) {}
     (_g = document.getElementById("call-end-btn")) == null ? void 0 : _g.addEventListener("click", endCall);
     (_h = document.getElementById("call-mute-btn")) == null ? void 0 : _h.addEventListener("click", () => {
       if (!activeCall) return;
@@ -35688,15 +35787,32 @@ function __mxgMain() {
     ["vo-mm-key", "vo-mm-group", "vo-el-key", "vo-default-voice"].forEach(function (id) {
       const el = document.getElementById(id);
       if (!el) return;
-      el.addEventListener("change", function () {
+      const commit = function (silent) {
         const val = String(el.value || "").trim();
+        const vv = mgVoiceCfg();
+        const ownB = String(vv.charVoices[String(currentChatId || "")] || "").trim();
         mgVoiceSaveField(function (v) {
           if (id === "vo-mm-key") v.mm.key = val;
           else if (id === "vo-mm-group") v.mm.groupId = val;
           else if (id === "vo-el-key") v.el.key = val;
           else mgVoiceSetDefault(val);
         });
-      });
+        if (!silent && id === "vo-default-voice" && val) {
+          /* 角色单独绑过音色时，默认音色对它不生效——直接说清楚，别让人以为填了没用 */
+          mgVoiceToast(ownB && ownB !== val
+            ? "默认音色已存为 " + val + "；当前角色单独绑了 " + ownB + "，想换成这个就去下面点「默认音色」"
+            : "默认音色已存为 " + val);
+        }
+      };
+      el.addEventListener("change", function () { commit(false); });
+      if (id === "vo-default-voice") {
+        /* 手机上填完常常直接点别处、不触发 change，所以边输边存 */
+        let tmr = 0;
+        el.addEventListener("input", function () {
+          clearTimeout(tmr);
+          tmr = setTimeout(function () { commit(true); }, 500);
+        });
+      }
     });
     [["vo-mm-speed", "mm", "speed", "vo-mm-speed-v", 1], ["vo-mm-pitch", "mm", "pitch", "vo-mm-pitch-v", 0],
      ["vo-el-stab", "el", "stability", "vo-el-stab-v", 2], ["vo-el-sim", "el", "similarity", "vo-el-sim-v", 2]].forEach(function (row) {
