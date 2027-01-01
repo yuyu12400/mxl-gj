@@ -18069,7 +18069,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.61.3";
+  const APP_VERSION = "v6.61.4";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -31905,16 +31905,14 @@ function __mxgMain() {
   window.mxgCallTimes = mxgCallTimes;
   window.mxgCallWhenText = mxgCallWhenText;
   /* 发给模型时，一条消息该长什么样：
-     通话结束卡片不能被当成"正在通话/刚要挂"——要说清已经挂断了；时间只在开了时间感知时给 */
+     只把事实摆出来（跟谁、聊了多久、谁拨谁挂、说了什么），不往上下文里塞"你没钟表""别算多久以前"这种交代——
+     不写进去，它压根不会去想；写了反而把它引到时间上去 */
   function mxgMsgTextForAi(msg, fallback) {
     if (msg && msg.type === "call_end") {
       /* 时间与时长由 mxgCallWhenText 统一说，卡片正文开头那截「通话已结束 · 语音通话 · 时长 00:02」就别重复了 */
       let plain = mxgCallPlainOf(msg) || "一次通话";
       plain = String(plain).replace(/^通话已结束[^。]{0,30}?时长\s*\d{1,3}:\d{2}\s*·?\s*/, "").replace(/（我）/g, "").trim() || "一次通话";
-      const tail = mxgClockVisible()
-        ? "（这通电话已经挂断了，不是正在进行的那通，别把它的内容当成此刻正在发生的事；除非我现在又说要打电话，否则别当成要开新的通话）"
-        : "（这通电话已经挂断了，不是正在进行的那通；你手上没有钟表，别去算多久以前、也别报具体日期钟点，只把它当成「确实打过、聊过这些」的往事）";
-      return "[通话记录·已经结束] " + mxgCallWhenText(msg) + "：" + plain + tail;
+      return "[通话记录·已经结束] " + mxgCallWhenText(msg) + "：" + plain;
     }
     return fallback != null ? fallback : mxgStripHtmlForAi(msg && msg.content || "");
   }
@@ -33799,11 +33797,11 @@ function __mxgMain() {
     let _relMem = "";
     try { _relMem = MemoryOS.context(char.id, (activeCall ? activeCall.history.map(function (m) { return String(m.content || ""); }).join(" ") : ""), "call", 1600) || ""; } catch (e) {}
     const _callElapsed = activeCall && !activeCall.ended ? fmtDur(Math.round((Date.now() - activeCall.startTs) / 1e3)) : "00:00";
+    /* 通话中提一句以前的电话：开时间感知才带上时间，关着就只说聊过什么 */
     const callLogs = (char.history || []).filter(function (m) { return m.type === "call_end"; }).slice(-3).map(function (m) {
-      const ts = m.createdAt || m.timestamp || 0;
-      const ago = mxgAgo(ts);
       const p = mxgCallPlainOf(m);
-      return p ? ((ts ? mxgCallClock(ts) + (ago ? "（" + ago + "）" : "") + "　" : "") + p) : "";
+      if (!p) return "";
+      return mxgClockVisible() ? (mxgCallWhenText(m) + "　" + p) : p;
     }).filter(Boolean).join("\n");
     let _callLangBlock = "";
     try {
