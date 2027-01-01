@@ -14278,10 +14278,10 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
                     </div>
                     <div class="cs-sec">
                       <div class="cs-h"><b>VOICE</b><em>点一个就换，随时可改</em></div>
-                      <div class="cs-cur" id="cs-vo-cur">现在用：默认音色</div>
+                      <div class="cs-cur" id="cs-vo-cur">现在用：不发声</div>
                       <div class="cs-picks" id="cs-vo-chips"></div>
                       <div class="cs-bindrow" id="cs-vo-bindrow" hidden>
-                        <input id="cs-vo-in" placeholder="手填 voice_id，留空回默认" spellcheck="false" autocomplete="off">
+                        <input id="cs-vo-in" placeholder="手填 voice_id，比如 moss_audio_…，边打边存" spellcheck="false" autocomplete="off">
                         <button type="button" class="solid" id="cs-vo-save">绑定</button>
                         <button type="button" id="cs-vo-clear">清除</button>
                       </div>
@@ -17864,8 +17864,9 @@ function __mxgMain() {
 
       <div class="vo-sec">
         <div class="vo-h"><b>03 VOICES</b><em>存下来，随时挑</em></div>
-        <div class="vo-f" hidden><input class="vo-in" id="vo-default-voice" spellcheck="false" autocomplete="off"></div>
-        <p class="vo-note">没绑定音色的角色不会发声（也不会去花 API）。要给谁说，去「聊天设置 → 音色」里单独绑一个。</p>
+        <div class="vo-f"><div class="lb"><b>音色 ID</b><em>粘一个 voice_id，MiniMax 克隆音色形如 moss_audio_…</em></div><input class="vo-in" id="vo-default-voice" placeholder="比如 moss_audio_d848e594-..." spellcheck="false" autocomplete="off"></div>
+        <div class="vo-save"><button type="button" id="vo-id-bind">绑给当前角色</button><em id="vo-id-bind-note">填完点这个</em></div>
+        <p class="vo-note">没绑音色的角色不会发声（也不花 API）。想给谁用，就把它绑给谁。</p>
         <div class="vo-pullrow"><button type="button" id="vo-pull-open">⤓ 从账号拉取音色</button><em id="vo-pull-meta">先填 Key</em></div>
         <div class="vo-f"><div class="lb"><b>TUNE</b><em>语速 1.0 为常态</em></div>
           <div class="vo-sl" id="vo-mm-tune">
@@ -17898,7 +17899,7 @@ function __mxgMain() {
             <button type="button" id="vo-bind-clear">清除</button>
           </div>
         </div>
-        <p class="vo-note" id="vo-bind-note">点角色 → 挑一个预设，或者手填 ID。没绑的用默认音色。</p>
+        <p class="vo-note" id="vo-bind-note">点角色 → 挑一个预设，或者手填 ID。没绑的不发声。</p>
       </div>
 
       <div class="vo-sec">
@@ -35206,6 +35207,27 @@ function __mxgMain() {
     const v = mgVoiceCfg();
     return String(v.charVoices[String(charId || "")] || "").trim();
   }
+  /* 试听/诊断用：当前聊天角色绑的 → 预设里选中的 → 空 */
+  function mgVoiceEffId() {
+    const own = mgVoiceIdFor(currentChatId);
+    if (own) return own;
+    try {
+      const pid = typeof mgVoiceBindPid !== "undefined" ? mgVoiceBindPid : "";
+      if (pid) { const p = mgVoicePresetBy(pid); if (p && p.voiceId) return String(p.voiceId).trim(); }
+    } catch (e) {}
+    return "";
+  }
+  /* 音色 ID 长得不像当前服务商的：直接点出来，省得用户以为填了没用 */
+  function mgVoiceIdMismatch(vid) {
+    const s = String(vid || "").trim();
+    if (!s) return "";
+    const v = mgVoiceCfg();
+    const isMM = /^(moss_audio_|male-|female-|audiobook_|ttv-voice-)/i.test(s);
+    const isEL = /^[A-Za-z0-9]{18,}$/.test(s) && !isMM;
+    if (v.provider === "minimax" && isEL) return "这个 ID 像 ElevenLabs 的，当前服务商是 MiniMax，换了它就能用";
+    if (v.provider === "elevenlabs" && isMM) return "这个 ID 像 MiniMax 的（moss_audio_…），当前服务商是 ElevenLabs，换了它就能用";
+    return "";
+  }
   function mgVoiceBindCount(vid) {
     const v = mgVoiceCfg();
     let n = 0;
@@ -35280,7 +35302,7 @@ function __mxgMain() {
     if (!plain) throw new Error("没有可朗读的文字");
     if (!cfg.provider) throw new Error("还没选服务商");
     const vid = byVoice ? String(charIdOrVid || "").trim() : mgVoiceIdFor(charIdOrVid);
-    if (!vid) throw new Error(byVoice ? "缺少 voice_id" : "这个角色还没绑定音色");
+    if (!vid) throw new Error(byVoice ? "没有可用的 voice_id" : "这个角色还没绑定音色");
     const model = cfg.provider === "minimax" ? (cfg.mm.model || "speech-2.8-turbo") : (cfg.el.model || "eleven_v4_turbo");
     const langRaw = String(langHint || (byVoice ? "" : mgvCharLang(charIdOrVid)) || "").trim();
     /* 按这条文本本身定语种：日语原文 → Japanese，中文 → Chinese；角色设了粤语时保留粤语。绝不传 auto */
@@ -35475,7 +35497,7 @@ function __mxgMain() {
     const v = mgVoiceCfg();
     const list = mgVoicePresets();
     if (!v.provider) { host.innerHTML = '<p class="vo-note">先在上面选一家服务商，再填个音色 ID。</p>'; return; }
-    if (!list.length) { host.innerHTML = '<p class="vo-note">还没有预设。把默认音色 ID 填好，起个名，点「存为预设」。</p>'; return; }
+    if (!list.length) { host.innerHTML = '<p class="vo-note">还没有预设。把音色 ID 填在上面，起个名，点「存为预设」。</p>'; return; }
     const def = mgVoiceDefaultId();
     host.innerHTML = list.map(function (p) {
       const n = mgVoiceBindCount(p.voiceId);
@@ -35524,11 +35546,11 @@ function __mxgMain() {
     pick.hidden = false;
     const own = String(v.charVoices[String(cur.id)] || "");
     const ttl = document.getElementById("vo-pick-ttl");
-    if (ttl) ttl.innerHTML = "给 <b>" + escapeHtml(cur.remarkName || cur.name || "角色") + "</b> 用哪个声音 · 现在用「" + escapeHtml(own ? (mgVoiceNameOf(own) || own) : "默认音色") + "」";
+    if (ttl) ttl.innerHTML = "给 <b>" + escapeHtml(cur.remarkName || cur.name || "角色") + "</b> 用哪个声音 · 现在用「" + escapeHtml(own ? (mgVoiceNameOf(own) || own) : "不发声") + "」";
     const chips = document.getElementById("vo-pick-chips");
     if (chips) {
       const def = mgVoiceDefaultId();
-      let html = '<button type="button" class="chip' + (!own ? " on" : "") + '" data-pvid="default">默认<em>' + escapeHtml(def || "没填") + "</em></button>";
+      let html = '<button type="button" class="chip' + (!own ? " on" : "") + '" data-pvid="default">不发声<em>解除绑定</em></button>';
       html += mgVoicePresets().map(function (p) {
         return '<button type="button" class="chip' + (own === p.voiceId ? " on" : "") + '" data-pvid="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + "<em>" + escapeHtml(p.voiceId) + "</em></button>";
       }).join("");
@@ -35601,7 +35623,7 @@ function __mxgMain() {
     const v = mgVoiceCfg();
     if (!v.provider) { mgVoiceToast("先选一家服务商"); return; }
     const vid = mgVoiceDefaultId();
-    if (!vid) { mgVoiceToast("先填默认音色 ID"); return; }
+    if (!vid) { mgVoiceToast("先在上面填一个音色 ID"); return; }
     const inp = document.getElementById("vo-preset-name");
     const name = String((inp && inp.value) || "").trim() || vid;
     const hit = v.presets.find(function (p) { return p.provider === v.provider && p.voiceId === vid; });
@@ -35626,7 +35648,28 @@ function __mxgMain() {
       }, 120);
     } catch (e) {}
   }
+  /* 手填 voice_id 边输边绑，不用非得点「绑定」 */
+  function mgVoiceBindInputLive(id, who) {
+    const el = document.getElementById(id);
+    if (!el || el.__live) return;
+    el.__live = 1;
+    let tm = null;
+    el.addEventListener("input", function () {
+      clearTimeout(tm);
+      tm = setTimeout(function () {
+        const val = String(el.value || "").trim();
+        const cid = String(who() || "");
+        if (!cid) return;
+        mgVoiceSaveField(function (v) {
+          if (val) v.charVoices[cid] = val;
+          else delete v.charVoices[cid];
+        });
+      }, 500);
+    });
+  }
   function mgVoiceBindInit() {
+    try { mgVoiceBindInputLive("cs-vo-in", function () { return currentChatId; }); } catch (eBL1) {}
+    try { mgVoiceBindInputLive("vo-bind-in", function () { return mgVoicePick; }); } catch (eBL2) {}
     document.addEventListener("click", function (ev) {
       const t = ev.target;
       if (!t || !t.closest) return;
@@ -35730,8 +35773,33 @@ function __mxgMain() {
         mgVoiceBindPid = "";
         return;
       }
+      if (t.id === "vo-id-bind") {
+        const inp = document.getElementById("vo-default-voice");
+        const note = document.getElementById("vo-id-bind-note");
+        const val = String((inp && inp.value) || "").trim();
+        if (!val) { mgVoiceToast("\u5148\u586B\u4E00\u4E2A\u97F3\u8272 ID"); if (note) note.textContent = "\u5148\u586B ID"; return; }
+        const bad = mgVoiceIdMismatch(val);
+        if (bad) { mgVoiceToast(bad); if (note) note.textContent = bad; return; }
+        const cid = String(mgVoicePick || currentChatId || "");
+        if (!cid) { mgVoiceToast("\u5148\u5728\u804A\u5929\u91CC\u6253\u5F00\u4E00\u4E2A\u89D2\u8272\uFF0C\u518D\u56DE\u6765\u7ED1"); if (note) note.textContent = "\u5148\u6253\u5F00\u4E00\u4E2A\u89D2\u8272"; return; }
+        mgVoiceSaveField(function (v) { v.charVoices[cid] = val; });
+        let nm = cid;
+        try { const c = (db.characters || []).find(function (x) { return String(x.id) === cid; }); if (c) nm = c.remarkName || c.realName || c.name || cid; } catch (eBN) {}
+        mgVoiceToast("\u5DF2\u7ED1\u7ED9 " + nm + " \u00B7 " + val);
+        if (note) note.textContent = "\u5DF2\u7ED1\u7ED9 " + nm;
+        mgVoiceSyncUI();
+        return;
+      }
       if (t.id === "vo-test-btn") {
-        mgVoiceSay(mgVoiceDefaultId(), document.getElementById("vo-test-stat"));
+        const stat = document.getElementById("vo-test-stat");
+        const vid = mgVoiceEffId();
+        if (!vid) {
+          if (stat) { stat.className = "vo-stat err"; stat.textContent = "\u2715 \u5148\u7ED9\u4E00\u4E2A\u89D2\u8272\u7ED1 voice_id\uFF0C\u624D\u80FD\u8BD5\u542C"; }
+          return;
+        }
+        const mm = mgVoiceIdMismatch(vid);
+        if (mm && stat) { stat.className = "vo-stat err"; stat.textContent = "\u26A0 " + mm; return; }
+        mgVoiceSay(vid, stat);
         return;
       }
       if (t.id === "cs-vo-test") {
@@ -35798,10 +35866,10 @@ function __mxgMain() {
           else mgVoiceSetDefault(val);
         });
         if (!silent && id === "vo-default-voice" && val) {
-          /* 角色单独绑过音色时，默认音色对它不生效——直接说清楚，别让人以为填了没用 */
+          /* 这里只是把 ID 记进输入框；要让它对这个角色生效，得点「绑给当前角色」 */
           mgVoiceToast(ownB && ownB !== val
-            ? "默认音色已存为 " + val + "；当前角色单独绑了 " + ownB + "，想换成这个就去下面点「默认音色」"
-            : "默认音色已存为 " + val);
+            ? "ID 记好了；当前角色现在用的是 " + ownB + "，想换成这个就点「绑给当前角色」"
+            : "ID 记好了；要让它对角色生效，点「绑给当前角色」");
         }
       };
       el.addEventListener("change", function () { commit(false); });
@@ -35864,12 +35932,12 @@ function __mxgMain() {
     if (cur) {
       cur.innerHTML = own
         ? "现在用：<b>" + escapeHtml(mgVoiceNameOf(own) || own) + "</b> · " + escapeHtml(own)
-        : "现在用：<b>默认音色</b>" + (mgVoiceDefaultId() ? " · " + escapeHtml(mgVoiceDefaultId()) : "");
+        : "现在用：<b>不发声</b>（这个角色没绑音色）";
     }
     const host = document.getElementById("cs-vo-chips");
     if (host) {
       const def = mgVoiceDefaultId();
-      let html = '<button type="button" class="chip' + (!own ? " on" : "") + '" data-cpid="default">默认音色<em>' + escapeHtml(def || "没填") + "</em></button>";
+      let html = '<button type="button" class="chip' + (!own ? " on" : "") + '" data-cpid="default">不发声<em>解除绑定</em></button>';
       html += mgVoicePresets().map(function (p) {
         return '<button type="button" class="chip' + (own === p.voiceId ? " on" : "") + '" data-cpid="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + "<em>" + escapeHtml(p.voiceId) + "</em></button>";
       }).join("");
@@ -36026,7 +36094,7 @@ function __mxgMain() {
     try { saveData(); } catch (e) {}
     try { mgVoiceSyncUI(); } catch (e2) {}
     mgvSyncRow();
-    mgVoiceToast("已设为默认音色" + (name ? " · " + name : ""));
+    mgVoiceToast("已填好这个 ID" + (name ? " · " + name : "") + "；要用就点「绑给当前角色」");
     mgvClose();
   }
   function mgvEnsure() {
