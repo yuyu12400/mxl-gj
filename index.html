@@ -14416,6 +14416,8 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
     <div id="fc-modal" hidden><div class="fcm" id="fc-body"></div></div>
 
 <style id="mxg-trans-css">
+.mxg-trans-act{display:block;font-style:italic;color:#adadb5;margin-bottom:2px;}
+.mxg-trans-retry{display:block;margin:4px 0 0 14px;background:none;border:0;padding:2px 0;font-size:calc(var(--app-fs,1) * 10px);color:#9b9ba2;text-decoration:underline;font-family:inherit;}
 .mxg-trans{max-width:78%;margin:3px 0 0;font-size:calc(var(--app-fs,1) * 10.5px);line-height:1.62;color:#9b9ba2;letter-spacing:.02em;
   cursor:pointer;-webkit-user-select:none;user-select:none;word-break:break-word}
 .message-wrapper.received .mxg-trans{margin-left:14px;text-align:left}
@@ -17485,7 +17487,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.53.4";
+  const APP_VERSION = "v6.53.5";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -24919,6 +24921,7 @@ function __mxgMain() {
     } else if (isLoadMore) {
       messageArea.scrollTop = messageArea.scrollHeight - oldScrollHeight;
     }
+    try { mxgBackfillTrans(); } catch (eBf) {}
   }
   function loadMoreMessages() {
     currentPage++;
@@ -24946,6 +24949,7 @@ function __mxgMain() {
       const txt = String(message.content || "");
       const group = document.createElement("div");
       group.className = "mxg-narr-group";
+      if (message.id) group.setAttribute("data-msg-id", message.id);
       const NRE_CAP = /[\[【（](?:旁白|动作)[：:]([^\]】）]+)[\]】）]/g;
       txt.split(/\r?\n/).forEach(function (line) {
         const lineT = String(line || "").trim();
@@ -26872,7 +26876,7 @@ function __mxgMain() {
       const _olRaw = String(character.outputLang || "").trim();
       if (_olRaw && !mxgIsChineseLang(_olRaw)) {
         const _ol = mxgLangLabel(_olRaw);
-        prompt += "语言（硬性要求）：你的每一条回复都必须用" + _ol + "书写，不能出现中文句子——包括旁白、心声、表情文字以外的所有正文，全部用" + _ol + "。语气、口语感和网络用词都按" + _ol + "母语者的自然说法来，不要写成翻译腔。只有两种情况可以用中文：我在括号里明确要求你说中文，或者是引用中文原文（书名、歌名、聊天截图里的内容）。\n";
+        prompt += "语言（硬性要求）：你的每一条回复都必须用" + _ol + "书写——对话与正文全部用" + _ol + "，不能出现中文句子。语气、口语感和网络用词都按" + _ol + "母语者的自然说法来，不要写成翻译腔。只允许三处用中文：①以 [旁白： 开头、以 ] 结尾的旁白——旁白是给我看的画面提示，不是你说出口的话，必须用简体中文写；②我在括号里明确要求你说中文；③引用中文原文（书名、歌名、聊天截图里的内容）。\n";
       } else {
         prompt += "语言：你的回复使用简体中文书写。\n";
       }
@@ -34356,8 +34360,7 @@ function __mxgMain() {
     if (voice) return voice[1].trim();
     const said = t.match(/^\[[^\]]{0,20}?的消息：([\s\S]*)\]$/);
     if (said) return said[1].trim();
-    /* 说话正文里夹杂的 [旁白：…] 一并参与翻译，语气更完整；只去掉外层方括号标记残留 */
-    t = t.replace(/\[旁白：([\s\S]*?)\]/g, "$1");
+    /* [旁白：…] 标记整段保留交给翻译器，让它按同样结构把旁白和对话分开译 */
     t = t.replace(/^\[[^\]]{0,20}?：([\s\S]*)\]$/, "$1");
     return t.trim();
   }
@@ -34374,7 +34377,21 @@ function __mxgMain() {
       if (msg && /的发来了一张图片：|发来的照片\/视频：|给你转账：|送来的礼物：|发来了定位：/.test(String(msg.content || ""))) el.classList.add("mxg-trans-card");
     } catch (eMk) {}
     el.dataset.transFor = mxgTransKey(msg);
-    el.textContent = String(msg.trans || "");
+    try {
+      const rawT = String(msg.trans || "");
+      const segs = rawT.split(/(\[(?:旁白|动作)：[\s\S]*?\]|【(?:旁白|动作)：[\s\S]*?】)/);
+      segs.forEach(function (seg) {
+        const mm = seg.match(/^(?:\[|【)(?:旁白|动作)：([\s\S]*?)(?:\]|】)$/);
+        if (mm) {
+          const sp = document.createElement("span");
+          sp.className = "mxg-trans-act";
+          sp.textContent = mm[1];
+          el.appendChild(sp);
+        } else if (seg) {
+          el.appendChild(document.createTextNode(seg));
+        }
+      });
+    } catch (eSeg) { el.textContent = String(msg.trans || ""); }
     el.title = "点一下收起 / 展开译文";
     el.addEventListener("click", function (ev) {
       ev.preventDefault();
@@ -34399,6 +34416,27 @@ function __mxgMain() {
       wrapper.appendChild(mxgTransEl(msg));
     } catch (e) {}
   }
+  var __mxgTrQueue = [];
+  var __mxgTrRunning = false;
+  function mxgTransFailAttach(wrapper, msg) {
+    try {
+      if (!wrapper || !wrapper.isConnected) return;
+      if (wrapper.querySelector(".mxg-trans-retry")) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mxg-trans-retry";
+      b.textContent = "外语原文 · 点这里翻译成中文";
+      b.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        try { delete msg.__transFailN; } catch (eD) {}
+        msg.__transFailN = 0;
+        b.remove();
+        mxgMaybeTranslate(msg, wrapper);
+      });
+      wrapper.appendChild(b);
+    } catch (e) {}
+  }
   async function mxgMaybeTranslate(message, wrapper) {
     try {
       if (!message || message.role !== "assistant") return;
@@ -34415,22 +34453,56 @@ function __mxgMain() {
       /* 纯中文（没有一个字母／假名／谚文／西里尔）就不必翻 */
       if (!/[A-Za-z\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F\u0590-\u05FF\u0600-\u06FF]/.test(txt)) return;
       message.__transPending = 1;
-      const sys = "你是聊天记录翻译器。把用户给的一段聊天消息译成自然、口语化的简体中文：保留原来的语气、情绪、节奏和称呼方式，网络用语照原意翻；不解释、不加引号、不保留原文、不补充原文没有的内容。只输出译文本身。";
-      const out = await mxgAIOnce(sys, txt, 1200);
-      delete message.__transPending;
-      if (!out) return;
-      if (!/[\u4e00-\u9fff]/.test(out)) return;
-      message.trans = out;
-      try { await saveData(); } catch (e) {}
       let target = wrapper;
       if (!target || !target.isConnected) {
         const mid = message.id || "";
         target = mid ? (messageArea.querySelector('[data-msg-id="' + mid + '"]') || messageArea.querySelector('[data-id="' + mid + '"]')) : messageArea.querySelector('[data-ts="' + String(message.timestamp || message.ts || 0) + '"]');
       }
+      const sys = "你是聊天记录翻译器。把用户给的一段聊天消息译成自然、口语化的简体中文：保留原来的语气、情绪、节奏和称呼方式，网络用语照原意翻。硬性要求：输入里的 [旁白：…] 标记必须原样保留在译文里同样的位置，标记内的文字译成中文；标记内如果本来就是中文，照抄不改。不解释、不加引号、不补充原文没有的内容。只输出译文本身。";
+      const out = await mxgAIOnce(sys, txt, 1200);
+      delete message.__transPending;
+      if (!out || !/[\u4e00-\u9fff]/.test(out)) {
+        message.__transFailN = (Number(message.__transFailN) || 0) + 1;
+        mxgTransFailAttach(target, message);
+        return;
+      }
+      message.trans = out;
+      message.__transFailN = 0;
+      try { await saveData(); } catch (e) {}
       mxgAttachTrans(target, message);
       try { pinChatToBottom(); } catch (e) {}
     } catch (e) {}
   }
+  function mxgTrPump() {
+    if (__mxgTrRunning) return;
+    __mxgTrRunning = true;
+    (async function () {
+      try {
+        while (__mxgTrQueue.length) {
+          const m = __mxgTrQueue.shift();
+          try { await mxgMaybeTranslate(m, null); } catch (eOne) {}
+          await new Promise(function (r) { setTimeout(r, 160); });
+        }
+      } finally { __mxgTrRunning = false; }
+    })();
+  }
+  function mxgBackfillTrans() {
+    try {
+      if (currentChatType !== "private" || !currentChatId) return;
+      const chat = (db.characters || []).find(function (c) { return c.id === currentChatId; });
+      if (!chat || !chat.autoTranslate) return;
+      const lang = String(chat.outputLang || "").trim();
+      if (!lang || mxgIsChineseLang(lang)) return;
+      const list = (chat.history || []).filter(function (m) {
+        return m && m.role === "assistant" && m.content && !m.trans && !m.revoked && !m.loading && !m.__transPending
+          && (Number(m.__transFailN) || 0) < 2;
+      }).slice(-24);
+      if (!list.length) return;
+      list.forEach(function (m) { if (__mxgTrQueue.indexOf(m) === -1) __mxgTrQueue.push(m); });
+      mxgTrPump();
+    } catch (e) {}
+  }
+  window.__mxgBackfillTrans = mxgBackfillTrans;
   window.__mxgMaybeTranslate = mxgMaybeTranslate;
   window.__mxgTranslateOne = function (msg) { return mxgMaybeTranslate(msg, messageArea ? messageArea.querySelector('[data-msg-id="' + String((msg && msg.id) || "") + '"]') : null); };
   window.__mxgLangLabel = mxgLangLabel;
