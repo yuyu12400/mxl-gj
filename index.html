@@ -14081,7 +14081,7 @@ body.feed-ui #bottom-nav .nav-item.active { background:transparent !important; c
                 </div>
                 <div class="settings-section-head" style="margin-top:34px;"><span class="no">07</span><span class="ttl">数据 / DATA</span><span class="note">聊天记录</span></div>
                 <div class="prx-sw" id="mxg-open-search" style="cursor:pointer;"><span>搜索聊天记录</span><span class="prx-notif">在这个聊天里找一句话 ›</span></div>
-                <div class="prx-sw" id="mxg-open-export" style="cursor:pointer;"><span>导出这份聊天的备份</span><span class="prx-notif">.json · 可重新导入 ›</span></div>
+                <div class="prx-sw" id="mxg-open-export" style="cursor:pointer;"><span>导出这段聊天记录</span><span class="prx-notif">只含聊天内容 ›</span></div>
                 </div>
                 <div class="cs-savewrap"><button type="button" class="btn btn-primary" id="chat-settings-save-btn">保存设置</button></div>
             </form>
@@ -17045,13 +17045,14 @@ function __mxgMain() {
       } else {
         data = parsed;
       }
-      if (parsed && parsed.__mxgChatBackup === 1) {
+      if (parsed && (parsed.__mxgChatBackup === 1 || parsed.__mxgChatLog === 1)) {
         text = null;
         parsed = null;
         window.__stgBusy = false;
         if (inputEl) inputEl.value = "";
-        if (typeof window.mxgImportChatBackup === "function") { await window.mxgImportChatBackup(file); }
-        else { showToast("这个版本还不支持聊天备份还原，请更新到最新版"); }
+        if (typeof window.mxgImportChatLog === "function") { await window.mxgImportChatLog(file); }
+        else if (typeof window.mxgImportChatBackup === "function") { await window.mxgImportChatBackup(file); }
+        else { showToast("这个版本还不支持聊天记录还原，请更新到最新版"); }
         return;
       }
       parsed = null;
@@ -17434,7 +17435,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.53.1";
+  const APP_VERSION = "v6.53.3";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -22396,14 +22397,6 @@ function __mxgMain() {
     if (c.prxNextAt && now < Number(c.prxNextAt)) return 0;
     return Math.max(1, Math.min(3, Math.floor(gap / (cfg.max * 60000)) + 1));
   }
-  function prxFmtGap(ms) {
-    const m = Math.max(1, Math.round(ms / 60000));
-    if (m < 60) return m + " 分钟";
-    const h = Math.floor(m / 60), mm = m % 60;
-    if (h < 24) return h + " 小时" + (mm ? " " + mm + " 分钟" : "");
-    const d = Math.floor(h / 24), hh = h % 24;
-    return d + " 天" + (hh ? " " + hh + " 小时" : "");
-  }
   function prxFmtFull(ts) {
     const d = new Date(ts);
     const W = ["日", "一", "二", "三", "四", "五", "六"];
@@ -22445,36 +22438,17 @@ function __mxgMain() {
       return (m.role === "user" ? "对方：" : "我：") + t.slice(0, 120);
     }).join("\n");
   }
-  function prxFmtGapRough(ms) {
-    const m = Math.max(1, Math.round(ms / 60000));
-    if (m < 10) return "也就几分钟";
-    if (m < 40) return "半个多小时";
-    if (m < 80) return "一个多小时";
-    if (m < 150) return "两个多小时";
-    if (m < 300) return "小半天";
-    if (m < 720) return "大半天";
-    if (m < 1500) return "一天多";
-    return "好几天";
-  }
   async function prxGen(c, count, atTs) {
     const dbs = prxDb();
     const timeOn = !!(dbs && dbs.realTimeSensing);
     const sys0 = prxSysPrompt(c);
     const last = Math.max(Number(c.prxLastAt) || 0, prxLastTs(c) || 0);
-    const tail = "只写你说出口的话：不要写你的名字、不要把话包在引号里、不要加旁白解释。最多 3 条，每条一行，每行是一条独立的短消息，长度像真的在打字聊天。\n" +
-      "不要说“在吗”“忙吗”这种空话；内容要具体，能对上你的生活、你们之间发生过的事。";
-    const sys = (sys0 || "") + "\n\n【主动开口 / PROACTIVE】\n" +
-      "现在对方没有说话，是你自己想开口找他，不是在回答谁。\n" +
-      (timeOn
-        ? "你清楚地知道现在是几点、距离上次说话过去了多久。隔得越久，你越会自然地把这件事带出来——可以问他一句、说自己也刚想起、抱怨两句、随口讲你正在做什么，都行，但别开口就解释时间，别说“好久没聊了”这类套话。\n" +
-          "你现在这个钟点该有的状态要自然带出来（刚放学、在吃夜宵、准备睡了……）。\n"
-        : "你并不知道现在几点，也说不出今天几号、星期几。你唯一的感觉是“他好像有一阵子没回我了”。可以就着这个说（比如问他干嘛去了、说自己等了一会儿），但绝对不要报出钟点（几点、上午、下午、晚上几点）、不要报日期或星期、不要编造具体时间。\n") +
-      tail;
-    const user = (timeOn
-      ? "当前时间：" + prxFmtFull(atTs) + "\n距上次说话：" + (last ? prxFmtGap(atTs - last) : "很久了")
-      : "（时间感知关着：不要给任何具体钟点或日期，下面这条只是模糊的时长）\n感觉上次说话是：" + (last ? prxFmtGapRough(atTs - last) : "很久")) +
-      "\n最近聊的是：\n" + (prxHistBrief(c, 8) || "（还没聊过）") +
-      "\n\n请直接给出你要主动发的 " + count + " 条话，一行一条，不要编号，不要多余说明。";
+    const mins = last ? Math.max(1, Math.round((atTs - last) / 60000)) : 0;
+    const sys = (sys0 || "") + "\n\n【主动开口】\n对方没有说话，是你自己想开口找他。直接给出你要主动发的 " + count +
+      " 条话，一行一条，不要编号，不要写名字，不要加旁白。";
+    const user = (timeOn ? "当前时间：" + prxFmtFull(atTs) + "\n" : "") +
+      "距上次回复：" + (mins ? mins + " 分钟" : "很久") +
+      "\n最近聊的是：\n" + (prxHistBrief(c, 8) || "（还没聊过）");
     let raw = "";
     try { raw = await prxAI(sys, user, 500); } catch (eA) { raw = ""; }
     if (!raw) return [];
@@ -22755,31 +22729,41 @@ function __mxgMain() {
       if (el) hit(el); else prxToast("这条在更早的位置，往上滑一点再看");
     }, 700);
   }
-  function mxgBuildChatBackup(chat, opt) {
+  function mxgBuildChatLog(chat, opt) {
     const o = opt || { voice: true, img: true };
-    let c2;
-    try { c2 = JSON.parse(JSON.stringify(chat)); } catch (e) { c2 = Object.assign({}, chat); }
-    c2.history = (c2.history || []).filter(function (m) { return m && !m.loading; }).map(function (m) {
-      if (!o.voice) { delete m.trans; }
-      if (!o.img) {
-        Object.keys(m).forEach(function (k) {
-          const v = m[k];
-          if (typeof v === "string" && v.slice(0, 11) === "data:image/") { m[k] = ""; }
-          if (Array.isArray(v)) { m[k] = v.map(function (x) { return (typeof x === "string" && x.slice(0, 11) === "data:image/") ? "" : x; }); }
-        });
+    const msgs = [];
+    (chat.history || []).forEach(function (m) {
+      if (!m || m.loading || m.deleted) return;
+      const item = {
+        id: m.id || "",
+        role: m.role === "user" ? "user" : "assistant",
+        time: Number(m.timestamp) || 0,
+        text: String(m.content == null ? "" : m.content)
+      };
+      if (o.voice) {
+        if (m.voiceText) item.say = String(m.voiceText);
+        if (m.trans) item.trans = String(m.trans);
+        if (m.voice && (m.voice.dur || m.voice.duration)) item.dur = m.voice.dur || m.voice.duration;
       }
-      return m;
+      if (o.img) {
+        ["image", "img", "imageUrl", "imgUrl", "stickerData"].forEach(function (k) {
+          if (typeof m[k] === "string" && m[k]) item[k] = m[k];
+        });
+        if (Array.isArray(m.images) && m.images.length) item.images = m.images.slice();
+      }
+      msgs.push(item);
     });
-    const isGroup = chat.type === "group";
     const payload = {
-      __mxgChatBackup: 1,
+      __mxgChatLog: 1,
       app: "麻辣香锅鸡",
       version: (typeof APP_VERSION !== "undefined" ? APP_VERSION : ""),
       exportedAt: new Date().toISOString(),
+      chatId: chat.id || "",
       chatName: mxgChatTitle(chat),
-      data: isGroup ? { groups: [c2] } : { characters: [c2] }
+      count: msgs.length,
+      messages: msgs
     };
-    return { payload: payload, fileName: "麻辣香锅鸡_聊天备份_" + String(mxgChatTitle(chat)).replace(/[\\\/:*?"<>|]/g, "") + "_" + mxgFmtStamp(Date.now()) + ".json" };
+    return { payload: payload, fileName: "麻辣香锅鸡_聊天记录_" + String(mxgChatTitle(chat)).replace(/[\\\/:*?"<>|]/g, "") + "_" + mxgFmtStamp(Date.now()) + ".json" };
   }
   async function mxgShareJson(payload, fileName) {
     let jsonString = JSON.stringify(payload);
@@ -22789,7 +22773,7 @@ function __mxgMain() {
       if (navigator.canShare && navigator.share) {
         const f = new File([blob], fileName, { type: "application/json" });
         if (navigator.canShare({ files: [f] })) {
-          await navigator.share({ files: [f], title: "麻辣香锅鸡聊天备份" });
+          await navigator.share({ files: [f], title: "麻辣香锅鸡聊天记录" });
           prxToast("已交给系统保存（" + (typeof __mxgFmtSize === "function" ? __mxgFmtSize(blob.size) : Math.round(blob.size / 1024) + " KB") + "）");
           return true;
         }
@@ -22801,7 +22785,7 @@ function __mxgMain() {
       a.href = url; a.download = fileName;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
-      prxToast("备份已下载：" + fileName);
+      prxToast("已导出：" + fileName);
       return true;
     } catch (eD) { prxToast("导出失败，请换一个浏览器再试"); return false; }
   }
@@ -22811,24 +22795,25 @@ function __mxgMain() {
   }
   function mxgOpenExport() {
     const chat = mxgCurChat();
-    if (!chat) { prxToast("先进一个聊天，再导出备份"); return; }
+    if (!chat) { prxToast("先进一个聊天，再导出记录"); return; }
     mxgCloseExport();
     const name = mxgChatTitle(chat);
-    const sample = "麻辣香锅鸡_聊天备份_" + String(name).replace(/[\\\/:*?"<>|]/g, "") + "_" + mxgFmtStamp(Date.now()) + ".json";
+    const n = (chat.history || []).filter(function (m) { return m && !m.loading && !m.deleted; }).length;
+    const sample = "麻辣香锅鸡_聊天记录_" + String(name).replace(/[\\\/:*?"<>|]/g, "") + "_" + mxgFmtStamp(Date.now()) + ".json";
     const mask = document.createElement("div");
     mask.className = "exb-mask"; mask.id = "mxg-exb-mask";
     mask.onclick = mxgCloseExport;
     const sheet = document.createElement("div");
     sheet.className = "exb-sheet"; sheet.id = "mxg-exb-sheet";
-    sheet.innerHTML = '<div class="exb-grip"></div><div class="exb-kick">DATA / BACKUP</div>' +
-      '<div class="exb-h">导出这份聊天</div>' +
-      '<div class="exb-sub">只带走「' + mxgEsc(name) + '」这一段，格式和整库备份一样，可以直接导回来。</div>' +
-      '<div class="exb-note">人设、记忆、世界书、聊天设置都会一起带走；下面两个开关只决定体积大的部分要不要包含。</div>' +
+    sheet.innerHTML = '<div class="exb-grip"></div><div class="exb-kick">CHAT LOG / EXPORT</div>' +
+      '<div class="exb-h">导出聊天记录</div>' +
+      '<div class="exb-sub">「' + mxgEsc(name) + '」这 ' + n + ' 条记录，只有聊天内容。</div>' +
+      '<div class="exb-note">不带人设、国籍、记忆、世界书和聊天设置，只有谁说的、什么时候说的、说了什么。导回来时按条并进这个聊天，不覆盖你现有的对话。</div>' +
       '<div class="exb-sw"><span>语音的原文与译文</span><label class="prx-tick"><input type="checkbox" id="exb-o1" checked></label></div>' +
       '<div class="exb-sw"><span>图片</span><label class="prx-tick"><input type="checkbox" id="exb-o2" checked></label></div>' +
       '<div class="exb-tag" id="exb-fn">' + mxgEsc(sample) + "</div>" +
-      '<button class="exb-btn" id="exb-go" type="button">导出</button>' +
-      '<div class="exb-sw" id="exb-imp" style="border-top:0;justify-content:center;color:#6f6f76;font-size:11.5px;padding-top:14px;">从聊天备份还原 ›</div>' +
+      '<button class="exb-btn" id="exb-go" type="button">导出记录</button>' +
+      '<div class="exb-sw" id="exb-imp" style="border-top:0;justify-content:center;color:#6f6f76;font-size:11.5px;padding-top:14px;">从聊天记录还原 ›</div>' +
       '<input type="file" id="exb-file" accept=".json,application/json" style="display:none">';
     document.body.appendChild(mask);
     document.body.appendChild(sheet);
@@ -22838,11 +22823,11 @@ function __mxgMain() {
       const btn = document.getElementById("exb-go");
       btn.textContent = "正在导出…"; btn.disabled = true;
       try {
-        const made = mxgBuildChatBackup(chat, { voice: o1, img: o2 });
+        const made = mxgBuildChatLog(chat, { voice: o1, img: o2 });
         const ok = await mxgShareJson(made.payload, made.fileName);
         if (ok) mxgCloseExport();
       } catch (e) { prxToast("导出失败：" + (e && e.message ? e.message : e)); }
-      btn.textContent = "导出"; btn.disabled = false;
+      btn.textContent = "导出记录"; btn.disabled = false;
     };
     const imp = document.getElementById("exb-imp");
     const fi = document.getElementById("exb-file");
@@ -22850,14 +22835,62 @@ function __mxgMain() {
     fi.onchange = async function () {
       const f = fi.files && fi.files[0];
       fi.value = "";
-      if (f) await mxgImportChatBackup(f);
+      if (f) await mxgImportChatLog(f);
     };
+  }
+  async function mxgImportChatLog(file) {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (parsed && parsed.__mxgChatBackup === 1) { await mxgImportChatBackup(file); return; }
+      if (!parsed || parsed.__mxgChatLog !== 1 || !Array.isArray(parsed.messages)) {
+        prxToast("这不是聊天记录文件（要用「导出聊天记录」生成的那种）");
+        return;
+      }
+      const db0 = prxDb();
+      const pool = (db0 && Array.isArray(db0.characters)) ? db0.characters : null;
+      if (!pool) { prxToast("数据库还没加载完，请稍后再试"); return; }
+      const name = String(parsed.chatName || "").trim();
+      let target = (parsed.chatId && pool.find(function (x) { return x.id === parsed.chatId; })) ||
+        pool.find(function (x) { return x.remarkName === name || x.realName === name; }) || null;
+      if (!target) {
+        const okNew = await prxConfirm("没有叫「" + (name || "这份") + "」的档案。新建一个空档案，只装这 " + parsed.messages.length + " 条记录？", "新建");
+        if (!okNew) return;
+        target = { id: prxId(), realName: name || "未命名", remarkName: name || "未命名", avatar: "", status: "在线", history: [] };
+        pool.push(target);
+      }
+      const have = {};
+      (target.history || []).forEach(function (m) { if (m && m.id) have[m.id] = 1; });
+      const hist = (target.history = target.history || []);
+      let add = 0;
+      parsed.messages.forEach(function (m) {
+        if (!m) return;
+        if (m.id && have[m.id]) return;
+        const msg = {
+          id: m.id || prxId(),
+          role: m.role === "user" ? "user" : "assistant",
+          content: String(m.text == null ? "" : m.text),
+          timestamp: Number(m.time) || Date.now()
+        };
+        if (m.say) msg.voiceText = m.say;
+        if (m.trans) msg.trans = m.trans;
+        if (m.dur) msg.voice = { dur: m.dur };
+        ["image", "img", "imageUrl", "imgUrl", "stickerData"].forEach(function (k) { if (m[k]) msg[k] = m[k]; });
+        if (Array.isArray(m.images) && m.images.length) msg.images = m.images.slice();
+        hist.push(msg);
+        add++;
+      });
+      hist.sort(function (a, b) { return (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0); });
+      await prxSave();
+      prxList();
+      prxToast("已并入「" + mxgChatTitle(target) + "」：" + add + " 条");
+    } catch (e) { prxToast("读取失败：" + (e && e.message ? e.message : e)); }
   }
   async function mxgImportChatBackup(file) {
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
-      if (!parsed || parsed.__mxgChatBackup !== 1) { prxToast("这不是聊天备份文件（请用「导出这份聊天的备份」生成的那种）"); return; }
+      if (!parsed || parsed.__mxgChatBackup !== 1) { prxToast("这不是旧版聊天备份文件"); return; }
       const arr = (parsed.data && (parsed.data.characters || parsed.data.groups)) || [];
       const cIn = arr[0];
       if (!cIn || !cIn.id) { prxToast("备份里没有聊天内容"); return; }
@@ -22881,6 +22914,7 @@ function __mxgMain() {
   }
   window.mxgOpenSearch = mxgOpenSearch;
   window.mxgOpenExport = mxgOpenExport;
+  window.mxgImportChatLog = mxgImportChatLog;
   window.mxgImportChatBackup = mxgImportChatBackup;
   document.addEventListener("click", function (ev) {
     const t = ev.target;
