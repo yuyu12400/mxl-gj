@@ -17487,7 +17487,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.53.6";
+  const APP_VERSION = "v6.53.7";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -34538,7 +34538,7 @@ function __mxgMain() {
       const list = (chat.history || []).filter(function (m) {
         return m && m.role === "assistant" && m.content && !m.trans && !m.revoked && !m.loading && !m.__transPending
           && (Number(m.__transFailN) || 0) < 2;
-      }).slice(-24);
+      }).slice(-6);
       if (!list.length) return;
       list.forEach(function (m) { if (__mxgTrQueue.indexOf(m) === -1) __mxgTrQueue.push(m); });
       mxgTrPump();
