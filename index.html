@@ -18018,7 +18018,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.60.3";
+  const APP_VERSION = "v6.60.4";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -33537,6 +33537,17 @@ function __mxgMain() {
   let callSpeechQ = [], callSpeechBusy = false;
   const CALL_GAP_MS = 420;
   /* ===== v6.60.1 · 一次通话回复 = 一次合成：整段拼起来合成一次，各句共用这段音频 ===== */
+  function mgVoiceJoinLines(lines) {
+    const arr = (lines || []).map(function (t) { return String(t || "").trim(); }).filter(Boolean);
+    if (!arr.length) return "";
+    const tail = /[\u3002\uFF0E.\uFF01!\uFF1F?~\uFF5E\u2026\u300D\u300F\u201D\u0022\uFF09)]$/;
+    const norm = arr.map(function (t) { return tail.test(t) ? t : t + "\u3002"; });
+    let prov = "";
+    try { prov = String((window.__mgVoiceCfg && window.__mgVoiceCfg().provider) || "").toLowerCase(); } catch (ePV) {}
+    /* MiniMax 支持 <#x#> 停顿标记（0.01-99.99 秒，须放在两段可发音文本之间）；ElevenLabs 用换行分段 */
+    if (prov === "minimax") return norm.join("<#0.4#>");
+    return norm.join("\n");
+  }
   function callSpeakItems(items) {
     const order = [], bufs = {}, chOf = {};
     (items || []).forEach(function (it) {
@@ -33549,7 +33560,7 @@ function __mxgMain() {
       bufs[sid].push(raw);
     });
     order.forEach(function (sid) {
-      callSpeechQ.push({ id: sid, text: bufs[sid].join("\n"), charId: chOf[sid] });
+      callSpeechQ.push({ id: sid, text: mgVoiceJoinLines(bufs[sid]), charId: chOf[sid] });
     });
     callSpeechPump();
   }
@@ -33584,7 +33595,7 @@ function __mxgMain() {
   function callSegText(id) {
     const lines = ((activeCall && activeCall.history) || []).filter(function (m) { return String(m.seg || m.id) === String(id); })
       .map(function (m) { return String(m.content || "").trim(); }).filter(Boolean);
-    return lines.join("\n");
+    return mgVoiceJoinLines(lines);
   }
   async function callPlayItem(id) {
     if (!activeCall || !id) return;
