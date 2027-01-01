@@ -17487,7 +17487,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.53.8";
+  const APP_VERSION = "v6.53.9";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -28506,10 +28506,9 @@ function __mxgMain() {
         if (__news.length) {
           setTimeout(function () {
             try {
-              __news.forEach(function (mid) {
-                const om = (chat.history || []).find(function (x) { return x.id === mid; });
-                if (om && om.role === "assistant" && om.type !== "action" && !om.trans && !om.loading) mxgMaybeTranslate(om, null);
-              });
+              const __msgs = __news.map(function (mid) { return (chat.history || []).find(function (x) { return x.id === mid; }); })
+                .filter(function (m) { return m && m.role === "assistant" && !m.trans && !m.loading && m.type !== "system" && m.type !== "meta"; });
+              if (__msgs.length) mxgTranslateBatch(__msgs);
             } catch (eTf) {}
           }, 320);
         }
@@ -34518,6 +34517,54 @@ function __mxgMain() {
       try { pinChatToBottom(); } catch (e) {}
     } catch (e) {}
   }
+  /* v6.53.9：一次回复被拆成多条时，合并成一次请求翻译，避免一条一条等（每条一次往返就是"慢慢加载"的根因） */
+  async function mxgTranslateBatch(list) {
+    try {
+      const all = (list || []).filter(function (m) {
+        return m && m.content && !m.trans && !m.revoked && !m.loading && !m.__transPending
+          && /[A-Za-z\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F\u0590-\u05FF\u0600-\u06FF]/.test(mxgTransClean(m.content));
+      });
+      if (!all.length) return;
+      const acts = all.filter(function (m) { return m.type === "action"; });
+      const texts = all.filter(function (m) { return m.type !== "action"; }).slice(0, 12);
+      for (let i = 0; i < acts.length; i++) { try { await mxgMaybeTranslate(acts[i], null); } catch (eA) {} }
+      if (!texts.length) return;
+      if (texts.length === 1) { try { await mxgMaybeTranslate(texts[0], null); } catch (e1) {} return; }
+      texts.forEach(function (m) { m.__transPending = 1; });
+      const payload = texts.map(function (m, i) { return "@@" + (i + 1) + "@@ " + mxgTransClean(m.content); }).join("\n");
+      const sys = "你是聊天记录翻译器。下面是一段聊天里连着发的几条消息，每条以 @@序号@@ 开头。请把每一条都译成自然、口语化的简体中文。硬性要求：①一条原文对应一条译文，逐条输出，不许合并、不许漏条；②输出格式固定为 @@序号@@ 译文，序号与原文一致，一条一行，不要加解释、标题、编号列表或代码块；③保留原来的语气、情绪、称呼方式和网络用语；④原文里若有 [旁白：…] 标记，译文里同样位置保留该标记，标记内的文字译成中文（本来就是中文就照抄）。";
+      const out = await mxgAIOnce(sys, payload, 1600);
+      texts.forEach(function (m) { delete m.__transPending; });
+      let filled = 0;
+      if (out) {
+        const re = /@@\s*(\d+)\s*@@\s*([\s\S]*?)(?=@@\s*\d+\s*@@|$)/g;
+        let mm = null;
+        while ((mm = re.exec(out)) !== null) {
+          const idx = parseInt(mm[1], 10);
+          const val = String(mm[2] || "").trim();
+          const target = texts[idx - 1];
+          if (!target || !val || !/[\u4e00-\u9fff]/.test(val)) continue;
+          target.trans = val;
+          target.__transFailN = 0;
+          filled++;
+        }
+      }
+      if (filled) {
+        try { await saveData(); } catch (e) {}
+        texts.forEach(function (m) {
+          if (!m.trans) return;
+          try {
+            const el = messageArea.querySelector('[data-msg-id="' + m.id + '"]') || messageArea.querySelector('[data-id="' + m.id + '"]');
+            mxgAttachTrans(el, m);
+          } catch (eAt) {}
+        });
+        try { pinChatToBottom(); } catch (eP) {}
+      }
+      const miss = texts.filter(function (m) { return !m.trans; });
+      for (let i = 0; i < miss.length; i++) { try { await mxgMaybeTranslate(miss[i], null); } catch (eM) {} }
+    } catch (e) {}
+  }
+  window.__mxgTranslateBatch = mxgTranslateBatch;
   function mxgTrPump() {
     if (__mxgTrRunning) return;
     __mxgTrRunning = true;
@@ -34541,10 +34588,9 @@ function __mxgMain() {
       const list = (chat.history || []).filter(function (m) {
         return m && m.role === "assistant" && m.content && !m.trans && !m.revoked && !m.loading && !m.__transPending
           && (Number(m.__transFailN) || 0) < 2;
-      }).slice(-6);
+      }).slice(-12);
       if (!list.length) return;
-      list.forEach(function (m) { if (__mxgTrQueue.indexOf(m) === -1) __mxgTrQueue.push(m); });
-      mxgTrPump();
+      mxgTranslateBatch(list);
     } catch (e) {}
   }
   window.__mxgBackfillTrans = mxgBackfillTrans;
