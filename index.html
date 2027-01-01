@@ -18000,7 +18000,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.59.1";
+  const APP_VERSION = "v6.60.1";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -33161,7 +33161,9 @@ function __mxgMain() {
     state: function () { return activeCall ? { ended: !!activeCall.ended, muted: !!activeCall.muted, n: (activeCall.history || []).length, hist: activeCall.history } : null; },
     mute: function (b) { if (activeCall) activeCall.muted = !!b; },
     enter: function (charId) { try { currentChatType = "private"; currentChatId = charId; return true; } catch (e) { return false; } },
-    addChar: function (id) { try { if (!(db.characters || []).some(function (c) { return String(c.id) === String(id); })) { db.characters.push({ id: id, realName: "\u6D4B\u8BD5", remarkName: "\u6D4B\u8BD5", persona: "", outputLang: "\u65E5\u8BED", history: [] }); } return true; } catch (e) { return String(e && e.message); } }
+    addChar: function (id) { try { if (!(db.characters || []).some(function (c) { return String(c.id) === String(id); })) { db.characters.push({ id: id, realName: "\u6D4B\u8BD5", remarkName: "\u6D4B\u8BD5", persona: "", outputLang: "\u65E5\u8BED", history: [] }); try { saveData(); } catch (eS) {} } return true; } catch (e) { return String(e && e.message); } },
+    restore: function () { try { callRestoreTried = false; callRestoreSession(); return true; } catch (e) { return String(e && e.message); } },
+    dbLen: function () { try { return { chars: (db.characters || []).length, ids: (db.characters || []).map(function (c) { return c.id; }), tried: callRestoreTried }; } catch (e) { return String(e && e.message); } }
   }; } catch (eCT) {}
   let activeCall = null;
   let callTimerInt = null;
@@ -33171,8 +33173,48 @@ function __mxgMain() {
     const m = Math.floor(sec / 60), s = sec % 60;
     return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
   }
-  function openCall(type, charId) {
-    if (currentChatType !== "private" && currentChatType !== "offline") {
+  const CALL_SESSION_KEY = "mxg_call_session";
+  function callSaveSession() {
+    try {
+      if (!activeCall || activeCall.ended) return;
+      localStorage.setItem(CALL_SESSION_KEY, JSON.stringify({ charId: activeCall.charId, type: activeCall.type, startTs: activeCall.startTs, history: activeCall.history }));
+    } catch (e) {}
+  }
+  function callClearSession() { try { localStorage.removeItem(CALL_SESSION_KEY); } catch (e) {} }
+  let callRestoreTried = false;
+  function callRestoreSession() {
+    if (callRestoreTried || activeCall) return;
+    callRestoreTried = true;
+    let raw = "";
+    try { raw = localStorage.getItem(CALL_SESSION_KEY) || ""; } catch (e) { return; }
+    if (!raw) return;
+    let sv = null;
+    try { sv = JSON.parse(raw); } catch (e) { callClearSession(); return; }
+    if (!sv || !sv.charId) { callClearSession(); return; }
+    let char = null;
+    try { char = (db.characters || []).find(function (c) { return String(c.id) === String(sv.charId); }); } catch (e) {}
+    if (!char) { callClearSession(); return; }
+    if (!Array.isArray(sv.history) || !sv.history.length) { callClearSession(); return; }
+    try {
+      openCall(sv.type || "voice", sv.charId, sv);
+      mgVoiceToast("\u4E0A\u6B21\u901A\u8BDD\u8FD8\u5728\uFF0C\u8BB0\u5F55\u90FD\u6CA1\u4E22");
+    } catch (e) { }
+  }
+  try {
+    (function bootCallRestore() {
+      let n = 0;
+      const t = setInterval(function () {
+        n++;
+        let ready = false;
+        try { ready = !!(db && Array.isArray(db.characters) && db.characters.length); } catch (e) {}
+        if (ready) { clearInterval(t); try { callRestoreSession(); } catch (eR2) {} }
+        else if (n > 60) { clearInterval(t); }
+      }, 500);
+    })();
+  } catch (eBR) {}
+  function openCall(type, charId, restore) {
+    if (restore) { try { currentChatType = "private"; } catch (eCT) {} }
+    if (!restore && currentChatType !== "private" && currentChatType !== "offline") {
       showToast("\u8BF7\u5148\u8FDB\u5165\u79C1\u804A\u518D\u62E8\u6253");
       return;
     }
@@ -33182,7 +33224,7 @@ function __mxgMain() {
       showToast("\u5DF2\u6709\u8FDB\u884C\u4E2D\u7684\u901A\u8BDD\uFF0C\u8BF7\u5148\u6302\u65AD");
       return;
     }
-    activeCall = { type, charId, startTs: Date.now(), history: [], muted: false, speaker: false, camOn: type === "video", bgUrl: null, ended: false, minimized: false };
+    activeCall = { type, charId, startTs: (restore && restore.startTs) || Date.now(), history: (restore && Array.isArray(restore.history)) ? restore.history : [], muted: false, speaker: false, camOn: type === "video", bgUrl: null, ended: false, minimized: false };
     const avatar = char.avatar || "https://i.postimg.cc/Y96LPskq/o-o-2.jpg";
     document.getElementById("call-avatar").innerHTML = '<img src="'.concat(escapeHtml(avatar), '">');
     document.getElementById("call-name").textContent = char.remarkName || char.realName;
@@ -33197,6 +33239,14 @@ function __mxgMain() {
     document.getElementById("call-status").textContent = "\u8FDE\u63A5\u4E2D\u2026";
     if (isVideo && activeCall.camOn) startCamera();
     switchScreen("call-screen");
+    if (restore) {
+      renderCallMessages();
+      startCallTimer();
+      const stR = document.getElementById("call-status");
+      if (stR) stR.textContent = "\u901A\u8BDD\u4E2D";
+      callSaveSession();
+      return;
+    }
     setTimeout(() => {
       if (!activeCall || activeCall.ended) return;
       activeCall.history.push({ role: "assistant", sound: isVideo ? "\uFF08\u753B\u9762\u63A5\u901A\u4E86\uFF0C\u6211\u770B\u5230\u4F60\u90A3\u8FB9\u4E86\uFF09" : "\uFF08\u7535\u8BDD\u63A5\u901A\u4E86\uFF09", content: "" });
@@ -33204,6 +33254,7 @@ function __mxgMain() {
       startCallTimer();
       const st = document.getElementById("call-status");
       if (st) st.textContent = "\u901A\u8BDD\u4E2D \xB7 00:00";
+      callSaveSession();
     }, 900);
   }
   try { window.__mxgCallDebugR = function (r) { pushCallReply(r); }; } catch (eCR) {}
@@ -33218,7 +33269,8 @@ function __mxgMain() {
         const sound = m.sound ? '<div class="cm-sys">'.concat(escapeHtml(m.sound), "</div>") : "";
         if (m.content && m.content.trim()) {
           const _cid = m.id || ("ci" + String(activeCall ? activeCall.history.indexOf(m) : 0));
-          box.innerHTML += "".concat(sound, '<div class="cm-row"><div class="cm-char" data-cmid="').concat(escapeHtml(_cid), '">').concat(escapeHtml(m.content), '</div><button type="button" class="cm-play" data-cplay="').concat(escapeHtml(_cid), '" title="重播">▶</button></div>');
+          const _seg = String(m.seg || _cid);
+          box.innerHTML += "".concat(sound, '<div class="cm-row"><div class="cm-char" data-cmid="').concat(escapeHtml(_cid), '" data-cseg="').concat(escapeHtml(_seg), '">').concat(escapeHtml(m.content), '</div><button type="button" class="cm-play" data-cplay="').concat(escapeHtml(_seg), '" title="重播">▶</button></div>');
           if (m.trans && String(m.trans).trim()) {
             box.innerHTML += '<div class="cm-trans">'.concat(escapeHtml(String(m.trans).trim()), "</div>");
           }
@@ -33360,6 +33412,7 @@ function __mxgMain() {
     const body = rt.trim();
     const segs = String(body || "\u2026\u2026").split("\n").map((x) => x.trim()).filter(Boolean);
     const pushed = [];
+    const segId = "cs" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     let lastItem = null, wantTrans = false;
     (segs.length ? segs : ["\u2026\u2026"]).forEach((line) => {
       /* 【译】行：挂到上一条台词上，只用于显示，不朗读外语 */
@@ -33375,30 +33428,37 @@ function __mxgMain() {
         if (lastItem) lastItem.trans = bare;
         return;
       }
-      const item = { id: "cm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), role: "assistant", content: line, sound };
+      const item = { id: "cm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), role: "assistant", content: line, sound, seg: segId };
       sound = null;
       if (activeCall) activeCall.history.push(item);
       pushed.push(item);
       lastItem = item;
     });
     if (activeCall) renderCallMessages();
+    callSaveSession();
     try { callSpeakItems(pushed); } catch (eSp) {}
   }
 
   /* ===== v6.59.2 · 通话朗读：念角色原文（输出语言），译文只显示不出声 ===== */
   let callSpeechQ = [], callSpeechBusy = false;
   const CALL_GAP_MS = 420;
+  /* ===== v6.60.1 · 一次通话回复 = 一次合成：整段拼起来合成一次，各句共用这段音频 ===== */
   function callSpeakItems(items) {
+    const order = [], bufs = {}, chOf = {};
     (items || []).forEach(function (it) {
       const raw = String(it.content || "").trim();
       if (!raw) return;
       /* 只跳过纯标点/表情的碎片 */
       if (!/[0-9A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(raw)) return;
-      callSpeechQ.push({ id: it.id, text: raw, charId: (activeCall || {}).charId });
+      const sid = String(it.seg || it.id);
+      if (!bufs[sid]) { order.push(sid); bufs[sid] = []; chOf[sid] = (activeCall || {}).charId; }
+      bufs[sid].push(raw);
+    });
+    order.forEach(function (sid) {
+      callSpeechQ.push({ id: sid, text: bufs[sid].join("\n"), charId: chOf[sid] });
     });
     callSpeechPump();
   }
-  /* ===== v6.60.0 · 通话原声：每句合成一次就存进本地，随时点 ▶ 重听，不重复花 API ===== */
   let callAudioNow = null;
   function callAudioKey(id) { return "callv:" + String(id || ""); }
   async function callAudioBlob(id, text, charId) {
@@ -33412,10 +33472,11 @@ function __mxgMain() {
     try {
       const box = document.getElementById("call-messages");
       if (!box) return;
-      Array.prototype.forEach.call(box.querySelectorAll('.cm-play.on'), function (x) { x.classList.remove("on"); x.textContent = "\u25B6"; });
-      if (!on) return;
-      const b = box.querySelector('.cm-play[data-cplay="' + String(id) + '"]');
-      if (b) { b.classList.add("on"); b.textContent = "\u25A0"; }
+      if (!on) {
+        Array.prototype.forEach.call(box.querySelectorAll(".cm-play.on"), function (x) { x.classList.remove("on"); x.textContent = "\u25B6"; });
+        return;
+      }
+      Array.prototype.forEach.call(box.querySelectorAll('.cm-play[data-cplay="' + String(id) + '"]'), function (b) { b.classList.add("on"); b.textContent = "\u25A0"; });
     } catch (e) {}
   }
   function callStopAudio() {
@@ -33426,21 +33487,25 @@ function __mxgMain() {
     try { if (cur.fin) cur.fin(); } catch (eF) {}
     callMarkPlaying(cur.id, false);
   }
+  function callSegText(id) {
+    const lines = ((activeCall && activeCall.history) || []).filter(function (m) { return String(m.seg || m.id) === String(id); })
+      .map(function (m) { return String(m.content || "").trim(); }).filter(Boolean);
+    return lines.join("\n");
+  }
   async function callPlayItem(id) {
     if (!activeCall || !id) return;
     if (callAudioNow && String(callAudioNow.id) === String(id)) { callStopAudio(); return; }
-    const it = (activeCall.history || []).find(function (m) { return String(m.id) === String(id); });
-    if (!it) return;
+    const text = callSegText(id);
+    if (!text) return;
     callStopAudio();
     callSpeechQ = [];
     const btn = (function () { try { return document.querySelector('.cm-play[data-cplay="' + String(id) + '"]'); } catch (e) { return null; } })();
     if (btn) btn.classList.add("busy");
     try {
       callMarkSpeaking(id);
-      const blob = await callAudioBlob(id, String(it.content || "").trim(), activeCall.charId);
+      const blob = await callAudioBlob(id, text, activeCall.charId);
       const a = await mgVoicePlay(blob);
-      let resolveW = null;
-      const fin = function () { if (resolveW) { const r = resolveW; resolveW = null; r(); } callStopAudio(); };
+      const fin = function () { callStopAudio(); };
       callAudioNow = { id: String(id), el: a, fin: fin };
       try { a.playbackRate = 0.95; } catch (eR) {}
       a.addEventListener("ended", fin, { once: true });
@@ -33499,8 +33564,7 @@ function __mxgMain() {
       if (!box) return;
       Array.prototype.forEach.call(box.querySelectorAll(".cm-char.speaking"), function (x) { x.classList.remove("speaking"); });
       if (!id) return;
-      const el = box.querySelector('.cm-char[data-cmid="' + String(id) + '"]');
-      if (el) el.classList.add("speaking");
+      Array.prototype.forEach.call(box.querySelectorAll('.cm-char[data-cseg="' + String(id) + '"]'), function (el) { el.classList.add("speaking"); });
     } catch (e) {}
   }
   try { window.__mxgCallDebug = { speak: callSpeakItems, stopSpeak: callStopSpeech, mark: callMarkSpeaking }; } catch (eCD) {}
@@ -33532,6 +33596,7 @@ function __mxgMain() {
     return desc && desc.trim() ? desc.trim() : "";
   }
   function callSendMessage() {
+    setTimeout(function () { try { callSaveSession(); } catch (eCS) {} }, 60);
     if (!activeCall || activeCall.ended) return;
     const input = document.getElementById("call-input");
     const raw = input.value;
@@ -33625,6 +33690,7 @@ function __mxgMain() {
     stopCamera();
     hideCallMini();
     clearCallSys();
+    callClearSession();
     const dur = Math.max(1, Math.round((Date.now() - was.startTs) / 1e3));
     const durText = fmtDur(dur);
     const kind = was.type === "video" ? "视频通话" : "语音通话";
