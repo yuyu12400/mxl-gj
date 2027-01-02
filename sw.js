@@ -1,10 +1,10 @@
 /* 麻辣香锅鸡 Service Worker
-   页面（index.html）改为「网络优先 + 3 秒超时回退缓存」：
+   页面（index.html）改为「网络优先 + 15 秒超时回退缓存」：
    - 联网时直接拿最新版并写入缓存，保证新版能立刻生效
-   - 网络慢/离线（超过 3 秒）回退上一份缓存，保证不白屏
+   - 网络慢/离线（超过 15 秒）回退上一份缓存，保证不白屏
    其他静态资源：缓存优先 + 后台更新
    远端慢、刷新转圈时，这套策略能保证第二次打开不再受网络拖累 */
-const CACHE_NAME = 'mxl-gj-shell-v257-zt';
+const CACHE_NAME = 'mxl-gj-shell-v258-zt';
 const APP_SHELL = ['./manifest.json', './icon.png', './icon-192.png', './icon-maskable.png', './assets/VFSong.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (e) => {
                 if (res && res.status === 200) cache.put('./index.html', res.clone()).catch(() => {});
                 return res;
             }).catch(() => null);
-            const timer = new Promise((r) => setTimeout(() => r(null), 3000));
+            const timer = new Promise((r) => setTimeout(() => r(null), 15000));
             const res = await Promise.race([net, timer]);
             if (res) return res;
             if (hit) { e.waitUntil(net); return hit; }
