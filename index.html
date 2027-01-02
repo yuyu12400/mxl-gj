@@ -15738,7 +15738,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
     <div id="room-screen" class="screen rl-app">
         <div class="nav-top">
             <button class="back" data-target="rooms-screen">&lsaquo;</button>
-            <div class="nm2" id="rl-room-title">房间</div>
+            <div class="nm2" id="rl-room-title" style="cursor:pointer">房间</div>
             <button class="act strong" id="rl-intl-btn">幕间</button>
             <button class="act strong" id="rl-members-btn">成员</button>
         </div>
@@ -15765,6 +15765,22 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         </div>
     </div>
 
+    <div id="rl-info-screen" class="screen rl-app">
+        <div class="nav-top">
+            <button class="back" data-target="room-screen">&lsaquo;</button>
+            <div class="nm2">房间信息</div>
+            <span class="slot"></span>
+        </div>
+        <div class="scroll" id="rl-info-body" style="padding:6px 22px 26px"></div>
+    </div>
+    <div id="rl-journal-screen" class="screen rl-app">
+        <div class="nav-top">
+            <button class="back" data-target="rl-sum-screen">&lsaquo;</button>
+            <div class="nm2">手账</div>
+            <span class="slot"></span>
+        </div>
+        <div class="scroll" id="rl-journal-body" style="padding:16px 22px 24px"></div>
+    </div>
     <div id="rl-sum-screen" class="screen rl-app">
         <div class="nav-top">
             <button class="back" data-target="rooms-screen">&lsaquo;</button>
@@ -16092,7 +16108,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       }
 
       var rows = [];
-      var R = { code: '', title: '', me: 0, ownerId: 0, members: [], chars: [], charsFull: [], msgs: [], ids: {}, lastId: 0, tm: null, intlTm: null, gap: 3500, closed: false, memSeen: null, intl: false, drive: true, gen: 0, summing: 0 };
+      var R = { code: '', title: '', me: 0, ownerId: 0, members: [], chars: [], charsFull: [], msgs: [], ids: {}, lastId: 0, tm: null, intlTm: null, gap: 3500, closed: false, memSeen: null, intl: false, drive: true, gen: 0, summing: 0, journaling: 0, journal: null };
 
       /* ---- 头像（真实版读档案头像，这里用首字灰度块） ---- */
       function avaCls(n) { return 'avx'; }
@@ -16145,7 +16161,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         return '';
       }
       function bubble(m) {
-        if (m.sys) return '<div class="sysnotify c">' + esc(m.sys) + '</div>';
+        if (m.sys || m.kind === 'sys') return '<div class="sysnotify c">' + esc(m.sys || m.text || '') + '</div>';
         var isChar = m.kind === 'char';
         // 角色消息的归属看这个角色是谁的：共享驱动时我替别人的角色发，accountId 会变成我
         var ownerAcc = m.accountId;
@@ -16155,6 +16171,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           }
         }
         var mine = String(ownerAcc) === String(R.me);
+        if (!isChar && !m.accountId) { var myName = ''; try { myName = (JSON.parse(localStorage.getItem('mxg_user_name') || '""') || '') + ''; } catch (e2) {} if (myName && m.senderName === myName) mine = true; }
         var name = isChar ? (m.charName || '角色') : (m.senderName || m.charName || '朋友');
         var meta = isChar ? (mine ? '你的角色' : (ownerName(ownerAcc) || '别人') + '的角色') : '';
         var av = '<div class="message-info"><span class="message-avatar ' + avaCls(name) + '" data-pname="' + esc(name) + '" data-pkind="' + (isChar ? 'char' : 'user') + '">' + esc((name || '·').slice(0, 1)) + '</span></div>';
@@ -16598,7 +16615,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           if (p.rel) h += '<div class="sl">关系</div><div class="stx">' + esc(p.rel) + '</div>';
           if (p.thought) h += '<div class="sl">想法</div><div class="stx">' + esc(p.thought) + '</div>';
           return h + '<div class="srule"></div></div>';
-        }).join('');
+        }).join('') + '<div class="jbtns" style="padding-top:4px"><button class="lnk dark" id="rl-journal-btn">生成手账</button></div>';
       }
       function summarizeRoom() {
         if (!R.code || R.summing) return;
@@ -16665,6 +16682,200 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         }, function () { R.summing = 0; tip('连不上服务器'); });
       }
 
+
+      /* ---- 房间信息页 ---- */
+      function renderInfo() {
+        var box = document.getElementById('rl-info-body');
+        if (!box) return;
+        var mine = String(R.ownerId) === String(R.me);
+        var owner = ownerName(R.ownerId) || (mine ? '我' : '别人');
+        box.innerHTML =
+          '<div style="padding:10px 0 18px;border-bottom:1px solid var(--line)">'
+          + '<div style="font-family:var(--serif);font-size:22px;letter-spacing:.04em">' + esc(R.title || '房间') + '</div>'
+          + '<div class="sub" style="margin-top:7px;font-size:10.5px;color:var(--mute)">'
+          + esc(owner) + '开的 <em style="font-style:normal;color:var(--mute2)">· ' + (R.members || []).length + ' 人 · ' + (R.chars || []).length + ' 个角色</em></div>'
+          + '</div>'
+          + '<div class="sec"><span class="en">room code</span><span class="cn">房间码 · 发给好友</span><span class="hr"></span></div>'
+          + '<div style="font-family:var(--mono);font-size:28px;letter-spacing:.26em;margin:12px 0 2px">' + esc(R.code) + '</div>'
+          + '<div style="display:flex;gap:22px;margin-top:14px">'
+          + '<button class="lnk dark" id="rl-info-copy">复制房间码</button>'
+          + '<button class="lnk" id="rl-info-invite">直接邀请好友</button>'
+          + '</div>'
+          + '<div class="banner" style="margin-top:22px"><div class="t">进房间两条路：把房间码发给他，他输码进来；或者你直接邀请。房间码只对这一间有效。</div></div>';
+      }
+
+      /* ---- 手账：点「生成手账」才第二次调用 ---- */
+      var JOURNAL_PROMPT = [
+        '下面是房间里所有人的完整对话原文。',
+        '挑出「值得留下来的几件小事」：具体的、有画面的、带生活质感的细节，谁做了什么、哪儿动了一下、一句话怎么就把气氛改了。',
+        '不要抽象概括，不要写「发生了什么」「三个时刻」这类标题，不要成段罗列台词，不要把某句话摘出来当引语。',
+        '只输出 JSON，不要解释、不要代码块：{"parts":["…","…","…"],"line":"…"}。',
+        'parts 写 3 到 5 条，每条一句话，口语，有细节。line 是给这一晚收尾的一句话，不带引号。'
+      ].join('\n');
+
+      function journalDate() {
+        var d = new Date();
+        return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+      }
+      function roomRaw() {
+        return (R.msgs || []).map(function (m) {
+          if (m.sys) return m.sys;
+          var nm = m.kind === 'char' ? (m.charName || '角色') : (m.senderName || '有人');
+          var tx = String(m.text || '');
+          if (m.trans) tx = tx + '（' + m.trans + '）';
+          return nm + '：' + tx;
+        }).join('\n');
+      }
+      function parseJournal(txt) {
+        var s2 = String(txt || '');
+        var a = s2.indexOf('{'), b = s2.lastIndexOf('}');
+        if (a >= 0 && b > a) {
+          try {
+            var o = JSON.parse(s2.slice(a, b + 1));
+            if (o && Array.isArray(o.parts)) return { parts: o.parts.map(String).slice(0, 6), line: String(o.line || '') };
+          } catch (e) {}
+        }
+        // 兜底：按行取
+        var parts = s2.split('\n').map(function (x) { return x.replace(/^[-*\d.、\s]+/, '').trim(); })
+          .filter(function (x) { return x.length > 5 && x.indexOf('{') < 0; }).slice(0, 5);
+        return { parts: parts, line: '' };
+      }
+      function makeJournal() {
+        if (R.journaling) return;
+        var cfg = apiSet();
+        if (!cfg.url || !cfg.key || !cfg.model) { tip('先去 API 设置里填地址和密钥'); return; }
+        if (!(R.msgs || []).length) { tip('房间里还没有能写的对话'); return; }
+        R.journaling = 1;
+        window.switchScreen('rl-journal-screen');
+        var box = document.getElementById('rl-journal-body');
+        if (box) box.innerHTML = '<div class="tip">正在挑这一晚值得留下的事</div>';
+        var u = cfg.url.replace(/\/$/, '');
+        if (/\/v1$/i.test(u)) u = u.slice(0, -3);
+        fetch(u + '/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages: [
+              { role: 'system', content: '你在一间多人聊天房间里，帮这一晚写一页手账。只依据原文，不编造。' },
+              { role: 'user', content: JOURNAL_PROMPT + '\n\n【房间原文】\n' + roomRaw() }
+            ],
+            temperature: 0.9, stream: false
+          })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          var txt = j && j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
+          R.journaling = 0;
+          if (!txt) { tip((j && j.error && j.error.message) || '没写出来'); return; }
+          R.journal = parseJournal(txt);
+          renderJournal();
+        }, function () { R.journaling = 0; tip('连不上模型'); });
+      }
+      function renderJournal() {
+        var box = document.getElementById('rl-journal-body');
+        if (!box) return;
+        var j = R.journal || { parts: [], line: '' };
+        var people = (R.members || []).length;
+        var chars = (R.chars || []).length;
+        var who = (R.members || []).slice(0, 3).map(function (m) { return avaHTML(m.name); }).join('')
+          + (R.chars || []).slice(0, 2).map(function (c) { return avaHTML(c.charName || c.name); }).join('');
+        box.innerHTML =
+          '<div class="jwrap" style="display:flex;justify-content:center">'
+          + '<div class="journal" id="rl-journal-card">'
+          + '<div class="jtop"><span>room journal</span><span>' + esc(journalDate()) + '</span></div>'
+          + '<div class="jttl">' + esc(R.title || '房间') + '</div>'
+          + '<div class="jsub">' + people + ' 人 · ' + chars + ' 个角色 · ' + (R.msgs || []).filter(function (m) { return !m.sys; }).length + ' 条</div>'
+          + '<div class="jrule"></div>'
+          + '<div class="jstat"><div><b>' + people + '</b>人</div><div><b>' + chars + '</b>角色</div><div><b>' + ((R.msgs || []).filter(function (m) { return !m.sys; }).length) + '</b>条</div></div>'
+          + '<div class="jsec"><div class="jlb">the parts worth keeping</div>'
+          + '<div class="jpart">' + (j.parts.length ? j.parts.map(function (t, i) {
+              return '<div class="it"><span class="no">' + ('0' + (i + 1)).slice(-2) + '</span><span class="tx2">' + esc(t) + '</span></div>';
+            }).join('') : '<div class="tx2">还没写出什么</div>') + '</div></div>'
+          + (j.line ? ('<div class="jline">' + esc(j.line) + '</div>') : '')
+          + '<div class="jfoot">' + who + '<span class="jt">mxlxgj · room</span></div>'
+          + '</div></div>'
+          + '<div class="jbtns"><button class="lnk dark" id="rl-journal-save">保存到相册</button>'
+          + '<button class="lnk" id="rl-journal-again">再写一页</button></div>';
+      }
+      function drawJournal() {
+        var j = R.journal || { parts: [], line: '' };
+        var W = 750, pad = 54;
+        var cv = document.createElement('canvas');
+        var ctx = cv.getContext('2d');
+        function font(sz, serif) { return sz + 'px ' + (serif ? '"Noto Serif SC","Songti SC",serif' : '"Noto Sans SC","PingFang SC",sans-serif'); }
+        function wrap(text, f, maxW) {
+          ctx.font = f;
+          var lines = [], cur = '';
+          for (var i = 0; i < text.length; i++) {
+            var t = cur + text[i];
+            if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = text[i]; }
+            else cur = t;
+          }
+          if (cur) lines.push(cur);
+          return lines;
+        }
+        // 先量高度
+        var bodyW = W - pad * 2;
+        var blocks = [];
+        (j.parts || []).forEach(function (t, i) {
+          var ls = wrap(t, font(24, true), bodyW - 44);
+          blocks.push({ no: ('0' + (i + 1)).slice(-2), lines: ls });
+        });
+        var headH = 300;
+        var partsH = blocks.reduce(function (a, b) { return a + b.lines.length * 38 + 34; }, 0);
+        var lineLs = j.line ? wrap(j.line, font(24, true), bodyW) : [];
+        var H = headH + partsH + (lineLs.length ? (lineLs.length * 38 + 40) : 0) + 130;
+        cv.width = W; cv.height = H;
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+        var y = 70;
+        ctx.fillStyle = '#b6b6bb'; ctx.font = font(15); ctx.textAlign = 'left';
+        ctx.fillText('ROOM JOURNAL', pad, y);
+        ctx.textAlign = 'right'; ctx.fillText(journalDate(), W - pad, y);
+        ctx.textAlign = 'left';
+        y += 74;
+        ctx.fillStyle = '#0a0a0a'; ctx.font = font(46, true);
+        wrap(R.title || '房间', font(46, true), bodyW).forEach(function (ln) { ctx.fillText(ln, pad, y); y += 56; });
+        y += 6;
+        ctx.fillStyle = '#8a8f98'; ctx.font = font(18);
+        ctx.fillText((R.members || []).length + ' 人 · ' + (R.chars || []).length + ' 个角色', pad, y);
+        y += 34;
+        ctx.strokeStyle = 'rgba(10,10,10,.12)'; ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+        y += 46;
+        ctx.fillStyle = '#b6b6bb'; ctx.font = font(13);
+        ctx.fillText('THE PARTS WORTH KEEPING', pad, y);
+        y += 34;
+        blocks.forEach(function (b) {
+          ctx.fillStyle = '#b6b6bb'; ctx.font = font(14); ctx.textAlign = 'left';
+          ctx.fillText(b.no, pad, y + 8);
+          ctx.fillStyle = '#3d3d3d'; ctx.font = font(24, true);
+          b.lines.forEach(function (ln, k) { ctx.fillText(ln, pad + 44, y + k * 38); });
+          y += b.lines.length * 38 + 34;
+          ctx.strokeStyle = 'rgba(10,10,10,.06)'; ctx.beginPath(); ctx.moveTo(pad, y - 18); ctx.lineTo(W - pad, y - 18); ctx.stroke();
+        });
+        if (lineLs.length) {
+          ctx.strokeStyle = 'rgba(10,10,10,.12)'; ctx.beginPath(); ctx.moveTo(pad, y - 6); ctx.lineTo(W - pad, y - 6); ctx.stroke();
+          y += 30;
+          ctx.fillStyle = '#3d3d3d'; ctx.font = font(24, true);
+          lineLs.forEach(function (ln, k) { ctx.fillText(ln, pad, y + k * 38); });
+          y += lineLs.length * 38;
+        }
+        ctx.fillStyle = '#b6b6bb'; ctx.font = font(12);
+        ctx.fillText('MXLXGJ · ROOM', pad, H - 46);
+        return cv;
+      }
+      function saveJournal() {
+        var cv = drawJournal();
+        var url = cv.toDataURL('image/png');
+        var layer = document.createElement('div');
+        layer.id = 'rl-journal-save-layer';
+        layer.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0a0a0a;display:flex;align-items:center;justify-content:center;padding:14px';
+        layer.innerHTML = '<div style="max-height:100%;overflow:auto;text-align:center;display:flex;flex-direction:column;align-items:center">'
+          + '<img src="' + url + '" style="max-width:100%;max-height:82vh;border-radius:10px;display:block">'
+          + '<div style="color:#fff;font-size:12px;letter-spacing:.1em;margin-top:14px;opacity:.75">长按图片保存到相册</div>'
+          + '<div style="color:#fff;font-size:12px;letter-spacing:.1em;margin-top:12px;opacity:.4" id="rl-journal-close">点空白处关掉</div></div>';
+        layer.addEventListener('click', function (e) { if (e.target === layer || e.target.id === 'rl-journal-close') layer.remove(); });
+        document.body.appendChild(layer);
+      }
+
       /* ---- 事件 ---- */
       document.addEventListener('click', function (e) {
         var t = e.target;
@@ -16694,6 +16905,18 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         if (row) { e.preventDefault(); join(row.getAttribute('data-room')); return; }
         if (t.closest('#rl-send')) { e.preventDefault(); send(); return; }
         if (t.closest('#rl-ask')) { e.preventDefault(); genRound(); return; }
+        if (t.closest('#rl-room-title')) { e.preventDefault(); renderInfo(); window.switchScreen('rl-info-screen'); return; }
+        if (t.closest('#rl-codebar') && !t.closest('#rl-copy')) { e.preventDefault(); renderInfo(); window.switchScreen('rl-info-screen'); return; }
+        if (t.closest('#rl-info-copy')) {
+          e.preventDefault();
+          try { if (navigator.clipboard) navigator.clipboard.writeText(R.code); } catch (e1) {}
+          tip('房间码 ' + R.code + ' 已复制');
+          return;
+        }
+        if (t.closest('#rl-info-invite')) { e.preventDefault(); tip('直接邀请要等好友系统，先把房间码发给他'); return; }
+        if (t.closest('#rl-journal-save')) { e.preventDefault(); saveJournal(); return; }
+        if (t.closest('#rl-journal-again')) { e.preventDefault(); R.journal = null; makeJournal(); return; }
+        if (t.closest('#rl-journal-btn')) { e.preventDefault(); makeJournal(); return; }
         if (t.closest('#rl-copy')) {
           e.preventDefault(); e.stopPropagation();
           try { if (navigator.clipboard) navigator.clipboard.writeText(R.code); } catch (e1) {}
