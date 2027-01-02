@@ -15772,7 +15772,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
             <span class="slot"></span>
         </div>
         <div class="scroll" id="rl-mem-scroll"></div>
-        <div class="sheet person" id="rl-person-sheet">
+        <div class="rl-sheet person" id="rl-person-sheet">
             <div class="card" id="rl-person-card"></div>
         </div>
     </div>
@@ -15783,8 +15783,6 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 @keyframes rl-up {from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .rl-app{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .rl-app,.rl-app{height:100%}
-.rl-app{margin:0;background:#e9e9eb;font-family:var(--sans);color:var(--ink); display:flex;align-items:center;justify-content:center;padding:28px 0;-webkit-font-smoothing:antialiased}
-.rl-app .device{width:392px;height:812px;border-radius:46px;background:#fff;padding:10px;position:relative; box-shadow:0 44px 90px -30px rgba(0,0,0,.42),0 0 0 1px rgba(0,0,0,.10),0 0 0 9px #f3f3f4,0 0 0 10px rgba(0,0,0,.08)}
 .rl-app .screen{width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--paper); display:flex;flex-direction:column;position:relative}
 .rl-app .eyebrow{font-size:9px;letter-spacing:.34em;color:var(--mute);text-transform:uppercase;font-weight:500}
 .rl-app .top{flex:0 0 auto;padding:26px 22px 13px;display:flex;align-items:flex-end;gap:11px;background:#fff;position:relative;z-index:4}
@@ -15906,12 +15904,12 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 .rl-app .panel .grid i .im{font-size:26px;line-height:1}
 .rl-app .panel .grid i .nmx{font-size:7.5px;letter-spacing:.02em;color:var(--mute);max-width:56px; overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rl-app .panel .grid i.add{font-size:13px;color:var(--mute2);letter-spacing:0}
-.rl-app .sheet{position:absolute;inset:0;background:rgba(10,10,10,.32);z-index:12;display:flex;align-items:flex-end; backdrop-filter:blur(2px)}
-.rl-app .sheet .card{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:24px 22px 28px;text-align:center; animation:rl-up .24s cubic-bezier(.3,.9,.2,1)}
-.rl-app .sheet .big{font-size:66px;line-height:1}
-.rl-app .sheet .sname{font-family:var(--serif);font-size:15px;letter-spacing:.06em;margin-top:12px}
-.rl-app .sheet .by{font-size:9px;letter-spacing:.2em;color:var(--mute2);text-transform:uppercase;margin-top:6px}
-.rl-app .sheet .cancel{margin-top:14px;font-size:10.5px;color:var(--mute);letter-spacing:.14em;cursor:pointer;display:inline-block}
+.rl-app .rl-sheet{position:absolute;inset:0;background:rgba(12,12,14,.34);z-index:12;display:flex;align-items:flex-end}
+.rl-app .rl-sheet .card{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:24px 22px 28px;text-align:center}
+.rl-app .rl-sheet .big{font-size:66px;line-height:1}
+.rl-app .rl-sheet .sname{font-family:var(--serif);font-size:15px;letter-spacing:.06em;margin-top:12px}
+.rl-app .rl-sheet .by{font-size:9px;letter-spacing:.2em;color:var(--mute2);text-transform:uppercase;margin-top:6px}
+.rl-app .rl-sheet .cancel{margin-top:14px;font-size:10.5px;color:var(--mute);letter-spacing:.14em;cursor:pointer;display:inline-block}
 .rl-app .codebar{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:7px 16px;background:#fafafa; border-bottom:1px solid var(--line2);cursor:pointer}
 .rl-app .codebar .lb{font-size:8px;letter-spacing:.28em;color:var(--mute2);text-transform:uppercase}
 .rl-app .codebar .cd{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--ink)}
@@ -15941,26 +15939,26 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 .rl-app .mcard .sbody{margin-top:11px;font-size:11.5px;line-height:1.9;color:var(--ink2)}
 .rl-app .mcard .sacts{display:flex;gap:16px;margin-top:14px;align-items:center}
 .rl-app .mcard .tag2{margin-left:auto;font-size:8px;letter-spacing:.2em;color:var(--mute2);text-transform:uppercase}
-.rl-app .sheet.person .card{text-align:left;padding:22px 20px 16px}
-.rl-app .sheet .phd{display:flex;align-items:center;gap:14px}
-.rl-app .sheet .pn{font-family:var(--serif);font-size:19px;letter-spacing:.04em}
-.rl-app .sheet .pd{font-size:10.5px;color:var(--mute);margin-top:5px;letter-spacing:.04em}
-.rl-app .sheet .pd2{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--mute2);margin-top:7px;letter-spacing:.06em}
-.rl-app .sheet .acts2{margin-top:16px;border-top:1px solid var(--line2)}
-.rl-app .sheet .act-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0; border-bottom:1px solid var(--line2);font-size:12.5px;cursor:pointer;color:var(--ink)}
-.rl-app .sheet .act-row .ar{color:var(--mute2);font-size:14px;line-height:1}
-.rl-app .sheet .act-row.dim{color:var(--mute)}
+.rl-app .rl-sheet.person .card{text-align:left;padding:24px 22px 14px;max-height:none;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0}
+.rl-app .rl-sheet .phd{display:flex;align-items:center;gap:14px}
+.rl-app .rl-sheet .pn{font-family:var(--serif);font-size:19px;letter-spacing:.04em}
+.rl-app .rl-sheet .pd{font-size:10.5px;color:var(--mute);margin-top:5px;letter-spacing:.04em}
+.rl-app .rl-sheet .pd2{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--mute2);margin-top:7px;letter-spacing:.06em}
+.rl-app .rl-sheet .acts2{margin-top:16px;border-top:1px solid var(--line2)}
+.rl-app .rl-sheet .act-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0; border-bottom:1px solid var(--line2);font-size:12.5px;cursor:pointer;color:var(--ink)}
+.rl-app .rl-sheet .act-row .ar{color:var(--mute2);font-size:14px;line-height:1}
+.rl-app .rl-sheet .act-row.dim{color:var(--mute)}
 .rl-app .intl{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:8px 16px;background:var(--ink);color:#fff}
 .rl-app .intl .lb{font-size:7.5px;letter-spacing:.3em;text-transform:uppercase;opacity:.55}
 .rl-app .intl .tx{font-size:10.5px;letter-spacing:.06em}
 .rl-app .intl .sp{flex:1}
 .rl-app .intl .st{font-size:9px;letter-spacing:.16em;opacity:.85;text-decoration:underline;cursor:pointer}
-.rl-app .sheet .picks{margin-top:4px}
-.rl-app .sheet .picks .pr{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line2)}
-.rl-app .sheet .picks .pr .nm3{flex:1;font-size:12.5px}
-.rl-app .sheet .picks .pr .lb3{font-size:9px;letter-spacing:.14em;color:var(--mute2)}
-.rl-app .sheet .optrow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line2)}
-.rl-app .sheet .optrow .ol{font-size:9px;letter-spacing:.22em;color:var(--mute2);text-transform:uppercase}
+.rl-app .rl-sheet .picks{margin-top:4px}
+.rl-app .rl-sheet .picks .pr{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line2)}
+.rl-app .rl-sheet .picks .pr .nm3{flex:1;font-size:12.5px}
+.rl-app .rl-sheet .picks .pr .lb3{font-size:9px;letter-spacing:.14em;color:var(--mute2)}
+.rl-app .rl-sheet .optrow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line2)}
+.rl-app .rl-sheet .optrow .ol{font-size:9px;letter-spacing:.22em;color:var(--mute2);text-transform:uppercase}
 .rl-app .pills{display:flex;gap:7px}
 .rl-app .pill{padding:6px 13px;border:1px solid rgba(10,10,10,.16);border-radius:999px;font-size:11px;cursor:pointer;color:var(--ink2)}
 .rl-app .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -16003,10 +16001,10 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 .rl-app .row .rnm{font-size:13px;color:var(--ink);display:flex;align-items:center;gap:7px}
 .rl-app .row .rsub{font-size:9px;letter-spacing:.14em;color:var(--mute2);margin-top:4px;font-family:var(--mono)}
 .rl-app .row .rlast{font-size:11px;color:var(--mute);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rl-app .sheet{display:none}
-.rl-app .sheet.on{display:flex}
-.rl-app .sheet .card{max-height:82%;overflow:auto}
-.rl-app .sheet .inp{margin-top:14px}
+.rl-app .rl-sheet{display:none}
+.rl-app .rl-sheet.on{display:flex}
+.rl-app .rl-sheet .card{max-height:82%;overflow:auto}
+.rl-app .rl-sheet .inp{margin-top:14px}
 .rl-app .mbody .mname{font-size:8.5px;letter-spacing:.16em;color:var(--mute2);text-transform:uppercase;margin-bottom:4px;padding:0 3px}
 .rl-app .panel .grid i .im{display:flex;align-items:center;justify-content:center}
 .rl-app .panel .grid i .im img{width:38px;height:38px;object-fit:contain}
@@ -16295,7 +16293,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         var mine = String(R.ownerId) === String(R.me);
         var users = R.members.map(function (m) {
           var canKick = mine && String(m.accountId) !== String(R.me);
-          return '<div class="row flat">' + avaHTML(m.name)
+          return '<div class="row flat" data-pname="' + esc(m.name) + '" data-pkind="user">' + avaHTML(m.name)
             + '<div class="grow"><div class="nm">' + esc(m.name || '朋友') + '</div>'
             + '<div class="sub">用户' + (String(m.accountId) === String(R.ownerId) ? ' <em>· 房主</em>' : '') + '</div></div>'
             + '<div class="right">' + onlineDot(m.online)
@@ -16303,7 +16301,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         }).join('');
         var chars = R.chars.length ? R.chars.map(function (c) {
           var own = String(c.ownerId) === String(R.me);
-          return '<div class="row flat">' + avaHTML(c.name)
+          return '<div class="row flat" data-pname="' + esc(c.name) + '" data-pkind="char">' + avaHTML(c.name)
             + '<div class="grow"><div class="nm">' + esc(c.name) + '</div>'
             + '<div class="sub">角色 <em>· ' + esc(c.lang || '中文') + ' · ' + (own ? '你的' : esc(ownerName(c.ownerId) || '别人')) + '</em></div></div>'
             + '<div class="right">' + onlineDot(c.online)
@@ -16335,8 +16333,11 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           for (var j = 0; j < R.members.length; j++) { if (R.members[j].name === name) { m = R.members[j]; break; } }
           sub = m ? ((String(m.accountId) === String(R.ownerId) ? '房主' : '成员') + ' · ' + (m.online ? '在线' : '离开')) : '用户';
         }
-        card.innerHTML = '<div class="phd">' + avaHTML(name) + '<div><div class="pn">' + esc(name) + '</div><div class="pd">' + sub + '</div></div></div>'
-          + '<div class="cancel" id="rl-person-close">收起</div>';
+        var extra = kind === 'char' ? '在这个房间里说话的角色' : '和你一起在这个房间里';
+        card.innerHTML = '<div class="phd">' + avaHTML(name)
+          + '<div><div class="pn">' + esc(name) + '</div><div class="pd">' + sub + '</div>'
+          + '<div class="pd2">' + extra + '</div></div></div>'
+          + '<div class="acts2"><div class="act-row dim" id="rl-person-close">收起<span class="ar">&#8250;</span></div></div>';
         sh.classList.add('on');
       }
 
@@ -16401,6 +16402,10 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         if (kk) { e.preventDefault(); tip('把用户移出房间要等后端加接口，现在只能移角色'); return; }
         var dc = t.closest('[data-delchar]');
         if (dc) { e.preventDefault(); delChar(dc.getAttribute('data-delchar')); return; }
+        var flat = t.closest('.row.flat[data-pname]');
+        if (flat && !t.closest('[data-delchar]') && !t.closest('[data-kick]')) {
+          e.preventDefault(); person(flat.getAttribute('data-pname'), flat.getAttribute('data-pkind')); return;
+        }
         var av = t.closest('.message-avatar');
         if (av) { e.preventDefault(); person(av.getAttribute('data-pname'), av.getAttribute('data-pkind')); return; }
         if (t.closest('#rl-person-close')) { e.preventDefault(); document.getElementById('rl-person-sheet').classList.remove('on'); return; }
