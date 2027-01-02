@@ -15687,12 +15687,30 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
     <!-- ===== 联机 · 房间 ===== -->
     <div id="rooms-screen" class="screen rl-app">
         <div class="top">
-            <h1>房间</h1>
+            <h1>消息</h1>
             <div class="sp"></div>
             <span class="meta" id="rl-room-count">ROOMS &middot; 0</span>
             <button class="iconbtn" id="rl-new-btn" aria-label="新建房间">＋</button>
         </div>
         <div class="scroll" id="rl-scroll">
+            <div id="rl-all"></div>
+            <p class="tip" id="rl-all-tip">点一下就进去。</p>
+        </div>
+        <nav class="tabs">
+            <a data-tab="rooms-screen" class="on">消息</a>
+            <a data-tab="rl-browse-screen">房间</a>
+            <a data-tab="rl-me-screen">我的</a>
+        </nav>
+    </div>
+
+    <div id="rl-browse-screen" class="screen rl-app">
+        <div class="top">
+            <h1>房间</h1>
+            <div class="sp"></div>
+            <span class="meta" id="rl-browse-count">ROOMS &middot; 0</span>
+            <button class="iconbtn" id="rl-browse-new">＋</button>
+        </div>
+        <div class="scroll">
             <div class="sec"><span class="en">mine</span><span class="cn">我开的</span><span class="hr"></span></div>
             <div id="rl-mine"></div>
             <div class="sec"><span class="en">joined</span><span class="cn">好友拉我进的</span><span class="hr"></span></div>
@@ -15703,11 +15721,30 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
             </div>
             <p class="tip">我开的房间点一下就进去，不用输码。</p>
         </div>
+        <nav class="tabs">
+            <a data-tab="rooms-screen" >消息</a>
+            <a data-tab="rl-browse-screen" class="on">房间</a>
+            <a data-tab="rl-me-screen">我的</a>
+        </nav>
+    </div>
+
+    <div id="rl-me-screen" class="screen rl-app">
+        <div class="top">
+            <h1>我的</h1>
+            <div class="sp"></div>
+            <span class="meta" id="rl-me-meta">ACCOUNT</span>
+        </div>
+        <div class="scroll" id="rl-me-body"></div>
+        <nav class="tabs">
+            <a data-tab="rooms-screen" >消息</a>
+            <a data-tab="rl-browse-screen">房间</a>
+            <a data-tab="rl-me-screen" class="on">我的</a>
+        </nav>
     </div>
 
     <div id="rl-make-screen" class="screen rl-app">
         <div class="nav-top">
-            <button class="back" data-target="rooms-screen">&lsaquo;</button>
+            <button class="back" data-target="rl-browse-screen">&lsaquo;</button>
             <div class="nm2">新房间</div>
             <button class="act strong" id="rl-make-ok">开</button>
         </div>
@@ -15722,7 +15759,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 
     <div id="rl-join-screen" class="screen rl-app">
         <div class="nav-top">
-            <button class="back" data-target="rooms-screen">&lsaquo;</button>
+            <button class="back" data-target="rl-browse-screen">&lsaquo;</button>
             <div class="nm2">加入房间</div>
             <span class="slot"></span>
         </div>
@@ -16065,7 +16102,12 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 
       var API = 'https://xingguo-d8ggmkjfy0c2e86f3-1571442004.ap-shanghai.app.tcloudbase.com/api';
       function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-      function myName() { return ls('mxg_user_name') || '我'; }
+      function myName() {
+        var v = ls('mxg_user_name');
+        if (!v) return '我';
+        v = v.replace(/^"+|"+$/g, '');
+        return v || '我';
+      }
       function authOK() { return !!(ls('mxg_user_sid') && ls('mxg_user_device')); }
       function tip(msg) {
         try { if (typeof showToast === 'function') { showToast(msg); return; } } catch (e) {}
@@ -16130,8 +16172,14 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         var em = document.getElementById('rl-mine'), ej = document.getElementById('rl-joined');
         if (em) em.innerHTML = mine.length ? mine.map(roomRow).join('') : '<div class="empty">还没开过房间</div>';
         if (ej) ej.innerHTML = other.length ? other.map(roomRow).join('') : '<div class="empty">还没进过别人的房间</div>';
+        var ea = document.getElementById('rl-all');
+        if (ea) ea.innerHTML = rows.length ? rows.map(roomRow).join('') : '<div class="empty">还没有房间</div>';
+        var tp = document.getElementById('rl-all-tip');
+        if (tp) tp.style.display = rows.length ? '' : 'none';
         var c = document.getElementById('rl-room-count');
         if (c) c.innerHTML = 'ROOMS &middot; ' + rows.length;
+        var c2 = document.getElementById('rl-browse-count');
+        if (c2) c2.innerHTML = 'ROOMS &middot; ' + rows.length;
       }
       function loadRows() {
         return idbGet('rooms').then(function (v) { if (Array.isArray(v)) rows = v; renderList(); }, function () { renderList(); });
@@ -16683,6 +16731,30 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       }
 
 
+      /* ---- 我的 ---- */
+      function renderMe() {
+        var box = document.getElementById('rl-me-body');
+        if (!box) return;
+        var nm = myName() || '我';
+        var mine = rows.filter(function (r) { return r.mine; }).length;
+        var chars = 0;
+        try { chars = (db.characters || []).length; } catch (e) { chars = 0; }
+        box.innerHTML =
+          '<div class="row" style="border:0;padding:16px 0 18px">'
+          + avaHTML(nm)
+          + '<div class="grow"><div class="nm">' + esc(nm) + '</div>'
+          + '<div class="sub">联机账号 <em>· ' + (authOK() ? '已登录' : '没登录') + '</em></div></div></div>'
+          + '<div class="sec"><span class="en">rooms</span><span class="cn">房间与角色</span><span class="hr"></span></div>'
+          + '<div style="display:flex;gap:34px;padding:10px 0 4px">'
+          + '<div><div style="font-family:var(--mono);font-size:19px">' + mine + '</div><div style="font-size:8.5px;letter-spacing:.2em;color:var(--mute2);margin-top:4px">我开的房间</div></div>'
+          + '<div><div style="font-family:var(--mono);font-size:19px">' + rows.length + '</div><div style="font-size:8.5px;letter-spacing:.2em;color:var(--mute2);margin-top:4px">进过的房间</div></div>'
+          + '<div><div style="font-family:var(--mono);font-size:19px">' + chars + '</div><div style="font-size:8.5px;letter-spacing:.2em;color:var(--mute2);margin-top:4px">我的角色</div></div>'
+          + '</div>'
+          + '<div class="sec" style="margin-top:22px"><span class="en">account</span><span class="cn">账号</span><span class="hr"></span></div>'
+          + '<div class="row nav-row" id="rl-me-logout" style="margin-top:10px"><div class="grow"><div class="nm">退出联机</div>'
+          + '<div class="sub">回到桌面，房间不会关</div></div><span class="chev">&rsaquo;</span></div>';
+      }
+
       /* ---- 房间信息页 ---- */
       function renderInfo() {
         var box = document.getElementById('rl-info-body');
@@ -16881,6 +16953,16 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         var t = e.target;
         if (!t || !t.closest) return;
 
+        var tb = t.closest('.rl-app [data-tab]') || (t.closest('[data-tab]') && t.closest('.screen.rl-app') ? t.closest('[data-tab]') : null);
+        if (tb) {
+          e.preventDefault();
+          var tid = tb.getAttribute('data-tab');
+          if (tid === 'rl-me-screen') { try { renderMe(); } catch (e3) {} }
+          window.switchScreen(tid);
+          return;
+        }
+        if (t.closest('#rl-browse-new')) { e.preventDefault(); renderMakeChars(); window.switchScreen('rl-make-screen'); return; }
+        if (t.closest('#rl-me-logout')) { e.preventDefault(); if (window.switchScreen) window.switchScreen('home-screen'); return; }
         if (t.closest('#rl-new-btn')) { e.preventDefault(); renderMakeChars(); window.switchScreen('rl-make-screen'); return; }
         if (t.closest('#rl-make-ok')) { e.preventDefault(); openRoom(); return; }
         if (t.closest('#rl-join-btn')) { e.preventDefault(); window.switchScreen('rl-join-screen'); return; }
