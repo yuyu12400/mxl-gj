@@ -16835,7 +16835,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 
 
       /* ---- 好友 ---- */
-      var F = { list: [], myCode: '', loaded: 0, cur: null, dms: {}, pickF: {}, pickC: {} };
+      var F = { list: [], myCode: '', loaded: 0, cur: null, dms: {}, dmLast: {}, dmTm: null, pickF: {}, pickC: {} };
 
       function renderFriends() {
         var box = document.getElementById('rl-friends-body');
@@ -16917,6 +16917,11 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 
       /* ---- 私聊 ---- */
       function dmKey(id) { return 'f' + id; }
+      function meId() {
+        if (R.me) return String(R.me);
+        var c = String(F.myCode || '').replace(/^0+/, '');
+        return c ? c : '';
+      }
       function renderDM() {
         var f = F.cur;
         var ti = document.getElementById('rl-dm-title');
@@ -16925,7 +16930,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         if (!box) return;
         var list = (f && F.dms[dmKey(f.accountId)]) || [];
         box.innerHTML = list.length ? list.map(function (m) {
-          var mine = String(m.fromId) === String(R.me);
+          var mine = !!meId() && String(m.fromId) === meId();
           var nm = mine ? myName() : (f ? f.name : '他');
           return '<div class="message-wrapper ' + (mine ? 'sent' : 'received') + '">'
             + '<div class="message-bubble-row">'
@@ -16938,12 +16943,35 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         }).join('') : '<div class="empty">还没说过话</div>';
         box.scrollTop = box.scrollHeight;
       }
-      function loadDM(id) {
-        if (!authOK()) { F.dms[dmKey(id)] = []; renderDM(); return Promise.resolve(); }
-        return api('dm_list', { accountId: id }).then(function (d) {
-          if (d && d.ok) F.dms[dmKey(id)] = d.msgs || [];
+      function loadDM(id, quiet) {
+        var k = dmKey(id);
+        if (!authOK()) { F.dms[k] = []; renderDM(); return Promise.resolve(); }
+        var since = F.dmLast[k] || 0;
+        return api('dm_list', { accountId: id, since: since }).then(function (d) {
+          if (d && d.ok) {
+            var got = d.msgs || [];
+            if (!F.dms[k]) F.dms[k] = [];
+            for (var i = 0; i < got.length; i++) {
+              var g = got[i], dup = false;
+              for (var j = 0; j < F.dms[k].length; j++) {
+                if (F.dms[k][j].id && String(F.dms[k][j].id) === String(g.id)) { dup = true; break; }
+              }
+              if (!dup) F.dms[k].push(g);
+              if (g.id && g.id > (F.dmLast[k] || 0)) F.dmLast[k] = g.id;
+            }
+            F.dms[k].sort(function (a, b) { return (a.ts || 0) - (b.ts || 0) || ((a.id || 0) - (b.id || 0)); });
+          }
           renderDM();
-        }, function () { renderDM(); });
+        }, function () { if (!quiet) renderDM(); });
+      }
+      function dmLoop() {
+        clearTimeout(F.dmTm); F.dmTm = null;
+        var sc = document.getElementById('rl-dm-screen');
+        if (!sc || !sc.classList.contains('active') || !F.cur) return;
+        F.dmTm = setTimeout(function () {
+          if (document.hidden) { dmLoop(); return; }
+          loadDM(F.cur.accountId, true).then(dmLoop, dmLoop);
+        }, 3000);
       }
       function sendDM() {
         var inp = document.getElementById('rl-dm-input');
@@ -16952,10 +16980,16 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         inp.value = ''; inp.style.height = 'auto';
         var k = dmKey(F.cur.accountId);
         if (!F.dms[k]) F.dms[k] = [];
-        F.dms[k].push({ fromId: R.me, text: v, ts: Date.now() });
+        var row = { fromId: R.me, text: v, ts: Date.now() };
+        F.dms[k].push(row);
         renderDM();
         api('dm_send', { accountId: F.cur.accountId, text: v }).then(function (d) {
-          if (!d || !d.ok) tip((d && d.error) || '没发出去');
+          if (d && d.ok) {
+            if (d.id) { row.id = d.id; if (d.id > (F.dmLast[k] || 0)) F.dmLast[k] = d.id; }
+            var lf = null;
+            for (var i2 = 0; i2 < F.list.length; i2++) { if (String(F.list[i2].accountId) === String(F.cur.accountId)) { lf = F.list[i2]; break; } }
+            if (lf) { lf.lastText = v; lf.lastTs = Date.now(); }
+          } else tip((d && d.error) || '没发出去');
         }, function () { tip('没发出去'); });
       }
 
@@ -17271,10 +17305,17 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           if (tid === 'rl-me-screen') { try { renderMe(); } catch (e3) {} }
           if (tid === 'rl-friends-screen') { try { ensureFriends(); } catch (e4) {} }
           if (tid === 'rooms-screen') { try { if (!F.loaded) loadFriends(); else renderMsgs(); } catch (e5) {} }
+          if (tid !== 'rl-dm-screen') { clearTimeout(F.dmTm); F.dmTm = null; }
           window.switchScreen(tid);
           return;
         }
         if (t.closest('#rl-browse-new')) { e.preventDefault(); renderMakeChars(); window.switchScreen('rl-make-screen'); return; }
+        if (t.closest('[data-target="rooms-screen"]') && !t.closest('.rl-app [data-tab]')) {
+          setTimeout(function () {
+            try { if (!F.loaded) loadFriends(); else renderMsgs(); } catch (e6) {}
+            try { renderList(); } catch (e7) {}
+          }, 80);
+        }
         if (t.closest('#rl-me-logout')) { e.preventDefault(); if (window.switchScreen) window.switchScreen('home-screen'); return; }
         if (t.closest('#rl-new-btn')) { e.preventDefault(); renderMakeChars(); window.switchScreen('rl-make-screen'); return; }
         if (t.closest('#rl-make-ok')) { e.preventDefault(); openRoom(); return; }
@@ -17353,7 +17394,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           e.preventDefault();
           var did = dmr.getAttribute('data-dm');
           renderFriendHome(did); renderDM(); window.switchScreen('rl-dm-screen');
-          loadDM(did);
+          loadDM(did).then(function () { dmLoop(); }, function () { dmLoop(); });
           return;
         }
         if (t.closest('[data-delfriend]')) {
