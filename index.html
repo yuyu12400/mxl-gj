@@ -17014,7 +17014,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           for (var j = 0; j < myChars.length; j++) {
             if (String(myChars[j].id) === String(k)) {
               api('room_save_char', {
-                code: R.code, uid: 'me-' + myChars[j].id, charName: myChars[j].name,
+                code: R.code, uid: String(myChars[j].id), charName: myChars[j].name,
                 avatar: myChars[j].avatar || '', lang: myChars[j].lang || '中文',
                 persona: myChars[j].persona || myChars[j].desc || ''
               }).then(function () {}, function () {});
