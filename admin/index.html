@@ -228,7 +228,7 @@
     <label for="adminPw">管理员密码</label>
     <input class="input" id="adminPw" type="password" placeholder="输入管理员密码" autocomplete="current-password">
     <button class="primary-btn" id="loginBtn" type="button">进入后台</button>
-    <div class="login-tip">仅站长使用 · 别把后台地址和密码发给别人</div>
+    <div class="login-tip">登录后这台设备会记住，下次直接进后台 · 点右上「退出」可清除<br>仅站长使用 · 别把后台地址和密码发给别人</div>
   </div>
 
   <div class="main" id="mainPanel">
@@ -332,7 +332,8 @@
   var API = 'https://xingguo-d8ggmkjfy0c2e86f3-1571442004.ap-shanghai.app.tcloudbase.com/api';
   var TOKEN_KEY = 'mxg_admin_token_v1';
   var token = '';
-  try { token = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+  /* v6.61.12 · 本机记住登录态：优先读 localStorage（关掉浏览器/换标签都还在），旧版存过的 sessionStorage 也认 */
+  try { token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
   var accountsCache = [];
   var codesCache = [];
   var freshList = [];
@@ -391,7 +392,7 @@
         var data = null;
         try { data = JSON.parse(txt); } catch (e) {}
         if (!data) throw new Error('服务器返回异常');
-        if (res.status === 401) { logoutLocal(); throw new Error(data.error || '管理员身份已过期，请重新登录'); }
+        if (res.status === 401) { logoutLocal(); throw new Error(data.error || '登录已过期，重新输入一次管理员密码就行'); }
         return data;
       });
     });
@@ -399,7 +400,7 @@
 
   function logoutLocal() {
     token = '';
-    try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
     $('mainPanel').classList.remove('show');
     $('logoutBtn').style.display = 'none';
     $('loginBox').style.display = '';
@@ -499,7 +500,7 @@
       $('loginBtn').textContent = '进入后台';
       if (!r || !r.ok) { showToast((r && r.error) || '登录失败'); return; }
       token = r.token;
-      try { sessionStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+      try { localStorage.setItem(TOKEN_KEY, token); sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
       showMain();
       loadAll();
     }, function () {
@@ -640,7 +641,7 @@
   $('refreshCodes').addEventListener('click', function () { loadAll().then(function () { showToast('已刷新'); }); });
   $('refreshAccounts').addEventListener('click', function () { loadAll().then(function () { showToast('已刷新'); }); });
 
-  // 初始化：sessionStorage 里有 token 就直接拉数据
+  // 初始化：本机记着登录态就直接进后台；token 失效时 api 的 401 会自动退回登录页
   if (token) {
     showMain();
     loadAll();
