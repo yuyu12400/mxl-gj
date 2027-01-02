@@ -16220,7 +16220,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       }
 
       var rows = [];
-      var R = { code: '', title: '', me: 0, ownerId: 0, members: [], chars: [], charsFull: [], msgs: [], ids: {}, lastId: 0, tm: null, intlTm: null, gap: 3500, closed: false, memSeen: null, intl: false, drive: true, gen: 0, summing: 0, journaling: 0, journal: null };
+      var R = { rendered: 0, code: '', title: '', me: 0, ownerId: 0, members: [], chars: [], charsFull: [], msgs: [], ids: {}, lastId: 0, tm: null, intlTm: null, gap: 3500, closed: false, memSeen: null, intl: false, drive: true, gen: 0, summing: 0, journaling: 0, journal: null };
 
       /* ---- 头像（真实版读档案头像，这里用首字灰度块） ---- */
       function avaCls(n) { return 'avx'; }
@@ -16299,12 +16299,23 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           + '<div class="message-bubble-row">' + av
           + '<div class="mbody">' + spk + body + tr + '</div></div></div>';
       }
-      function renderChat() {
+      function renderChat(force) {
         var box = document.getElementById('rl-chat');
         if (!box) return;
-        if (!R.msgs.length) { box.innerHTML = ''; return; }
-        box.innerHTML = R.msgs.map(bubble).join('');
-        box.scrollTop = box.scrollHeight;
+        if (!R.msgs.length) { box.innerHTML = ''; R.rendered = 0; return; }
+        var atBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 48;
+        if (force || R.rendered > R.msgs.length) {
+          box.innerHTML = R.msgs.map(bubble).join('');
+          R.rendered = R.msgs.length;
+        } else if (R.msgs.length > R.rendered) {
+          var add = '';
+          for (var i = R.rendered; i < R.msgs.length; i++) add += bubble(R.msgs[i]);
+          box.insertAdjacentHTML('beforeend', add);
+          R.rendered = R.msgs.length;
+        } else {
+          return;
+        }
+        if (force || atBottom) box.scrollTop = box.scrollHeight;
       }
 
       /* ---- 房间状态 ---- */
@@ -16364,8 +16375,8 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       }
       function enter(code, title) {
         R.code = code; R.title = title || '房间';
-        R.msgs = []; R.ids = {}; R.lastId = 0; R.members = []; R.chars = []; R.memSeen = null; R.closed = false;
-        renderChat(); renderHead();
+        R.msgs = []; R.ids = {}; R.lastId = 0; R.members = []; R.chars = []; R.memSeen = null; R.closed = false; R.rendered = 0;
+        renderChat(true); renderHead();
         if (typeof window.switchScreen === 'function') window.switchScreen('room-screen');
       }
       function leave() {
@@ -16922,14 +16933,18 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         var c = String(F.myCode || '').replace(/^0+/, '');
         return c ? c : '';
       }
-      function renderDM() {
+      function renderDM(force) {
         var f = F.cur;
         var ti = document.getElementById('rl-dm-title');
         if (ti) ti.textContent = f ? f.name : '私聊';
         var box = document.getElementById('rl-dm-stream');
         if (!box) return;
-        var list = (f && F.dms[dmKey(f.accountId)]) || [];
-        box.innerHTML = list.length ? list.map(function (m) {
+        var k = f ? dmKey(f.accountId) : '';
+        var list = (f && F.dms[k]) || [];
+        if (!list.length) { box.innerHTML = '<div class="empty">还没说过话</div>'; F.dmRendered = 0; return; }
+        var atBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 48;
+        var fresh = String(F.dmKeyShown || '') !== String(k);
+        var build = function (m) {
           var mine = !!meId() && String(m.fromId) === meId();
           var nm = mine ? myName() : (f ? f.name : '他');
           return '<div class="message-wrapper ' + (mine ? 'sent' : 'received') + '">'
@@ -16940,8 +16955,18 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
             + '<div class="message-bubble ' + (mine ? 'sent' : 'received') + '">' + esc(m.text) + '</div>'
             + (m.trans ? '<div class="tr">' + esc(m.trans) + '</div>' : '')
             + '</div></div></div>';
-        }).join('') : '<div class="empty">还没说过话</div>';
-        box.scrollTop = box.scrollHeight;
+        };
+        if (force || fresh || F.dmRendered > list.length) {
+          box.innerHTML = list.map(build).join('');
+          F.dmRendered = list.length;
+          F.dmKeyShown = k;
+        } else if (list.length > F.dmRendered) {
+          var add = '';
+          for (var i = F.dmRendered; i < list.length; i++) add += build(list[i]);
+          box.insertAdjacentHTML('beforeend', add);
+          F.dmRendered = list.length;
+        } else return;
+        if (force || fresh || atBottom) box.scrollTop = box.scrollHeight;
       }
       function loadDM(id, quiet) {
         var k = dmKey(id);
@@ -17393,7 +17418,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         if (dmr) {
           e.preventDefault();
           var did = dmr.getAttribute('data-dm');
-          renderFriendHome(did); renderDM(); window.switchScreen('rl-dm-screen');
+          renderFriendHome(did); renderDM(true); window.switchScreen('rl-dm-screen');
           loadDM(did).then(function () { dmLoop(); }, function () { dmLoop(); });
           return;
         }
