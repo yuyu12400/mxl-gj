@@ -18069,7 +18069,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.61.7";
+  const APP_VERSION = "v6.61.8";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -27462,7 +27462,7 @@ function __mxgMain() {
       if (_olRaw && !mxgIsChineseLang(_olRaw)) {
         const _ol = mxgLangLabel(_olRaw);
         if (character && character.autoTranslate) {
-          prompt += "翻译（硬性要求）：整条回复的最后，另起一行单独写「【译】」，接着按上面消息的先后顺序逐条给出中文译文：每条消息的译文单独占一行，条与条之间用单独一行 --- 隔开。译文只写译成中文的话本身，不要保留 [xx的语音：…]、[xx的消息：…] 这类包装标记，不要写表情包名称，也不要译【心声】。行数要和上面消息的条数一致，不省略、不改写、不加解释。[旁白：…] 原样保留，标记里的内容本来就是中文，照抄即可。除了这一处【译】，正文任何位置都不允许出现译文或别处的中文。\n";
+          prompt += "翻译（硬性要求）：整条回复的最后，另起一行单独写「【译】」，接着按上面消息的先后顺序逐条给出中文译文：每条消息的译文单独占一行，条与条之间用单独一行 --- 隔开。译文只写译成中文的话本身，不要保留 [xx的语音：…]、[xx的消息：…] 这类包装标记，不要写表情包名称，也不要译【心声】。行数要和上面消息的条数一致，不省略、不改写、不加解释。[旁白：…] 原样保留，标记里的内容本来就是中文，照抄即可。除了这一处【译】，正文任何位置都不允许出现译文或别处的中文。译文要像你自己在说中文，不是你给自己做的字幕：保留你对我的称呼（原文里怎么叫就照你一贯的中文叫法，别统一成「你」「您」）、语气词、口癖、句子长短、说话的粗细和亲疏分寸，别扭、冷淡、毒舌、黏人、客气都要在中文里读得出来；不要翻成中性、干净、没脾气的书面语或客服腔，不要把小句子拉长、把硬话软化、把糙话磨光，原文多短译文就多短。\n";
         }
         prompt += "语言（硬性要求）：你的每一条回复都必须用" + _ol + "书写——对话与正文全部用" + _ol + "，不能出现中文句子。语气、口语感和网络用词都按" + _ol + "母语者的自然说法来，不要写成翻译腔。只允许三处用中文：①以 [旁白： 开头、以 ] 结尾的旁白——旁白是给我看的画面提示，不是你说出口的话，必须用简体中文写；②我在括号里明确要求你说中文；③引用中文原文（书名、歌名、聊天截图里的内容）。\n";
         prompt += "语音（硬性要求）：[" + rn + "的语音：…] 里的内容是我亲耳听到的声音，必须用" + _ol + "书写，不能出现中文；它的中文意思放进【译】里对应的那一行。语音条只会显示和朗读这段原文。\n";
@@ -35764,7 +35764,7 @@ function __mxgMain() {
       if (!keys.length) return;
       const payload = keys.map(function (k, i) { return "@@" + (i + 1) + "@@ " + String(sideNote[k] || ""); }).join("\n");
       const sys = "你是中文译者。把下面每条心声译成自然、口语化的简体中文，保留原来的语气、情绪和说话习惯。" + mxgTransPersonaBrief(chat) + "硬性要求：①每条以 @@序号@@ 开头，逐条输出，格式固定为 @@序号@@ 译文；②不许合并、不许漏条，不许解释、加标题、编号列表或代码块；③只输出译文本身，不要保留任何外语。";
-      const out = await mxgAIOnce(sys, payload, 800);
+      const out = await mxgAIOnce(sys, payload, 800, 0.45);
       if (!out) return;
       const re = /@@\s*(\d+)\s*@@\s*([\s\S]*?)(?=@@\s*\d+\s*@@|$)/g;
       let mm = null, changed = false;
@@ -35847,7 +35847,7 @@ function __mxgMain() {
     if (hit === 0 && zh >= 6) return false;
     return true;
   }
-  async function mxgAIOnce(sysText, userText, maxTok) {
+  async function mxgAIOnce(sysText, userText, maxTok, temp) {
     const st = db.apiSettings || {};
     const url = st.url, key = st.key, model = st.model, provider = st.provider;
     if (!url || !key || !model) return "";
@@ -35862,7 +35862,7 @@ function __mxgMain() {
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: String(userText) }] }],
             system_instruction: { parts: [{ text: String(sysText) }] },
-            generationConfig: { maxOutputTokens: maxTok || 1200, temperature: 0.2 }
+            generationConfig: { maxOutputTokens: maxTok || 1200, temperature: (typeof temp === "number" ? temp : 0.2) }
           })
         });
         if (!r.ok) return "";
@@ -35878,7 +35878,7 @@ function __mxgMain() {
           model,
           messages: [{ role: "system", content: String(sysText) }, { role: "user", content: String(userText) }],
           max_tokens: maxTok || 1200,
-          temperature: 0.2,
+          temperature: (typeof temp === "number" ? temp : 0.2),
           stream: false
         })
       });
@@ -37119,9 +37119,24 @@ function __mxgMain() {
       let s = "\n【是谁在说话】" + nm + "，TA 对「" + me + "」的称呼就是这个称呼。";
       if (p) s += "人设：" + p;
       s += "\n译文要像" + nm + "这个人在说中文：保留 TA 的称呼方式和称呼词、语气词、句子长短、说话粗细与教养程度、亲疏分寸、口癖；性格里的别扭、黏人、冷淡、毒舌、客气、笨拙都要在中文里读得出来。不要翻成中性、干净、没有脾气的书面语或客服腔，不要把小句子拉长、把硬话软化、把糙话磨光。原文多短译文就多短。";
+      /* 原文里的称呼（君 / お前 / あなた / 只喊名字）各自对应 TA 一贯的中文叫法，不许一律抹成「你」「您」 */
+      s += "\n原文里 TA 怎么称呼「" + me + "」就照译成 TA 一贯的中文叫法：原文用 君 就译成 TA 平时那种偏亲昵或偏上位的叫法，用 お前 就译成 TA 平时那种不客气的叫法，只喊名字时译文里也喊名字；不要统一成「你」，更不要用「您」。";
+      /* 用 TA 自己过去的原文→译文对照当参照：翻译器最容易从这种对照里学到这个人说话的样子 */
+      try {
+        const _pairs = (char.history || []).filter(function (m) {
+          return m && m.role === "assistant" && !m.type && m.trans && m.content;
+        }).slice(-3).map(function (m) {
+          const raw = String(m.content || "").replace(/<[^>]+>/g, "").replace(/^\[[^\]]{1,20}?(?:的消息|的语音)[：:]/, "").replace(/\]$/, "").replace(/\s+/g, " ").trim();
+          const tr = String(m.trans || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+          if (!raw || !tr) return "";
+          return "原文：" + raw.slice(0, 80) + "　→　中文：" + tr.slice(0, 80);
+        }).filter(Boolean);
+        if (_pairs.length) s += "\n【TA 以前的中文说法，语气照这个来】\n" + _pairs.join("\n");
+      } catch (eP) {}
       return s;
     } catch (e) { return ""; }
   }
+  window.mxgTransPersonaBrief = mxgTransPersonaBrief;
 
   async function mxgMaybeTranslate(message, wrapper) {
     try {
@@ -37148,7 +37163,7 @@ function __mxgMain() {
         target = mid ? (messageArea.querySelector('[data-msg-id="' + mid + '"]') || messageArea.querySelector('[data-id="' + mid + '"]')) : messageArea.querySelector('[data-ts="' + String(message.timestamp || message.ts || 0) + '"]');
       }
       const sys = "你是聊天记录翻译器。把用户给的一段聊天消息译成自然、口语化的简体中文：保留原来的语气、情绪、节奏和称呼方式，网络用语照原意翻。硬性要求：输入里的 [旁白：…] 标记必须原样保留在译文里同样的位置，标记内的文字译成中文；标记内如果本来就是中文，照抄不改。不解释、不加引号、不补充原文没有的内容。只输出译文本身。" + mxgTransPersonaBrief(chat);
-      const out = await mxgAIOnce(sys, txt, 1200);
+      const out = await mxgAIOnce(sys, txt, 1200, 0.45);
       delete message.__transPending;
       if (!out || !/[\u4e00-\u9fff]/.test(out)) {
         message.__transFailN = (Number(message.__transFailN) || 0) + 1;
@@ -37197,7 +37212,7 @@ function __mxgMain() {
       const payload = texts.map(function (m, i) { return "@@" + (i + 1) + "@@ " + mxgTransClean(m.content); }).join("\n");
       const __batchChat = (db.characters || []).find(function (c) { return c.id === (texts[0] && (texts[0].chatId || texts[0].characterId || currentChatId)); });
       const sys = "你是聊天记录翻译器。下面是一段聊天里连着发的几条消息，每条以 @@序号@@ 开头。请把每一条都译成自然、口语化的简体中文。硬性要求：①一条原文对应一条译文，逐条输出，不许合并、不许漏条；②输出格式固定为 @@序号@@ 译文，序号与原文一致，一条一行，不要加解释、标题、编号列表或代码块；③保留原来的语气、情绪、称呼方式和网络用语；④原文里若有 [旁白：…] 标记，译文里同样位置保留该标记，标记内的文字译成中文（本来就是中文就照抄）。" + mxgTransPersonaBrief(__batchChat);
-      const out = await mxgAIOnce(sys, payload, 1600);
+      const out = await mxgAIOnce(sys, payload, 1600, 0.45);
       texts.forEach(function (m) { delete m.__transPending; });
       let filled = 0;
       if (out) {
