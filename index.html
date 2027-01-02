@@ -16363,7 +16363,8 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
             if (m.id > R.lastId) R.lastId = m.id;
           }
           R.gap = mem.filter(function (x) { return String(x.accountId) !== String(R.me) && x.online; }).length ? 3500 : 12000;
-          renderChat(); renderHead(); saveRow();
+          renderChat(); renderHead();
+          if (ms.length || !R._saved) { R._saved = 1; saveRow(); }
         }, function () {});
       }
       function renderHead() {
@@ -16666,7 +16667,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         if (!R.code) return;
         R.intl = !R.intl;
         if (R.intl) {
-          R.drive = true;
+          if (!(R.chars || []).length) { R.intl = false; renderHead(); tip('房间里还没有角色，先把自己的角色带进来'); return; }
           loadCharsFull().then(function () { genRound(); });
         } else {
           clearTimeout(R.intlTm); R.intlTm = null;
@@ -16722,18 +16723,40 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         if (l.indexOf('未完成') === 0) return 'loop';
         return 'episodic';
       }
+      function parseRel(s) {
+        var o = { trust: 0, familiar: 0, intimate: 0, label: '', thought: '', reason: '' };
+        var t = String(s || ''), m;
+        m = t.match(/信任\s*([+-]?\d+)/); if (m) o.trust = parseInt(m[1], 10) || 0;
+        m = t.match(/熟悉\s*([+-]?\d+)/); if (m) o.familiar = parseInt(m[1], 10) || 0;
+        m = t.match(/亲密\s*([+-]?\d+)/); if (m) o.intimate = parseInt(m[1], 10) || 0;
+        m = t.match(/关系名\s*[｜|]\s*([^；;｜|]+)/); if (m) o.label = m[1].trim();
+        return o;
+      }
+      function maskIdOf(c) {
+        var ch = null, list = (db().characters || []);
+        for (var i = 0; i < list.length; i++) { if (String(list[i].id) === String(c.uid)) { ch = list[i]; break; } }
+        var mid = '';
+        if (ch) {
+          try { if (typeof resolveMaskForChat === 'function') mid = resolveMaskForChat(String(ch.id)) || ''; } catch (e21) {}
+          if (!mid && ch.maskIds && ch.maskIds.length) mid = ch.maskIds[0];
+        }
+        if (!mid) { try { if (typeof resolveMaskForChat === 'function') mid = resolveMaskForChat('') || ''; } catch (e22) {} }
+        return mid;
+      }
       function writeRoomMemory(c, parsed, code) {
         if (!window.MemoryOS || typeof window.MemoryOS.add !== 'function') return 0;
+        var _mid = maskIdOf(c);
+        if (!_mid) return 0;
         var n = 0, batch = 'room:' + code;
         function put(text, type, tag) {
           var tx = String(text || '').trim();
           if (tx.length < 3) return;
           try {
             var r = window.MemoryOS.add(String(c.uid), tx, {
-              memory_type: type, source_type: 'room',
+              memory_type: type, source_type: 'room', mask_id: _mid,
               source_batch: batch + ':' + type + ':' + tag,
               importance: type === 'core' ? 0.9 : 0.68, confidence: 0.72,
-              tags: ['联机', tag]
+              tags: ['联机', tag], skip_relation: true
             });
             if (r) n++;
           } catch (e) {}
@@ -16747,6 +16770,15 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           });
         }
         if (parsed.thought) put('对这段关系的想法：' + parsed.thought, 'relationship', '想法');
+        /* 关系数值要真的落到关系状态，否则「信任+1」只是一句废话 */
+        try {
+          if (_mid && typeof window.MemoryOS.applySummaryRelation === 'function') {
+            var relobj = parseRel(parsed.rel);
+            relobj.thought = parsed.thought || '';
+            relobj.reason = parsed.whole || '';
+            window.MemoryOS.applySummaryRelation(String(c.uid), _mid, relobj, parsed.whole || '');
+          }
+        } catch (e19) {}
         return n;
       }
       function renderSum(list) {
@@ -17032,7 +17064,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         inp.value = ''; inp.style.height = 'auto';
         var k = dmKey(F.cur.accountId);
         if (!F.dms[k]) F.dms[k] = [];
-        var row = { fromId: R.me, text: v, ts: Date.now() };
+        var row = { fromId: (meId() || R.me || ''), text: v, ts: Date.now() };
         F.dms[k].push(row);
         renderDM();
         api('dm_send', { accountId: F.cur.accountId, text: v }).then(function (d) {
@@ -17071,7 +17103,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           return '<div class="row' + (already ? ' flat' : '') + '"' + (already ? '' : ' data-pickc="' + esc(c.id) + '"') + '>'
             + avaHTML(c.name)
             + '<div class="grow"><div class="nm">' + esc(c.name) + '</div>'
-            + '<div class="sub">你的角色 <em>· ' + esc(c.lang || '中文') + '</em></div></div>'
+            + '<div class="sub">你的角色 <em>· ' + esc(c.outputLang || c.lang || '中文') + '</em></div></div>'
             + (already ? '<span class="tag">IN</span>' : '<span class="chk' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</span>')
             + '</div>';
         }).join('');
@@ -17134,7 +17166,8 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         layer.id = 'rl-sticker-sheet';
         layer.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(12,12,14,.42);display:flex;align-items:flex-end';
         layer.innerHTML = '<div style="width:100%;background:#fff;border-radius:14px 14px 0 0;padding:26px 22px 30px;text-align:center">'
-          + '<div style="font-size:52px;line-height:1">' + (e || '') + '</div>'
+          + '<div style="font-size:52px;line-height:1;height:96px;display:flex;align-items:center;justify-content:center">'
+          + (img ? ('<img src="' + esc(img) + '" alt="" style="width:96px;height:96px;object-fit:contain">') : esc(e || '')) + '</div>'
           + '<div style="font-size:13px;letter-spacing:.1em;margin-top:12px">' + esc(name || '表情') + '</div>'
           + '<div style="font-size:10.5px;letter-spacing:.14em;color:#b6b6bb;margin-top:8px">来自 ' + esc(from || '房里的人') + '</div>'
           + '<button class="btn" id="rl-steal" style="margin-top:20px">' + (img ? '加入我的表情包' : '他没有带图，只能看看') + '</button>'
@@ -17413,6 +17446,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         if (bk) {
           e.preventDefault();
           var btid = bk.getAttribute('data-target');
+          if (btid === 'rooms-screen' && R.code) { try { leave(); } catch (e20) {} }
           if (btid === 'rl-friends-screen') { try { ensureFriends(); } catch (e12) {} }
           if (btid === 'rl-browse-screen') { try { renderList(); } catch (e13) {} }
           if (typeof window.switchScreen === 'function') window.switchScreen(btid);
@@ -17484,7 +17518,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           tip('房间码 ' + R.code + ' 已复制');
           return;
         }
-        if (t.closest('#rl-info-invite')) { e.preventDefault(); tip('直接邀请要等好友系统，先把房间码发给他'); return; }
+        if (t.closest('#rl-info-invite')) { e.preventDefault(); if (!F.loaded && !F.loading) loadFriends(); try { renderInvite(); } catch (e18) {} window.switchScreen('rl-invite-screen'); return; }
         if (t.closest('#rl-journal-save')) { e.preventDefault(); saveJournal(); return; }
         if (t.closest('#rl-journal-again')) { e.preventDefault(); R.journal = null; makeJournal(); return; }
         if (t.closest('#rl-journal-btn')) { e.preventDefault(); makeJournal(); return; }
@@ -17549,7 +17583,8 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           var si = t.closest('[data-sticker]');
           if (si.getAttribute('data-ismine') === '1') { e.preventDefault(); tip('这是你自己的表情'); return; }
           e.preventDefault();
-          showStickerSheet('', si.getAttribute('data-sticker'), si.getAttribute('data-from'), si.getAttribute('data-img') || '');
+          var _sk = si.getAttribute('data-sticker') || '';
+          showStickerSheet(_sk, _sk, si.getAttribute('data-from'), si.getAttribute('data-img') || '');
           return;
         }
         if (t.closest('#rl-close-btn')) { e.preventDefault(); summarizeRoom(); return; }
