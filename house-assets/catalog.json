@@ -1,0 +1,390 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "bed",
+      "name": "床具",
+      "icon": "🛏️"
+    },
+    {
+      "id": "sofa",
+      "name": "沙发",
+      "icon": "🛋️"
+    },
+    {
+      "id": "table",
+      "name": "桌几",
+      "icon": "🪵"
+    },
+    {
+      "id": "chair",
+      "name": "椅子",
+      "icon": "🪑"
+    },
+    {
+      "id": "storage",
+      "name": "收纳",
+      "icon": "🗄️"
+    },
+    {
+      "id": "kitchen",
+      "name": "厨具",
+      "icon": "🍳"
+    },
+    {
+      "id": "bath",
+      "name": "卫浴",
+      "icon": "🛁"
+    },
+    {
+      "id": "lighting",
+      "name": "灯具",
+      "icon": "💡"
+    },
+    {
+      "id": "floor",
+      "name": "地面",
+      "icon": "⭕"
+    },
+    {
+      "id": "wall",
+      "name": "墙面",
+      "icon": "🖼️"
+    },
+    {
+      "id": "plant",
+      "name": "植物",
+      "icon": "🪴"
+    },
+    {
+      "id": "decor",
+      "name": "装饰",
+      "icon": "🎀"
+    },
+    {
+      "id": "appliance",
+      "name": "电器",
+      "icon": "🧊"
+    },
+    {
+      "id": "pet",
+      "name": "宠物",
+      "icon": "🐾"
+    },
+    {
+      "id": "special",
+      "name": "特殊",
+      "icon": "✨"
+    }
+  ],
+  "items": [
+    {
+      "uid": "bedroom-00",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-0",
+      "name": "星月雕花公主床",
+      "category": "bed",
+      "file": "models/bedroom/bedroom-00.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "bedroom-01",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-1",
+      "name": "月光雕花床头柜",
+      "category": "storage",
+      "file": "models/bedroom/bedroom-01.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "bedroom-02",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-2",
+      "name": "星光双门衣柜",
+      "category": "storage",
+      "file": "models/bedroom/bedroom-02.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "bedroom-03",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-3",
+      "name": "精灵书桌",
+      "category": "table",
+      "file": "models/bedroom/bedroom-03.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "bedroom-04",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-4",
+      "name": "云朵靠背椅",
+      "category": "chair",
+      "file": "models/bedroom/bedroom-04.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "bedroom-05",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-5",
+      "name": "月云双人沙发",
+      "category": "sofa",
+      "file": "models/bedroom/bedroom-05.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "bedroom-06",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-6",
+      "name": "星尘落地灯",
+      "category": "lighting",
+      "file": "models/bedroom/bedroom-06.glb",
+      "placement": "floor",
+      "defaultScale": 0.78
+    },
+    {
+      "uid": "bedroom-07",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-7",
+      "name": "星尘圆形地毯",
+      "category": "decor",
+      "file": "models/bedroom/bedroom-07.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "bedroom-08",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-8",
+      "name": "精灵花盆栽",
+      "category": "plant",
+      "file": "models/bedroom/bedroom-08.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "bedroom-09",
+      "pack": "bedroom",
+      "packName": "精致卧室包 Vol.2",
+      "sourceId": "bedroom-9",
+      "name": "童话故事书架",
+      "category": "storage",
+      "file": "models/bedroom/bedroom-09.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "living-00",
+      "pack": "living",
+      "packName": "韩系奶油客厅包",
+      "sourceId": "cream-sofa",
+      "name": "奶油云朵沙发",
+      "category": "sofa",
+      "file": "models/living/living-00.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "living-01",
+      "pack": "living",
+      "packName": "韩系奶油客厅包",
+      "sourceId": "wood-coffee",
+      "name": "圆角木质茶几",
+      "category": "table",
+      "file": "models/living/living-01.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "living-02",
+      "pack": "living",
+      "packName": "韩系奶油客厅包",
+      "sourceId": "tv-cabinet",
+      "name": "奶油电视柜",
+      "category": "storage",
+      "file": "models/living/living-02.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "living-03",
+      "pack": "living",
+      "packName": "韩系奶油客厅包",
+      "sourceId": "warm-lamp",
+      "name": "暖光落地灯",
+      "category": "lighting",
+      "file": "models/living/living-03.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "living-04",
+      "pack": "living",
+      "packName": "韩系奶油客厅包",
+      "sourceId": "cream-plant",
+      "name": "奶油盆栽",
+      "category": "plant",
+      "file": "models/living/living-04.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "living-05",
+      "pack": "living",
+      "packName": "韩系奶油客厅包",
+      "sourceId": "abstract-art",
+      "name": "抽象装饰画",
+      "category": "wall",
+      "file": "models/living/living-05.glb",
+      "placement": "wall",
+      "defaultScale": 1
+    },
+    {
+      "uid": "kitchen-00",
+      "pack": "kitchen",
+      "packName": "日系原木厨房包",
+      "sourceId": "item0",
+      "name": "原木橱柜",
+      "category": "kitchen",
+      "file": "models/kitchen/kitchen-00.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "kitchen-01",
+      "pack": "kitchen",
+      "packName": "日系原木厨房包",
+      "sourceId": "item1",
+      "name": "复古冰箱",
+      "category": "appliance",
+      "file": "models/kitchen/kitchen-01.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "kitchen-02",
+      "pack": "kitchen",
+      "packName": "日系原木厨房包",
+      "sourceId": "item2",
+      "name": "小型炉灶",
+      "category": "kitchen",
+      "file": "models/kitchen/kitchen-02.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "kitchen-03",
+      "pack": "kitchen",
+      "packName": "日系原木厨房包",
+      "sourceId": "item3",
+      "name": "陶瓷水槽",
+      "category": "kitchen",
+      "file": "models/kitchen/kitchen-03.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "kitchen-04",
+      "pack": "kitchen",
+      "packName": "日系原木厨房包",
+      "sourceId": "item4",
+      "name": "原木餐桌",
+      "category": "table",
+      "file": "models/kitchen/kitchen-04.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "kitchen-05",
+      "pack": "kitchen",
+      "packName": "日系原木厨房包",
+      "sourceId": "item5",
+      "name": "原木餐椅",
+      "category": "chair",
+      "file": "models/kitchen/kitchen-05.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "decor-00",
+      "pack": "decor",
+      "packName": "通用装饰摆件包",
+      "sourceId": "item0",
+      "name": "玻璃花瓶",
+      "category": "decor",
+      "file": "models/decor/decor-00.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "decor-01",
+      "pack": "decor",
+      "packName": "通用装饰摆件包",
+      "sourceId": "item1",
+      "name": "装饰书本",
+      "category": "decor",
+      "file": "models/decor/decor-01.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "decor-02",
+      "pack": "decor",
+      "packName": "通用装饰摆件包",
+      "sourceId": "item2",
+      "name": "香薰蜡烛",
+      "category": "decor",
+      "file": "models/decor/decor-02.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "decor-03",
+      "pack": "decor",
+      "packName": "通用装饰摆件包",
+      "sourceId": "item3",
+      "name": "复古挂钟",
+      "category": "wall",
+      "file": "models/decor/decor-03.glb",
+      "placement": "wall",
+      "defaultScale": 1
+    },
+    {
+      "uid": "decor-04",
+      "pack": "decor",
+      "packName": "通用装饰摆件包",
+      "sourceId": "item4",
+      "name": "可爱抱枕",
+      "category": "decor",
+      "file": "models/decor/decor-04.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    },
+    {
+      "uid": "decor-05",
+      "pack": "decor",
+      "packName": "通用装饰摆件包",
+      "sourceId": "item5",
+      "name": "小熊摆件",
+      "category": "decor",
+      "file": "models/decor/decor-05.glb",
+      "placement": "floor",
+      "defaultScale": 1
+    }
+  ]
+}

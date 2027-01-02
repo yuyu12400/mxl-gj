@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "rooms": [
+    {
+      "id": "bedroom_single_v1",
+      "name": "精致单间卧室",
+      "style": "精致3D游戏风",
+      "file": "bedroom_single_v1.json",
+      "thumbnail": null,
+      "available": true
+    }
+  ]
+}

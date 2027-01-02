@@ -1,0 +1,125 @@
+{
+  "id": "bedroom_single_v1",
+  "name": "精致单间卧室",
+  "version": 1,
+  "style": "精致3D游戏风",
+  "unit": "meters",
+  "axis": "Y-up",
+  "scene": null,
+  "bounds": {
+    "minX": -4,
+    "maxX": 4,
+    "minZ": -4,
+    "maxZ": 4
+  },
+  "wallHeight": 3.2,
+  "wallThickness": 0.14,
+  "floor": {
+    "size": 8.14,
+    "baseColor": "#f1e7da",
+    "texture": "cream-wood",
+    "roughness": 0.9
+  },
+  "walls": {
+    "color": "#e7d8f3",
+    "trimColor": "#d3bfe6",
+    "roughness": 0.95
+  },
+  "openings": [
+    {
+      "id": "window_back",
+      "type": "window",
+      "wall": "back",
+      "at": 1.55,
+      "width": 1.9,
+      "bottom": 1.18,
+      "height": 1.28,
+      "frameColor": "#fbf4ff",
+      "sky": [
+        "#cfe0fb",
+        "#f6e3f4"
+      ]
+    },
+    {
+      "id": "door_left",
+      "type": "door",
+      "wall": "left",
+      "at": 2.15,
+      "width": 0.98,
+      "bottom": 0,
+      "height": 2.12,
+      "frameColor": "#f3e6d8",
+      "doorColor": "#e7c9b4"
+    }
+  ],
+  "reservedZones": [
+    {
+      "id": "zone_door_swing",
+      "reason": "房门开合区",
+      "minX": -4.0,
+      "maxX": -2.85,
+      "minZ": 1.55,
+      "maxZ": 2.85
+    },
+    {
+      "id": "zone_window_clear",
+      "reason": "窗户前留白",
+      "minX": 0.45,
+      "maxX": 2.65,
+      "minZ": -4.0,
+      "maxZ": -3.05
+    }
+  ],
+  "fixedObjects": [
+    "floor",
+    "walls",
+    "door_left",
+    "window_back",
+    "trim"
+  ],
+  "allowedCategories": [
+    "bed",
+    "sofa",
+    "table",
+    "chair",
+    "storage",
+    "kitchen",
+    "bath",
+    "lighting",
+    "floor",
+    "wall",
+    "plant",
+    "decor",
+    "appliance",
+    "pet",
+    "special"
+  ],
+  "camera": {
+    "desktop": {
+      "position": [
+        0.5,
+        5.0,
+        10.2
+      ],
+      "target": [
+        0,
+        1.3,
+        -0.4
+      ],
+      "fov": 36
+    },
+    "portrait": {
+      "position": [
+        0.35,
+        7.7,
+        9.9
+      ],
+      "target": [
+        0,
+        1.15,
+        -0.55
+      ],
+      "fov": 58
+    }
+  }
+}

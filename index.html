@@ -15684,32 +15684,54 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 
 
 
-    <!-- ===== 联机 · 多人房间 ===== -->
+    <!-- ===== 联机 · 房间 ===== -->
     <div id="rooms-screen" class="screen rl-app">
         <div class="top">
-            <h1>联机</h1>
-            <span class="meta">ONLINE</span>
-            <span class="sp"></span>
-            <button class="act strong" id="rl-new-btn" style="border:0;background:none;font-size:9px;letter-spacing:.24em;color:var(--ink);text-transform:uppercase;cursor:pointer">新建</button>
+            <h1>房间</h1>
+            <div class="sp"></div>
+            <span class="meta" id="rl-room-count">ROOMS &middot; 0</span>
+            <button class="iconbtn" id="rl-new-btn" aria-label="新建房间">＋</button>
         </div>
-        <div class="rl-body">
-            <div class="sec"><span class="en">ROOMS</span><span class="cn">我的房间</span><span class="hr"></span></div>
-            <div id="rl-list"></div>
-            <div class="rl-empty" id="rl-empty">还没有房间</div>
-            <div class="sec"><span class="en">JOIN</span><span class="cn">加入别人的房间</span><span class="hr"></span></div>
-            <button class="rl-joinline" id="rl-join-btn">输入 6 位房间码</button>
-        </div>
-
-        <div class="sheet" id="rl-sheet">
-            <div class="card">
-                <div class="sname" id="rl-sheet-title">新建房间</div>
-                <div class="by" id="rl-sheet-sub">给房间起个名字</div>
-                <input class="inp" id="rl-sheet-input" autocomplete="off">
-                <div class="acts2">
-                    <div class="act-row" id="rl-sheet-ok"><span>确定</span><span class="ar">&rsaquo;</span></div>
-                    <div class="act-row dim" id="rl-sheet-cancel"><span>取消</span><span class="ar">&rsaquo;</span></div>
-                </div>
+        <div class="scroll" id="rl-scroll">
+            <div class="sec"><span class="en">mine</span><span class="cn">我开的</span><span class="hr"></span></div>
+            <div id="rl-mine"></div>
+            <div class="sec"><span class="en">joined</span><span class="cn">好友拉我进的</span><span class="hr"></span></div>
+            <div id="rl-joined"></div>
+            <div class="row nav-row" id="rl-join-btn" style="margin-top:18px;border-top:1px solid var(--line2)">
+                <div class="grow"><div class="nm">用房间号加入</div><div class="sub">别人给了你一串 6 位码</div></div>
+                <span class="chev">&rsaquo;</span>
             </div>
+            <p class="tip">我开的房间点一下就进去，不用输码。</p>
+        </div>
+    </div>
+
+    <div id="rl-make-screen" class="screen rl-app">
+        <div class="nav-top">
+            <button class="back" data-target="rooms-screen">&lsaquo;</button>
+            <div class="nm2">新房间</div>
+            <button class="act strong" id="rl-make-ok">开</button>
+        </div>
+        <div class="scroll">
+            <div class="sec"><span class="en">name</span><span class="cn">房间名</span><span class="hr"></span></div>
+            <input class="inp" id="rl-make-name" placeholder="给这间房取个名字">
+            <div class="sec"><span class="en">roles</span><span class="cn">带你的角色</span><span class="hr"></span></div>
+            <div id="rl-make-chars"></div>
+            <p class="tip">勾上的角色会跟着你进这间房，它们在房间里说的话由它们自己说。</p>
+        </div>
+    </div>
+
+    <div id="rl-join-screen" class="screen rl-app">
+        <div class="nav-top">
+            <button class="back" data-target="rooms-screen">&lsaquo;</button>
+            <div class="nm2">加入房间</div>
+            <span class="slot"></span>
+        </div>
+        <div class="scroll">
+            <div class="sec"><span class="en">code</span><span class="cn">房间号</span><span class="hr"></span></div>
+            <input class="inp mono" id="rl-join-code" maxlength="6" placeholder="6 位" style="margin-top:6px">
+            <div style="height:26px"></div>
+            <button class="btn" id="rl-join-ok">进入房间</button>
+            <div class="banner"><div class="t">进房间只有两条路：<b>房主直接邀请</b>你，或者<b>房主把房间码发给你</b>，你在这里输进来。</div></div>
         </div>
     </div>
 
@@ -15717,40 +15739,41 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         <div class="nav-top">
             <button class="back" data-target="rooms-screen">&lsaquo;</button>
             <div class="nm2" id="rl-room-title">房间</div>
+            <button class="act strong" id="rl-intl-btn">幕间</button>
             <button class="act strong" id="rl-members-btn">成员</button>
         </div>
+        <div class="intl" id="rl-intl" style="display:none">
+            <span class="lb">interlude</span><span class="tx">幕间</span><span class="sp"></span>
+            <span class="st" id="rl-intl-stop">结束</span>
+        </div>
         <div class="codebar" id="rl-codebar">
-            <span class="lb">ROOM</span>
-            <span class="cd" id="rl-code">------</span>
-            <span class="sp"></span>
-            <span class="lk">邀请</span>
-            <span class="arrow">&rsaquo;</span>
+            <span class="lb">room</span><span class="cd" id="rl-code">------</span><span class="sp"></span>
+            <span class="lk" id="rl-copy">复制</span><span class="arrow">&rsaquo;</span>
         </div>
-        <div class="intl" id="rl-intl">
-            <span class="lb">幕间</span>
-            <span class="tx" id="rl-intl-tx">关闭 · 只调用各自角色</span>
-            <span class="sp"></span>
-            <span class="st" id="rl-intl-toggle">开启</span>
-        </div>
-        <div class="rl-chat" id="rl-chat"><div class="rl-chat-empty">房间还空着。</div></div>
+        <div class="stream" id="rl-chat"></div>
         <div class="composer">
             <button class="more" id="rl-sticker-btn" aria-label="表情">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8.4 14.2c.9 1.3 2.1 2 3.6 2s2.7-.7 3.6-2"/><circle cx="9" cy="9.8" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9.8" r=".9" fill="currentColor" stroke="none"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.6 14.4c1 1.3 2.1 1.9 3.4 1.9s2.4-.6 3.4-1.9"/><circle cx="9.3" cy="9.9" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.7" cy="9.9" r="1.05" fill="currentColor" stroke="none"/></svg>
             </button>
-            <textarea id="rl-input" rows="1" placeholder="说点什么…"></textarea>
-            <button class="ic" id="rl-send" aria-label="发送"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M2 21l20-9L2 3v7l14 2-14 2z"/></svg></button>
-            <button class="ic rep" id="rl-ask" aria-label="触发回复"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M13.2 4.2 21 12l-7.8 7.8-1.7-1.7 4.9-4.9H3v-2.4h13.4l-4.9-4.9z"/></svg></button>
-        </div>
-        <div class="sheet person" id="rl-mem-sheet">
-            <div class="card">
-                <div class="phd"><div class="pn">成员</div><span style="flex:1"></span><span class="cl" id="rl-mem-close">收起</span></div>
-                <div class="pcard" id="rl-person" style="display:none"></div>
-                <div id="rl-mem-list"></div>
-            </div>
+            <textarea id="rl-input" rows="1" placeholder="在房间里说话"></textarea>
+            <button class="ic snd" id="rl-send" aria-label="发送"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="none"><path d="M2 21l20-9L2 3v7l14 2-14 2z"/></svg></button>
+            <button class="ic rep" id="rl-ask" aria-label="让角色说一句"><svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 1,1 20,12A8,8 0 0,1 12,20M16.24,7.76C15.07,6.58 13.53,6 12,6V12L7.76,16.24C10.1,18.58 13.9,18.58 16.24,16.24C18.58,13.9 18.58,10.1 16.24,7.76Z"/></svg></button>
         </div>
         <div class="panel" id="rl-sticker-panel">
-            <div class="phd"><span class="en">STICKERS</span><span class="sp"></span><span class="cl" id="rl-sticker-close">收起</span></div>
+            <div class="phd"><span class="en" id="rl-sticker-count">stickers &middot; 0</span><span class="sp"></span><span class="cl" id="rl-sticker-close">管理</span></div>
             <div class="grid" id="rl-sticker-grid"></div>
+        </div>
+    </div>
+
+    <div id="rl-members-screen" class="screen rl-app">
+        <div class="nav-top">
+            <button class="back" data-target="room-screen">&lsaquo;</button>
+            <div class="nm2">成员</div>
+            <span class="slot"></span>
+        </div>
+        <div class="scroll" id="rl-mem-scroll"></div>
+        <div class="sheet person" id="rl-person-sheet">
+            <div class="card" id="rl-person-card"></div>
         </div>
     </div>
 
@@ -15966,7 +15989,10 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 .rl-app .jbtns{display:flex;gap:20px;padding:16px 20px 6px;justify-content:center}
 
 .rl-app{padding:0;margin:0;background:#fff;display:none;flex-direction:column;align-items:stretch;justify-content:flex-start;box-sizing:border-box;width:100%;height:100%;position:relative}
-#rooms-screen.active,#room-screen.active{display:flex;position:fixed;inset:0;width:100%;height:100dvh;z-index:1200;background:#fff;padding:0;margin:0;flex-direction:column;align-items:stretch}
+.rl-app.active{display:flex;position:fixed;inset:0;width:100%;height:100dvh;z-index:1200;background:#fff;padding:0;margin:0;flex-direction:column;align-items:stretch}
+.rl-app .chk{width:18px;height:18px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:transparent;flex:0 0 auto}
+.rl-app .chk.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.rl-app .intl[style*="none"]+*{}
 .rl-body{flex:1;min-height:0;overflow:auto;padding:0 18px 40px;-webkit-overflow-scrolling:touch}
 .rl-chat{flex:1;min-height:0;overflow:auto;padding:13px 16px 8px;-webkit-overflow-scrolling:touch}
 .rl-chat-empty{text-align:center;font-size:11.5px;color:var(--mute2);padding:36px 0;letter-spacing:.04em}
@@ -16000,124 +16026,134 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
     </style>
 
     <script>
-    /* ===== 联机 · 多人房间（接后端 room_*，build rl-1） ===== */
+    /* ===== 联机 · 房间（build rl-2） ===== */
     (function () {
-      var RS = document.getElementById('rooms-screen');
-      var CS = document.getElementById('room-screen');
-      if (!RS || !CS || window.__rlBound) return;
+      var ROOMS = document.getElementById('rooms-screen');
+      if (!ROOMS || window.__rlBound) return;
       window.__rlBound = 1;
 
       var API = 'https://xingguo-d8ggmkjfy0c2e86f3-1571442004.ap-shanghai.app.tcloudbase.com/api';
       function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
       function myName() { return ls('mxg_user_name') || '我'; }
-      function sid() { return ls('mxg_user_sid'); }
-      function dev() { return ls('mxg_user_device'); }
-      function authOK() { return !!(sid() && dev()); }
+      function authOK() { return !!(ls('mxg_user_sid') && ls('mxg_user_device')); }
       function tip(msg) {
         try { if (typeof showToast === 'function') { showToast(msg); return; } } catch (e) {}
         try { if (typeof toast === 'function') { toast(msg); return; } } catch (e2) {}
-        try { if (window.console) console.log('[联机] ' + msg); } catch (e3) {}
-      }
-      function api(action, extra) {
-        var body = { action: action, sid: sid(), deviceId: dev() };
-        if (extra) { for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) body[k] = extra[k]; } }
-        return fetch(API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          cache: 'no-store'
-        }).then(function (r) { return r.text(); }).then(function (txt) {
-          var d = null; try { d = JSON.parse(txt); } catch (e) {}
-          if (!d) throw new Error('服务器返回异常');
-          return d;
-        });
+        try { console.log('[联机] ' + msg); } catch (e3) {}
       }
       function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function db() { try { return window.db || {}; } catch (e) { return {}; } }
+      function api(action, extra) {
+        var body = { action: action, sid: ls('mxg_user_sid'), deviceId: ls('mxg_user_device') };
+        if (extra) { for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) body[k] = extra[k]; } }
+        return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' })
+          .then(function (r) { return r.text(); })
+          .then(function (t) { var d = null; try { d = JSON.parse(t); } catch (e) {} if (!d) throw new Error('服务器返回异常'); return d; });
+      }
 
-      /* 本地索引（IndexedDB）：只存我进过的房间，消息都在服务器 */
+      /* ---- 本地索引：只记我进过的房间（IndexedDB） ---- */
       function idbOpen() {
         return new Promise(function (res, rej) {
           var r = indexedDB.open('mxg-rooms', 1);
           r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains('kv')) r.result.createObjectStore('kv'); };
-          r.onsuccess = function () { res(r.result); };
-          r.onerror = function () { rej(r.error); };
+          r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
         });
       }
       function idbGet(k) {
-        return idbOpen().then(function (db) {
+        return idbOpen().then(function (d) {
           return new Promise(function (res, rej) {
-            var q = db.transaction('kv', 'readonly').objectStore('kv').get(k);
+            var q = d.transaction('kv', 'readonly').objectStore('kv').get(k);
             q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); };
           });
         });
       }
       function idbSet(k, v) {
-        return idbOpen().then(function (db) {
+        return idbOpen().then(function (d) {
           return new Promise(function (res, rej) {
-            var q = db.transaction('kv', 'readwrite').objectStore('kv').put(v, k);
+            var q = d.transaction('kv', 'readwrite').objectStore('kv').put(v, k);
             q.onsuccess = function () { res(); }; q.onerror = function () { rej(q.error); };
           });
         });
       }
 
       var rows = [];
-      var R = { code: '', title: '', me: 0, members: [], chars: [], msgs: [], ids: {}, lastId: 0, tm: null, gap: 3500, closed: false, memSeen: null };
+      var R = { code: '', title: '', me: 0, ownerId: 0, members: [], chars: [], msgs: [], ids: {}, lastId: 0, tm: null, gap: 3500, closed: false, memSeen: null, intl: false };
 
+      /* ---- 头像（真实版读档案头像，这里用首字灰度块） ---- */
+      function avaCls(n) { return 'avx'; }
+      function avaHTML(n) { return '<span class="ava ' + avaCls(n) + '">' + esc((n || '·').slice(0, 1)) + '</span>'; }
+
+      /* ---- 房间列表 ---- */
+      function roomRow(r) {
+        var sub = (r.mine ? '我开的' : ((r.ownerName || '别人') + '开的'))
+          + ' <em>· ' + (r.members || 1) + ' 人 · ' + (r.chars || 0) + ' 个角色</em>'
+          + (r.code ? ' <em>· </em><span style="font-family:var(--mono);font-size:10px;letter-spacing:.18em">' + esc(r.code) + '</span>' : '');
+        return '<div class="row nav-row" data-room="' + esc(r.code) + '">'
+          + avaHTML(r.title)
+          + '<div class="grow"><div class="nm">' + esc(r.title || '房间') + '</div><div class="sub">' + sub + '</div></div>'
+          + '<div class="right"><span class="dot ' + (r.on === false ? 'off' : '') + '"></span><span class="chev">&rsaquo;</span></div></div>';
+      }
       function renderList() {
-        var box = document.getElementById('rl-list'), em = document.getElementById('rl-empty');
-        if (!box) return;
-        if (em) em.style.display = rows.length ? 'none' : 'block';
-        box.innerHTML = rows.map(function (r) {
-          return '<div class="row" data-room="' + esc(r.code) + '">'
-            + '<div class="ava">' + esc(String(r.title || '房').slice(0, 1)) + '</div>'
-            + '<div class="rmain"><div class="rnm">' + esc(r.title || '房间') + '</div>'
-            + '<div class="rsub">' + esc(r.code) + (r.members ? ' · ' + r.members + ' 人' : '') + '</div>'
-            + '<div class="rlast">' + esc(r.last || '还没有人说话') + '</div></div></div>';
-        }).join('');
+        var mine = rows.filter(function (r) { return r.mine; });
+        var other = rows.filter(function (r) { return !r.mine; });
+        var em = document.getElementById('rl-mine'), ej = document.getElementById('rl-joined');
+        if (em) em.innerHTML = mine.length ? mine.map(roomRow).join('') : '<div class="empty">还没开过房间</div>';
+        if (ej) ej.innerHTML = other.length ? other.map(roomRow).join('') : '<div class="empty">还没进过别人的房间</div>';
+        var c = document.getElementById('rl-room-count');
+        if (c) c.innerHTML = 'ROOMS &middot; ' + rows.length;
       }
       function loadRows() {
-        return idbGet('rooms').then(function (v) {
-          if (Array.isArray(v)) rows = v;
-          renderList();
-        }, function () {});
+        return idbGet('rooms').then(function (v) { if (Array.isArray(v)) rows = v; renderList(); }, function () { renderList(); });
       }
       function saveRow() {
         var hit = null;
         for (var i = 0; i < rows.length; i++) { if (rows[i].code === R.code) { hit = rows[i]; break; } }
         if (!hit) { hit = { code: R.code }; rows.unshift(hit); }
         hit.title = R.title || hit.title;
+        hit.mine = String(R.ownerId) === String(R.me);
         hit.members = R.members.length || hit.members || 1;
-        hit.last = R.msgs.length ? (R.msgs[R.msgs.length - 1].text || '') : (hit.last || '');
+        hit.chars = R.chars.length || 0;
+        hit.on = !R.closed;
+        var owner = null;
+        for (var k = 0; k < R.members.length; k++) { if (String(R.members[k].accountId) === String(R.ownerId)) { owner = R.members[k].name; break; } }
+        hit.ownerName = owner || hit.ownerName || '';
+        var last = R.msgs.length ? R.msgs[R.msgs.length - 1] : null;
+        hit.last = last && !last.sys ? last.text : (hit.last || '');
         hit.ts = Date.now();
         renderList();
         return idbSet('rooms', rows);
       }
 
-      function rowHTML(m) {
-        if (m.sys) return '<div class="rl-sys">' + esc(m.sys) + '</div>';
-        var mine = m.kind === 'user' && String(m.accountId) === String(R.me);
-        var name = m.kind === 'char' ? (m.charName || '角色') : (m.senderName || '朋友');
-        var tr = m.trans ? '<div class="rl-tr">' + esc(m.trans) + '</div>' : '';
-        return '<div class="message-wrapper' + (mine ? ' sent' : '') + '">'
-          + '<div class="message-bubble-row"><div class="mbody">'
-          + (mine ? '' : '<div class="mname">' + esc(name) + '</div>')
-          + '<div class="message-bubble ' + (mine ? 'sent' : 'received') + '">' + esc(m.text) + tr + '</div>'
-          + '</div></div></div>';
+      /* ---- 气泡 ---- */
+      function ownerName(id) {
+        for (var i = 0; i < R.members.length; i++) { if (String(R.members[i].accountId) === String(id)) return R.members[i].name || '朋友'; }
+        return '';
+      }
+      function bubble(m) {
+        if (m.sys) return '<div class="sysnotify c">' + esc(m.sys) + '</div>';
+        var mine = String(m.accountId) === String(R.me);
+        var isChar = m.kind === 'char';
+        var name = isChar ? (m.charName || '角色') : (m.senderName || m.charName || '朋友');
+        var meta = isChar ? (mine ? '你的角色' : (ownerName(m.accountId) || '别人') + '的角色') : '';
+        var av = '<div class="message-info"><span class="message-avatar ' + avaCls(name) + '" data-pname="' + esc(name) + '" data-pkind="' + (isChar ? 'char' : 'user') + '">' + esc((name || '·').slice(0, 1)) + '</span></div>';
+        var spk = mine ? '' : '<div class="message-speaker">' + esc(name) + (meta ? '<em>' + esc(meta) + '</em>' : '') + '</div>';
+        var body = m.kind === 'sticker'
+          ? '<div class="sticker">' + esc(m.text) + '</div>'
+          : '<div class="message-bubble ' + (mine ? 'sent' : 'received') + '">' + esc(m.text) + '</div>';
+        var tr = m.trans ? '<div class="tr">' + esc(m.trans) + '</div>' : '';
+        return '<div class="message-wrapper ' + (mine ? 'sent' : 'received') + '">'
+          + '<div class="message-bubble-row">' + av
+          + '<div class="mbody">' + spk + body + tr + '</div></div></div>';
       }
       function renderChat() {
         var box = document.getElementById('rl-chat');
         if (!box) return;
-        if (!R.msgs.length) { box.innerHTML = '<div class="rl-chat-empty">房间还空着。</div>'; return; }
-        box.innerHTML = R.msgs.map(rowHTML).join('');
+        if (!R.msgs.length) { box.innerHTML = ''; return; }
+        box.innerHTML = R.msgs.map(bubble).join('');
         box.scrollTop = box.scrollHeight;
       }
-      function renderIntl() {
-        var tx = document.getElementById('rl-intl-tx'), tg = document.getElementById('rl-intl-toggle');
-        if (!tx || !tg) return;
-        var on = !!R.intl;
-        tx.textContent = on ? '开启 · 会带上我的角色' : '关闭 · 各调各的';
-        tg.textContent = on ? '关闭' : '开启';
-      }
+
+      /* ---- 房间状态 ---- */
       function diffMembers(mem) {
         if (!R.memSeen) { R.memSeen = {}; for (var i = 0; i < mem.length; i++) R.memSeen[mem[i].accountId] = mem[i].name; return; }
         for (var j = 0; j < mem.length; j++) {
@@ -16134,8 +16170,8 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       function pull(initial) {
         if (!R.code) return Promise.resolve();
         return api('room_state', { code: R.code, since: initial ? 0 : R.lastId }).then(function (d) {
-          if (!d || !d.ok) { if (d && d.error) tip(d.error); return; }
-          if (d.room) { R.title = d.room.title || R.title; R.closed = !!d.room.closed; }
+          if (!d || !d.ok) { if (d && d.error && !/过期/.test(d.error)) tip(d.error); return; }
+          if (d.room) { R.title = d.room.title || R.title; R.ownerId = d.room.ownerId; R.closed = !!d.room.closed; }
           var mem = d.members || [];
           R.members = mem;
           R.chars = d.chars || [];
@@ -16148,8 +16184,16 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
             if (m.id > R.lastId) R.lastId = m.id;
           }
           R.gap = mem.filter(function (x) { return String(x.accountId) !== String(R.me) && x.online; }).length ? 3500 : 12000;
-          renderChat(); saveRow();
+          renderChat(); renderHead(); saveRow();
         }, function () {});
+      }
+      function renderHead() {
+        var ti = document.getElementById('rl-room-title'); if (ti) ti.textContent = R.title || '房间';
+        var cd = document.getElementById('rl-code'); if (cd) cd.textContent = R.code || '------';
+        var mb = document.getElementById('rl-members-btn');
+        if (mb) mb.textContent = '成员 ' + ((R.members || []).length + (R.chars || []).length);
+        var il = document.getElementById('rl-intl');
+        if (il) il.style.display = R.intl ? 'flex' : 'none';
       }
       function loop() {
         clearTimeout(R.tm);
@@ -16160,178 +16204,228 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         }, R.gap || 3500);
       }
       function enter(code, title) {
-        R.code = code; R.title = title || '房间'; R.me = R.me || 0;
+        R.code = code; R.title = title || '房间';
         R.msgs = []; R.ids = {}; R.lastId = 0; R.members = []; R.chars = []; R.memSeen = null; R.closed = false;
-        var ti = document.getElementById('rl-room-title'); if (ti) ti.textContent = R.title;
-        var cd = document.getElementById('rl-code'); if (cd) cd.textContent = R.code;
-        renderChat(); renderIntl();
+        renderChat(); renderHead();
         if (typeof window.switchScreen === 'function') window.switchScreen('room-screen');
+      }
+      function leave() {
+        clearTimeout(R.tm); R.tm = null;
+        if (R.code) { try { api('room_leave', { code: R.code }); } catch (e) {} }
+        R.code = ''; R.memSeen = null; R.intl = false;
+      }
+
+      /* ---- 建房 / 加入 ---- */
+      function pickedChars() {
+        var out = [];
+        var list = (db().characters || []);
+        for (var i = 0; i < list.length; i++) {
+          var c = list[i];
+          var el = document.querySelector('#rl-make-chars .row[data-cid="' + c.id + '"]');
+          if (el && el.getAttribute('data-on') === '1') out.push(c);
+        }
+        return out;
+      }
+      function openRoom() {
+        if (!authOK()) { tip('需要重新登录一次'); return; }
+        var nmEl = document.getElementById('rl-make-name');
+        var title = nmEl ? String(nmEl.value || '').trim() : '';
+        var chars = pickedChars();
+        api('room_open', { title: title || '没名字的房间', name: myName() }).then(function (d) {
+          if (!d || !d.ok) { tip((d && d.error) || '建房失败'); return; }
+          R.me = d.accountId;
+          var chain = Promise.resolve();
+          chars.forEach(function (c) {
+            chain = chain.then(function () {
+              return api('room_save_char', {
+                code: d.code, uid: String(c.id), charName: c.name || c.remarkName || '角色',
+                avatar: c.avatar || '', lang: c.outputLang || '', persona: c.persona || ''
+              });
+            });
+          });
+          return chain.then(function () { return join(d.code); });
+        }, function () { tip('连不上服务器'); });
       }
       function join(code) {
         if (!authOK()) { tip('需要重新登录一次'); return Promise.resolve(); }
         return api('room_join', { code: code, name: myName() }).then(function (d) {
           if (!d || !d.ok) { tip((d && d.error) || '进不去这个房间'); return; }
-          R.me = d.accountId || 0;
+          R.me = R.me || 0;
           enter(d.code, d.title);
-          saveRow();
-          return pull(true).then(loop);
+          return pull(true).then(function () { renderHead(); loop(); saveRow(); });
         }, function () { tip('连不上服务器'); });
       }
-      function open(title) {
-        if (!authOK()) { tip('需要重新登录一次'); return Promise.resolve(); }
-        return api('room_open', { title: title, name: myName() }).then(function (d) {
-          if (!d || !d.ok) { tip((d && d.error) || '建房失败'); return; }
-          R.me = d.accountId || 0;
-          return join(d.code);
-        }, function () { tip('连不上服务器'); });
-      }
-      function leave() {
-        clearTimeout(R.tm); R.tm = null;
-        if (R.code) { try { api('room_leave', { code: R.code }); } catch (e) {} }
-        R.code = ''; R.memSeen = null;
-      }
+
+      /* ---- 发送 ---- */
       function send() {
         var box = document.getElementById('rl-input');
         var v = box ? String(box.value || '').trim() : '';
         if (!v || !R.code) return;
-        box.value = '';
+        box.value = ''; box.style.height = 'auto';
         api('room_send', { code: R.code, kind: 'user', text: v, senderName: myName() }).then(function (d) {
           if (!d || !d.ok) { tip((d && d.error) || '发送失败'); if (box) box.value = v; return; }
           pull(false);
         }, function () { tip('发送失败'); if (box) box.value = v; });
       }
-      function renderMembers() {
-        var box = document.getElementById('rl-mem-list');
-        if (!box) return;
-        box.innerHTML = R.members.map(function (m) {
-          var chs = R.chars.filter(function (c) { return String(c.ownerId) === String(m.accountId); });
-          var sub = (m.isOwner ? '房主' : '成员') + (m.online ? ' · 在线' : ' · 离开');
-          if (chs.length) sub += ' · ' + chs.map(function (c) { return c.name; }).join(' / ');
-          return '<div class="memrow" data-acc="' + esc(m.accountId) + '">'
-            + '<div class="av">' + esc(String(m.name || '?').slice(0, 1)) + '</div>'
-            + '<div><div class="mn">' + esc(m.name || '朋友') + '</div><div class="mt">' + esc(sub) + '</div></div></div>';
-        }).join('');
-        var pc = document.getElementById('rl-person'); if (pc) pc.style.display = 'none';
-        document.getElementById('rl-mem-sheet').classList.add('on');
-      }
-      function person(acc) {
-        var m = null;
-        for (var i = 0; i < R.members.length; i++) { if (String(R.members[i].accountId) === String(acc)) { m = R.members[i]; break; } }
-        if (!m) return;
-        var chs = R.chars.filter(function (c) { return String(c.ownerId) === String(acc); });
-        var pc = document.getElementById('rl-person');
-        if (!pc) return;
-        pc.innerHTML = '<div class="pn2">' + esc(m.name || '朋友') + '</div>'
-          + '<div class="pd2">' + (m.isOwner ? 'OWNER' : 'MEMBER') + ' · ' + (m.online ? 'ONLINE' : 'AWAY') + '</div>'
-          + '<div class="pl2">' + (chs.length ? '带着 ' + chs.map(function (c) { return esc(c.name); }).join('、') : '没带角色进来') + '</div>';
-        pc.style.display = 'block';
+      function sendSticker(name) {
+        if (!R.code) return;
+        api('room_send', { code: R.code, kind: 'sticker', text: name, senderName: myName() }).then(function () { pull(false); }, function () { tip('发送失败'); });
       }
 
-      document.addEventListener('click', function (e) {
-        var t = e.target;
-        if (!t || !t.closest) return;
-        if (t.closest('#rl-new-btn')) {
-          e.preventDefault();
-          openSheet('new');
-          return;
-        }
-        if (t.closest('#rl-join-btn')) { e.preventDefault(); openSheet('join'); return; }
-        if (t.closest('#rl-sheet-cancel')) { e.preventDefault(); closeSheet(); return; }
-        if (t.closest('#rl-sheet-ok')) {
-          e.preventDefault();
-          var sh = document.getElementById('rl-sheet');
-          var inp = document.getElementById('rl-sheet-input');
-          var v = inp ? String(inp.value || '').trim() : '';
-          var mode = sh ? sh.dataset.mode : 'new';
-          closeSheet();
-          if (mode === 'new') {
-            open(v || '无名之夜');
-          } else {
-            var code = v.toUpperCase();
-            if (!/^[A-Z0-9]{4,8}$/.test(code)) { tip('房间码不对'); return; }
-            join(code);
-          }
-          return;
-        }
-        var row = t.closest('#rl-list .row');
-        if (row) { e.preventDefault(); join(row.getAttribute('data-room')); return; }
-        if (t.closest('#rl-mem-close')) { e.preventDefault(); document.getElementById('rl-mem-sheet').classList.remove('on'); return; }
-        if (t.closest('#rl-members-btn')) { e.preventDefault(); renderMembers(); return; }
-        var mr = t.closest('#rl-mem-list .memrow');
-        if (mr) { e.preventDefault(); person(mr.getAttribute('data-acc')); return; }
-        if (t.closest('#rl-intl-toggle')) {
-          e.preventDefault();
-          R.intl = !R.intl; renderIntl();
-          return;
-        }
-        if (t.closest('#rl-send')) { e.preventDefault(); send(); return; }
-        if (t.closest('#rl-ask')) {
-          e.preventDefault();
-          if (!R.code) return;
-          tip('先让角色说话：这一步还没接');
-          return;
-        }
-        if (t.closest('#rl-sticker-btn')) {
-          e.preventDefault();
-          renderStickers();
-          var p = document.getElementById('rl-sticker-panel');
-          if (p) p.classList.toggle('open');
-          return;
-        }
-        if (t.closest('#rl-sticker-close')) { e.preventDefault(); var p2 = document.getElementById('rl-sticker-panel'); if (p2) p2.classList.remove('open'); return; }
-        var stk = t.closest('#rl-sticker-grid i');
-        if (stk) {
-          var list = stkList();
-          var sel = list[Number(stk.getAttribute('data-sticker'))];
-          if (sel && R.code) {
-            api('room_send', { code: R.code, kind: 'sticker', text: sel.name, senderName: myName() }).then(function () { pull(false); }, function () { tip('发送失败'); });
-            var pp = document.getElementById('rl-sticker-panel'); if (pp) pp.classList.remove('open');
-          }
-          return;
-        }
-        if (t.closest('#rl-codebar')) {
-          e.preventDefault();
-          if (!R.code) return;
-          try { if (navigator.clipboard) navigator.clipboard.writeText(R.code); } catch (e9) {}
-          tip('房间码 ' + R.code);
-          return;
-        }
-        if (t.closest('.back[data-target="rooms-screen"]')) { leave(); loadRows(); return; }
-      }, false);
-
+      /* ---- 表情 ---- */
       function stkList() {
-        var d = {};
-        try { d = (typeof getDB === 'function' ? getDB() : window.db) || {}; } catch (e) { d = {}; }
+        var d = db();
         return Array.isArray(d.myStickers) ? d.myStickers.filter(function (x) { return x && x.name && x.data; }) : [];
       }
       function renderStickers() {
-        var grid = document.getElementById('rl-sticker-grid');
+        var grid = document.getElementById('rl-sticker-grid'), cnt = document.getElementById('rl-sticker-count');
         if (!grid) return;
         var list = stkList();
-        if (!list.length) { grid.innerHTML = ''; return; }
+        if (cnt) cnt.innerHTML = 'stickers &middot; ' + list.length;
         grid.innerHTML = list.slice(0, 40).map(function (it, i) {
-          return '<i data-sticker="' + i + '"><span class="im"><img src="' + esc(it.data) + '" alt=""></span><span class="nmx">' + esc(it.name) + '</span></i>';
+          return '<i data-si="' + i + '"><span class="im"><img src="' + esc(it.data) + '" alt=""></span><span class="nmx">' + esc(it.name) + '</span></i>';
         }).join('');
       }
 
-      function openSheet(mode) {
-        var sh = document.getElementById('rl-sheet');
-        if (!sh) return;
-        sh.dataset.mode = mode;
-        document.getElementById('rl-sheet-title').textContent = mode === 'new' ? '新建房间' : '加入房间';
-        document.getElementById('rl-sheet-sub').textContent = mode === 'new' ? '给房间起个名字' : '输入 6 位房间码';
-        var inp = document.getElementById('rl-sheet-input');
-        inp.value = ''; inp.className = 'inp' + (mode === 'new' ? '' : ' mono');
-        inp.placeholder = mode === 'new' ? '比如：凌晨四点的厨房' : 'XXXXXX';
-        sh.classList.add('on');
-        setTimeout(function () { try { inp.focus(); } catch (e) {} }, 80);
+      /* ---- 成员 ---- */
+      function onlineDot(on) { return '<span class="dot ' + (on ? '' : 'off') + '"></span>'; }
+      function renderMembers() {
+        var box = document.getElementById('rl-mem-scroll');
+        if (!box) return;
+        var mine = String(R.ownerId) === String(R.me);
+        var users = R.members.map(function (m) {
+          var canKick = mine && String(m.accountId) !== String(R.me);
+          return '<div class="row flat">' + avaHTML(m.name)
+            + '<div class="grow"><div class="nm">' + esc(m.name || '朋友') + '</div>'
+            + '<div class="sub">用户' + (String(m.accountId) === String(R.ownerId) ? ' <em>· 房主</em>' : '') + '</div></div>'
+            + '<div class="right">' + onlineDot(m.online)
+            + (canKick ? '<button class="lnk" data-kick="' + esc(m.accountId) + '">移出</button>' : '<span class="lnk">&mdash;</span>') + '</div></div>';
+        }).join('');
+        var chars = R.chars.length ? R.chars.map(function (c) {
+          var own = String(c.ownerId) === String(R.me);
+          return '<div class="row flat">' + avaHTML(c.name)
+            + '<div class="grow"><div class="nm">' + esc(c.name) + '</div>'
+            + '<div class="sub">角色 <em>· ' + esc(c.lang || '中文') + ' · ' + (own ? '你的' : esc(ownerName(c.ownerId) || '别人')) + '</em></div></div>'
+            + '<div class="right">' + onlineDot(c.online)
+            + '<button class="lnk" data-delchar="' + esc(c.uid) + '">' + ((mine || own) ? '移出' : '—') + '</button></div></div>';
+        }).join('') : '<div class="empty">房间里还没有角色</div>';
+        box.innerHTML =
+          '<div class="sec"><span class="en">users</span><span class="cn">用户</span><span class="hr"></span><span class="eyebrow">' + R.members.length + '</span></div>' + users
+          + '<div class="sec"><span class="en">roles</span><span class="cn">角色</span><span class="hr"></span><span class="eyebrow">' + R.chars.length + '</span></div>' + chars
+          + '<p class="tip">' + (mine ? '你是房主，谁都能移出。移出的人可以再被邀请回来。' : '自己的角色可以自己移出。别人的角色只有房主能移。') + '</p>';
       }
-      function closeSheet() { var sh = document.getElementById('rl-sheet'); if (sh) sh.classList.remove('on'); }
+      function delChar(uid) {
+        api('room_del_char', { code: R.code, uid: uid }).then(function () {
+          R.chars = R.chars.filter(function (c) { return String(c.uid) !== String(uid); });
+          renderMembers(); renderHead(); tip('已移出');
+        }, function () { tip('移出失败'); });
+      }
 
+      /* ---- 人卡 ---- */
+      function person(name, kind) {
+        var sh = document.getElementById('rl-person-sheet'), card = document.getElementById('rl-person-card');
+        if (!sh || !card) return;
+        var sub = '', lines = [];
+        if (kind === 'char') {
+          var c = null;
+          for (var i = 0; i < R.chars.length; i++) { if (R.chars[i].name === name) { c = R.chars[i]; break; } }
+          sub = c ? (esc(c.lang || '中文') + ' · ' + (String(c.ownerId) === String(R.me) ? '你的角色' : esc(ownerName(c.ownerId) || '别人') + '的角色')) : '角色';
+        } else {
+          var m = null;
+          for (var j = 0; j < R.members.length; j++) { if (R.members[j].name === name) { m = R.members[j]; break; } }
+          sub = m ? ((String(m.accountId) === String(R.ownerId) ? '房主' : '成员') + ' · ' + (m.online ? '在线' : '离开')) : '用户';
+        }
+        card.innerHTML = '<div class="phd">' + avaHTML(name) + '<div><div class="pn">' + esc(name) + '</div><div class="pd">' + sub + '</div></div></div>'
+          + '<div class="cancel" id="rl-person-close">收起</div>';
+        sh.classList.add('on');
+      }
+
+      /* ---- 新建页的角色勾选 ---- */
+      function renderMakeChars() {
+        var box = document.getElementById('rl-make-chars');
+        if (!box) return;
+        var list = (db().characters || []);
+        if (!list.length) { box.innerHTML = '<div class="empty">档案里还没有角色</div>'; return; }
+        box.innerHTML = list.map(function (c) {
+          var nm = c.name || c.remarkName || '角色';
+          return '<div class="row" data-cid="' + esc(c.id) + '" data-on="0">' + avaHTML(nm)
+            + '<div class="grow"><div class="nm">' + esc(nm) + '</div>'
+            + '<div class="sub">你的角色 <em>· ' + esc(c.outputLang || '中文') + '</em></div></div>'
+            + '<span class="chk">✓</span></div>';
+        }).join('');
+      }
+
+      /* ---- 事件 ---- */
+      document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+
+        if (t.closest('#rl-new-btn')) { e.preventDefault(); renderMakeChars(); window.switchScreen('rl-make-screen'); return; }
+        if (t.closest('#rl-make-ok')) { e.preventDefault(); openRoom(); return; }
+        if (t.closest('#rl-join-btn')) { e.preventDefault(); window.switchScreen('rl-join-screen'); return; }
+        if (t.closest('#rl-join-ok')) {
+          e.preventDefault();
+          var el = document.getElementById('rl-join-code');
+          var v = el ? String(el.value || '').trim().toUpperCase() : '';
+          if (v.length < 4) { tip('房间号不对'); return; }
+          join(v);
+          return;
+        }
+        var mk = t.closest('#rl-make-chars .row');
+        if (mk) {
+          e.preventDefault();
+          var on = mk.getAttribute('data-on') === '1';
+          mk.setAttribute('data-on', on ? '0' : '1');
+          var chk = mk.querySelector('.chk');
+          if (chk) chk.className = 'chk' + (on ? '' : ' on');
+          return;
+        }
+        var row = t.closest('#rl-mine .row, #rl-joined .row');
+        if (row) { e.preventDefault(); join(row.getAttribute('data-room')); return; }
+        if (t.closest('#rl-send')) { e.preventDefault(); send(); return; }
+        if (t.closest('#rl-ask')) { e.preventDefault(); tip('让角色说一句还没接'); return; }
+        if (t.closest('#rl-copy')) {
+          e.preventDefault(); e.stopPropagation();
+          try { if (navigator.clipboard) navigator.clipboard.writeText(R.code); } catch (e1) {}
+          tip('房间码 ' + R.code + ' 已复制');
+          return;
+        }
+        if (t.closest('#rl-intl-btn') || t.closest('#rl-intl-stop')) {
+          e.preventDefault();
+          if (!R.code) return;
+          R.intl = !R.intl; renderHead();
+          return;
+        }
+        if (t.closest('#rl-members-btn')) { e.preventDefault(); renderMembers(); window.switchScreen('rl-members-screen'); return; }
+        var kk = t.closest('[data-kick]');
+        if (kk) { e.preventDefault(); tip('把用户移出房间要等后端加接口，现在只能移角色'); return; }
+        var dc = t.closest('[data-delchar]');
+        if (dc) { e.preventDefault(); delChar(dc.getAttribute('data-delchar')); return; }
+        var av = t.closest('.message-avatar');
+        if (av) { e.preventDefault(); person(av.getAttribute('data-pname'), av.getAttribute('data-pkind')); return; }
+        if (t.closest('#rl-person-close')) { e.preventDefault(); document.getElementById('rl-person-sheet').classList.remove('on'); return; }
+        if (t.closest('#rl-sticker-btn')) {
+          e.preventDefault(); renderStickers();
+          var pn = document.getElementById('rl-sticker-panel'); if (pn) pn.classList.toggle('open');
+          return;
+        }
+        if (t.closest('#rl-sticker-close')) { e.preventDefault(); var p2 = document.getElementById('rl-sticker-panel'); if (p2) p2.classList.remove('open'); return; }
+        var si = t.closest('#rl-sticker-grid i');
+        if (si) {
+          var list = stkList(), sel = list[Number(si.getAttribute('data-si'))];
+          var p3 = document.getElementById('rl-sticker-panel'); if (p3) p3.classList.remove('open');
+          if (sel) sendSticker(sel.name);
+          return;
+        }
+        var back = t.closest('.back[data-target="rooms-screen"]');
+        if (back) { leave(); window.__rlCurScreen = 'rooms'; return; }
+      }, false);
+
+      window.addEventListener('hashchange', function () {});
       window.__rlRenderList = renderList;
       window.__rlJoin = join;
       window.__rlState = R;
-      loadRows(); renderIntl();
+      loadRows(); renderHead();
     })();
     </script>
 
