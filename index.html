@@ -15765,6 +15765,14 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         </div>
     </div>
 
+    <div id="rl-sum-screen" class="screen rl-app">
+        <div class="nav-top">
+            <button class="back" data-target="rooms-screen">&lsaquo;</button>
+            <div class="nm2">总结</div>
+            <span class="slot"></span>
+        </div>
+        <div class="stream" id="rl-sum-body" style="padding:18px 22px 28px"></div>
+    </div>
     <div id="rl-members-screen" class="screen rl-app">
         <div class="nav-top">
             <button class="back" data-target="room-screen">&lsaquo;</button>
@@ -15772,6 +15780,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
             <span class="slot"></span>
         </div>
         <div class="scroll" id="rl-mem-scroll"></div>
+        <div class="sumfoot" id="rl-close-wrap" style="display:none"><button class="btn" id="rl-close-btn">结束房间，写总结</button></div>
         <div class="rl-sheet person" id="rl-person-sheet">
             <div class="card" id="rl-person-card"></div>
         </div>
@@ -16005,6 +16014,14 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 .rl-app .rl-sheet.on{display:flex}
 .rl-app .rl-sheet .card{max-height:82%;overflow:auto}
 .rl-app .rl-sheet .inp{margin-top:14px}
+.rl-app .sumfoot{padding:12px 22px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line2);background:#fff}
+.rl-app .sumfoot .btn{width:100%;padding:13px 0;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:13px;letter-spacing:.04em;cursor:pointer}
+.rl-app .sumblk{margin:0 0 26px}
+.rl-app .sumblk .sn{font-family:var(--serif);font-size:19px;letter-spacing:.03em;margin-bottom:2px}
+.rl-app .sumblk .sm{font-size:9px;letter-spacing:.22em;color:var(--mute2);text-transform:uppercase;margin-bottom:12px}
+.rl-app .sumblk .sl{font-size:9px;letter-spacing:.26em;color:var(--mute2);text-transform:uppercase;margin:16px 0 6px}
+.rl-app .sumblk .stx{font-size:13.5px;line-height:2;color:var(--ink2);white-space:pre-wrap}
+.rl-app .sumblk .srule{height:1px;background:var(--line2);margin:18px 0 0}
 .rl-app .mbody .mname{font-size:8.5px;letter-spacing:.16em;color:var(--mute2);text-transform:uppercase;margin-bottom:4px;padding:0 3px}
 .rl-app .panel .grid i .im{display:flex;align-items:center;justify-content:center}
 .rl-app .panel .grid i .im img{width:38px;height:38px;object-fit:contain}
@@ -16075,7 +16092,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       }
 
       var rows = [];
-      var R = { code: '', title: '', me: 0, ownerId: 0, members: [], chars: [], charsFull: [], msgs: [], ids: {}, lastId: 0, tm: null, intlTm: null, gap: 3500, closed: false, memSeen: null, intl: false, drive: true, gen: 0 };
+      var R = { code: '', title: '', me: 0, ownerId: 0, members: [], chars: [], charsFull: [], msgs: [], ids: {}, lastId: 0, tm: null, intlTm: null, gap: 3500, closed: false, memSeen: null, intl: false, drive: true, gen: 0, summing: 0 };
 
       /* ---- 头像（真实版读档案头像，这里用首字灰度块） ---- */
       function avaCls(n) { return 'avx'; }
@@ -16217,7 +16234,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       function leave() {
         clearTimeout(R.tm); R.tm = null;
         clearTimeout(R.intlTm); R.intlTm = null;
-        R.intl = false; R.gen = 0; R.charsFull = [];
+        R.intl = false; R.gen = 0; R.summing = 0; R.charsFull = [];
         if (R.code) { try { api('room_leave', { code: R.code }); } catch (e) {} }
         R.code = ''; R.memSeen = null; R.intl = false;
       }
@@ -16300,6 +16317,8 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         var box = document.getElementById('rl-mem-scroll');
         if (!box) return;
         var mine = String(R.ownerId) === String(R.me);
+        var cw = document.getElementById('rl-close-wrap');
+        if (cw) cw.style.display = mine ? 'block' : 'none';
         var users = R.members.map(function (m) {
           var canKick = mine && String(m.accountId) !== String(R.me);
           return '<div class="row flat" data-pname="' + esc(m.name) + '" data-pkind="user">' + avaHTML(m.name)
@@ -16495,6 +16514,157 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         }, function () { tip('移出失败'); });
       }
 
+
+      /* ---- 结束：纯文字总结，按在场角色各写一份进自己的记忆 ---- */
+      var SUM_DEFAULT = [
+        '请对本次聊天做一次完整总结，只依据提供的原文，不虚构、不补写没有发生的情节。',
+        '把所有内容合成一条总述：按时间顺序写清发生了什么、关键对话、约定与承诺、关系和情绪的变化、以及这些事对后续的影响。',
+        '再按分类拆出事件、关系、人物认知、生活细节、未完成事项；只写原文里真实出现的，没有的分类直接省略，不要硬凑。',
+        '最后判断这段关系此刻的变化：给出信任、熟悉、亲密的增减，每次最多 3 点，并说明依据；再用角色的第一人称写一句 Ta 对这段关系的真实想法。',
+        '不要写分析、建议或评价，不要重复原文句子。'
+      ].join('\n\n');
+      var SUM_FORMAT = [
+        '输出必须使用纯文本，禁止任何 Markdown 符号：不要星号、井号、反引号、短横线项目符号、加粗、表格。',
+        '严格按下面四行输出，四行的内容由同一次回答一次性给出，不要分多次、不要额外解释：',
+        '总述：把这段对话合成一条完整的核心记忆，按时间顺序写清关键事件、约定、关系变化、情绪与后续影响；只用一段话，可用分号连接，不要换行。',
+        '分类：事件｜…；关系｜…；人物｜…；生活｜…；未完成｜…；每条只写该分类里的真实内容，没有的分类省略。',
+        '关系：信任+0；熟悉+0；亲密+0；关系名｜…。数值是这次对话带来的变化，只能是 -3 到 +3 的整数；关系名只有角色真的会重新定义这段关系时才写，否则留空。',
+        '想法：用角色的第一人称，写一句 Ta 对这段关系现在处境的真实想法，符合人设，不讨好、不总结、不分析。'
+      ].join('\n');
+
+      function sumParse(txt) {
+        var out = { whole: '', cats: '', rel: '', thought: '' };
+        String(txt || '').split('\n').forEach(function (ln) {
+          var t = ln.trim();
+          if (!t) return;
+          if (/^总述\s*[:：]/.test(t)) out.whole = t.replace(/^总述\s*[:：]/, '').trim();
+          else if (/^分类\s*[:：]/.test(t)) out.cats = t.replace(/^分类\s*[:：]/, '').trim();
+          else if (/^关系\s*[:：]/.test(t)) out.rel = t.replace(/^关系\s*[:：]/, '').trim();
+          else if (/^想法\s*[:：]/.test(t)) out.thought = t.replace(/^想法\s*[:：]/, '').trim();
+          else if (!out.whole) out.whole = t;
+        });
+        if (!out.whole) out.whole = String(txt || '').trim().slice(0, 1200);
+        return out;
+      }
+      function catType(label) {
+        var l = String(label || '');
+        if (l.indexOf('关系') === 0) return 'relationship';
+        if (l.indexOf('人物') === 0) return 'profile';
+        if (l.indexOf('生活') === 0) return 'life';
+        if (l.indexOf('未完成') === 0) return 'loop';
+        return 'episodic';
+      }
+      function writeRoomMemory(c, parsed, code) {
+        if (!window.MemoryOS || typeof window.MemoryOS.add !== 'function') return 0;
+        var n = 0, batch = 'room:' + code;
+        function put(text, type, tag) {
+          var tx = String(text || '').trim();
+          if (tx.length < 3) return;
+          try {
+            var r = window.MemoryOS.add(String(c.uid), tx, {
+              memory_type: type, source_type: 'room',
+              source_batch: batch + ':' + type + ':' + tag,
+              importance: type === 'core' ? 0.9 : 0.68, confidence: 0.72,
+              tags: ['联机', tag]
+            });
+            if (r) n++;
+          } catch (e) {}
+        }
+        put(parsed.whole, 'core', '总述');
+        if (parsed.cats) {
+          parsed.cats.split(/[；;]\s*/).forEach(function (seg, i) {
+            var m = String(seg).split(/[｜|]/);
+            if (m.length < 2) { put(seg, 'episodic', 'c' + i); return; }
+            put(m.slice(1).join('｜').trim(), catType(m[0].trim()), 'c' + i);
+          });
+        }
+        if (parsed.thought) put('对这段关系的想法：' + parsed.thought, 'relationship', '想法');
+        return n;
+      }
+      function renderSum(list) {
+        var box = document.getElementById('rl-sum-body');
+        if (!box) return;
+        if (!list.length) { box.innerHTML = '<div class="tip">没有可总结的角色</div>'; return; }
+        box.innerHTML = list.map(function (it) {
+          if (!it.ok) {
+            return '<div class="sumblk"><div class="sn">' + esc(it.name) + '</div><div class="sm">summary</div>'
+              + '<div class="stx">' + esc(it.err || '没写成') + '</div></div>';
+          }
+          var p = it.parsed;
+          var h = '<div class="sumblk"><div class="sn">' + esc(it.name) + '</div>'
+            + '<div class="sm">summary &middot; ' + (it.wrote > 0 ? ('已存进 ' + esc(it.name) + ' 的记忆') : '没写进记忆（这个角色还没有面具）') + '</div>';
+          if (p.whole) h += '<div class="stx">' + esc(p.whole) + '</div>';
+          if (p.cats) h += '<div class="sl">分类</div><div class="stx">' + esc(p.cats) + '</div>';
+          if (p.rel) h += '<div class="sl">关系</div><div class="stx">' + esc(p.rel) + '</div>';
+          if (p.thought) h += '<div class="sl">想法</div><div class="stx">' + esc(p.thought) + '</div>';
+          return h + '<div class="srule"></div></div>';
+        }).join('');
+      }
+      function summarizeRoom() {
+        if (!R.code || R.summing) return;
+        var cfg = apiSet();
+        if (!cfg.url || !cfg.key || !cfg.model) { tip('先去 API 设置里填地址和密钥'); return; }
+        var mine = (R.chars || []).filter(function (c) { return String(c.ownerId) === String(R.me); });
+        if (!mine.length) { tip('你还没把自己的角色带进这个房间'); return; }
+        R.summing = 1;
+        api('room_close', { code: R.code }).then(function (d) {
+          if (!d || !d.ok) { R.summing = 0; tip((d && d.error) || '结束失败'); return; }
+          clearTimeout(R.tm); clearTimeout(R.intlTm);
+          R.intl = false; R.closed = true;
+          var msgs = d.msgs || [];
+          var box = document.getElementById('rl-sum-body');
+          if (box) box.innerHTML = '<div class="tip">正在把这一晚说过的话收起来</div>';
+          window.switchScreen('rl-sum-screen');
+          var raw = msgs.map(function (m) {
+            if (m.sys) return m.sys;
+            var nm = m.kind === 'char' ? (m.charName || '角色') : (m.senderName || '有人');
+            var tx = String(m.text || '');
+            if (m.trans) tx = tx + '（' + m.trans + '）';
+            return nm + '：' + tx;
+          }).join('\n');
+          var full = {};
+          (R.charsFull || []).forEach(function (c) { full[c.uid] = c; });
+          var u = cfg.url.replace(/\/$/, '');
+          if (/\/v1$/i.test(u)) u = u.slice(0, -3);
+          var out = [];
+          var chain = Promise.resolve();
+          mine.forEach(function (c) {
+            chain = chain.then(function () {
+              var persona = String((full[c.uid] || {}).persona || '').slice(0, 2400);
+              var prompt = SUM_DEFAULT + '\n\n' + SUM_FORMAT
+                + '\n\n【你就是这个角色】' + c.name + (persona ? ('\n【你的人设】' + persona) : '')
+                + '\n\n【房间原文】\n' + raw;
+              return fetch(u + '/v1/chat/completions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+                body: JSON.stringify({
+                  model: cfg.model,
+                  messages: [
+                    { role: 'system', content: '你是记忆提炼师，只依据提供的对话原文总结，严禁编造剧情。' },
+                    { role: 'user', content: prompt }
+                  ],
+                  temperature: 0.6, stream: false
+                })
+              }).then(function (r) { return r.json(); }).then(function (j) {
+                var txt = j && j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
+                if (!txt) {
+                  out.push({ name: c.name, ok: false, err: (j && j.error && j.error.message) || '没有生成内容' });
+                  return;
+                }
+                var parsed = sumParse(txt);
+                out.push({ name: c.name, ok: true, parsed: parsed, wrote: writeRoomMemory(c, parsed, R.code) });
+              }, function () { out.push({ name: c.name, ok: false, err: '连不上模型' }); });
+            });
+          });
+          return chain.then(function () {
+            renderSum(out);
+            R.summing = 0;
+            saveRow();
+            return idbSet('rooms', rows.filter(function (r) { return r.code !== R.code; }));
+          });
+        }, function () { R.summing = 0; tip('连不上服务器'); });
+      }
+
       /* ---- 事件 ---- */
       document.addEventListener('click', function (e) {
         var t = e.target;
@@ -16536,6 +16706,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           return;
         }
         if (t.closest('#rl-members-btn')) { e.preventDefault(); renderMembers(); window.switchScreen('rl-members-screen'); return; }
+        if (t.closest('#rl-close-btn')) { e.preventDefault(); summarizeRoom(); return; }
         var kk = t.closest('[data-kick]');
         if (kk) { e.preventDefault(); kick(kk.getAttribute('data-kick')); return; }
         var dc = t.closest('[data-delchar]');
