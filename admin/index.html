@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="mxg-boot">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<style>.mxg-boot body{visibility:hidden}</style>
 <title>麻辣香锅鸡 · 管理后台</title>
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
@@ -331,9 +332,30 @@
 (function () {
   var API = 'https://xingguo-d8ggmkjfy0c2e86f3-1571442004.ap-shanghai.app.tcloudbase.com/api';
   var TOKEN_KEY = 'mxg_admin_token_v1';
+  var IDB_NAME = 'mxg-admin-db', IDB_STORE = 'kv';
   var token = '';
-  /* v6.61.12 · 本机记住登录态：优先读 localStorage（关掉浏览器/换标签都还在），旧版存过的 sessionStorage 也认 */
-  try { token = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+  /* v6.61.13 · 登录态存 IndexedDB（后台数据一律不进 localStorage），下面三个小封装够用 */
+  function idbReq(mode, fn) {
+    return new Promise(function (res, rej) {
+      var open;
+      try { open = indexedDB.open(IDB_NAME, 1); } catch (e) { rej(e); return; }
+      open.onupgradeneeded = function () { try { open.result.createObjectStore(IDB_STORE); } catch (e) {} };
+      open.onerror = function () { rej(open.error); };
+      open.onsuccess = function () {
+        var d = open.result;
+        try {
+          var tx = d.transaction(IDB_STORE, mode);
+          var r = fn(tx.objectStore(IDB_STORE));
+          tx.oncomplete = function () { try { d.close(); } catch (e) {} res(r && r.result); };
+          tx.onerror = function () { try { d.close(); } catch (e) {} rej(tx.error); };
+          tx.onabort = function () { try { d.close(); } catch (e) {} rej(tx.error); };
+        } catch (e) { try { d.close(); } catch (e2) {} rej(e); }
+      };
+    });
+  }
+  function idbGet(k) { return idbReq('readonly', function (st) { return st.get(k); }); }
+  function idbSet(k, v) { return idbReq('readwrite', function (st) { return st.put(v, k); }); }
+  function idbDel(k) { return idbReq('readwrite', function (st) { return st.delete(k); }); }
   var accountsCache = [];
   var codesCache = [];
   var freshList = [];
@@ -400,6 +422,7 @@
 
   function logoutLocal() {
     token = '';
+    idbDel(TOKEN_KEY).catch(function () {});
     try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
     $('mainPanel').classList.remove('show');
     $('logoutBtn').style.display = 'none';
@@ -500,7 +523,8 @@
       $('loginBtn').textContent = '进入后台';
       if (!r || !r.ok) { showToast((r && r.error) || '登录失败'); return; }
       token = r.token;
-      try { localStorage.setItem(TOKEN_KEY, token); sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      idbSet(TOKEN_KEY, token).catch(function () {});
+      try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
       showMain();
       loadAll();
     }, function () {
@@ -641,11 +665,25 @@
   $('refreshCodes').addEventListener('click', function () { loadAll().then(function () { showToast('已刷新'); }); });
   $('refreshAccounts').addEventListener('click', function () { loadAll().then(function () { showToast('已刷新'); }); });
 
-  // 初始化：本机记着登录态就直接进后台；token 失效时 api 的 401 会自动退回登录页
-  if (token) {
-    showMain();
-    loadAll();
+  // 初始化：从 IDB 取登录态，有就直进后台；token 失效时 api 的 401 会自动退回登录页
+  function boot() {
+    var done = function () { try { document.documentElement.classList.remove('mxg-boot'); } catch (e) {} };
+    /* IDB 被卡住也不能白屏，2.5 秒先放行 */
+    setTimeout(done, 2500);
+    idbGet(TOKEN_KEY).catch(function () { return ''; }).then(function (v) {
+      var t = v || '';
+      if (!t) {
+        try { t = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+        if (t) {
+          idbSet(TOKEN_KEY, t).catch(function () {});
+          try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch (e2) {}
+        }
+      }
+      token = t;
+      if (token) { showMain(); loadAll(); }
+    }).then(done, done);
   }
+  boot();
 })();
 </script>
 
