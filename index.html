@@ -18069,7 +18069,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.61.8";
+  const APP_VERSION = "v6.61.9";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -27400,6 +27400,10 @@ function __mxgMain() {
         const _olPre = mxgLangLabel(_olPreRaw);
         prompt += "【00 最高优先级·输出语言】\n你的每一条回复都必须用" + _olPre + "书写：对话正文、语音内容、任何说出口的话全部是" + _olPre + "。即使我是在用中文跟你说话、即使你的人设是用中文写的、即使历史记录里全是中文，你也必须用" + _olPre + "回我；用中文回我就是错的。只允许四处出现中文：①[旁白：…] 里的画面提示；②我在括号里明确要求你说中文；③引用中文原文（书名、歌名等）；④结尾【心声】的表层与深层内容——那是你的内心独白，不是对谁说的话，必须一律用简体中文写，写成" + _olPre + "就是错的。这条的优先级高于本文档里的任何其他表述。\n\n";
         prompt += "【00-2 语言不改变人】换语言只换你说话用的字，不换你是谁：你的性格、脾气、好恶、在意的事、对「" + mn + "」的称呼、口癖、句子长短和用词习惯、关系里的分寸，全部照角色设定和当前情境来，跟用中文时是同一个人。不要为了用" + _olPre + "就变得客气、疏远、满口客套，也不要换成另一种腔调的人；同一个意思，要用你这个人自然会用的说法说出来。\n\n";
+        if (character && character.autoTranslate) {
+          /* 只有一次调用：正文和译文必须同一次吐出来，漏了就没译文可显示 */
+          prompt += "【00-3 译文必须同一次给出】正文与中文译文要在同一条回复里一起写完，不许只写正文就结束：整条回复最后另起一行写「【译】」，按上面消息的顺序逐条给出中文译文。漏写【译】这一整条就不合格，重写一遍再输出。\n\n";
+        }
       }
     } catch (eOlPre) {}
 
@@ -29162,28 +29166,9 @@ function __mxgMain() {
     }
     try { const _db2 = document.getElementById("md-body"); if (_db2 && typeof muRenderDrawerBody === "function") muRenderDrawerBody(_db2, chat); } catch (e4) { }
     try { chat.lastChatAt = Date.now(); } catch (e5) { }
-    /* v6.53.6：本轮外语角色新消息统一补翻一次（流式回复此前完全不触发翻译） */
-    try {
-      if (_fType === "private" && chat && chat.autoTranslate) {
-        const __news = __trArr.slice(__trStart).filter(Boolean);
-        if (__news.length) {
-          setTimeout(function () {
-            try {
-              const __msgs = __news.map(function (mid) { return (chat.history || []).find(function (x) { return x.id === mid; }); })
-                .filter(function (m) {
-                  if (!m || m.role !== "assistant" || m.trans || m.loading || m.type === "system" || m.type === "meta") return false;
-                  /* 表情包名称不翻译：它不是角色说的话 */
-                  if (/^\s*\[[^\]]{0,24}?(?:发送的表情包|的表情包)[：:][\s\S]*\]\s*$/.test(String(m.content || ""))) return false;
-                  /* v6.54.1：中文旁白不翻译，只有外语旁白才需要转中文 */
-                  if (m.type === "action") return /[A-Za-z\u0400-\u04FF\u3040-\u30FF\uAC00-\uD7AF]/.test(String(m.content || ""));
-                  return true;
-                });
-              if (__msgs.length) mxgTranslateBatch(__msgs);
-            } catch (eTf) {}
-          }, 320);
-        }
-      }
-    } catch (eTf0) {}
+    /* v6.61.9 · 一次调用原则：这里原本会对本轮消息再发一次批量翻译请求，
+       现在删掉——译文只来自主回复同一次生成里顺带写出的【译】；
+       模型没带出来时，气泡上会给一个手动入口，用户点了才翻一次 */
   }
   function setupImageRecognition() {
     imageRecognitionBtn.addEventListener("click", () => {
@@ -37104,7 +37089,7 @@ function __mxgMain() {
         try { delete msg.__transFailN; } catch (eD) {}
         msg.__transFailN = 0;
         b.remove();
-        mxgMaybeTranslate(msg, wrapper);
+        mxgMaybeTranslate(msg, wrapper, true);
       });
       wrapper.appendChild(b);
     } catch (e) {}
@@ -37138,7 +37123,7 @@ function __mxgMain() {
   }
   window.mxgTransPersonaBrief = mxgTransPersonaBrief;
 
-  async function mxgMaybeTranslate(message, wrapper) {
+  async function mxgMaybeTranslate(message, wrapper, manual) {
     try {
       if (!message || message.role !== "assistant") return;
       /* 系统提示不翻；旁白(action)只在它是外语时才译，译完直接替换旁白文字，不挂第二行"译文" */
@@ -37151,6 +37136,9 @@ function __mxgMain() {
       const lang = String(chat.outputLang || "").trim();
       if (!lang || mxgIsChineseLang(lang)) return;
       if (message.trans) { mxgAttachTrans(wrapper, message); return; }
+      /* v6.61.9 · 一次调用原则：译文由主回复在同一次生成里用【译】带出来，
+         这里绝不自动再发第二条请求；没带出来就只贴一个手动入口，点了才翻一次 */
+      if (!manual) { try { mxgTransFailAttach(wrapper, message); } catch (eNoT) {} return; }
       if (message.__transPending) return;
       const txt = mxgTransClean(message.content);
       if (!txt) return;
@@ -37264,18 +37252,15 @@ function __mxgMain() {
       if (!chat || !chat.autoTranslate) return;
       const lang = String(chat.outputLang || "").trim();
       if (!lang || mxgIsChineseLang(lang)) return;
-      const list = (chat.history || []).filter(function (m) {
-        return m && m.role === "assistant" && m.content && !m.trans && !m.revoked && !m.loading && !m.__transPending
-          && (Number(m.__transFailN) || 0) < 2;
-      }).slice(-12);
-      if (!list.length) return;
-      mxgTranslateBatch(list);
+      /* v6.61.9 · 一次调用原则：不再在打开聊天时自动补翻（那也是一次额外请求），
+         缺译文的旧消息在渲染时会各自挂一个「点这里翻译成中文」的手动入口 */
+      return;
     } catch (e) {}
   }
   window.__mxgBackfillTrans = mxgBackfillTrans;
   window.__mxgMaybeTranslate = mxgMaybeTranslate;
   window.__mxgTransPersonaBrief = mxgTransPersonaBrief;
-  window.__mxgTranslateOne = function (msg) { return mxgMaybeTranslate(msg, messageArea ? messageArea.querySelector('[data-msg-id="' + String((msg && msg.id) || "") + '"]') : null); };
+  window.__mxgTranslateOne = function (msg) { return mxgMaybeTranslate(msg, messageArea ? messageArea.querySelector('[data-msg-id="' + String((msg && msg.id) || "") + '"]') : null, true); };
   window.__mxgLangLabel = mxgLangLabel;
 
   async function describeImageWithAPI(dataUrl, force) {
