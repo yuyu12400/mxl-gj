@@ -16075,7 +16075,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       }
 
       var rows = [];
-      var R = { code: '', title: '', me: 0, ownerId: 0, members: [], chars: [], msgs: [], ids: {}, lastId: 0, tm: null, gap: 3500, closed: false, memSeen: null, intl: false };
+      var R = { code: '', title: '', me: 0, ownerId: 0, members: [], chars: [], charsFull: [], msgs: [], ids: {}, lastId: 0, tm: null, intlTm: null, gap: 3500, closed: false, memSeen: null, intl: false, drive: true, gen: 0 };
 
       /* ---- 头像（真实版读档案头像，这里用首字灰度块） ---- */
       function avaCls(n) { return 'avx'; }
@@ -16129,10 +16129,17 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       }
       function bubble(m) {
         if (m.sys) return '<div class="sysnotify c">' + esc(m.sys) + '</div>';
-        var mine = String(m.accountId) === String(R.me);
         var isChar = m.kind === 'char';
+        // 角色消息的归属看这个角色是谁的：共享驱动时我替别人的角色发，accountId 会变成我
+        var ownerAcc = m.accountId;
+        if (isChar && m.uid) {
+          for (var ci = 0; ci < (R.chars || []).length; ci++) {
+            if (String(R.chars[ci].uid) === String(m.uid)) { ownerAcc = R.chars[ci].ownerId; break; }
+          }
+        }
+        var mine = String(ownerAcc) === String(R.me);
         var name = isChar ? (m.charName || '角色') : (m.senderName || m.charName || '朋友');
-        var meta = isChar ? (mine ? '你的角色' : (ownerName(m.accountId) || '别人') + '的角色') : '';
+        var meta = isChar ? (mine ? '你的角色' : (ownerName(ownerAcc) || '别人') + '的角色') : '';
         var av = '<div class="message-info"><span class="message-avatar ' + avaCls(name) + '" data-pname="' + esc(name) + '" data-pkind="' + (isChar ? 'char' : 'user') + '">' + esc((name || '·').slice(0, 1)) + '</span></div>';
         var spk = mine ? '' : '<div class="message-speaker">' + esc(name) + (meta ? '<em>' + esc(meta) + '</em>' : '') + '</div>';
         var body = m.kind === 'sticker'
@@ -16209,6 +16216,8 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       }
       function leave() {
         clearTimeout(R.tm); R.tm = null;
+        clearTimeout(R.intlTm); R.intlTm = null;
+        R.intl = false; R.gen = 0; R.charsFull = [];
         if (R.code) { try { api('room_leave', { code: R.code }); } catch (e) {} }
         R.code = ''; R.memSeen = null; R.intl = false;
       }
@@ -16248,9 +16257,9 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         if (!authOK()) { tip('需要重新登录一次'); return Promise.resolve(); }
         return api('room_join', { code: code, name: myName() }).then(function (d) {
           if (!d || !d.ok) { tip((d && d.error) || '进不去这个房间'); return; }
-          R.me = R.me || 0;
+          R.me = d.accountId || R.me;
           enter(d.code, d.title);
-          return pull(true).then(function () { renderHead(); loop(); saveRow(); });
+          return pull(true).then(function () { renderHead(); loop(); saveRow(); loadCharsFull(); });
         }, function () { tip('连不上服务器'); });
       }
 
@@ -16356,6 +16365,136 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         }).join('');
       }
 
+
+      /* ---- 角色说话：一次请求，房间里所有角色一起 ---- */
+      function loadCharsFull() {
+        if (!R.code) return Promise.resolve();
+        return api('room_chars_full', { code: R.code }).then(function (d) {
+          if (d && d.ok && Array.isArray(d.chars)) R.charsFull = d.chars;
+        }, function () {});
+      }
+      function apiSet() {
+        var cfg = db().apiSettings || {};
+        return { url: String(cfg.url || ''), key: String(cfg.key || ''), model: String(cfg.model || '') };
+      }
+      function buildRoomPrompt(chars, full, msgs) {
+        var lines = (msgs || []).slice(-40).map(function (m) {
+          if (m.sys) return '（' + m.sys + '）';
+          var nm = m.kind === 'char' ? (m.charName || '角色') : (m.senderName || '有人');
+          return nm + '：' + String(m.text || '').replace(/\n/g, ' ');
+        }).join('\n');
+        var who = chars.map(function (c) {
+          var f = full[c.uid] || {};
+          var persona = String(f.persona || '').slice(0, 2400);
+          return '- uid:' + c.uid + ' | 名字:' + c.name + ' | 语言:' + (c.lang || '中文') + (persona ? ('\n  人设：' + persona) : '');
+        }).join('\n');
+        return '你在一间多人聊天房间里，房间名「' + (R.title || '') + '」。房间里同时有好几个人，各自带着自己的角色。\n\n'
+          + '最近的消息：\n' + (lines || '（还没有人说话）') + '\n\n'
+          + '现在轮到这些角色接着说话：\n' + who + '\n\n'
+          + '要求：\n'
+          + '1. 只输出一个 JSON 数组，不要解释、不要代码块、不要多余的字。每个元素形如 {"uid":"上面给的 uid","text":"这角色说的话","trans":"中文译文或空字符串"}。\n'
+          + '2. text 只用该角色自己的语言，不要旁白、不要括号里的动作、不要名字前缀。\n'
+          + '3. 语言不是中文时，trans 写这句的中文译文；是中文时 trans 留空。\n'
+          + '4. 角色之间要真的接得上：可以回应别人刚说的、可以互相插嘴、可以被点到才应一声，别各说各的。\n'
+          + '5. 说完了就停，不要补解说，不要总结这一轮。';
+      }
+      function parseGen(txt) {
+        var s2 = String(txt || '');
+        var a = s2.indexOf('['), b = s2.lastIndexOf(']');
+        if (a < 0 || b <= a) return [];
+        var raw = s2.slice(a, b + 1);
+        try { var arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; } catch (e) {}
+        var out = [];
+        raw.replace(/\{[^{}]*\}/g, function (m) { try { out.push(JSON.parse(m)); } catch (e2) {} return m; });
+        return out;
+      }
+      function genRound() {
+        if (!R.code || R.gen) return;
+        var cfg = apiSet();
+        if (!cfg.url || !cfg.key || !cfg.model) { tip('先去 API 设置里填地址和密钥'); return; }
+        var chars = (R.chars || []).filter(function (c) { return c.active !== false; });
+        if (!chars.length) { tip('房间里还没有角色'); return; }
+        var full = {};
+        (R.charsFull || []).forEach(function (c) { full[c.uid] = c; });
+        var allow = chars.filter(function (c) { return String(c.ownerId) === String(R.me) || R.drive; });
+        if (!allow.length) { tip('房间里的角色都是别人带的，打开「带上我的角色」才轮得到'); return; }
+        R.gen = 1;
+        var u = cfg.url.replace(/\/$/, '');
+        if (/\/v1$/i.test(u)) u = u.slice(0, -3);
+        fetch(u + '/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages: [
+              { role: 'system', content: '你在替一群角色在多人聊天房间里说话，只按角色人设说话，不写旁白。' },
+              { role: 'user', content: buildRoomPrompt(allow, full, R.msgs) }
+            ],
+            temperature: 0.9,
+            stream: false
+          })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          var txt = j && j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
+          if (!txt) {
+            R.gen = 0;
+            tip((j && j.error && j.error.message) || '没有生成出内容');
+            if (R.intl) intlNext();
+            return;
+          }
+          var lines = parseGen(txt);
+          var byUid = {};
+          allow.forEach(function (c) { byUid[String(c.uid)] = c; });
+          var chain = Promise.resolve();
+          lines.forEach(function (it) {
+            var c = byUid[String((it && it.uid) || '')];
+            if (!c) return;
+            var text = String((it && it.text) || '').trim();
+            if (!text) return;
+            chain = chain.then(function () {
+              return api('room_send', {
+                code: R.code, kind: 'char', uid: String(c.uid), charName: c.name,
+                avatar: c.avatar || '', senderName: myName(), text: text, trans: String((it && it.trans) || '')
+              });
+            });
+          });
+          return chain.then(function () {
+            R.gen = 0;
+            return pull(false).then(function () { if (R.intl) intlNext(); });
+          });
+        }, function () {
+          R.gen = 0;
+          tip('连不上模型');
+          if (R.intl) intlNext();
+        });
+      }
+      function intlNext() {
+        clearTimeout(R.intlTm);
+        if (!R.intl || !R.code) return;
+        R.intlTm = setTimeout(function () {
+          if (document.hidden) { intlNext(); return; }
+          genRound();
+        }, 9000);
+      }
+      function toggleIntl() {
+        if (!R.code) return;
+        R.intl = !R.intl;
+        if (R.intl) {
+          R.drive = true;
+          loadCharsFull().then(function () { genRound(); });
+        } else {
+          clearTimeout(R.intlTm); R.intlTm = null;
+        }
+        renderHead();
+      }
+      function kick(id) {
+        api('room_kick', { code: R.code, accountId: id }).then(function (d) {
+          if (!d || !d.ok) { tip((d && d.error) || '移出失败'); return; }
+          R.members = (R.members || []).filter(function (m) { return String(m.accountId) !== String(id); });
+          R.chars = (R.chars || []).filter(function (c) { return String(c.ownerId) !== String(id); });
+          renderMembers(); renderHead(); pull(false);
+        }, function () { tip('移出失败'); });
+      }
+
       /* ---- 事件 ---- */
       document.addEventListener('click', function (e) {
         var t = e.target;
@@ -16384,7 +16523,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         var row = t.closest('#rl-mine .row, #rl-joined .row');
         if (row) { e.preventDefault(); join(row.getAttribute('data-room')); return; }
         if (t.closest('#rl-send')) { e.preventDefault(); send(); return; }
-        if (t.closest('#rl-ask')) { e.preventDefault(); tip('让角色说一句还没接'); return; }
+        if (t.closest('#rl-ask')) { e.preventDefault(); genRound(); return; }
         if (t.closest('#rl-copy')) {
           e.preventDefault(); e.stopPropagation();
           try { if (navigator.clipboard) navigator.clipboard.writeText(R.code); } catch (e1) {}
@@ -16393,13 +16532,12 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         }
         if (t.closest('#rl-intl-btn') || t.closest('#rl-intl-stop')) {
           e.preventDefault();
-          if (!R.code) return;
-          R.intl = !R.intl; renderHead();
+          toggleIntl();
           return;
         }
         if (t.closest('#rl-members-btn')) { e.preventDefault(); renderMembers(); window.switchScreen('rl-members-screen'); return; }
         var kk = t.closest('[data-kick]');
-        if (kk) { e.preventDefault(); tip('把用户移出房间要等后端加接口，现在只能移角色'); return; }
+        if (kk) { e.preventDefault(); kick(kk.getAttribute('data-kick')); return; }
         var dc = t.closest('[data-delchar]');
         if (dc) { e.preventDefault(); delChar(dc.getAttribute('data-delchar')); return; }
         var flat = t.closest('.row.flat[data-pname]');
