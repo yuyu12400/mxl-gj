@@ -16738,7 +16738,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         var nm = myName() || '我';
         var mine = rows.filter(function (r) { return r.mine; }).length;
         var chars = 0;
-        try { chars = (db.characters || []).length; } catch (e) { chars = 0; }
+        try { chars = ((db().characters) || []).length; } catch (e) { chars = 0; }
         box.innerHTML =
           '<div class="row" style="border:0;padding:16px 0 18px">'
           + avaHTML(nm)
