@@ -15996,6 +15996,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
 .rl-app .message-wrapper.sent .mbody{align-items:flex-end}
 .rl-app .message-bubble{max-width:100%;width:fit-content;margin:0;padding:5px 12px 6px;border:1px solid transparent;border-radius:16px; font-size:13.2px;line-height:1.45;overflow-wrap:anywhere;letter-spacing:.005em;box-shadow:none;word-break:normal;white-space:pre-wrap}
 .rl-app .sticker img{width:100%;height:100%;object-fit:contain;display:block}
+.rl-app .message-avatar img,.rl-app .ava img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
 .rl-app .sticker{width:104px;height:104px;display:flex;align-items:center;justify-content:center;font-size:54px;line-height:1; border-radius:12px;background:#fafafa;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);overflow:hidden;cursor:pointer}
 .rl-app .ava{background:#f1f1f2 center/cover no-repeat;color:transparent;position:relative;filter:grayscale(1)}
 .rl-app .av1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23e2e2e5'/%3E%3Ccircle cx='20' cy='14' r='7' fill='%23a3a3a8'/%3E%3Cpath d='M5 41c2-9 8-13 15-13s13 4 15 13' fill='%23a3a3a8'/%3E%3C/svg%3E")}
@@ -16178,7 +16179,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         v = v.replace(/^"+|"+$/g, '');
         return v || '我';
       }
-      function authOK() { return !!(ls('mxg_user_sid') && ls('mxg_user_device')); }
+      function authOK() { return !!(ls('mxg_user_sid') || ls('mxg_user_token')); }
       function tip(msg) {
         try { if (typeof showToast === 'function') { showToast(msg); return; } } catch (e) {}
         try { if (typeof toast === 'function') { toast(msg); return; } } catch (e2) {}
@@ -16187,11 +16188,13 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
       function db() { try { return window.db || {}; } catch (e) { return {}; } }
       function api(action, extra) {
-        var body = { action: action, sid: ls('mxg_user_sid'), deviceId: ls('mxg_user_device') };
+        var _sid = ls('mxg_user_sid') || ls('mxg_user_token');
+        var _dev = ls('mxg_user_device') || 'local';
+        var body = { action: action, sid: _sid, deviceId: _dev };
         if (extra) { for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra, k)) body[k] = extra[k]; } }
         return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' })
           .then(function (r) { return r.text(); })
-          .then(function (t) { var d = null; try { d = JSON.parse(t); } catch (e) {} if (!d) throw new Error('服务器返回异常'); return d; });
+          .then(function (t) { var d = null; try { d = JSON.parse(t); } catch (e) {} if (!d) throw new Error('服务器返回异常'); if (d && d.ok === false && /过期|重新登录/.test(String(d.error || ''))) { R.needLogin = 1; try { renderMe(); } catch (e17) {} } return d; });
       }
 
       /* ---- 本地索引：只记我进过的房间（IndexedDB） ---- */
@@ -16225,6 +16228,13 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
       /* ---- 头像（真实版读档案头像，这里用首字灰度块） ---- */
       function avaCls(n) { return 'avx'; }
       function avaHTML(n) { return '<span class="ava ' + avaCls(n) + '">' + esc((n || '·').slice(0, 1)) + '</span>'; }
+      function myAvatar() { var a = ''; try { a = db().rlAvatar || ''; } catch (e) {} return a; }
+      function myAvaHTML(big) {
+        var a = myAvatar(), nm = myName() || '我';
+        var sz = big ? 'width:52px;height:52px' : 'width:26px;height:26px';
+        if (a) return '<span class="ava avx has-img" style="' + sz + ';border-radius:' + (big ? '7px' : '4px') + ';overflow:hidden"><img src="' + esc(a) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>';
+        return '<span class="ava ' + avaCls(nm) + '" style="' + sz + ';border-radius:' + (big ? '7px' : '4px') + '">' + esc((nm || '·').slice(0, 1)) + '</span>';
+      }
 
       /* ---- 房间列表 ---- */
       function roomRow(r) {
@@ -16287,7 +16297,10 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         if (!isChar && !m.accountId) { var myName = ''; try { myName = (JSON.parse(localStorage.getItem('mxg_user_name') || '""') || '') + ''; } catch (e2) {} if (myName && m.senderName === myName) mine = true; }
         var name = isChar ? (m.charName || '角色') : (m.senderName || m.charName || '朋友');
         var meta = isChar ? (mine ? '你的角色' : (ownerName(ownerAcc) || '别人') + '的角色') : '';
-        var av = '<div class="message-info"><span class="message-avatar ' + avaCls(name) + '" data-pname="' + esc(name) + '" data-pkind="' + (isChar ? 'char' : 'user') + '">' + esc((name || '·').slice(0, 1)) + '</span></div>';
+        var _avTxt = esc((name || '·').slice(0, 1));
+        var av = (mine && !isChar && myAvatar())
+          ? '<div class="message-info"><span class="message-avatar ' + avaCls(name) + ' has-img" data-pname="' + esc(name) + '" data-pkind="user"><img src="' + esc(myAvatar()) + '" alt=""></span></div>'
+          : '<div class="message-info"><span class="message-avatar ' + avaCls(name) + '" data-pname="' + esc(name) + '" data-pkind="' + (isChar ? 'char' : 'user') + '">' + _avTxt + '</span></div>';
         var spk = mine ? '' : '<div class="message-speaker">' + esc(name) + (meta ? '<em>' + esc(meta) + '</em>' : '') + '</div>';
         var hasImg = m.avatar && /^data:image\//.test(String(m.avatar));
         var body = m.kind === 'sticker'
@@ -16828,11 +16841,18 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         var mine = rows.filter(function (r) { return r.mine; }).length;
         var chars = 0;
         try { chars = ((db().characters) || []).length; } catch (e) { chars = 0; }
+        var isOk = authOK() && !R.needLogin;
+        if (!F.loaded) { loadFriends().then(function () { try { if (document.getElementById('rl-me-screen').classList.contains('active')) renderMe(); } catch (e18) {} }, function () {}); }
         box.innerHTML =
-          '<div class="row" style="border:0;padding:16px 0 18px">'
-          + avaHTML(nm)
+          '<div class="row" style="border:0;padding:18px 0 16px" id="rl-me-ava-row">'
+          + myAvaHTML(true)
           + '<div class="grow"><div class="nm">' + esc(nm) + '</div>'
-          + '<div class="sub">联机账号 <em>· ' + (authOK() ? '已登录' : '没登录') + '</em></div></div></div>'
+          + '<div class="sub">' + (isOk ? '联机账号 <em>· 已登录</em>' : '这台设备还没同步联机会话') + '</div>'
+          + '<div class="sub" style="color:var(--mute2);margin-top:3px">点头像换自己的头像</div></div>'
+          + '<span class="chev">&rsaquo;</span></div>'
+          + '<input type="file" id="rl-ava-file" accept="image/*" style="display:none">'
+          + (isOk ? '' : '<div class="row nav-row" id="rl-me-relogin" style="border-color:#e6c9c9"><div class="grow"><div class="nm">重新登录一次</div>'
+            + '<div class="sub">老登录态没带联机会话，重登后就能建房、加好友</div></div><span class="chev">&rsaquo;</span></div>')
           + '<div class="sec"><span class="en">rooms</span><span class="cn">房间与角色</span><span class="hr"></span></div>'
           + '<div style="display:flex;gap:34px;padding:10px 0 4px">'
           + '<div><div style="font-family:var(--mono);font-size:19px">' + mine + '</div><div style="font-size:8.5px;letter-spacing:.2em;color:var(--mute2);margin-top:4px">我开的房间</div></div>'
@@ -16840,6 +16860,8 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           + '<div><div style="font-family:var(--mono);font-size:19px">' + chars + '</div><div style="font-size:8.5px;letter-spacing:.2em;color:var(--mute2);margin-top:4px">我的角色</div></div>'
           + '</div>'
           + '<div class="sec" style="margin-top:22px"><span class="en">account</span><span class="cn">账号</span><span class="hr"></span></div>'
+          + '<div class="row"><div class="grow"><div class="nm">我的好友码</div><div class="sub">别人加你要输这串</div></div>'
+          + '<span style="font-family:var(--mono);font-size:13px;letter-spacing:.22em">' + esc(F.myCode || '——————') + '</span></div>'
           + '<div class="row nav-row" id="rl-me-logout" style="margin-top:10px"><div class="grow"><div class="nm">退出联机</div>'
           + '<div class="sub">回到桌面，房间不会关</div></div><span class="chev">&rsaquo;</span></div>';
       }
@@ -17096,7 +17118,7 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           }
           if (!img) return '他发的不是图片表情，偷不过来';
           d.myStickers.push({ name: name, data: img, src: from || '', ts: Date.now() });
-          if (typeof window.saveData === 'function') window.saveData();
+          if (typeof window.__mxgSaveLocal === 'function') window.__mxgSaveLocal();
           else if (typeof saveData === 'function') saveData();
           try { renderStickers(); } catch (e) {}
           return '';
@@ -17318,11 +17340,79 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
         document.body.appendChild(layer);
       }
 
+      if (!window.__rlAvaBound) {
+        window.__rlAvaBound = 1;
+        document.addEventListener('change', function (e) {
+          var inp = e.target;
+          if (!inp || inp.id !== 'rl-ava-file' || !inp.files || !inp.files[0]) return;
+          var f = inp.files[0];
+          if (!/^image\//.test(f.type)) { tip('要图片'); return; }
+          var rd = new FileReader();
+          rd.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              var S = 180, cv = document.createElement('canvas');
+              cv.width = S; cv.height = S;
+              var cx = cv.getContext('2d');
+              var side = Math.min(img.width, img.height);
+              cx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+              var out = '';
+              try { out = cv.toDataURL('image/jpeg', 0.82); } catch (e9) { tip('这张图读不了'); return; }
+              try {
+                var d0 = db();
+                d0.rlAvatar = out;
+                if (typeof window.__mxgSaveLocal === 'function') window.__mxgSaveLocal();
+                else if (typeof saveData === 'function') saveData();
+              } catch (e10) { tip('存不进去'); return; }
+              try { renderMe(); } catch (e11) {}
+              tip('头像已换');
+            };
+            img.onerror = function () { tip('这张图读不了'); };
+            img.src = rd.result;
+          };
+          rd.readAsDataURL(f);
+        });
+      }
+
+      if (!window.__rlWatchBound) {
+        window.__rlWatchBound = 1;
+        try {
+          var _acts = {
+            'rl-me-screen': function () { renderMe(); },
+            'rl-friends-screen': function () { ensureFriends(); },
+            'rl-browse-screen': function () { try { renderList(); } catch (e14) {} },
+            'rooms-screen': function () { if (!F.loaded) loadFriends(); else renderMsgs(); },
+            'rl-members-screen': function () { renderMembers(); }
+          };
+          var _mo = new MutationObserver(function (muts) {
+            for (var i = 0; i < muts.length; i++) {
+              var el = muts[i].target;
+              if (!el || !el.classList || !el.classList.contains('active') || !el.classList.contains('rl-app')) continue;
+              var f = _acts[el.id];
+              if (f) { try { f(); } catch (e15) {} }
+            }
+          });
+          Object.keys(_acts).forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) _mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+          });
+        } catch (e16) {}
+      }
+
       /* ---- 事件 ---- */
       document.addEventListener('click', function (e) {
         var t = e.target;
         if (!t || !t.closest) return;
 
+        var bk = t.closest('.screen.rl-app .back[data-target]');
+        if (bk) {
+          e.preventDefault();
+          var btid = bk.getAttribute('data-target');
+          if (btid === 'rl-friends-screen') { try { ensureFriends(); } catch (e12) {} }
+          if (btid === 'rl-browse-screen') { try { renderList(); } catch (e13) {} }
+          if (typeof window.switchScreen === 'function') window.switchScreen(btid);
+          return;
+        }
         var tb = t.closest('.rl-app [data-tab]') || (t.closest('[data-tab]') && t.closest('.screen.rl-app') ? t.closest('[data-tab]') : null);
         if (tb) {
           e.preventDefault();
@@ -17342,6 +17432,21 @@ html.mxg-gate-passed #mxg-gate{display:none!important;}
           }, 80);
         }
         if (t.closest('#rl-me-logout')) { e.preventDefault(); if (window.switchScreen) window.switchScreen('home-screen'); return; }
+        if (t.closest('#rl-me-ava-row')) {
+          e.preventDefault();
+          var af = document.getElementById('rl-ava-file');
+          if (af) af.click();
+          return;
+        }
+        if (t.closest('#rl-me-relogin')) {
+          e.preventDefault();
+          try {
+            ['mxg_user_token', 'mxg_user_ok', 'mxg_user_sid', 'mxg_user_device'].forEach(function (kk) { localStorage.removeItem(kk); });
+          } catch (e8) {}
+          tip('清一下旧登录态，重新输一次密码');
+          setTimeout(function () { location.reload(); }, 700);
+          return;
+        }
         if (t.closest('#rl-new-btn')) { e.preventDefault(); renderMakeChars(); window.switchScreen('rl-make-screen'); return; }
         if (t.closest('#rl-make-ok')) { e.preventDefault(); openRoom(); return; }
         if (t.closest('#rl-join-btn')) { e.preventDefault(); window.switchScreen('rl-join-screen'); return; }
@@ -74213,8 +74318,10 @@ function wb2DeleteEntry() {
     var token = (d && (d.token || d.sessionToken)) || (d && d.data && d.data.token) || '';
     try {
       if (token) localStorage.setItem(TK, token);
-      if (d && d.sid) localStorage.setItem('mxg_user_sid', d.sid);
-      if (d && d.deviceId) localStorage.setItem('mxg_user_device', d.deviceId);
+      var _sid = (d && (d.sid || d.sessionId || d.session_id)) || (d && d.data && (d.data.sid || d.data.sessionId || d.data.session_id)) || token || '';
+      var _dev = (d && (d.deviceId || d.device_id)) || (d && d.data && (d.data.deviceId || d.data.device_id)) || '';
+      if (_sid) localStorage.setItem('mxg_user_sid', _sid);
+      if (_dev) localStorage.setItem('mxg_user_device', _dev);
       localStorage.setItem(NM, (d && (d.username || d.qq)) || name || '');
       localStorage.setItem(OK, '1');
     } catch (e) {}
