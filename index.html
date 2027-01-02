@@ -18069,7 +18069,7 @@ function __mxgMain() {
     "day-mode-btn": { name: "", url: "https://i.postimg.cc/Jz0tYqnT/chan-145.png" },
     "night-mode-btn": { name: "", url: "https://i.postimg.cc/htYvkdQK/chan-146.png" }
   };
-  const APP_VERSION = "v6.61.10";
+  const APP_VERSION = "v6.61.11";
   /* 版本号统一读 APP_VERSION，设置页 / 桌面 / 线下页都不再写死 */
   function applyVersionLabels() {
     const raw = String((typeof APP_VERSION === "string" && APP_VERSION) || "").replace(/^v/i, "");
@@ -27402,8 +27402,12 @@ function __mxgMain() {
         prompt += "【00-2 语言不改变人】换语言只换你说话用的字，不换你是谁：你的性格、脾气、好恶、在意的事、对「" + mn + "」的称呼、口癖、句子长短和用词习惯、关系里的分寸，全部照角色设定和当前情境来，跟用中文时是同一个人。不要为了用" + _olPre + "就变得客气、疏远、满口客套，也不要换成另一种腔调的人；同一个意思，要用你这个人自然会用的说法说出来。\n\n";
         if (character && character.autoTranslate) {
           /* 只有一次调用：正文和译文必须同一次吐出来，漏了就没译文可显示 */
-          prompt += "【00-3 译文必须同一次给出】正文与中文译文要在同一条回复里一起写完，不许只写正文就结束：整条回复最后另起一行写「【译】」，按上面消息的顺序逐条给出中文译文。漏写【译】这一整条就不合格，重写一遍再输出。\n\n";
+          prompt += "【00-3 译文必须同一次给出】正文与中文译文要在同一条回复里一起写完，不许只写正文就结束：正文写完、【心声】的表层与深层两行也写完之后，再另起一行写「【译】」，按上面消息的顺序逐条给出中文译文。【译】永远排在【心声】后面，【心声】不许省。漏写【译】这一整条就不合格，重写一遍再输出。\n\n";
         }
+        try {
+          const _tb = window.mxgTransPersonaBrief ? window.mxgTransPersonaBrief(character) : "";
+          if (_tb) prompt += _tb.trim() + "\n\n";
+        } catch (eTb) {}
       }
     } catch (eOlPre) {}
 
